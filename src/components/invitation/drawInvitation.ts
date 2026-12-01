@@ -1,0 +1,276 @@
+import { SITE_NAME, formatDateNl, formatTimeNl, wrapText, type InvitationData } from "@/lib/invitation";
+
+/** Afmetingen van de kaart in pixels (staand 4:5, past goed in WhatsApp en Instagram). */
+export const CARD_W = 1080;
+export const CARD_H = 1350;
+
+export interface CardFonts {
+  display: string;
+  sans: string;
+}
+
+/** Leest de lettertypen van de site (via next/font gezet als CSS-variabelen). */
+export function siteFonts(): CardFonts {
+  const css = getComputedStyle(document.documentElement);
+  const display = css.getPropertyValue("--font-fraunces").trim() || "Georgia, serif";
+  const sans = css.getPropertyValue("--font-inter").trim() || "system-ui, sans-serif";
+  return { display: `${display}, Georgia, serif`, sans: `${sans}, system-ui, sans-serif` };
+}
+
+/** Vaste "willekeurige" reeks, zodat de confetti bij elke tekening op dezelfde plek staat. */
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+}
+
+/**
+ * Tekent de uitnodiging op een canvas van CARD_W × CARD_H.
+ * palette: [achtergrond, licht accent, hoofdaccent, donker] uit de gekozen feeststijl.
+ */
+export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationData, palette: [string, string, string, string], fonts: CardFonts) {
+  const [bg, soft, accent, dark] = palette;
+  const W = CARD_W;
+  const H = CARD_H;
+  const FOOTER_H = 150;
+  const cx = W / 2;
+
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+
+  // Achtergrond
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Confetti
+  const rnd = seeded(7);
+  const colors = [soft, accent, dark];
+  for (let i = 0; i < 110; i++) {
+    const x = rnd() * W;
+    const y = 150 + rnd() * (H - FOOTER_H - 190);
+    // Laat het midden (waar de tekst staat) grotendeels vrij.
+    if (x > 150 && x < W - 150) continue;
+    ctx.globalAlpha = 0.35 + rnd() * 0.4;
+    ctx.fillStyle = colors[i % colors.length];
+    if (i % 3 === 0) {
+      ctx.beginPath();
+      ctx.arc(x, y, 5 + rnd() * 9, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rnd() * Math.PI);
+      ctx.fillRect(-11, -4, 22, 8);
+      ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Vlaggenlijn bovenaan
+  ctx.strokeStyle = dark;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 30);
+  ctx.quadraticCurveTo(cx, 150, W, 30);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  const flags = 13;
+  for (let i = 0; i < flags; i++) {
+    const t = (i + 0.5) / flags;
+    const x = t * W;
+    const y = 30 + 120 * 2 * t * (1 - t) * 1; // punt op de boog (kwadratische Bézier)
+    ctx.fillStyle = [accent, soft, dark][i % 3];
+    ctx.globalAlpha = i % 3 === 2 ? 0.8 : 1;
+    ctx.beginPath();
+    ctx.moveTo(x - 26, y - 2);
+    ctx.lineTo(x + 26, y - 2);
+    ctx.lineTo(x, y + 52);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Kader
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3;
+  ctx.globalAlpha = 0.5;
+  ctx.strokeRect(60, 210, W - 120, H - FOOTER_H - 270);
+  ctx.globalAlpha = 1;
+
+  // Tekstblok verticaal centreren binnen het kader
+  const maxText = W - 260;
+  const title = data.title.trim() || "Feest!";
+  let titleSize = 132;
+  let titleLines: string[] = [];
+  for (; titleSize >= 64; titleSize -= 6) {
+    ctx.font = `600 ${titleSize}px ${fonts.display}`;
+    titleLines = wrapText(title, maxText, (s) => ctx.measureText(s).width, 3);
+    if (titleLines.length <= 2 || titleSize <= 84) break;
+  }
+  const titleLH = titleSize * 1.08;
+
+  ctx.font = `500 40px ${fonts.sans}`;
+  // Datum en tijd elk op een eigen regel, zodat ze niet halverwege afbreken.
+  const whenLines = [formatDateNl(data.date), formatTimeNl(data.time, data.endTime)].filter(Boolean);
+  const placeLines = data.location.trim() ? wrapText(data.location, maxText, (s) => ctx.measureText(s).width, 2) : [];
+  ctx.font = `italic 400 40px ${fonts.display}`;
+  const noteLines = data.note.trim() ? wrapText(data.note, maxText, (s) => ctx.measureText(s).width, 3) : [];
+
+  const intro = data.intro.trim();
+  const host = data.host.trim();
+  const blocks =
+    (intro ? 80 : 0) +
+    titleLines.length * titleLH +
+    70 + // scheidingslijn
+    whenLines.length * 54 +
+    (placeLines.length ? 14 + placeLines.length * 54 : 0) +
+    (noteLines.length ? 46 + noteLines.length * 52 : 0) +
+    (host ? 90 : 0);
+  const top = 210;
+  const bottom = H - FOOTER_H - 60;
+  let y = top + Math.max(40, (bottom - top - blocks) / 2);
+
+  if (intro) {
+    ctx.fillStyle = accent;
+    ctx.font = `600 32px ${fonts.sans}`;
+    drawSpaced(ctx, intro.toUpperCase(), cx, y + 30, 5);
+    y += 80;
+  }
+
+  ctx.fillStyle = dark;
+  ctx.font = `600 ${titleSize}px ${fonts.display}`;
+  for (const line of titleLines) {
+    y += titleLH * 0.82;
+    ctx.fillText(line, cx, y);
+    y += titleLH * 0.18;
+  }
+
+  // Scheidingslijn met hartje/rondje in het midden
+  y += 30;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx - 140, y);
+  ctx.lineTo(cx - 22, y);
+  ctx.moveTo(cx + 22, y);
+  ctx.lineTo(cx + 140, y);
+  ctx.stroke();
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(cx, y, 8, 0, Math.PI * 2);
+  ctx.fill();
+  y += 40;
+
+  ctx.fillStyle = dark;
+  ctx.font = `500 40px ${fonts.sans}`;
+  for (const line of whenLines) {
+    y += 42;
+    ctx.fillText(line, cx, y);
+    y += 12;
+  }
+  if (placeLines.length) {
+    y += 14;
+    ctx.globalAlpha = 0.85;
+    for (const line of placeLines) {
+      y += 42;
+      ctx.fillText(line, cx, y);
+      y += 12;
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (noteLines.length) {
+    y += 46;
+    ctx.fillStyle = accent;
+    ctx.font = `italic 400 40px ${fonts.display}`;
+    for (const line of noteLines) {
+      y += 40;
+      ctx.fillText(line, cx, y);
+      y += 12;
+    }
+  }
+  if (host) {
+    y += 90;
+    ctx.fillStyle = dark;
+    ctx.globalAlpha = 0.75;
+    ctx.font = `500 34px ${fonts.sans}`;
+    ctx.fillText(`— ${host} —`, cx, y - 30);
+    ctx.globalAlpha = 1;
+  }
+
+  // Voettekst met verwijzing naar DeFeestplanner
+  ctx.fillStyle = dark;
+  ctx.fillRect(0, H - FOOTER_H, W, FOOTER_H);
+  const fy = H - FOOTER_H / 2;
+  ctx.font = `600 38px ${fonts.display}`;
+  const brand = SITE_NAME;
+  const brandW = ctx.measureText(brand).width;
+  const logoR = 26;
+  const gap = 18;
+  const startX = cx - (logoR * 2 + gap + brandW) / 2;
+  drawLogo(ctx, startX + logoR, fy - 14, logoR, accent);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(brand, startX + logoR * 2 + gap, fy - 2);
+  ctx.textAlign = "center";
+  ctx.font = `400 26px ${fonts.sans}`;
+  ctx.globalAlpha = 0.8;
+  ctx.fillText("Uitnodiging gemaakt met DeFeestplanner.nl · plan ook jouw feest", cx, fy + 46);
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+function drawSpaced(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, spacing: number) {
+  const chars = [...text];
+  const widths = chars.map((c) => ctx.measureText(c).width);
+  const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
+  let x = cx - total / 2;
+  const align = ctx.textAlign;
+  ctx.textAlign = "left";
+  chars.forEach((c, i) => {
+    ctx.fillText(c, x, y);
+    x += widths[i] + spacing;
+  });
+  ctx.textAlign = align;
+}
+
+/** Het logo van de site (zelfde vorm als src/components/Logo.tsx). */
+function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  const s = r / 16;
+  ctx.save();
+  ctx.translate(x - r, y - r);
+  ctx.scale(s, s);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(16, 16, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(7, 12);
+  ctx.bezierCurveTo(10, 15.2, 13, 16.6, 16, 16.6);
+  ctx.bezierCurveTo(19, 16.6, 22, 15.2, 25, 12);
+  ctx.stroke();
+  for (const [cxx, cyy, fill] of [
+    [10, 15.2, "#FCE3B6"],
+    [16, 16.8, "#fff"],
+    [22, 15.2, "#FCE3B6"],
+  ] as const) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(cxx, cyy, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath();
+  ctx.moveTo(11, 22.5);
+  ctx.lineTo(21, 22.5);
+  ctx.stroke();
+  ctx.restore();
+}

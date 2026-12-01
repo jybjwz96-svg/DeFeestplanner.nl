@@ -1,0 +1,136 @@
+/**
+ * Uitnodigingsmaker: pure hulpfuncties (zonder browser), zodat ze te testen zijn.
+ * Het tekenen op canvas gebeurt in src/components/invitation/InvitationMaker.tsx.
+ */
+
+export const SITE_URL = "https://defeestplanner.nl";
+export const SITE_NAME = "DeFeestplanner.nl";
+
+export interface InvitationData {
+  /** Grote kop, bijv. "Lisa wordt 30!" */
+  title: string;
+  /** Kleine regel boven de kop, bijv. "Je bent uitgenodigd voor". */
+  intro: string;
+  /** Datum als JJJJ-MM-DD (uit <input type="date">). */
+  date: string;
+  /** Begintijd als UU:MM. */
+  time: string;
+  /** Eindtijd als UU:MM (optioneel). */
+  endTime: string;
+  location: string;
+  /** Extra regel: dresscode, aanmelden, enz. */
+  note: string;
+  host: string;
+  /** Id van een feeststijl uit src/data/styles.ts. */
+  styleId: string;
+  /** Slug van het feesttype (optioneel), voor de link terug naar de planner. */
+  partyType: string;
+}
+
+/** "2026-12-24" → "donderdag 24 december 2026" (Nederlands, zonder tijdzone-verschuiving). */
+export function formatDateNl(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!m) return "";
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (Number.isNaN(d.getTime()) || d.getUTCDate() !== Number(m[3])) return "";
+  return new Intl.DateTimeFormat("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+}
+
+/** "19:30" + "23:00" → "19.30 – 23.00 uur"; alleen begintijd → "vanaf 19.30 uur". */
+export function formatTimeNl(start: string, end = ""): string {
+  const t = (s: string) => (/^\d{1,2}:\d{2}$/.test(s.trim()) ? s.trim().replace(":", ".") : "");
+  const a = t(start);
+  const b = t(end);
+  if (a && b) return `${a} – ${b} uur`;
+  if (a) return `vanaf ${a} uur`;
+  return "";
+}
+
+/** De regel met datum en tijd zoals die op de kaart komt. */
+export function whenLine(data: Pick<InvitationData, "date" | "time" | "endTime">): string {
+  return [formatDateNl(data.date), formatTimeNl(data.time, data.endTime)].filter(Boolean).join(" · ");
+}
+
+/** Link naar DeFeestplanner, met bron-parameter zodat we kunnen zien dat bezoekers via een uitnodiging komen. */
+export function referralUrl(partyType = ""): string {
+  const path = partyType ? `/feesten/${encodeURIComponent(partyType)}` : "/";
+  return `${SITE_URL}${path}?utm_source=uitnodiging&utm_medium=delen`;
+}
+
+/** Tekst die meegaat bij delen via WhatsApp, e-mail of de deelknop van de telefoon. */
+export function shareText(data: InvitationData): string {
+  const lines = [
+    data.intro.trim(),
+    data.title.trim() || "Feest!",
+    "",
+    whenLine(data) && `📅 ${whenLine(data)}`,
+    data.location.trim() && `📍 ${data.location.trim()}`,
+    data.note.trim(),
+    data.host.trim() && `Groetjes, ${data.host.trim()}`,
+    "",
+    `Uitnodiging gemaakt met ${SITE_NAME}: ${referralUrl(data.partyType)}`,
+  ];
+  return lines
+    .filter((l): l is string => typeof l === "string")
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Bestandsnaam voor de download, bijv. "uitnodiging-lisa-wordt-30.png". */
+export function fileName(title: string): string {
+  const slug = title
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/g, "");
+  return `uitnodiging${slug ? `-${slug}` : ""}.png`;
+}
+
+/**
+ * Breekt tekst af in regels die passen binnen maxWidth. `measure` geeft de breedte
+ * van een stuk tekst (in de browser: ctx.measureText). Te lange woorden worden afgekapt.
+ */
+export function wrapText(text: string, maxWidth: number, measure: (s: string) => number, maxLines = 3): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (measure(next) <= maxWidth || !line) {
+      line = next;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    const kept = lines.slice(0, maxLines);
+    let last = kept[maxLines - 1];
+    while (last.length > 1 && measure(`${last}…`) > maxWidth) last = last.slice(0, -1).trimEnd();
+    kept[maxLines - 1] = `${last}…`;
+    return kept;
+  }
+  return lines;
+}
+
+/** Standaardtekst per feesttype, zodat de kaart meteen gevuld is. */
+export function defaultsFor(partyType: string, partyName = ""): Pick<InvitationData, "intro" | "title" | "note"> {
+  const map: Record<string, Pick<InvitationData, "intro" | "title" | "note">> = {
+    verjaardagsfeest: { intro: "Kom je ook?", title: "Ik word 30!", note: "Laat je even weten of je komt?" },
+    kinderfeest: { intro: "Hoera, feest!", title: "Kom je naar mijn kinderfeest?", note: "Ophalen om 17.00 uur" },
+    zomerfeest: { intro: "Je bent uitgenodigd voor ons", title: "Zomerfeest", note: "Neem je goede humeur mee!" },
+    winterfeest: { intro: "Je bent uitgenodigd voor ons", title: "Winterfeest", note: "Warme sokken aanbevolen" },
+    kerstfeest: { intro: "Vier je het met ons?", title: "Kerstfeest", note: "Laat je even weten of je komt?" },
+    bruiloft: { intro: "Wij gaan trouwen!", title: "Sanne & Tim", note: "Graag een seintje vóór 1 mei" },
+    babyshower: { intro: "Je bent uitgenodigd voor de", title: "Babyshower", note: "Laat je even weten of je komt?" },
+    jubileumfeest: { intro: "Vier het met ons", title: "25 jaar!", note: "Laat je even weten of je komt?" },
+    buurtfeest: { intro: "Beste buren,", title: "Buurtfeest", note: "Iedereen is welkom!" },
+    themafeest: { intro: "Je bent uitgenodigd voor ons", title: "Themafeest", note: "Kom verkleed!" },
+  };
+  return map[partyType] ?? { intro: "Je bent uitgenodigd!", title: partyName || "Feest!", note: "Laat je even weten of je komt?" };
+}

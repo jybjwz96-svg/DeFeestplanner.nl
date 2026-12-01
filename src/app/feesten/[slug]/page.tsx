@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Lightbulb } from "lucide-react";
+import { ArrowLeft, Check, Lightbulb, Mail } from "lucide-react";
 import { getPartyType, listArticles, listCategories, listPartyTypes, productLinksByArticle } from "@/lib/db/catalog";
 import { PartyVisual } from "@/components/Visuals";
 import { PartyPlanner } from "@/components/checklist/PartyPlanner";
@@ -35,6 +35,9 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           </Link>
           <h1 className="mt-2 text-4xl font-semibold drop-shadow sm:text-6xl">{party.name}</h1>
           <p className="mt-2 max-w-2xl text-lg text-white/90">{party.tagline}</p>
+          <Link href={`/uitnodiging?feest=${party.slug}`} className="btn mt-4 bg-white/90 text-ink hover:bg-white">
+            <Mail className="h-4 w-4" /> Maak een uitnodiging
+          </Link>
         </div>
       </section>
 
