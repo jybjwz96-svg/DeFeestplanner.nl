@@ -3,7 +3,8 @@
  * Het tekenen op canvas gebeurt in src/components/invitation/InvitationMaker.tsx.
  */
 
-export const SITE_URL = "https://defeestplanner.nl";
+/** Webadres voor links op uitnodigingen. Zet NEXT_PUBLIC_SITE_URL zodra je een eigen domein (bijv. defeestplanner.nl) hebt gekoppeld. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://defeestplanner.netlify.app").replace(/\/$/, "");
 export const SITE_NAME = "DeFeestplanner.nl";
 
 export interface InvitationData {

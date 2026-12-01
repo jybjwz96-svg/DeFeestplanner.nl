@@ -13,7 +13,7 @@ const SITE_DESCRIPTION =
   "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.";
 
 /** Volledig webadres van de site; nodig voor voorbeeldplaatjes in WhatsApp en sociale media. */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://defeestplanner.nl";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://defeestplanner.netlify.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

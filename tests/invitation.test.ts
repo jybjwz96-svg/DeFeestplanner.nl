@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultsFor, fileName, formatDateNl, formatTimeNl, referralUrl, shareText, whenLine, wrapText, type InvitationData } from "@/lib/invitation";
+import { SITE_URL, defaultsFor, fileName, formatDateNl, formatTimeNl, referralUrl, shareText, whenLine, wrapText, type InvitationData } from "@/lib/invitation";
 
 const base: InvitationData = {
   intro: "Je bent uitgenodigd!",
@@ -30,7 +30,7 @@ describe("uitnodiging", () => {
     const t = shareText(base);
     expect(t).toContain("Lisa wordt 30!");
     expect(t).toContain("📍 Dorpsstraat 12, Utrecht");
-    expect(t).toContain("https://defeestplanner.nl/feesten/verjaardagsfeest?utm_source=uitnodiging");
+    expect(t).toContain(`${SITE_URL}/feesten/verjaardagsfeest?utm_source=uitnodiging`);
     expect(t).not.toMatch(/\n{3,}/);
     const leeg = shareText({ ...base, date: "", time: "", location: "", note: "", host: "" });
     expect(leeg).toContain("DeFeestplanner.nl");
@@ -38,7 +38,7 @@ describe("uitnodiging", () => {
   });
 
   it("maakt een nette verwijzing en bestandsnaam", () => {
-    expect(referralUrl()).toBe("https://defeestplanner.nl/?utm_source=uitnodiging&utm_medium=delen");
+    expect(referralUrl()).toBe(`${SITE_URL}/?utm_source=uitnodiging&utm_medium=delen`);
     expect(fileName("Lisa wordt 30!")).toBe("uitnodiging-lisa-wordt-30.png");
     expect(fileName("Café Zoë")).toBe("uitnodiging-cafe-zoe.png");
     expect(fileName("!!!")).toBe("uitnodiging.png");
