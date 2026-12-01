@@ -9,10 +9,24 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz", "SOFT"] });
 
+const SITE_DESCRIPTION =
+  "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.";
+
+/** Volledig webadres van de site; nodig voor voorbeeldplaatjes in WhatsApp en sociale media. */
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://defeestplanner.nl";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "DeFeestplanner.nl – Jouw feest. Onze planning.", template: "%s · DeFeestplanner.nl" },
-  description:
-    "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.",
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: "DeFeestplanner.nl – Jouw feest. Onze planning.",
+    description: SITE_DESCRIPTION,
+    siteName: "DeFeestplanner.nl",
+    locale: "nl_NL",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#fcfaf6" };
