@@ -56,7 +56,6 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
               </span>
             )}
           </div>
-          <AcquireChoice value={input.acquire} onChange={(v) => plan.setInput({ acquire: v })} />
           <div className="grid gap-6 md:grid-cols-[auto_1fr]">
             <div>
               <p className="label flex items-center gap-1.5">
@@ -67,6 +66,7 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
             <div>
               <p className="label">Waar vindt het plaats?</p>
               <ChoiceGroup
+                compact
                 name="Locatie"
                 value={input.location}
                 onChange={(v) => plan.setInput({ location: v })}
@@ -78,6 +78,7 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
               />
             </div>
           </div>
+          <AcquireChoice value={input.acquire} onChange={(v) => plan.setInput({ acquire: v })} />
           {input.location !== "binnen" && (
             <div className="max-w-sm">
               <label htmlFor="pp-ruimte" className="label flex items-center gap-1.5">

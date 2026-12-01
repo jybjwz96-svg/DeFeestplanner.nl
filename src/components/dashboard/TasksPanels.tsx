@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, CalendarDays, Check, Download, Pencil, Plus, Printer, Trash2, UserRound, X } from "lucide-react";
+import { AlertCircle, CalendarDays, CalendarPlus, Check, Download, Pencil, Plus, Printer, Trash2, UserRound, X } from "lucide-react";
 import type { PlanTask, TaskPhase } from "@/lib/types";
 import { TASK_PHASES } from "@/lib/types";
 import { MILESTONES, addDays, buildTimeline, formatDate, todayIso } from "@/lib/planner/tasks";
+import { planToIcs } from "@/lib/export/ics";
 import { Icon } from "@/components/Icon";
 import { useDashboard } from "./context";
 
@@ -225,6 +226,7 @@ export function ChecklistPanel({ exportBase }: { exportBase: string }) {
           <a href={csvUrl} className="btn btn-secondary btn-sm">
             <Download className="h-3.5 w-3.5" /> Exporteren
           </a>
+          <CalendarButton />
         </div>
       </div>
       <div className="h-2.5 overflow-hidden rounded-full bg-sand-100">
@@ -378,5 +380,34 @@ export function TimelinePanel() {
         })}
       </ol>
     </div>
+  );
+}
+
+/** Zet de openstaande taken in je eigen agenda (download een .ics-bestand). */
+export function CalendarButton() {
+  const { detail, toast } = useDashboard();
+  const { plan, tasks } = detail;
+  if (!plan.date) return null;
+  const download = () => {
+    const ics = planToIcs(plan, tasks, todayIso(), window.location.href.split("?")[0]);
+    if (!ics) return;
+    try {
+      const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${plan.name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() || "feest"}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("Agendabestand gedownload. Open het om de taken in je agenda te zetten.");
+    } catch {
+      toast("Downloaden lukte niet. Probeer het in een andere browser.", "fout");
+    }
+  };
+  return (
+    <button type="button" onClick={download} className="btn btn-secondary btn-sm" title="Download de taken als agenda-afspraken">
+      <CalendarPlus className="h-3.5 w-3.5" /> In mijn agenda
+    </button>
   );
 }

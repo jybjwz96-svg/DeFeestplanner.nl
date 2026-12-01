@@ -1,0 +1,118 @@
+/**
+ * Centrale lijst met winkels en diensten waarnaar we doorverwijzen.
+ *
+ * Regels:
+ * - Geen verzonnen producten, prijzen of voorraad.
+ * - We verzinnen geen zoek-URL's. Voor winkels waarvan het zoekadres niet is gecontroleerd,
+ *   zoeken we via Google binnen hun website ("site:winkel.nl zoekterm"). Dat werkt altijd en
+ *   leidt naar echte pagina's van die winkel. Een gecontroleerd zoekadres kan later per winkel
+ *   worden ingevuld in `search`.
+ * - Affiliate-links: alleen als een partnerlink is ingesteld (omgevingsvariabele). Anders een gewone link.
+ *
+ * Bol.com en Amazon (met gecontroleerde zoekadressen en affiliate) staan in ./affiliate.ts.
+ */
+
+export type ShopType = "shop" | "rent" | "service" | "info";
+
+/** Onderwerpen voor de hubpagina en voor de relevantie per artikelcategorie. */
+export type ShopTopic = "uitnodigen" | "versieren" | "eten" | "drinken" | "huren" | "entertainment" | "cadeaus";
+
+export interface Shop {
+  id: string;
+  name: string;
+  /** Domein van de winkel (zonder https://). */
+  domain: string;
+  type: ShopType;
+  topics: ShopTopic[];
+  /** Artikelcategorieën (src/data/categories.ts) waarvoor deze winkel relevant is. */
+  categories: string[];
+  /** Korte uitleg voor de hubpagina. */
+  blurb: string;
+  /** Gecontroleerd zoekadres van de winkel zelf (optioneel). */
+  search?: (q: string) => string;
+  /** Omgevingsvariabele met een partnerlink-sjabloon ({url} wordt vervangen), optioneel. */
+  affiliateEnv?: string;
+  /** Alcohol: toon een 18+-melding. */
+  adult?: boolean;
+}
+
+export const SHOPS: Shop[] = [
+  { id: "hema", name: "HEMA", domain: "hema.nl", type: "shop", topics: ["versieren", "uitnodigen"], categories: ["decoratie", "servies", "verlichting"], blurb: "Ballonnen, slingers, servetten en feestservies." },
+  { id: "action", name: "Action", domain: "action.com", type: "shop", topics: ["versieren"], categories: ["decoratie", "verlichting", "servies", "praktisch"], blurb: "Voordelige decoratie, lichtjes en wegwerpservies." },
+  { id: "xenos", name: "Xenos", domain: "xenos.nl", type: "shop", topics: ["versieren"], categories: ["decoratie", "verlichting", "servies"], blurb: "Tafelaankleding, kaarsen en seizoensdecoratie." },
+  { id: "intertoys", name: "Intertoys", domain: "intertoys.nl", type: "shop", topics: ["cadeaus", "entertainment"], categories: ["spelletjes", "entertainment"], blurb: "Speelgoed, spellen en cadeaus voor kinderen." },
+  { id: "kaartje2go", name: "Kaartje2go", domain: "kaartje2go.nl", type: "shop", topics: ["uitnodigen"], categories: [], blurb: "Gedrukte uitnodigingen en kaarten, thuisbezorgd.", affiliateEnv: "NEXT_PUBLIC_KAARTJE2GO_AFFILIATE_URL" },
+  { id: "ah", name: "Albert Heijn", domain: "ah.nl", type: "shop", topics: ["eten", "drinken"], categories: ["catering", "dranken"], blurb: "Boodschappen, hapjes en frisdrank, ook bezorgd." },
+  { id: "jumbo", name: "Jumbo", domain: "jumbo.com", type: "shop", topics: ["eten", "drinken"], categories: ["catering", "dranken"], blurb: "Boodschappen en feestpakketten, ook bezorgd." },
+  { id: "gall", name: "Gall & Gall", domain: "gall.nl", type: "shop", topics: ["drinken"], categories: ["dranken"], blurb: "Wijn, bier, bubbels en sterke drank.", adult: true },
+  { id: "drankdozijn", name: "Drankdozijn", domain: "drankdozijn.nl", type: "shop", topics: ["drinken"], categories: ["dranken"], blurb: "Online slijterij met een groot assortiment.", adult: true },
+  { id: "thuisbezorgd", name: "Thuisbezorgd.nl", domain: "thuisbezorgd.nl", type: "service", topics: ["eten"], categories: ["catering"], blurb: "Eten laten bezorgen bij restaurants in de buurt." },
+];
+
+/** Diensten waarvoor we alleen zoeken (geen vaste bedrijven): verhuur, catering, DJ, fotograaf. */
+export interface ServiceSearch {
+  id: string;
+  label: string;
+  topic: ShopTopic;
+  query: string;
+}
+
+export const SERVICE_SEARCHES: ServiceSearch[] = [
+  { id: "tent", label: "Partytent huren", topic: "huren", query: "partytent huren" },
+  { id: "meubilair", label: "Tafels en stoelen huren", topic: "huren", query: "feestmeubilair huren" },
+  { id: "servies", label: "Servies en glazen huren", topic: "huren", query: "servies glazen huren feest" },
+  { id: "geluid", label: "Geluidsset huren", topic: "huren", query: "geluidsset huren feest" },
+  { id: "catering", label: "Catering in de buurt", topic: "eten", query: "catering feest" },
+  { id: "foodtruck", label: "Foodtruck huren", topic: "eten", query: "foodtruck huren feest" },
+  { id: "dj", label: "DJ boeken", topic: "entertainment", query: "dj boeken feest" },
+  { id: "fotograaf", label: "Fotograaf voor je feest", topic: "entertainment", query: "fotograaf feest" },
+  { id: "springkussen", label: "Springkussen huren", topic: "entertainment", query: "springkussen huren" },
+];
+
+const google = (q: string) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+
+/** Zoeklink voor een winkel: eigen zoekadres als dat gecontroleerd is, anders Google binnen hun site. */
+export function shopSearchUrl(shop: Shop, q: string): string {
+  return shop.search ? shop.search(q) : google(`site:${shop.domain} ${q}`);
+}
+
+/** Link naar de winkel zelf, of de partnerlink als die is ingesteld. */
+export function shopHomeUrl(shop: Shop): string {
+  const env = shop.affiliateEnv ? readPublicEnv(shop.affiliateEnv) : "";
+  if (env && /^https:\/\//.test(env)) return env.includes("{url}") ? env.replace("{url}", encodeURIComponent(`https://www.${shop.domain}/`)) : env;
+  return `https://www.${shop.domain}/`;
+}
+
+/** Zoeken naar een dienst in de buurt (optioneel met plaats). */
+export function serviceSearchUrl(query: string, place = ""): string {
+  return google(`${query}${place.trim() ? ` ${place.trim()}` : ""}`);
+}
+
+export const shopById = (id: string) => SHOPS.find((s) => s.id === id) ?? null;
+
+/** Winkels die passen bij een artikelcategorie (zonder bol/Amazon, die staan apart). */
+export function shopsForCategory(category: string): Shop[] {
+  return SHOPS.filter((s) => s.categories.includes(category));
+}
+
+export const shopsForTopic = (topic: ShopTopic) => SHOPS.filter((s) => s.topics.includes(topic));
+
+export const ADULT_NOTICE = "Alcohol verkopen we niet en schenken we niet onder de 18. Drink met mate.";
+
+/**
+ * NEXT_PUBLIC_-variabelen moeten letterlijk in de code staan om in de browser te werken,
+ * daarom een vaste lijst in plaats van process.env[naam].
+ */
+function readPublicEnv(name: string): string {
+  switch (name) {
+    case "NEXT_PUBLIC_KAARTJE2GO_AFFILIATE_URL":
+      return process.env.NEXT_PUBLIC_KAARTJE2GO_AFFILIATE_URL ?? "";
+    default:
+      return "";
+  }
+}
+
+/** Is er een partnerlink ingesteld voor deze winkel? (bepaalt de affiliate-melding) */
+export function shopHasAffiliate(shop: Shop): boolean {
+  return !!(shop.affiliateEnv && readPublicEnv(shop.affiliateEnv));
+}

@@ -1,6 +1,8 @@
 "use client";
 
-import { ExternalLink, Info, Search, Truck } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, ExternalLink, Info, Search, Truck } from "lucide-react";
+import { shopSearchUrl, shopsForCategory } from "@/lib/shops";
 import type { Article, ProductLink } from "@/lib/types";
 import { AFFILIATE_DISCLAIMER, PROVIDERS, RENTAL_PROVIDERS, affiliateUrl, hasAffiliate, isRentalProvider, providerName } from "@/lib/affiliate";
 
@@ -72,7 +74,39 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
           <Search className="h-3 w-3" /> {links.length ? "Alternatieven bij" : "Zoek bij"} {p.name}
         </a>
       ))}
+      {buy && <MoreShops category={article.category} query={query} />}
     </div>
+  );
+}
+
+/** Overige winkels uit de centrale lijst (src/lib/shops.ts), achter een knop "Meer winkels". */
+function MoreShops({ category, query }: { category: string; query: string }) {
+  const [open, setOpen] = useState(false);
+  const shops = shopsForCategory(category);
+  if (!shops.length) return null;
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-sand-100 hover:text-ink" aria-expanded={false}>
+        <ChevronDown className="h-3 w-3" /> Meer winkels
+      </button>
+    );
+  }
+  return (
+    <>
+      {shops.map((s) => (
+        <a
+          key={s.id}
+          href={shopSearchUrl(s, query)}
+          target="_blank"
+          rel={REL}
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink"
+          title={`Zoek "${query}" bij ${s.name} (opent in nieuw tabblad)`}
+        >
+          <Search className="h-3 w-3" /> {s.name}
+          {s.adult && <span className="ml-0.5 rounded bg-sand-100 px-1 text-[10px] font-semibold">18+</span>}
+        </a>
+      ))}
+    </>
   );
 }
 

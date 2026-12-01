@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, MessageCircle, Share2 } from "lucide-react";
+import { Check, Copy, Download, MessageCircle, Printer, Share2 } from "lucide-react";
 import { STYLES } from "@/data/styles";
+import { shopById, shopHomeUrl } from "@/lib/shops";
+
+const KAARTJE2GO = shopById("kaartje2go")!;
 import { defaultsFor, fileName, referralUrl, shareText, type InvitationData } from "@/lib/invitation";
 import { CARD_H, CARD_W, drawInvitation, siteFonts } from "./drawInvitation";
 
@@ -29,7 +32,7 @@ function initialData(parties: PartyOption[], partyType: string): InvitationData 
   };
 }
 
-export function InvitationMaker({ parties, initialParty }: { parties: PartyOption[]; initialParty: string }) {
+export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: { parties: PartyOption[]; initialParty: string; wishlistToken?: string }) {
   const [data, setData] = useState<InvitationData>(() => initialData(parties, initialParty));
   const [textTouched, setTextTouched] = useState(false);
   const [canShareFiles, setCanShareFiles] = useState(false);
@@ -55,6 +58,8 @@ export function InvitationMaker({ parties, initialParty }: { parties: PartyOptio
         /* geen opslag beschikbaar */
       }
     }
+    // Komt de bezoeker vanaf een wenslijst? Dan zetten we die link er alvast in.
+    if (wishlistToken) setData((d) => ({ ...d, wishlistUrl: `${window.location.origin}/cadeaulijst/${wishlistToken}` }));
     loaded.current = true;
     try {
       const probe = new File([new Blob(["x"], { type: "image/png" })], "test.png", { type: "image/png" });
@@ -72,7 +77,7 @@ export function InvitationMaker({ parties, initialParty }: { parties: PartyOptio
     ])
       .catch(() => undefined)
       .then(() => setFontsReady((n) => n + 1));
-  }, [initialParty]);
+  }, [initialParty, wishlistToken]);
 
   // Concept bewaren
   useEffect(() => {
@@ -225,6 +230,16 @@ export function InvitationMaker({ parties, initialParty }: { parties: PartyOptio
         <Field id="inv-place" label="Plaats" value={data.location} onChange={(v) => set("location", v)} placeholder="Dorpsstraat 12, Utrecht" max={80} />
         <Field id="inv-note" label="Extra regel" value={data.note} onChange={(v) => set("note", v)} placeholder="Dresscode: wit · Laat je even weten of je komt?" max={90} optional />
         <Field id="inv-host" label="Namens" value={data.host} onChange={(v) => set("host", v)} placeholder="Lisa en Mark" max={40} optional />
+        <div>
+          <Field id="inv-wish" label="Link naar wenslijst" value={data.wishlistUrl ?? ""} onChange={(v) => set("wishlistUrl", v)} placeholder="https://…/cadeaulijst/…" max={200} optional />
+          <p className="mt-1 text-xs text-ink-muted">
+            Gaat mee in de tekst bij delen via WhatsApp of e-mail. Nog geen wenslijst?{" "}
+            <a href="/wenslijst" className="underline">
+              Maak er een
+            </a>
+            .
+          </p>
+        </div>
       </form>
 
       <div className="space-y-4 lg:sticky lg:top-24">
@@ -255,6 +270,18 @@ export function InvitationMaker({ parties, initialParty }: { parties: PartyOptio
             {copied ? <Check className="h-4 w-4 text-sage" /> : <Copy className="h-4 w-4" />} {copied ? "Gekopieerd" : "Tekst kopiëren"}
           </button>
         </div>
+        <a
+          className="flex items-center gap-3 rounded-2xl border border-sand-200 bg-white p-3 text-sm transition hover:border-accent"
+          href={shopHomeUrl(KAARTJE2GO)}
+          target="_blank"
+          rel="noopener noreferrer sponsored nofollow"
+        >
+          <Printer className="h-5 w-5 shrink-0 text-accent" />
+          <span>
+            <span className="block font-semibold">Laat je uitnodiging drukken bij Kaartje2go</span>
+            <span className="block text-xs text-ink-soft">Liever een echte kaart op de mat? Bekijk de gedrukte kaarten van Kaartje2go.</span>
+          </span>
+        </a>
         <p className="text-xs leading-relaxed text-ink-muted">
           Tip: download de afbeelding en stuur hem mee in je groepsapp. Via WhatsApp gaat alleen de tekst mee, met een link naar{" "}
           <a href={referralUrl(data.partyType)} className="underline hover:text-accent">

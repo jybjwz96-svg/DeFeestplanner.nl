@@ -5,6 +5,7 @@ import { listPartyTypesDetailed } from "@/lib/db/catalog";
 import { THEME_RULES } from "@/data/themes";
 import { STYLES, unsplash } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
+import { StyleSwatch } from "@/components/StyleSwatch";
 
 export const metadata: Metadata = { title: "Inspiratie", description: "Ideeën, thema's en activiteiten voor elk soort feest." };
 
@@ -35,12 +36,16 @@ export default async function InspiratiePage() {
         <div className="mt-6 space-y-8">
           {STYLES.map((s) => (
             <article key={s.id} id={s.id} className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] border border-sand-200" style={{ background: s.palette[0] }}>
-              <div className="grid grid-cols-3 gap-1">
-                {s.photos.map((p) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={p.id} src={unsplash(p.id, 700, 480)} alt={p.alt} className="h-36 w-full object-cover sm:h-56" loading="lazy" />
-                ))}
-              </div>
+              {s.photos.length ? (
+                <div className="grid grid-cols-3 gap-1">
+                  {s.photos.map((p) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={p.id} src={unsplash(p.id, 700, 480)} alt={p.alt} className="h-36 w-full object-cover sm:h-56" loading="lazy" />
+                  ))}
+                </div>
+              ) : (
+                <StyleSwatch style={s} className="h-28 w-full sm:h-40" />
+              )}
               <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div className="max-w-2xl">
                   <h3 className="text-2xl font-semibold" style={{ color: s.palette[3] }}>

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
 import { generateProposal } from "@/lib/planner/generate";
-import { HERO_PHOTO, STYLES, unsplash } from "@/data/styles";
+import { HERO_PHOTO, PHOTO_STYLES, STYLES, unsplash } from "@/data/styles";
 import { PartyCard } from "@/components/PartyCard";
 
 export default async function HomePage() {
@@ -138,11 +138,11 @@ export default async function HomePage() {
             <p className="mt-2 max-w-xl text-ink-soft">Je feeststijl bepaalt kleuren, decoratie-aanbevelingen en de inspiratie bij je planning.</p>
           </div>
           <Link href="/inspiratie" className="btn btn-secondary self-start sm:self-auto">
-            Meer inspiratie <ArrowRight className="h-4 w-4" />
+            Alle {STYLES.length} stijlen <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {STYLES.map((s, i) => (
+          {PHOTO_STYLES().map((s, i) => (
             <Link
               key={s.id}
               href={`/inspiratie#${s.id}`}
@@ -155,6 +155,25 @@ export default async function HomePage() {
                 <p className="font-display text-xl font-semibold">{s.name}</p>
                 <p className="text-sm text-white/80">{s.tagline}</p>
               </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ALLES VOOR JE FEEST */}
+      <section className="container-page pb-20">
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { href: "/alles-voor-je-feest", title: "Alles voor je feest", text: "Per onderwerp de juiste winkels en diensten: van versiering tot verhuur." },
+            { href: "/wenslijst", title: "Wenslijst maken", text: "Gasten strepen af wat ze kopen, zo komen er geen dubbele cadeaus." },
+            { href: "/cocktails", title: "Cocktails en mocktails", text: "Makkelijke recepten voor een hele groep, ook alcoholvrij." },
+          ].map((c) => (
+            <Link key={c.href} href={c.href} className="card group p-6 transition hover:-translate-y-0.5">
+              <p className="font-display text-xl font-semibold">{c.title}</p>
+              <p className="mt-1 text-sm text-ink-soft">{c.text}</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                Bekijk <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </span>
             </Link>
           ))}
         </div>

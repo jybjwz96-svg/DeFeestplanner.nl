@@ -9,10 +9,24 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz", "SOFT"] });
 
+const SITE_DESCRIPTION =
+  "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.";
+
+/** Volledig webadres van de site; nodig voor voorbeeldplaatjes in WhatsApp en sociale media. */
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://defeestplanner.nl";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "DeFeestplanner.nl – Jouw feest. Onze planning.", template: "%s · DeFeestplanner.nl" },
-  description:
-    "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.",
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: "DeFeestplanner.nl – Jouw feest. Onze planning.",
+    description: SITE_DESCRIPTION,
+    siteName: "DeFeestplanner.nl",
+    locale: "nl_NL",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#fcfaf6" };
@@ -34,8 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Logo />
               <p className="text-sm leading-relaxed text-ink-soft">Jouw persoonlijke digitale feestplanner. Van idee tot opruimen, alles op één plek.</p>
             </div>
-            <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/uitnodiging", "Uitnodiging maken"], ["/mijn-planning", "Mijn planning"]]} />
-            <FooterCol title="Ontdekken" links={[["/inspiratie", "Inspiratie"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
+            <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/uitnodiging", "Uitnodiging maken"], ["/wenslijst", "Wenslijst maken"], ["/mijn-planning", "Mijn planning"]]} />
+            <FooterCol title="Ontdekken" links={[["/alles-voor-je-feest", "Alles voor je feest"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
             <div className="space-y-2 text-sm text-ink-soft">
               <p className="font-semibold text-ink">Productlinks</p>
               <p className="leading-relaxed">{AFFILIATE_DISCLAIMER}</p>

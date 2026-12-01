@@ -25,6 +25,8 @@ export interface InvitationData {
   styleId: string;
   /** Slug van het feesttype (optioneel), voor de link terug naar de planner. */
   partyType: string;
+  /** Link naar de wenslijst (optioneel); gaat mee in de deeltekst. */
+  wishlistUrl?: string;
 }
 
 /** "2026-12-24" → "donderdag 24 december 2026" (Nederlands, zonder tijdzone-verschuiving). */
@@ -57,6 +59,12 @@ export function referralUrl(partyType = ""): string {
   return `${SITE_URL}${path}?utm_source=uitnodiging&utm_medium=delen`;
 }
 
+/** "🎁 Wenslijst: …" als er een geldige http(s)-link is ingevuld. */
+export function wishlistLine(url: string | undefined): string {
+  const v = (url ?? "").trim();
+  return /^https?:\/\/\S+$/i.test(v) ? `🎁 Wenslijst: ${v}` : "";
+}
+
 /** Tekst die meegaat bij delen via WhatsApp, e-mail of de deelknop van de telefoon. */
 export function shareText(data: InvitationData): string {
   const lines = [
@@ -67,6 +75,7 @@ export function shareText(data: InvitationData): string {
     data.location.trim() && `📍 ${data.location.trim()}`,
     data.note.trim(),
     data.host.trim() && `Groetjes, ${data.host.trim()}`,
+    wishlistLine(data.wishlistUrl),
     "",
     `Uitnodiging gemaakt met ${SITE_NAME}: ${referralUrl(data.partyType)}`,
   ];
@@ -131,6 +140,17 @@ export function defaultsFor(partyType: string, partyName = ""): Pick<InvitationD
     jubileumfeest: { intro: "Vier het met ons", title: "25 jaar!", note: "Laat je even weten of je komt?" },
     buurtfeest: { intro: "Beste buren,", title: "Buurtfeest", note: "Iedereen is welkom!" },
     themafeest: { intro: "Je bent uitgenodigd voor ons", title: "Themafeest", note: "Kom verkleed!" },
+    koningsdag: { intro: "Oranje boven!", title: "Koningsdag", note: "Kom in het oranje!" },
+    voetbalfeest: { intro: "Kijk je mee?", title: "Oranje kijken", note: "Neem je oranje shirt mee!" },
+    sinterklaas: { intro: "Sinterklaas komt eraan!", title: "Pakjesavond", note: "Vergeet je surprise en gedicht niet" },
+    carnaval: { intro: "Alaaf!", title: "Carnavalsfeest", note: "Kom verkleed!" },
+    pasen: { intro: "Vier je Pasen met ons?", title: "Paasbrunch", note: "Laat je even weten of je komt?" },
+    genderreveal: { intro: "Roze of blauw?", title: "Gender reveal", note: "Kom je het samen met ons ontdekken?" },
+    vrijgezellenfeest: { intro: "Sssst, het is een verrassing!", title: "Vrijgezellenfeest", note: "Niets verklappen!" },
+    afscheidsfeest: { intro: "Kom je afscheid nemen?", title: "Afscheidsborrel", note: "Laat je even weten of je komt?" },
+    housewarming: { intro: "We zijn verhuisd!", title: "Housewarming", note: "Kom ons nieuwe huis bekijken" },
+    tienerfeest: { intro: "Kom je ook?", title: "Mijn feest!", note: "Ophalen om 23.00 uur" },
+    communie: { intro: "Vier je het met ons?", title: "Mijn communiefeest", note: "Laat je even weten of je komt?" },
   };
   return map[partyType] ?? { intro: "Je bent uitgenodigd!", title: partyName || "Feest!", note: "Laat je even weten of je komt?" };
 }

@@ -143,9 +143,37 @@ CREATE TABLE IF NOT EXISTS plan_categories (
   name TEXT NOT NULL,
   PRIMARY KEY (plan_id, name)
 );
+
+CREATE TABLE IF NOT EXISTS wishlists (
+  id TEXT PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  plan_id TEXT REFERENCES plans(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  for_name TEXT NOT NULL DEFAULT '',
+  surprise INTEGER NOT NULL DEFAULT 0,
+  share_token TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS wishlists_owner ON wishlists(owner_id);
+
+CREATE TABLE IF NOT EXISTS wishlist_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  wishlist_id TEXT NOT NULL REFERENCES wishlists(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  url TEXT,
+  note TEXT NOT NULL DEFAULT '',
+  qty INTEGER NOT NULL DEFAULT 1,
+  sort INTEGER NOT NULL DEFAULT 0,
+  claimed INTEGER NOT NULL DEFAULT 0,
+  claimed_name TEXT NOT NULL DEFAULT '',
+  claim_key TEXT,
+  claimed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS wishlist_items_list ON wishlist_items(wishlist_id);
 `;
 
-const ALL_TABLES = ["plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
+const ALL_TABLES = ["wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
 
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");
