@@ -1,20 +1,20 @@
 # DeFeestplanner.nl
 
-Interactief feestplanningsplatform: kies een van de tien standaardfeesten of beschrijf je eigen feest, en krijg direct een complete planning met artikelen, aantallen, richtprijzen, budget, checklist en tijdlijn.
+Interactieve feestplanner: kies een van de tien standaardfeesten of beschrijf je eigen feest, en krijg direct een interactieve checklist met benodigdheden en berekende aantallen, een takenlijst en een tijdlijn. Er worden bewust **nergens prijzen** getoond; productaanbevelingen leiden door naar webshops (later met affiliate-links).
 
 ## Snel starten
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # unit- en databasetests (vitest)
+npm test           # planner-, database- en migratietests (vitest)
 npm run typecheck
 npm run build && npm start
 ```
 
 Vereist **Node.js 22.13 of nieuwer**.
 
-**Database.** Zijn `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` ingesteld, dan gebruikt de app **Supabase** (productie, Netlify). Anders gebruikt hij een lokaal SQLite-bestand (`data/feestplanner.db`, ingebouwde `node:sqlite`), dat bij de eerste start automatisch wordt aangemaakt; handig om zonder configuratie te ontwikkelen. De catalogus (`src/data`) wordt in beide gevallen automatisch in de database gezet en bijgewerkt.
+**Database.** Zijn `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` ingesteld, dan gebruikt de app **Supabase** (productie, Netlify). Anders gebruikt hij een lokaal SQLite-bestand (`data/feestplanner.db`, ingebouwde `node:sqlite`) dat automatisch wordt aangemaakt. De catalogus (`src/data`) wordt in beide gevallen automatisch in de database gezet en bijgewerkt. Is de database onbereikbaar, dan vallen catalogus en feestpagina's terug op dezelfde gegevens uit de code.
 
 Instellingen in `.env.local` (lokaal) of in Netlify:
 
@@ -22,84 +22,86 @@ Instellingen in `.env.local` (lokaal) of in Netlify:
 | --- | --- |
 | `SUPABASE_URL` | URL van het Supabase-project. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service_role-sleutel (alleen server-side; nooit delen of committen). |
-| `GEMINI_API_KEY` | Zet de AI-feestassistent aan met Google Gemini (heeft voorrang). Bij drukte (429/503) wordt opnieuw geprobeerd en daarna uitgeweken naar `gemini-flash-lite-latest`. |
-| `GEMINI_MODEL` | Optioneel ander Gemini-model (standaard `gemini-flash-latest`). |
+| `GEMINI_API_KEY` | AI-feestassistent met Google Gemini (heeft voorrang). Bij drukte of time-out wordt uitgeweken naar een tweede model. |
+| `GEMINI_MODEL` | Optioneel ander Gemini-model (standaard het snelle `gemini-flash-lite-latest`). |
 | `ANTHROPIC_API_KEY` | Alternatief: AI-feestassistent met Claude. Zonder sleutel gebruikt de site de ingebouwde regel-gebaseerde assistent. |
+| `NEXT_PUBLIC_AMAZON_PARTNER_TAG` | Optioneel: Amazon-partnertag, wordt als `?tag=` aan Amazon-links toegevoegd. |
+| `NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE` | Optioneel: bol partnerlink-sjabloon met `{url}` op de plek van de (gecodeerde) productlink. |
 | `FEESTPLANNER_DB` | Ander pad voor het SQLite-bestand (alleen zonder Supabase). |
 
 ## Supabase en Netlify instellen
 
-1. **Tabellen aanmaken:** open in Supabase de **SQL Editor**, plak de inhoud van `supabase/migrations/20261201000001_init.sql` en klik **Run**. Het script kan veilig opnieuw worden uitgevoerd. Row Level Security staat aan zonder policies: alleen de server (service_role) kan bij de data.
-2. **Sleutel opzoeken:** Supabase → **Project Settings → API Keys** → de `service_role`-sleutel (secret).
+1. **Tabellen aanmaken:** open in Supabase de **SQL Editor**, plak `supabase/migrations/20261201000001_init.sql` en klik **Run**. Had je de eerdere versie al uitgevoerd? Voer dan ook `20261202000001_v2.sql` uit (verwijdert prijs- en budgetkolommen en zet bestaande planningen om). Beide scripts kunnen veilig opnieuw worden uitgevoerd. Row Level Security staat aan zonder policies: alleen de server (service_role) kan bij de data.
+2. **Sleutel opzoeken:** Supabase → **Project Settings → API Keys** → de `service_role`- of `sb_secret_…`-sleutel.
 3. **Netlify:** **Site configuration → Environment variables** → voeg `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` en `GEMINI_API_KEY` toe (markeer de sleutels als *secret*).
-4. **Deploy opnieuw** (Deploys → Trigger deploy). Bij de eerste aanvraag wordt de catalogus automatisch in Supabase gezet.
+4. **Deploy opnieuw** (Deploys → Trigger deploy).
 
 ## Wat zit erin
 
 | Onderdeel | Waar |
 | --- | --- |
-| Homepage, navigatie, hero, voordelen, CTA | `src/app/page.tsx`, `src/components/SiteHeader.tsx` |
-| 10 standaardfeesten met eigen pagina, sfeer en benodigdheden | `src/app/feesten/*`, data in `src/data/partyTypes.ts` |
-| Configurator (8 vragen in 5 stappen, live voorstel) | `src/components/configurator/Configurator.tsx` |
-| Eigen feest + feestassistent (Gemini, Claude of regels) | `src/components/CustomParty.tsx`, `src/lib/assistant.ts`, `src/lib/planner/analyze.ts` |
-| Artikelencatalogus (12 categorieën, 110+ artikelen) | `src/app/catalogus`, data in `src/data/articles.ts` |
-| Dashboard: artikelen, checklist, budget, tijdlijn, boodschappenlijst, delen | `src/components/dashboard/*` |
-| Print / PDF (via printdialoog), CSV-export, deellink (alleen-lezen) | `src/components/PrintView.tsx`, `src/app/gedeeld/*`, `src/app/api/plans/[id]/csv` |
+| Homepage met sfeerfoto's, populaire feesten, stijlen, voordelen | `src/app/page.tsx` |
+| 10 standaardfeesten: eigen pagina met foto, uitleg en **interactieve checklist** | `src/app/feesten/[slug]`, `src/components/checklist/PartyPlanner.tsx` |
+| Interactieve artikelenlijst (afvinken, status, aantallen, eigen artikelen) | `src/components/checklist/ChecklistBoard.tsx` |
+| Lokale opslag zonder account | `src/components/checklist/useLocalPlan.ts` |
+| Eigen feest samenstellen + feestassistent (Gemini, Claude of regels) | `src/components/CustomParty.tsx`, `src/lib/assistant.ts`, `src/lib/planner/analyze.ts` |
+| 7 feeststijlen met kleuren, foto's en decoratie-aanbevelingen | `src/data/styles.ts`, `src/components/StylePicker.tsx` |
+| Productlinks en affiliate-tracking | tabel `product_links`, `src/lib/affiliate.ts`, `src/components/ProductLinks.tsx` |
+| Dashboard: voortgang, artikelen, taken (toewijzen), tijdlijn, boodschappen, delen & PDF | `src/components/dashboard/*` |
+| Meekijklink (alleen lezen) en helperlink (afvinken en taken oppakken) | `src/app/gedeeld/*`, `src/app/samen/*`, `src/lib/api.ts` |
+| PDF-download, printen, CSV-export van taken en artikelen | `src/lib/export/pdf.ts`, `src/components/PrintView.tsx`, `src/lib/export/csv.ts` |
+| Artikelencatalogus met berekening per gastenaantal | `src/app/catalogus` |
 
-### Slimme functies (`src/lib/planner`)
+### Artikelstatussen
 
-- **Hoeveelheden per gast** – elk artikel heeft een regel (`base + perGuest × gasten`, met min/max/afronding).
-- **Budgetbewaking** – essentiële artikelen blijven altijd; aanbevolen en optionele artikelen worden aangevuld zolang het budget het toelaat. Bij overschrijding: goedkopere alternatieven (zelfde `altGroup`), kopen↔huren-advies en posten om te heroverwegen.
-- **Complementen** – vegetarische BBQ-pakketten verlagen het aantal vleespakketten.
-- **Ontbrekende artikelen** – waarschuwing voor essentiële zaken die (nog) niet in de planning staan.
-- **Dubbele artikelen** – zelfde catalogusartikel wordt samengevoegd; gelijkende eigen artikelen worden gemeld.
-- **Tijdlijn** – taken hebben een offset t.o.v. de feestdatum (8 weken … na afloop); datum wijzigen schuift alles mee, achterstallige taken worden gemarkeerd.
-- **Seizoen en locatie** – winter + buiten → terrasverwarmers; buiten zonder tent → regen-waarschuwing.
+Elk artikel heeft een status: **nog regelen**, **heb ik al**, **kopen**, **huren** of **niet nodig**, plus een vinkje voor **geregeld**. "Heb ik al" telt als geregeld; "niet nodig" telt niet mee. Optionele artikelen staan klaar maar uitgeschakeld: de gebruiker bepaalt zelf. Alleen-te-huur-artikelen (zoals een grote partytent) staan standaard op "huren".
+
+### Rekenregels (`src/lib/planner/quantity.ts`)
+
+Per artikel: `aantal = base + perGuest × gasten`, begrensd door `min`/`max` en afgerond op hele verpakkingen (`roundTo`). Daarmee zijn een vast aantal, een aantal per gast en een aantal per groep (`perGuest: 0.125` = 1 per 8 gasten) mogelijk. Bij elk artikel toont de knop "Hoe berekend?" de berekening, bijvoorbeeld *1 per 8 gasten: 50 ÷ 8 = 6,3 → 7*. Aantallen zijn handmatig aan te passen (en terug te zetten). Verder:
+
+- **Tenten en ruimte:** met de beschikbare ruimte in m² rekent de planner uit hoeveel en welke tenten passen.
+- **Complementen:** vegetarische BBQ-pakketten verlagen het aantal vleespakketten.
+- **Kinderen:** kinderartikelen buiten een kinderfeest worden voor een kwart van de gasten berekend.
+- **Ontbrekend en dubbel:** waarschuwing voor essentiële artikelen die ontbreken en voor dubbele artikelen; dubbele catalogusartikelen worden samengevoegd.
+
+### Productlinks en affiliate
+
+Productlinks staan **alleen in de database** (tabel `product_links`: `article_slug`, `provider`, `label`, `url`, `image_url`, `affiliate`, `active`, `sort`) en worden niet overschreven door de catalogus-synchronisatie. Meerdere aanbieders per artikel zijn mogelijk. Zolang een artikel geen productlink heeft, tonen we een gewone zoeklink naar Bol.com en Amazon (met de feeststijl in de zoekterm voor decoratie); er worden geen producten verzonnen. Links openen in een nieuw tabblad met `rel="noopener noreferrer nofollow sponsored"`. Affiliate-tracking voeg je toe via de omgevingsvariabelen hierboven; de disclaimer staat in de footer en bij de lijsten.
+
+Voorbeeld (Supabase SQL Editor):
+
+```sql
+insert into product_links (article_slug, provider, label, url)
+values ('lichtsnoer', 'bol', 'LED-prikkabel 10 m', 'https://www.bol.com/nl/nl/p/...');
+```
 
 ## Architectuur
 
 ```
 src/
   app/                 Next.js App Router (pagina's + API-routes)
-  components/          UI (server- en clientcomponenten)
-  data/                Bronbestanden catalogus: categorieën, artikelen, feesttypes, taken, thema's
+  components/          UI; checklist/ (lijst, lokale opslag, opslaan) en dashboard/
+  data/                Catalogus: categorieën, artikelen, feesttypes, taken, thema's, stijlen
   lib/
     db/                catalog.ts + plans.ts kiezen Supabase of SQLite; mappers.ts deelt de rij-omzetting
       supabase/        Supabase-opslag (catalogus met automatische synchronisatie, planningen)
       sqlite/          Lokale SQLite-opslag voor ontwikkeling en tests
-    planner/           Pure logica (geen I/O): hoeveelheden, voorstel, budget, taken, tijdlijn, tekstanalyse
-    api.ts             Fout-afhandeling, validatie, eigenaarschap (cookie)
+    planner/           Pure logica: aantallen, voorstel, stijl, taken, tijdlijn, tekstanalyse, voortgang
+    api.ts             Foutafhandeling, eigenaar-cookie en helper-toegang
     validation.ts      Zod-schema's met Nederlandse foutmeldingen
-    planService.ts     Planning aanmaken/herberekenen; prijzen komen altijd uit de database
-    assistant.ts       AI-feestassistent (Gemini of Claude) met terugval op regels
-tests/                 Vitest: planner-logica en database
+    affiliate.ts       Webshops, zoeklinks en affiliate-tracking
+supabase/migrations/   Databaseschema (idempotent)
+tests/                 Vitest: planner, database (SQLite), migraties (PGlite)
 ```
 
-**Database** (`supabase/migrations`, `src/lib/db/sqlite/index.ts`): tabellen `categories`, `articles`, `party_types`, `party_type_items`, `task_templates` (catalogus, automatisch ververst als `src/data` wijzigt) en `plans`, `plan_items`, `plan_tasks`, `plan_categories` (gebruikersdata, blijft altijd bewaard).
-
-**Eigenaarschap zonder account**: elke bezoeker krijgt een willekeurige HttpOnly-cookie (`fp_owner`). Alleen met die cookie kan een planning worden gewijzigd (API geeft anders 403). Anderen kijken mee via een aparte, niet te raden deellink (`/gedeeld/<token>`, alleen-lezen).
-
-## Prijzen en leveranciers
-
-Alle prijzen in de catalogus zijn **indicatieve richtprijzen** (`priceStatus: "indicatief"`), geen actuele winkelprijzen, en er zijn **geen leveranciers of productlinks** ingevuld. Het datamodel ondersteunt wel geverifieerde artikelen: zet `priceStatus` op `"geverifieerd"` en vul `supplierName`/`supplierUrl` alleen in als prijs en leverancier echt zijn gecontroleerd. De UI toont dan een productlink en het label "Geverifieerde prijs".
-
-## Afbeeldingen
-
-Feesttypes en artikelen hebben een `imageUrl`-veld. Zolang dat leeg is, tonen de pagina's een geïllustreerd sfeerbeeld in de kleuren van het feest. Voeg eigen (rechtenvrije of eigen) fotografie toe in `public/images/...` en vul `imageUrl` in `src/data`.
+**Toegang zonder account:** de maker krijgt een willekeurige HttpOnly-cookie (`fp_owner`) en kan alles wijzigen. Een **helperlink** (`/samen/<token>`) laat anderen artikelen afvinken, de status kiezen en taken op hun naam zetten; een **meekijklink** (`/gedeeld/<token>`) is alleen lezen. De API controleert dit per veld. De helperlink is te vernieuwen (de oude vervalt dan). De opzet is geschikt om later accounts toe te voegen: eigenaarschap zit op één plek (`owner_id`).
 
 ## Uitbreiden
 
-- **Nieuw feesttype**: voeg een object toe aan `src/data/partyTypes.ts` (artikelen met prioriteit en voorwaarden, eigen taken, inspiratie).
-- **Nieuw artikel**: voeg een regel toe aan `src/data/articles.ts`; draai `npm run gen:icons` als je een nieuw icoon gebruikt.
-- **Nieuw thema voor de assistent**: voeg een regel toe aan `src/data/themes.ts`.
+- **Nieuw feesttype:** object toevoegen aan `src/data/partyTypes.ts` (artikelen met prioriteit en voorwaarden, taken, passende stijlen, foto).
+- **Nieuw artikel:** regel in `src/data/articles.ts`; nieuw icoon? Draai `npm run gen:icons`.
+- **Nieuwe feeststijl:** object in `src/data/styles.ts` (kleuren, foto's, decoratie-artikelen, zoekwoord).
+- **Nieuw thema voor de assistent:** regel in `src/data/themes.ts`.
 
-De catalogus in de database wordt bij de volgende start automatisch bijgewerkt.
-
-## Gefaseerde opbouw
-
-1. Homepage, navigatie, tien standaardfeesten, eigen feest aanmaken ✔
-2. Configurator, dynamische artikellijsten, hoeveelheden en prijzen ✔
-3. Persoonlijk dashboard, checklist, budgetplanner, tijdsplanning ✔
-4. AI-feestassistent, PDF-export (printdialoog), delen van planningen, CSV-export ✔
-
-Mogelijke volgende stappen: accounts (planning op meerdere apparaten), echte leverancierskoppelingen met geverifieerde prijzen, eigen fotografie, uitnodigingen/RSVP en meerdere organisatoren per planning.
+Sfeerfoto's komen van [Unsplash](https://unsplash.com/license) (vrije licentie).

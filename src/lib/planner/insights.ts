@@ -1,6 +1,5 @@
 import type { Article, PartyType, PlanInput, PlanLine, Suggestion } from "@/lib/types";
-import { lineFromArticle, lineTotal } from "./generate";
-import { euro, matchesCondition } from "./quantity";
+import { matchesCondition } from "./quantity";
 
 /** Artikelen die bij vrijwel elk feest horen; we waarschuwen als ze ontbreken. */
 const ALWAYS: string[] = ["vuilniszakken", "servetten", "frisdrank", "ehbo"];
@@ -23,8 +22,7 @@ export function findDuplicates<T extends Pick<PlanLine, "articleSlug" | "name">>
     if (used.has(i)) continue;
     const group = [lines[i]];
     for (let j = i + 1; j < lines.length; j++) {
-      if (used.has(j)) continue;
-      if (isSame(lines[i], lines[j])) {
+      if (!used.has(j) && isSame(lines[i], lines[j])) {
         group.push(lines[j]);
         used.add(j);
       }
@@ -34,35 +32,33 @@ export function findDuplicates<T extends Pick<PlanLine, "articleSlug" | "name">>
   return groups;
 }
 
-function isSame(a: Pick<PlanLine, "articleSlug" | "name">, b: Pick<PlanLine, "articleSlug" | "name">): boolean {
+export function isSame(a: Pick<PlanLine, "articleSlug" | "name">, b: Pick<PlanLine, "articleSlug" | "name">): boolean {
   if (a.articleSlug && b.articleSlug) return a.articleSlug === b.articleSlug;
   const na = normalizeName(a.name);
   const nb = normalizeName(b.name);
   if (!na || !nb) return false;
-  if (na === nb) return true;
   const stem = (s: string) => s.replace(/(en|s)$/g, "");
-  return stem(na) === stem(nb);
+  return na === nb || stem(na) === stem(nb);
 }
 
-/** Suggesties voor ontbrekende artikelen in een opgeslagen planning. */
+/** Suggesties voor ontbrekende artikelen (alleen artikelen die nodig zijn tellen mee). */
 export function missingSuggestions(
-  plan: Pick<PlanInput, "guests" | "location" | "date" | "sourcing">,
-  lines: Pick<PlanLine, "articleSlug" | "name">[],
+  plan: Pick<PlanInput, "guests" | "location" | "date">,
+  lines: Pick<PlanLine, "articleSlug" | "name" | "status">[],
   partyType: PartyType | null,
   articles: Article[],
 ): Suggestion[] {
-  const present = new Set(lines.map((l) => l.articleSlug).filter(Boolean));
-  const presentNames = new Set(lines.map((l) => normalizeName(l.name)));
+  const all = new Set(lines.map((l) => l.articleSlug).filter(Boolean));
+  const needed = new Set(lines.filter((l) => l.status !== "niet_nodig").map((l) => l.articleSlug).filter(Boolean));
+  const names = new Set(lines.map((l) => normalizeName(l.name)));
   const bySlug = new Map(articles.map((a) => [a.slug, a]));
   const out: Suggestion[] = [];
   const consider = (slug: string, why: string) => {
     const a = bySlug.get(slug);
-    if (!a || present.has(slug) || presentNames.has(normalizeName(a.name))) return;
-    if (out.some((s) => s.articleSlug === slug)) return;
-    const est = lineTotal(lineFromArticle(a, plan, "aanbevolen"));
-    out.push({ kind: "ontbreekt", message: `${a.name} ${why}${est > 0 ? ` (ca. ${euro(est)})` : ""}.`, articleSlug: slug });
+    // Bewust uitgezet door de gebruiker? Dan niet opnieuw voorstellen.
+    if (!a || all.has(slug) || names.has(normalizeName(a.name)) || out.some((s) => s.articleSlug === slug)) return;
+    out.push({ kind: "ontbreekt", message: `${a.name} ${why}.`, articleSlug: slug });
   };
-
   const ctx = { guests: plan.guests, location: plan.location, date: plan.date };
   for (const item of partyType?.items ?? []) {
     if (item.priority === "essentieel" && matchesCondition(item.when, ctx)) consider(item.article, "hoort essentieel bij dit feest");
@@ -70,22 +66,39 @@ export function missingSuggestions(
   for (const slug of ALWAYS) consider(slug, "vergeet je snel");
   if (plan.location !== "binnen") {
     consider("verlengsnoer", "is nodig voor licht en muziek buiten");
-    if (!present.has("partytent-3x6") && !present.has("partytent-6x12")) consider(plan.guests > 40 ? "partytent-6x12" : "partytent-3x6", "geeft een plan B bij regen");
+    if (!all.has("partytent-3x6") && !all.has("partytent-6x12")) consider(plan.guests > 40 ? "partytent-6x12" : "partytent-3x6", "geeft een plan B bij regen");
   }
-  if (present.has("barbecue") || present.has("vuurkorf") || present.has("terrasverwarmer")) consider("brandblusser", "is verstandig bij vuur of gas");
+  if (needed.has("barbecue") || needed.has("vuurkorf") || needed.has("terrasverwarmer")) consider("brandblusser", "is verstandig bij vuur of gas");
   if (plan.guests >= 50 && plan.location === "buiten") consider("dixi", "is aan te raden vanaf ca. 50 gasten buiten");
   return out;
 }
 
-/** Boodschappenlijst: alles wat nog niet is afgevinkt, gegroepeerd op kopen en huren. */
-export function shoppingList<T extends PlanLine & { checked: boolean }>(items: T[]) {
-  const open = items.filter((i) => !i.checked && i.qty > 0);
-  const group = (acq: PlanLine["acquisition"][]) => {
+/** Tellingen voor de voortgang. "Heb ik al" telt als geregeld. */
+export function planStats(lines: Pick<PlanLine, "status" | "done">[]) {
+  const needed = lines.filter((l) => l.status !== "niet_nodig");
+  const settled = needed.filter((l) => l.done || l.status === "in_bezit");
+  const open = needed.filter((l) => !l.done && l.status !== "in_bezit");
+  return {
+    total: lines.length,
+    needed: needed.length,
+    settled: settled.length,
+    open: open.length,
+    toBuy: open.filter((l) => l.status === "kopen").length,
+    toRent: open.filter((l) => l.status === "huren").length,
+    toArrange: open.filter((l) => l.status === "regelen").length,
+    owned: needed.filter((l) => l.status === "in_bezit").length,
+    notNeeded: lines.length - needed.length,
+    percent: needed.length ? Math.round((settled.length / needed.length) * 100) : 0,
+  };
+}
+
+/** Boodschappenlijst: wat nog gekocht, gehuurd of geregeld moet worden, per categorie. */
+export function shoppingList<T extends PlanLine>(items: T[]) {
+  const open = items.filter((i) => !i.done && i.qty > 0 && i.status !== "niet_nodig" && i.status !== "in_bezit");
+  const group = (status: PlanLine["status"]) => {
     const map = new Map<string, T[]>();
-    for (const i of open.filter((x) => acq.includes(x.acquisition))) {
-      map.set(i.category, [...(map.get(i.category) ?? []), i]);
-    }
+    for (const i of open.filter((x) => x.status === status)) map.set(i.category, [...(map.get(i.category) ?? []), i]);
     return [...map.entries()].map(([category, items]) => ({ category, items }));
   };
-  return { kopen: group(["kopen"]), huren: group(["huren"]), regelen: group(["zelf", "regelen"]) };
+  return { kopen: group("kopen"), huren: group("huren"), regelen: group("regelen") };
 }

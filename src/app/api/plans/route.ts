@@ -5,6 +5,6 @@ import { createPlanFromRequest } from "@/lib/planService";
 export const POST = handle(async (req: Request) => {
   const body = await parseBody(req, createPlanSchema);
   const owner = await ensureOwnerId();
-  const plan = (await createPlanFromRequest(owner, body.input, body.lines, body.customCategories, body.activities));
+  const plan = await createPlanFromRequest(owner, body.input, body.lines, body.customCategories, body.activities);
   return json({ id: plan.id }, 201);
 });

@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { TASK_PHASES, UNIT_LABELS, type TaskPhase, type Unit } from "@/lib/types";
+import { ITEM_STATUSES, TASK_PHASES, UNIT_LABELS, type ItemStatus, type TaskPhase, type Unit } from "@/lib/types";
 
 const units = Object.keys(UNIT_LABELS) as [Unit, ...Unit[]];
 const phases = TASK_PHASES.map((p) => p.id) as [TaskPhase, ...TaskPhase[]];
+const statuses = ITEM_STATUSES.map((s) => s.id) as [ItemStatus, ...ItemStatus[]];
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Gebruik een geldige datum").refine((s) => !Number.isNaN(Date.parse(s)), "Ongeldige datum");
 const text = (max: number) => z.string().trim().max(max, `Maximaal ${max} tekens`);
 
@@ -13,9 +14,8 @@ export const planInputSchema = z.object({
   date: isoDate.nullable(),
   guests: z.number().int("Aantal gasten moet een heel getal zijn").min(1, "Minimaal 1 gast").max(2000, "Maximaal 2000 gasten"),
   location: z.enum(["binnen", "buiten", "beide"], { error: "Kies binnen, buiten of beide" }),
-  budget: z.number().min(0, "Budget kan niet negatief zijn").max(1_000_000),
+  areaM2: z.number().positive("Ruimte moet groter dan 0 m² zijn").max(100_000).nullable().default(null),
   style: text(120).default(""),
-  sourcing: z.enum(["kopen", "huren", "mix"], { error: "Kies kopen, huren of combineren" }),
   wishes: text(2000).default(""),
 });
 
@@ -23,13 +23,14 @@ export const planLineSchema = z.object({
   articleSlug: z.string().max(80).nullable(),
   name: text(160).min(1, "Naam is verplicht"),
   category: text(80).min(1, "Categorie is verplicht"),
-  qty: z.number().min(0).max(100_000),
+  qty: z.number().min(0, "Aantal kan niet negatief zijn").max(100_000),
+  qtyManual: z.boolean().default(false),
   unit: z.enum(units),
-  acquisition: z.enum(["kopen", "huren", "zelf", "regelen"]),
-  unitPrice: z.number().min(0).max(1_000_000),
+  status: z.enum(statuses, { error: "Ongeldige status" }),
+  done: z.boolean().default(false),
   priority: z.enum(["essentieel", "aanbevolen", "optioneel"]),
   note: text(500).default(""),
-  source: z.enum(["voorstel", "handmatig", "assistent"]),
+  source: z.enum(["voorstel", "handmatig", "assistent", "stijl"]),
 });
 
 export const createPlanSchema = z.object({
@@ -46,21 +47,24 @@ export const itemPatchSchema = z
     name: text(160).min(1),
     category: text(80).min(1),
     qty: z.number().min(0).max(100_000),
+    qtyManual: z.boolean(),
     unit: z.enum(units),
-    acquisition: z.enum(["kopen", "huren", "zelf", "regelen"]),
-    unitPrice: z.number().min(0).max(1_000_000),
-    actualCost: z.number().min(0).max(1_000_000).nullable(),
+    status: z.enum(statuses, { error: "Ongeldige status" }),
+    done: z.boolean(),
     priority: z.enum(["essentieel", "aanbevolen", "optioneel"]),
     note: text(500),
-    checked: z.boolean(),
   })
   .partial();
+
+/** Wat een helper (via de helperlink) mag wijzigen aan een artikel. */
+export const HELPER_ITEM_FIELDS = ["done", "status", "note"] as const;
 
 export const taskCreateSchema = z.object({
   phase: z.enum(phases),
   title: text(200).min(2, "Omschrijf de taak"),
   description: text(1000).optional(),
   offsetDays: z.number().int().min(-365).max(60),
+  assignee: text(60).optional(),
 });
 
 export const taskPatchSchema = z
@@ -70,8 +74,12 @@ export const taskPatchSchema = z
     description: text(1000),
     offsetDays: z.number().int().min(-365).max(60),
     phase: z.enum(phases),
+    assignee: text(60),
   })
   .partial();
+
+/** Wat een helper mag wijzigen aan een taak. */
+export const HELPER_TASK_FIELDS = ["done", "assignee"] as const;
 
 export const assistantSchema = z.object({
   description: text(2000).min(10, "Beschrijf je feest in minimaal één zin"),

@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ExternalLink, Search } from "lucide-react";
-import type { Article, Category } from "@/lib/types";
+import { Calculator, Search } from "lucide-react";
+import type { Article, Category, ProductLink } from "@/lib/types";
 import { unitLabel } from "@/lib/types";
-import { computeQty, euro } from "@/lib/planner/quantity";
+import { computeQty, explainQty } from "@/lib/planner/quantity";
 import { Icon } from "./Icon";
-import { PriceStatusBadge } from "./PriceTag";
+import { ProductLinks } from "./ProductLinks";
 
-export function CatalogBrowser({ articles, categories }: { articles: Article[]; categories: Category[] }) {
+export function CatalogBrowser({ articles, categories, links }: { articles: Article[]; categories: Category[]; links: Record<string, ProductLink[]> }) {
   const [cat, setCat] = useState<string>("alle");
   const [q, setQ] = useState("");
   const [guests, setGuests] = useState(30);
@@ -19,7 +19,7 @@ export function CatalogBrowser({ articles, categories }: { articles: Article[]; 
     return articles.filter(
       (a) =>
         (cat === "alle" || a.category === cat) &&
-        (mode === "alle" || (mode === "kopen" ? a.buyPrice !== null : a.rentPrice !== null)) &&
+        (mode === "alle" || (mode === "kopen" ? a.canBuy : a.canRent)) &&
         (!s || a.name.toLowerCase().includes(s) || a.description.toLowerCase().includes(s) || a.tags.some((t) => t.includes(s))),
     );
   }, [articles, cat, q, mode]);
@@ -59,43 +59,32 @@ export function CatalogBrowser({ articles, categories }: { articles: Article[]; 
           return (
             <li key={a.slug} className="card flex flex-col p-5">
               <div className="flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sand-100 text-accent">
+                <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-sand-100 text-accent">
                   {a.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.imageUrl} alt="" className="h-full w-full rounded-2xl object-cover" />
+                    <img src={a.imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
                   ) : (
                     <Icon name={a.icon} className="h-5 w-5" />
                   )}
                 </span>
                 <div className="min-w-0">
                   <h2 className="font-sans text-sm font-semibold leading-snug tracking-normal">{a.name}</h2>
-                  <p className="text-xs text-ink-muted">{categories.find((c) => c.slug === a.category)?.name}</p>
+                  <p className="text-xs text-ink-muted">
+                    {categories.find((c) => c.slug === a.category)?.name} · {a.canBuy && a.canRent ? "kopen of huren" : a.canRent ? "huren" : "kopen"}
+                  </p>
                 </div>
               </div>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{a.description}</p>
-              <dl className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-sand-50 p-3 text-xs">
-                <div>
-                  <dt className="text-ink-muted">Kopen</dt>
-                  <dd className="font-semibold tabular-nums">{a.buyPrice === null ? "—" : a.buyPrice === 0 ? "gratis / eigen" : `${euro(a.buyPrice)} / ${unitLabel(a.unit, 1)}`}</dd>
-                </div>
-                <div>
-                  <dt className="text-ink-muted">Huren</dt>
-                  <dd className="font-semibold tabular-nums">{a.rentPrice === null ? "—" : `${euro(a.rentPrice)} / ${unitLabel(a.unit, 1)}`}</dd>
-                </div>
-                <div className="col-span-2">
-                  <dt className="text-ink-muted">Nodig voor {guests} gasten</dt>
-                  <dd className="font-semibold">
-                    {qty} {unitLabel(a.unit, qty)}
-                  </dd>
-                </div>
-              </dl>
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <PriceStatusBadge status={a.priceStatus} />
-                {a.supplierUrl && a.priceStatus === "geverifieerd" && (
-                  <a href={a.supplierUrl} target="_blank" rel="noreferrer nofollow" className="inline-flex items-center gap-1 text-xs font-medium text-accent">
-                    {a.supplierName ?? "Bekijk"} <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
+              <div className="mt-4 rounded-xl bg-sand-50 p-3 text-xs">
+                <p className="font-semibold text-ink">
+                  Voor {guests} gasten: {qty} {unitLabel(a.unit, qty)}
+                </p>
+                <p className="mt-1 flex items-start gap-1 text-ink-muted">
+                  <Calculator className="mt-0.5 h-3 w-3 shrink-0" /> {explainQty(a.qty, guests)}
+                </p>
+              </div>
+              <div className="mt-3">
+                <ProductLinks article={a} links={links[a.slug] ?? []} compact />
               </div>
             </li>
           );

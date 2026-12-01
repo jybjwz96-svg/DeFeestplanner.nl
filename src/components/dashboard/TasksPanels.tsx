@@ -1,20 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { AlertCircle, CalendarDays, Check, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertCircle, CalendarDays, Check, Download, Pencil, Plus, Printer, Trash2, UserRound, X } from "lucide-react";
 import type { PlanTask, TaskPhase } from "@/lib/types";
 import { TASK_PHASES } from "@/lib/types";
 import { MILESTONES, addDays, buildTimeline, formatDate, todayIso } from "@/lib/planner/tasks";
 import { Icon } from "@/components/Icon";
 import { useDashboard } from "./context";
 
+const HELPER_NAME_KEY = "fp:helpernaam";
+
 function useTaskActions() {
   const { detail, setDetail, call, toast } = useDashboard();
-  const toggle = async (task: PlanTask) => {
-    const done = !task.done;
-    setDetail((d) => ({ ...d, tasks: d.tasks.map((t) => (t.id === task.id ? { ...t, done } : t)) }));
-    const r = await call<PlanTask>(`/api/plans/${detail.plan.id}/tasks/${task.id}`, "PATCH", { done });
+  const patch = async (task: PlanTask, p: Partial<PlanTask>) => {
+    setDetail((d) => ({ ...d, tasks: d.tasks.map((t) => (t.id === task.id ? { ...t, ...p } : t)) }));
+    const r = await call<PlanTask>(`/api/plans/${detail.plan.id}/tasks/${task.id}`, "PATCH", p);
     if (!r) setDetail((d) => ({ ...d, tasks: d.tasks.map((t) => (t.id === task.id ? task : t)) }));
+    return !!r;
   };
   const remove = async (task: PlanTask) => {
     setDetail((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== task.id) }));
@@ -22,11 +24,12 @@ function useTaskActions() {
     if (!r) setDetail((d) => ({ ...d, tasks: [...d.tasks, task] }));
     else toast("Taak verwijderd");
   };
-  return { toggle, remove };
+  return { patch, remove };
 }
 
-export function TaskCheckbox({ task, readOnly }: { task: PlanTask; readOnly: boolean }) {
-  const { toggle } = useTaskActions();
+export function TaskCheckbox({ task }: { task: PlanTask }) {
+  const { readOnly } = useDashboard();
+  const { patch } = useTaskActions();
   return (
     <button
       type="button"
@@ -34,40 +37,202 @@ export function TaskCheckbox({ task, readOnly }: { task: PlanTask; readOnly: boo
       aria-checked={task.done}
       aria-label={`${task.title} ${task.done ? "niet meer afvinken" : "afvinken"}`}
       disabled={readOnly}
-      onClick={() => toggle(task)}
-      className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition ${task.done ? "border-sage bg-sage text-white" : "border-sand-400 bg-white hover:border-sage"} disabled:cursor-default`}
+      onClick={() => patch(task, { done: !task.done })}
+      className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition ${task.done ? "border-sage bg-sage text-white" : "border-sand-400 bg-white hover:border-sage"} disabled:cursor-default`}
     >
       {task.done && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
     </button>
   );
 }
 
-export function ChecklistPanel() {
-  const { detail, readOnly } = useDashboard();
-  const { remove } = useTaskActions();
+/** Naam van deze helper (in de browser bewaard), voor "Ik doe dit". */
+function useHelperName() {
+  const [name, setName] = useState("");
+  useEffect(() => {
+    try {
+      setName(window.localStorage.getItem(HELPER_NAME_KEY) ?? "");
+    } catch {
+      /* geen opslag */
+    }
+  }, []);
+  const save = (n: string) => {
+    setName(n);
+    try {
+      window.localStorage.setItem(HELPER_NAME_KEY, n);
+    } catch {
+      /* geen opslag */
+    }
+  };
+  return [name, save] as const;
+}
+
+function Assignee({ task }: { task: PlanTask }) {
+  const { access } = useDashboard();
+  const { patch } = useTaskActions();
+  const [helperName, setHelperName] = useHelperName();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(task.assignee);
+  if (access === "kijker") return task.assignee ? <span className="chip"><UserRound className="h-3 w-3" /> {task.assignee}</span> : null;
+
+  if (editing) {
+    return (
+      <form
+        className="flex items-center gap-1"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const v = value.trim().slice(0, 60);
+          if (access === "helper" && v) setHelperName(v);
+          if (await patch(task, { assignee: v })) setEditing(false);
+        }}
+      >
+        <input autoFocus className="input w-32 py-1 text-xs" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Naam" aria-label="Wie doet dit?" maxLength={60} />
+        <button className="rounded-full p-1 text-sage hover:bg-sage-soft" aria-label="Opslaan">
+          <Check className="h-3.5 w-3.5" />
+        </button>
+        <button type="button" className="rounded-full p-1 text-ink-muted hover:bg-sand-100" onClick={() => setEditing(false)} aria-label="Annuleren">
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </form>
+    );
+  }
+  if (task.assignee) {
+    return (
+      <button type="button" className="chip hover:border-accent" onClick={() => { setValue(task.assignee); setEditing(true); }} title="Wijzig wie dit doet">
+        <UserRound className="h-3 w-3" /> {task.assignee}
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted hover:bg-sand-100 hover:text-ink"
+      onClick={() => {
+        if (access === "helper" && helperName) patch(task, { assignee: helperName });
+        else {
+          setValue(access === "helper" ? helperName : "");
+          setEditing(true);
+        }
+      }}
+    >
+      <UserRound className="h-3 w-3" /> {access === "helper" ? (helperName ? `Ik (${helperName}) doe dit` : "Ik doe dit") : "Toewijzen"}
+    </button>
+  );
+}
+
+function TaskRow({ task }: { task: PlanTask }) {
+  const { detail, access } = useDashboard();
+  const { patch, remove } = useTaskActions();
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(task.title);
+  const [offset, setOffset] = useState(task.offsetDays);
+  const owner = access === "eigenaar";
+  const due = detail.plan.date ? addDays(detail.plan.date, task.offsetDays) : null;
+  const overdue = !!due && !task.done && due < todayIso();
+
+  if (editing) {
+    return (
+      <li className="rounded-xl bg-sand-50 p-3">
+        <form
+          className="grid gap-2 sm:grid-cols-[1fr_auto_auto]"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (title.trim().length < 2) return;
+            if (await patch(task, { title: title.trim(), offsetDays: offset })) setEditing(false);
+          }}
+        >
+          <input className="input py-1.5 text-sm" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-label="Taak" autoFocus />
+          <select className="input py-1.5 text-sm" value={offset} onChange={(e) => setOffset(Number(e.target.value))} aria-label="Wanneer">
+            {[...new Set([...MILESTONES.map((m) => m.offset), task.offsetDays])].sort((a, b) => a - b).map((o) => (
+              <option key={o} value={o}>
+                {MILESTONES.find((m) => m.offset === o)?.label ?? relLabel(o)}
+              </option>
+            ))}
+          </select>
+          <div className="flex gap-1">
+            <button className="btn btn-primary btn-sm">Opslaan</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(false)}>
+              Annuleren
+            </button>
+          </div>
+        </form>
+      </li>
+    );
+  }
+
+  return (
+    <li className="group flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-sand-50">
+      <span className="mt-0.5">
+        <TaskCheckbox task={task} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className={`text-sm ${task.done ? "text-ink-muted line-through" : "text-ink"}`}>{task.title}</p>
+        {task.description && <p className="text-xs text-ink-muted">{task.description}</p>}
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span className={`flex items-center gap-1 text-xs ${overdue ? "font-medium text-danger" : "text-ink-muted"}`}>
+            {overdue && <AlertCircle className="h-3 w-3" />}
+            {due ? `${overdue ? "Had al moeten gebeuren · " : ""}${formatDate(due)}` : relLabel(task.offsetDays)}
+          </span>
+          <Assignee task={task} />
+        </div>
+      </div>
+      {owner && (
+        <span className="flex opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+          <button type="button" onClick={() => setEditing(true)} className="rounded-full p-1.5 text-ink-muted hover:bg-white hover:text-ink" aria-label={`Taak ${task.title} bewerken`}>
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+          <button type="button" onClick={() => remove(task)} className="rounded-full p-1.5 text-ink-muted hover:bg-white hover:text-danger" aria-label={`Taak ${task.title} verwijderen`}>
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </span>
+      )}
+    </li>
+  );
+}
+
+export function ChecklistPanel({ exportBase }: { exportBase: string }) {
+  const { detail, access, linkToken } = useDashboard();
   const { plan, tasks } = detail;
-  const today = todayIso();
+  const [who, setWho] = useState("");
   const done = tasks.filter((t) => t.done).length;
+  const people = [...new Set(tasks.map((t) => t.assignee).filter(Boolean))].sort();
+  const visible = who === "__geen__" ? tasks.filter((t) => !t.assignee) : who ? tasks.filter((t) => t.assignee === who) : tasks;
+  const csvUrl = `/api/plans/${plan.id}/csv?type=taken${linkToken ? `&token=${encodeURIComponent(linkToken)}` : ""}`;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold">Mijn checklist</h2>
+          <h2 className="text-2xl font-semibold">Taken</h2>
           <p className="text-sm text-ink-soft">
-            {done} van {tasks.length} taken afgerond
+            {done} van {tasks.length} taken afgerond{access !== "kijker" && " · wijs taken toe aan helpers"}
           </p>
         </div>
-        <a href={`${readOnly ? `/gedeeld/${plan.shareToken}` : `/planning/${plan.id}`}/print?deel=checklist`} target="_blank" className="btn btn-secondary btn-sm no-print" rel="noreferrer">
-          Printbare checklist
-        </a>
+        <div className="no-print flex flex-wrap gap-2">
+          {people.length > 0 && (
+            <select className="input w-auto py-1.5 text-sm" value={who} onChange={(e) => setWho(e.target.value)} aria-label="Toon taken van">
+              <option value="">Iedereen</option>
+              {people.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+              <option value="__geen__">Nog niet toegewezen</option>
+            </select>
+          )}
+          <a href={`${exportBase}/print?deel=checklist`} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
+            <Printer className="h-3.5 w-3.5" /> Printen
+          </a>
+          <a href={csvUrl} className="btn btn-secondary btn-sm">
+            <Download className="h-3.5 w-3.5" /> Exporteren
+          </a>
+        </div>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-sand-100">
+      <div className="h-2.5 overflow-hidden rounded-full bg-sand-100">
         <div className="h-full rounded-full bg-sage transition-all" style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} />
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         {TASK_PHASES.map((ph) => {
-          const list = tasks.filter((t) => t.phase === ph.id).sort((a, b) => a.offsetDays - b.offsetDays);
+          const list = visible.filter((t) => t.phase === ph.id).sort((a, b) => a.offsetDays - b.offsetDays);
           if (!list.length) return null;
           return (
             <section key={ph.id} className="card p-5">
@@ -79,37 +244,16 @@ export function ChecklistPanel() {
                   {list.filter((t) => t.done).length}/{list.length}
                 </span>
               </h3>
-              <ul className="mt-3 space-y-1">
-                {list.map((t) => {
-                  const due = plan.date ? addDays(plan.date, t.offsetDays) : null;
-                  const overdue = !!due && !t.done && due < today;
-                  return (
-                    <li key={t.id} className="group flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-sand-50">
-                      <span className="mt-0.5">
-                        <TaskCheckbox task={t} readOnly={readOnly} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className={`text-sm ${t.done ? "text-ink-muted line-through" : "text-ink"}`}>{t.title}</p>
-                        {t.description && <p className="text-xs text-ink-muted">{t.description}</p>}
-                        <p className={`mt-0.5 flex items-center gap-1 text-xs ${overdue ? "font-medium text-danger" : "text-ink-muted"}`}>
-                          {overdue && <AlertCircle className="h-3 w-3" />}
-                          {due ? `${overdue ? "Had al moeten gebeuren · " : ""}${formatDate(due)}` : relLabel(t.offsetDays)}
-                        </p>
-                      </div>
-                      {!readOnly && (
-                        <button type="button" onClick={() => remove(t)} className="rounded-full p-1 text-ink-muted opacity-0 transition hover:text-danger focus:opacity-100 group-hover:opacity-100" aria-label={`Taak ${t.title} verwijderen`}>
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
+              <ul className="mt-3 space-y-0.5">
+                {list.map((t) => (
+                  <TaskRow key={t.id} task={t} />
+                ))}
               </ul>
             </section>
           );
         })}
       </div>
-      {!readOnly && <AddTask />}
+      {access === "eigenaar" && <AddTask />}
     </div>
   );
 }
@@ -126,19 +270,20 @@ function AddTask() {
   const [title, setTitle] = useState("");
   const [phase, setPhase] = useState<TaskPhase>("voorbereiding");
   const [offset, setOffset] = useState(-7);
+  const [assignee, setAssignee] = useState("");
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (title.trim().length < 2) return;
-    const t = await call<PlanTask>(`/api/plans/${detail.plan.id}/tasks`, "POST", { title: title.trim(), phase, offsetDays: offset });
+    const t = await call<PlanTask>(`/api/plans/${detail.plan.id}/tasks`, "POST", { title: title.trim(), phase, offsetDays: offset, assignee: assignee.trim() });
     if (!t) return;
     setDetail((d) => ({ ...d, tasks: [...d.tasks, t] }));
     setTitle("");
     toast("Taak toegevoegd");
   };
   return (
-    <form onSubmit={submit} className="card grid gap-3 p-5 sm:grid-cols-[1fr_auto_auto_auto]">
-      <input className="input" placeholder="Nieuwe taak, bijvoorbeeld 'Oppas regelen'" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-label="Nieuwe taak" />
-      <select className="input" value={phase} onChange={(e) => setPhase(e.target.value as TaskPhase)} aria-label="Categorie van de taak">
+    <form onSubmit={submit} className="card no-print grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
+      <input className="input sm:col-span-2 lg:col-span-1" placeholder="Nieuwe taak, bijvoorbeeld 'Oppas regelen'" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-label="Nieuwe taak" />
+      <select className="input" value={phase} onChange={(e) => setPhase(e.target.value as TaskPhase)} aria-label="Soort taak">
         {TASK_PHASES.map((p) => (
           <option key={p.id} value={p.id}>
             {p.label}
@@ -152,6 +297,7 @@ function AddTask() {
           </option>
         ))}
       </select>
+      <input className="input" placeholder="Wie (optioneel)" value={assignee} onChange={(e) => setAssignee(e.target.value)} maxLength={60} aria-label="Toewijzen aan" />
       <button className="btn btn-primary" disabled={title.trim().length < 2}>
         <Plus className="h-4 w-4" /> Toevoegen
       </button>
@@ -160,7 +306,7 @@ function AddTask() {
 }
 
 export function TimelinePanel() {
-  const { detail, readOnly } = useDashboard();
+  const { detail } = useDashboard();
   const { plan, tasks } = detail;
   const timeline = buildTimeline(plan.date, tasks);
   const byId = new Map(tasks.map((t) => [t.id, t]));
@@ -168,7 +314,7 @@ export function TimelinePanel() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold">Tijdsplanning</h2>
+        <h2 className="text-2xl font-semibold">Tijdlijn</h2>
         <p className="text-sm text-ink-soft">
           {plan.date ? (
             <>
@@ -196,7 +342,7 @@ export function TimelinePanel() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-sans text-base font-semibold tracking-normal">
                     {e.milestone.label}
-                    {e.status === "nu" && <span className="ml-2 chip border-accent/30 bg-accent-soft text-accent">Nu</span>}
+                    {e.status === "nu" && <span className="chip ml-2 border-accent/30 bg-accent-soft text-accent">Nu</span>}
                   </h3>
                   {e.date && (
                     <span className="flex items-center gap-1 text-sm text-ink-muted">
@@ -206,17 +352,21 @@ export function TimelinePanel() {
                 </div>
                 {e.tasks.length ? (
                   <ul className="mt-3 space-y-1.5">
-                    {e.tasks.map((t) => (
-                      <li key={t.id} className="flex items-start gap-3 text-sm">
-                        <span className="mt-0.5">
-                          <TaskCheckbox task={byId.get(t.id)!} readOnly={readOnly} />
-                        </span>
-                        <span className={t.done ? "text-ink-muted line-through" : t.overdue ? "text-danger" : ""}>
-                          {t.title}
-                          {t.overdue && <span className="ml-1 text-xs">(achterstallig)</span>}
-                        </span>
-                      </li>
-                    ))}
+                    {e.tasks.map((t) => {
+                      const task = byId.get(t.id)!;
+                      return (
+                        <li key={t.id} className="flex items-start gap-3 text-sm">
+                          <span className="mt-0.5">
+                            <TaskCheckbox task={task} />
+                          </span>
+                          <span className={t.done ? "text-ink-muted line-through" : t.overdue ? "text-danger" : ""}>
+                            {t.title}
+                            {t.overdue && <span className="ml-1 text-xs">(achterstallig)</span>}
+                            {task.assignee && <span className="ml-2 text-xs text-ink-muted">· {task.assignee}</span>}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
                   <p className="mt-2 text-sm text-ink-muted">Geen taken in deze fase.</p>

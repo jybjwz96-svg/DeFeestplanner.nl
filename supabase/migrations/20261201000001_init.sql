@@ -2,11 +2,14 @@
 --
 -- Uitvoeren: Supabase-dashboard > SQL Editor > New query > dit bestand plakken > Run.
 -- Het script is idempotent (kan veilig opnieuw worden uitgevoerd).
+-- Had je een eerdere versie al uitgevoerd? Voer dan ook 20261202000001_v2.sql uit.
 --
 -- Beveiliging: Row Level Security staat AAN op alle tabellen en er zijn bewust
--- GEEN policies. Daardoor kan de publieke anon-sleutel niets lezen of schrijven;
--- alleen de server (met de service_role-sleutel) heeft toegang. Eigenaarschap van
--- planningen wordt in de API gecontroleerd via de eigenaar-cookie.
+-- GEEN policies. De publieke anon-sleutel kan dus niets lezen of schrijven;
+-- alleen de server (service_role) heeft toegang. Eigenaarschap en helper-toegang
+-- worden in de API gecontroleerd.
+--
+-- Er worden bewust geen prijzen opgeslagen.
 
 -- ---------- Catalogus (wordt automatisch gevuld vanuit src/data) ----------
 
@@ -29,18 +32,31 @@ create table if not exists articles (
   description text not null,
   category_slug text not null references categories(slug),
   unit text not null,
-  buy_price double precision,
-  rent_price double precision,
-  price_status text not null check (price_status in ('indicatief', 'geverifieerd')),
-  supplier_name text,
-  supplier_url text,
+  can_buy boolean not null default true,
+  can_rent boolean not null default false,
   image_url text,
   icon text not null,
   qty_rule jsonb not null,
   tags jsonb not null default '[]'::jsonb,
+  search_query text not null default '',
   alt_group text,
-  tier text not null
+  footprint_m2 double precision
 );
+
+-- Productlinks (Bol.com, Amazon, …). Beheer deze rijen zelf, bijvoorbeeld in de Table Editor.
+-- Ze worden NIET overschreven door de automatische catalogus-synchronisatie.
+create table if not exists product_links (
+  id bigint generated always as identity primary key,
+  article_slug text not null references articles(slug) on delete cascade,
+  provider text not null,              -- bijv. 'bol', 'amazon', 'overig'
+  label text not null default '',      -- bijv. 'Set van 10 lichtsnoeren'
+  url text not null check (url like 'https://%'),
+  image_url text,
+  affiliate boolean not null default true,
+  active boolean not null default true,
+  sort integer not null default 0
+);
+create index if not exists product_links_article_idx on product_links(article_slug);
 
 create table if not exists party_types (
   slug text primary key,
@@ -52,7 +68,6 @@ create table if not exists party_types (
   theme jsonb not null,
   default_guests integer not null,
   default_location text not null,
-  budget_per_guest double precision not null,
   styles jsonb not null,
   highlights jsonb not null,
   inspiration jsonb not null,
@@ -85,16 +100,16 @@ create table if not exists task_templates (
 create table if not exists plans (
   id uuid primary key,
   owner_id uuid not null,
-  share_token text not null unique,
+  share_token text not null unique,     -- meekijklink (alleen lezen)
+  edit_token text unique,               -- helperlink (afvinken en taken oppakken)
   party_slug text,
   name text not null,
   description text not null default '',
   date date,
   guests integer not null check (guests between 1 and 2000),
   location text not null check (location in ('binnen', 'buiten', 'beide')),
-  budget double precision not null check (budget >= 0),
+  area_m2 double precision check (area_m2 is null or area_m2 > 0),
   style text not null default '',
-  sourcing text not null check (sourcing in ('kopen', 'huren', 'mix')),
   wishes text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -108,14 +123,13 @@ create table if not exists plan_items (
   name text not null,
   category text not null,
   qty double precision not null check (qty >= 0),
+  qty_manual boolean not null default false,
   unit text not null,
-  acquisition text not null,
-  unit_price double precision not null check (unit_price >= 0),
-  actual_cost double precision,
+  status text not null default 'regelen' check (status in ('regelen', 'in_bezit', 'kopen', 'huren', 'niet_nodig')),
+  done boolean not null default false,
   priority text not null,
   note text not null default '',
   source text not null,
-  checked boolean not null default false,
   sort integer not null default 0
 );
 create index if not exists plan_items_plan_idx on plan_items(plan_id);
@@ -128,6 +142,7 @@ create table if not exists plan_tasks (
   description text not null default '',
   offset_days integer not null,
   done boolean not null default false,
+  assignee text not null default '',
   source text not null
 );
 create index if not exists plan_tasks_plan_idx on plan_tasks(plan_id);
@@ -143,6 +158,7 @@ create table if not exists plan_categories (
 alter table catalog_meta enable row level security;
 alter table categories enable row level security;
 alter table articles enable row level security;
+alter table product_links enable row level security;
 alter table party_types enable row level security;
 alter table party_type_items enable row level security;
 alter table task_templates enable row level security;

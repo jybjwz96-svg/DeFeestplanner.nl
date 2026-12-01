@@ -1,15 +1,16 @@
 import crypto from "node:crypto";
 import type { GeneratedTask, Plan, PlanDetail, PlanInput, PlanItem, PlanLine, PlanTask } from "@/lib/types";
-import { round2 } from "@/lib/planner/quantity";
+import { planStats } from "@/lib/planner/insights";
 import { ITEM_COLUMNS, PLAN_COLUMNS, TASK_COLUMNS, type Row, toColumns, toItem, toPlan, toTask } from "../mappers";
-import type { PlanSummary } from "../plans";
+import type { NewTask, PlanAccess, PlanSummary, TaskPatch } from "../plans";
 import { check, supabase } from "./client";
 
 const now = () => new Date().toISOString();
+const token = () => crypto.randomBytes(12).toString("base64url");
 
 const itemRow = (planId: string, l: PlanLine, sort: number) => ({
-  plan_id: planId, article_slug: l.articleSlug, name: l.name, category: l.category, qty: l.qty, unit: l.unit,
-  acquisition: l.acquisition, unit_price: l.unitPrice, priority: l.priority, note: l.note, source: l.source, sort,
+  plan_id: planId, article_slug: l.articleSlug, name: l.name, category: l.category, qty: l.qty, qty_manual: l.qtyManual,
+  unit: l.unit, status: l.status, done: l.done, priority: l.priority, note: l.note, source: l.source, sort,
 });
 
 async function touch(planId: string) {
@@ -24,9 +25,9 @@ export async function createPlan(ownerId: string, input: PlanInput, lines: PlanL
     await db
       .from("plans")
       .insert({
-        id, owner_id: ownerId, share_token: crypto.randomBytes(12).toString("base64url"), party_slug: input.partyType, name: input.name,
-        description: input.description, date: input.date, guests: input.guests, location: input.location, budget: input.budget,
-        style: input.style, sourcing: input.sourcing, wishes: input.wishes, created_at: ts, updated_at: ts,
+        id, owner_id: ownerId, share_token: token(), edit_token: token(), party_slug: input.partyType, name: input.name,
+        description: input.description, date: input.date, guests: input.guests, location: input.location, area_m2: input.areaM2,
+        style: input.style, wishes: input.wishes, created_at: ts, updated_at: ts,
       })
       .select()
       .single(),
@@ -41,8 +42,7 @@ export async function createPlan(ownerId: string, input: PlanInput, lines: PlanL
       );
     if (customCategories.length) check(await db.from("plan_categories").upsert(customCategories.map((name) => ({ plan_id: id, name }))), "categorieën opslaan");
   } catch (e) {
-    // Geen halve planning achterlaten
-    await db.from("plans").delete().eq("id", id);
+    await db.from("plans").delete().eq("id", id); // geen halve planning achterlaten
     throw e;
   }
   return toPlan(plan);
@@ -65,15 +65,24 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
   };
 }
 
-export async function getPlanByShareToken(token: string): Promise<PlanDetail | null> {
-  const r = check(await supabase().from("plans").select("id").eq("share_token", token).maybeSingle(), "deellink") as Row | null;
-  return r ? getPlan(r.id as string) : null;
+async function planIdBy(column: "share_token" | "edit_token", value: string): Promise<string | null> {
+  const r = check(await supabase().from("plans").select("id").eq(column, value).maybeSingle(), "link") as Row | null;
+  return r ? (r.id as string) : null;
 }
 
-export async function getPlanOwner(id: string): Promise<string | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const r = check(await supabase().from("plans").select("owner_id").eq("id", id).maybeSingle(), "eigenaar") as Row | null;
-  return r ? (r.owner_id as string) : null;
+export async function getPlanByShareToken(t: string): Promise<PlanDetail | null> {
+  const id = await planIdBy("share_token", t);
+  return id ? getPlan(id) : null;
+}
+
+export async function getPlanByEditToken(t: string): Promise<PlanDetail | null> {
+  const id = await planIdBy("edit_token", t);
+  return id ? getPlan(id) : null;
+}
+
+export async function getPlanAccess(id: string): Promise<PlanAccess | null> {
+  const r = check(await supabase().from("plans").select("owner_id, edit_token").eq("id", id).maybeSingle(), "toegang") as Row | null;
+  return r ? { ownerId: r.owner_id as string, editToken: (r.edit_token as string | null) ?? null } : null;
 }
 
 export async function listPlansForOwner(ownerId: string): Promise<PlanSummary[]> {
@@ -82,20 +91,17 @@ export async function listPlansForOwner(ownerId: string): Promise<PlanSummary[]>
   if (!plans.length) return [];
   const ids = plans.map((p) => p.id);
   const [items, tasks] = await Promise.all([
-    db.from("plan_items").select("plan_id, qty, unit_price, checked").in("plan_id", ids),
+    db.from("plan_items").select("plan_id, status, done").in("plan_id", ids),
     db.from("plan_tasks").select("plan_id, done").in("plan_id", ids),
   ]);
   const itemRows = check(items, "artikelen") as Row[];
   const taskRows = check(tasks, "taken") as Row[];
   return plans
     .map((plan) => {
-      const its = itemRows.filter((i) => i.plan_id === plan.id);
       const tks = taskRows.filter((t) => t.plan_id === plan.id);
       return {
         plan,
-        estimated: round2(its.reduce((s, i) => s + Number(i.qty) * Number(i.unit_price), 0)),
-        itemCount: its.length,
-        itemsChecked: its.filter((i) => i.checked).length,
+        items: planStats(itemRows.filter((i) => i.plan_id === plan.id).map((i) => ({ status: i.status as PlanItem["status"], done: !!i.done }))),
         taskCount: tks.length,
         tasksDone: tks.filter((t) => t.done).length,
       };
@@ -109,6 +115,12 @@ export async function updatePlan(id: string, patch: Partial<PlanInput>): Promise
   check(await supabase().from("plans").update({ ...cols, updated_at: now() }).eq("id", id), "planning wijzigen");
 }
 
+export async function resetEditToken(id: string): Promise<string> {
+  const t = token();
+  check(await supabase().from("plans").update({ edit_token: t, updated_at: now() }).eq("id", id), "helperlink vernieuwen");
+  return t;
+}
+
 export async function deletePlan(id: string): Promise<void> {
   check(await supabase().from("plans").delete().eq("id", id), "planning verwijderen");
 }
@@ -118,7 +130,9 @@ export async function addItem(planId: string, line: PlanLine): Promise<{ item: P
   if (line.articleSlug) {
     const existing = check(await db.from("plan_items").select("*").eq("plan_id", planId).eq("article_slug", line.articleSlug).limit(1).maybeSingle(), "artikel zoeken") as Row | null;
     if (existing) {
-      const updated = check(await db.from("plan_items").update({ qty: Number(existing.qty) + line.qty }).eq("id", existing.id as number).select().single(), "aantal ophogen") as Row;
+      const patch =
+        existing.status === "niet_nodig" ? { status: line.status === "niet_nodig" ? "regelen" : line.status } : { qty: Number(existing.qty) + line.qty, qty_manual: true };
+      const updated = check(await db.from("plan_items").update(patch).eq("id", existing.id as number).select().single(), "artikel bijwerken") as Row;
       await touch(planId);
       return { item: toItem(updated), merged: true };
     }
@@ -146,16 +160,20 @@ export async function deleteItem(planId: string, itemId: number): Promise<boolea
   return rows.length > 0;
 }
 
-export async function addTask(planId: string, t: { phase: PlanTask["phase"]; title: string; description?: string; offsetDays: number }): Promise<PlanTask> {
+export async function addTask(planId: string, t: NewTask): Promise<PlanTask> {
   const row = check(
-    await supabase().from("plan_tasks").insert({ plan_id: planId, phase: t.phase, title: t.title, description: t.description ?? "", offset_days: t.offsetDays, source: "handmatig" }).select().single(),
+    await supabase()
+      .from("plan_tasks")
+      .insert({ plan_id: planId, phase: t.phase, title: t.title, description: t.description ?? "", offset_days: t.offsetDays, assignee: t.assignee ?? "", source: "handmatig" })
+      .select()
+      .single(),
     "taak toevoegen",
   ) as Row;
   await touch(planId);
   return toTask(row);
 }
 
-export async function updateTask(planId: string, taskId: number, patch: Partial<Pick<PlanTask, "done" | "title" | "description" | "offsetDays" | "phase">>): Promise<PlanTask | null> {
+export async function updateTask(planId: string, taskId: number, patch: TaskPatch): Promise<PlanTask | null> {
   const db = supabase();
   const cols = toColumns(patch, TASK_COLUMNS);
   if (Object.keys(cols).length) {

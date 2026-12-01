@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Logo } from "@/components/Logo";
+import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -11,7 +12,7 @@ const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", dis
 export const metadata: Metadata = {
   title: { default: "DeFeestplanner.nl – Jouw feest. Onze planning.", template: "%s · DeFeestplanner.nl" },
   description:
-    "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een artikelenlijst, budget, checklist en tijdsplanning.",
+    "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.",
 };
 
 export const viewport: Viewport = { themeColor: "#fcfaf6" };
@@ -36,13 +37,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/mijn-planning", "Mijn planning"]]} />
             <FooterCol title="Ontdekken" links={[["/inspiratie", "Inspiratie"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
             <div className="space-y-2 text-sm text-ink-soft">
-              <p className="font-semibold text-ink">Over de prijzen</p>
-              <p className="leading-relaxed">
-                Prijzen zijn indicatieve richtprijzen op basis van gangbare marktprijzen, geen actuele winkelprijzen. Vraag altijd een offerte of check de prijs bij je leverancier.
-              </p>
+              <p className="font-semibold text-ink">Productlinks</p>
+              <p className="leading-relaxed">{AFFILIATE_DISCLAIMER}</p>
             </div>
           </div>
-          <div className="border-t border-sand-200 py-5 text-center text-xs text-ink-muted">© {new Date().getFullYear()} DeFeestplanner.nl</div>
+          <div className="border-t border-sand-200 py-5 text-center text-xs text-ink-muted">
+            © {new Date().getFullYear()} DeFeestplanner.nl · Sfeerfoto&apos;s:{" "}
+            <a href="https://unsplash.com/license" className="underline hover:text-accent" target="_blank" rel="noopener noreferrer">
+              Unsplash
+            </a>
+          </div>
         </footer>
       </body>
     </html>

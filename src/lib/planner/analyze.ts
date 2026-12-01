@@ -1,10 +1,10 @@
 import { BASE_ARTICLES, THEME_RULES } from "@/data/themes";
+import { styleFromText } from "@/data/styles";
 import type { LocationKind, Priority } from "@/lib/types";
 
 export interface TextAnalysis {
   guests: number | null;
   location: LocationKind | null;
-  budget: number | null;
   themes: { id: string; label: string }[];
   articles: { slug: string; priority: Priority; reason: string }[];
   activities: string[];
@@ -38,8 +38,6 @@ export function analyzeText(input: string): TextAnalysis {
   const guestMatch = text.match(/(\d{1,4})\s*(personen|persoon|gasten|mensen|man|kinderen|kids|volwassenen|pers\.?)/);
   const guests = guestMatch ? Math.min(2000, parseInt(guestMatch[1], 10)) : null;
 
-  const budgetMatch = text.match(/(?:€|eur|euro)\s*(\d[\d.]*)|(\d[\d.]*)\s*(?:€|euro|eur)\b/);
-  const budget = budgetMatch ? parseInt((budgetMatch[1] ?? budgetMatch[2]).replace(/\./g, ""), 10) : null;
 
   let location: LocationKind | null = null;
   const outside = /(tuin|buiten|partytent|tent|strand|park|straat|veld|terras|camping)/.test(text);
@@ -89,12 +87,11 @@ export function analyzeText(input: string): TextAnalysis {
   return {
     guests,
     location,
-    budget,
     themes,
     articles: [...articleMap.values()],
     activities: [...new Set(activities)],
     baseParty,
-    style,
+    style: styleFromText(input)?.id ?? style,
     suggestedName,
   };
 }

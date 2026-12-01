@@ -4,18 +4,18 @@ import { z } from "zod";
 import type { Article, Category, LocationKind, PartyType, Priority, Unit } from "@/lib/types";
 import { UNIT_LABELS } from "@/lib/types";
 import { analyzeText } from "@/lib/planner/analyze";
+import { STYLES } from "@/data/styles";
 
 export interface AssistantResult {
   mode: "ai" | "regels";
   name: string;
   guests: number | null;
   location: LocationKind | null;
-  budget: number | null;
   style: string;
   baseParty: string | null;
   themes: string[];
   articles: { slug: string; priority: Priority; reason: string }[];
-  customItems: { name: string; category: string; qty: number; unit: Unit; unitPrice: number; reason: string }[];
+  customItems: { name: string; category: string; qty: number; unit: Unit; reason: string }[];
   activities: string[];
   notice?: string;
 }
@@ -28,7 +28,6 @@ export function ruleBasedAssistant(description: string): AssistantResult {
     name: a.suggestedName ?? "Mijn feest",
     guests: a.guests,
     location: a.location,
-    budget: a.budget,
     style: a.style ?? a.themes[0]?.label ?? "",
     baseParty: a.baseParty,
     themes: a.themes.map((t) => t.label),
@@ -42,15 +41,14 @@ const AiSchema = z.object({
   name: z.string().describe("Korte, feestelijke naam voor het feest"),
   guests: z.number().int().nullable().describe("Aantal gasten als dat genoemd wordt, anders null"),
   location: z.enum(["binnen", "buiten", "beide"]).nullable(),
-  budget: z.number().nullable().describe("Budget in euro als dat genoemd wordt, anders null"),
-  style: z.string().describe("Sfeer of thema in een paar woorden"),
+  style: z.string().describe("Id van de best passende feeststijl, of een korte eigen omschrijving"),
   baseParty: z.string().nullable().describe("Slug van het best passende standaardfeest, of null"),
   articles: z
     .array(z.object({ slug: z.string(), priority: z.enum(["essentieel", "aanbevolen", "optioneel"]), reason: z.string() }))
     .describe("Artikelen uit de catalogus (alleen bestaande slugs)"),
   customItems: z
-    .array(z.object({ name: z.string(), category: z.string(), qty: z.number(), unit: z.string(), unitPrice: z.number(), reason: z.string() }))
-    .describe("Benodigdheden die niet in de catalogus staan, met een voorzichtige indicatieve prijs"),
+    .array(z.object({ name: z.string(), category: z.string(), qty: z.number(), unit: z.string(), reason: z.string() }))
+    .describe("Benodigdheden die niet in de catalogus staan"),
   activities: z.array(z.string()).describe("3 tot 6 concrete activiteiten of programma-onderdelen"),
 });
 
@@ -71,7 +69,8 @@ export async function runAssistant(
     "Je bent de feestassistent van DeFeestplanner.nl. Je helpt Nederlandstalige gebruikers die een feest organiseren maar niet precies weten wat ze nodig hebben.",
     "Lees de omschrijving en stel een praktische, complete lijst benodigdheden en activiteiten samen.",
     "Kies artikelen uitsluitend uit de catalogus hieronder (gebruik exact de slug). Neem basiszaken mee zoals servetten, vuilniszakken en drinken.",
-    "Zet iets alleen in customItems als het echt niet in de catalogus staat. Geef daar een voorzichtige indicatieve richtprijs per eenheid in euro; verzin geen winkels of merken.",
+    "Zet iets alleen in customItems als het echt niet in de catalogus staat. Noem geen prijzen, winkels of merken.",
+    `Feeststijlen (gebruik het id voor style als er één past): ${STYLES.map((st) => `${st.id} (${st.name})`).join(", ")}.`,
     `Gebruik voor customItems.category een van: ${catalog.categories.map((c) => c.slug).join(", ")}. Gebruik voor unit een van: ${Object.keys(UNIT_LABELS).join(", ")}.`,
     `Standaardfeesten (slug: naam): ${catalog.parties.map((p) => `${p.slug}: ${p.name}`).join("; ")}.`,
     "Antwoord in het Nederlands.",
@@ -96,7 +95,6 @@ export async function runAssistant(
       name: out.name || rules.name,
       guests: out.guests ?? rules.guests,
       location: out.location ?? rules.location,
-      budget: out.budget ?? rules.budget,
       style: out.style || rules.style,
       baseParty: out.baseParty && partySlugs.has(out.baseParty) ? out.baseParty : rules.baseParty,
       themes: rules.themes,
@@ -109,7 +107,6 @@ export async function runAssistant(
           category: catSlugs.has(c.category) ? c.category : "praktisch",
           qty: Math.max(1, Math.min(10000, Math.round(c.qty))),
           unit: (c.unit in UNIT_LABELS ? c.unit : "stuk") as Unit,
-          unitPrice: Math.max(0, Math.min(100000, Math.round(c.unitPrice * 100) / 100)),
           reason: c.reason.slice(0, 300),
         })),
       activities: out.activities.slice(0, 8),
@@ -144,7 +141,6 @@ const GEMINI_SCHEMA = {
     name: S.str,
     guests: { type: "INTEGER", nullable: true },
     location: { type: "STRING", enum: ["binnen", "buiten", "beide"], nullable: true },
-    budget: { type: "NUMBER", nullable: true },
     style: S.str,
     baseParty: { type: "STRING", nullable: true },
     articles: {
@@ -159,42 +155,48 @@ const GEMINI_SCHEMA = {
       type: "ARRAY",
       items: {
         type: "OBJECT",
-        properties: { name: S.str, category: S.str, qty: S.num, unit: S.str, unitPrice: S.num, reason: S.str },
-        required: ["name", "category", "qty", "unit", "unitPrice", "reason"],
+        properties: { name: S.str, category: S.str, qty: S.num, unit: S.str, reason: S.str },
+        required: ["name", "category", "qty", "unit", "reason"],
       },
     },
     activities: { type: "ARRAY", items: S.str },
   },
-  required: ["name", "guests", "location", "budget", "style", "baseParty", "articles", "customItems", "activities"],
+  required: ["name", "guests", "location", "style", "baseParty", "articles", "customItems", "activities"],
 };
 
-/** Google Gemini via de REST-API (geen extra pakket nodig). Model instelbaar met GEMINI_MODEL. */
+/** Google Gemini via de REST-API (geen extra pakket nodig). Model instelbaar met GEMINI_MODEL (standaard gemini-flash-lite-latest). */
 async function callGemini(system: string, description: string): Promise<AiOutput | null> {
-  const primary = process.env.GEMINI_MODEL || "gemini-flash-latest";
-  const fallback = "gemini-flash-lite-latest";
-  let model = primary;
-  const send = () =>
+  // Standaard het snelle lite-model (antwoord binnen seconden); het zwaardere model als terugval
+  const primary = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+  const models = [...new Set([primary, "gemini-flash-latest"])];
+  const send = (model: string) =>
     fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(25_000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts: [{ text: description }] }],
         generationConfig: { responseMimeType: "application/json", responseSchema: GEMINI_SCHEMA, temperature: 0.4 },
       }),
     });
-  // Bij drukte (429/503) tot twee keer opnieuw proberen met korte wachttijd
-  let res = await send();
-  for (let attempt = 1; attempt <= 2 && (res.status === 429 || res.status === 503); attempt++) {
-    await new Promise((r) => setTimeout(r, 1500 * attempt));
-    res = await send();
+  // Per model: bij drukte (429/503) één keer opnieuw; bij time-out of aanhoudende drukte het lichtere model
+  let res: Response | null = null;
+  let lastError: unknown = null;
+  for (const model of models) {
+    try {
+      res = await send(model);
+      if (res.status === 429 || res.status === 503) {
+        await new Promise((r) => setTimeout(r, 1500));
+        res = await send(model);
+      }
+      if (res.status !== 429 && res.status !== 503) break;
+    } catch (e) {
+      lastError = e; // time-out of netwerkfout: volgende model proberen
+      res = null;
+    }
   }
-  // Nog steeds druk? Dan één poging met het lichtere model
-  if ((res.status === 429 || res.status === 503) && model !== fallback) {
-    model = fallback;
-    res = await send();
-  }
+  if (!res) throw lastError instanceof Error ? lastError : new Error("Gemini niet bereikbaar");
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     throw new Error(`Gemini API-fout ${res.status}: ${body.slice(0, 300)}`);

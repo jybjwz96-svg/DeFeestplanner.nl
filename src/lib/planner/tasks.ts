@@ -6,10 +6,11 @@ import { matchesCondition } from "./quantity";
 export function generateTasks(
   input: Pick<PlanInput, "guests" | "location" | "date">,
   partyType: PartyType | null,
-  lines: Pick<PlanLine, "articleSlug" | "acquisition">[],
+  lines: Pick<PlanLine, "articleSlug" | "status">[],
 ): GeneratedTask[] {
-  const slugs = new Set(lines.map((l) => l.articleSlug).filter(Boolean));
-  const renting = lines.some((l) => l.acquisition === "huren");
+  const needed = lines.filter((l) => l.status !== "niet_nodig");
+  const slugs = new Set(needed.map((l) => l.articleSlug).filter(Boolean));
+  const renting = needed.some((l) => l.status === "huren");
   const ctx = { guests: input.guests, location: input.location, date: input.date };
 
   const applies = (t: TaskTemplate) =>

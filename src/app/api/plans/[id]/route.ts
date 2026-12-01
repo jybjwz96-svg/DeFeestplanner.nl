@@ -1,28 +1,31 @@
 import { planPatchSchema } from "@/lib/validation";
-import { ApiError, handle, json, parseBody, requireOwner } from "@/lib/api";
+import { ApiError, handle, json, parseBody, requireAccess } from "@/lib/api";
 import { deletePlan, getPlan, updatePlan } from "@/lib/db/plans";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export const GET = handle(async (_req: Request, ctx: Ctx) => {
+export const GET = handle(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
-  await requireOwner(id);
-  return json((await getPlan(id)));
+  const level = await requireAccess(id, req, "helper");
+  const detail = await getPlan(id);
+  if (!detail) throw new ApiError(404, "Planning niet gevonden.");
+  // Helpers krijgen de helperlink zelf niet terug
+  return json(level === "eigenaar" ? detail : { ...detail, plan: { ...detail.plan, editToken: null } });
 });
 
 export const PATCH = handle(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
-  await requireOwner(id);
+  await requireAccess(id, req, "eigenaar");
   const patch = await parseBody(req, planPatchSchema);
-  (await updatePlan(id, patch));
-  const detail = (await getPlan(id));
+  await updatePlan(id, patch);
+  const detail = await getPlan(id);
   if (!detail) throw new ApiError(404, "Planning niet gevonden.");
   return json(detail.plan);
 });
 
-export const DELETE = handle(async (_req: Request, ctx: Ctx) => {
+export const DELETE = handle(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
-  await requireOwner(id);
-  (await deletePlan(id));
+  await requireAccess(id, req, "eigenaar");
+  await deletePlan(id);
   return json({ ok: true });
 });

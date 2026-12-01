@@ -1,0 +1,82 @@
+"use client";
+
+import { Check, X } from "lucide-react";
+import { STYLES, styleById, unsplash, type PartyStyle } from "@/data/styles";
+
+/** Kies een feeststijl; bepaalt kleuren, inspiratie en decoratie-aanbevelingen. */
+export function StylePicker({ value, onChange, suggested = [] }: { value: string; onChange: (id: string) => void; suggested?: string[] }) {
+  const ordered = [...STYLES].sort((a, b) => Number(suggested.includes(b.id)) - Number(suggested.includes(a.id)));
+  return (
+    <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2" role="radiogroup" aria-label="Feeststijl">
+      {ordered.map((s) => {
+        const active = value === s.id;
+        return (
+          <button
+            key={s.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(active ? "" : s.id)}
+            className={`group relative w-36 shrink-0 snap-start overflow-hidden rounded-2xl border text-left transition ${
+              active ? "border-accent ring-4 ring-accent/15" : "border-sand-200 hover:border-sand-400"
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={unsplash(s.photos[0].id, 320, 200)} alt="" className="h-20 w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+            <span className="block bg-white px-3 py-2">
+              <span className="flex items-center justify-between text-sm font-semibold">
+                {s.name}
+                {active && <Check className="h-4 w-4 text-accent" />}
+              </span>
+              <span className="mt-1 flex gap-1">
+                {s.palette.map((c) => (
+                  <span key={c} className="h-3 w-3 rounded-full ring-1 ring-black/5" style={{ background: c }} />
+                ))}
+              </span>
+            </span>
+            {suggested.includes(s.id) && !active && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-ink">Past goed</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Inspiratie van de gekozen stijl: foto's, kleuren en omschrijving. */
+export function StyleInspiration({ styleId, onClear }: { styleId: string; onClear?: () => void }) {
+  const s: PartyStyle | null = styleById(styleId);
+  if (!s) return null;
+  return (
+    <div className="animate-fade-up overflow-hidden rounded-2xl border border-sand-200" style={{ background: s.palette[0] }}>
+      <div className="grid grid-cols-3 gap-1">
+        {s.photos.map((p) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={p.id} src={unsplash(p.id, 600, 420)} alt={p.alt} className="h-28 w-full object-cover sm:h-36" loading="lazy" />
+        ))}
+      </div>
+      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: s.palette[2] }}>
+            Stijl: {s.name} · {s.tagline}
+          </p>
+          <p className="mt-1 text-sm leading-relaxed" style={{ color: s.palette[3] }}>
+            {s.description}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {s.palette.map((c) => (
+            <span key={c} className="h-7 w-7 rounded-full ring-2 ring-white" style={{ background: c }} title={c} />
+          ))}
+          {onClear && (
+            <button type="button" onClick={onClear} className="ml-1 rounded-full p-1.5 text-ink-muted hover:bg-white/60" aria-label="Stijl wissen">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="px-4 pb-3 text-[11px]" style={{ color: s.palette[3], opacity: 0.6 }}>
+        Foto&apos;s: Unsplash
+      </p>
+    </div>
+  );
+}

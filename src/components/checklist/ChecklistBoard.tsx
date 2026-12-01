@@ -1,0 +1,528 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  Calculator,
+  Check,
+  ChevronDown,
+  Copy,
+  FolderPlus,
+  Lightbulb,
+  Minus,
+  Plus,
+  RotateCcw,
+  Ruler,
+  Search,
+  Sun,
+  Trash2,
+  Undo2,
+} from "lucide-react";
+import type { Article, Category, ItemStatus, PartyType, PlanInput, PlanLine, ProductLink, Suggestion, Unit } from "@/lib/types";
+import { ITEM_STATUSES, UNIT_LABELS, unitLabel } from "@/lib/types";
+import { computeQty } from "@/lib/planner/quantity";
+import { effectiveGuests, explainFor, ruleFor } from "@/lib/planner/generate";
+import { findDuplicates, planStats } from "@/lib/planner/insights";
+import { styleById } from "@/data/styles";
+import { Icon } from "@/components/Icon";
+import { ProductLinks } from "@/components/ProductLinks";
+
+export interface BoardItem extends PlanLine {
+  key: string;
+}
+
+export interface BoardPerms {
+  /** Aantallen wijzigen, artikelen toevoegen en verwijderen. */
+  edit: boolean;
+  /** Afvinken en status kiezen. */
+  status: boolean;
+}
+
+type Filter = "alles" | "open" | "kopen" | "huren" | "in_bezit" | "klaar" | "niet_nodig";
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: "alles", label: "Nodig" },
+  { id: "open", label: "Nog regelen" },
+  { id: "kopen", label: "Kopen" },
+  { id: "huren", label: "Huren" },
+  { id: "in_bezit", label: "Heb ik al" },
+  { id: "klaar", label: "Geregeld" },
+  { id: "niet_nodig", label: "Niet nodig" },
+];
+
+const settled = (i: PlanLine) => i.done || i.status === "in_bezit";
+
+function matches(i: BoardItem, f: Filter): boolean {
+  switch (f) {
+    case "alles":
+      return i.status !== "niet_nodig";
+    case "open":
+      return i.status !== "niet_nodig" && !settled(i);
+    case "kopen":
+      return i.status === "kopen" && !i.done;
+    case "huren":
+      return i.status === "huren" && !i.done;
+    case "in_bezit":
+      return i.status === "in_bezit";
+    case "klaar":
+      return i.status !== "niet_nodig" && settled(i);
+    case "niet_nodig":
+      return i.status === "niet_nodig";
+  }
+}
+
+export interface ChecklistBoardProps {
+  items: BoardItem[];
+  articles: Article[];
+  categories: Category[];
+  customCategories?: string[];
+  links: Record<string, ProductLink[]>;
+  input: Pick<PlanInput, "guests" | "partyType" | "areaM2" | "style">;
+  partyType: PartyType | null;
+  perms: BoardPerms;
+  suggestions?: Suggestion[];
+  onPatch: (key: string, patch: Partial<PlanLine>) => void;
+  onRemove?: (key: string) => void;
+  onAddArticle?: (slug: string) => void;
+  /** Geeft een foutmelding terug als toevoegen niet lukt (bijv. dubbel). */
+  onAddCustom?: (line: PlanLine) => string | void | Promise<string | void>;
+  onAddCategory?: (name: string) => void;
+}
+
+export function ChecklistBoard(props: ChecklistBoardProps) {
+  const { items, categories, customCategories = [], perms, suggestions = [] } = props;
+  const [filter, setFilter] = useState<Filter>("alles");
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const bySlug = useMemo(() => new Map(props.articles.map((a) => [a.slug, a])), [props.articles]);
+  const style = styleById(props.input.style);
+  const stats = planStats(items);
+  const dupes = findDuplicates(items.filter((i) => i.status !== "niet_nodig"));
+
+  const counts = Object.fromEntries(FILTERS.map((f) => [f.id, items.filter((i) => matches(i, f.id)).length])) as Record<Filter, number>;
+  const catOrder = [...categories.map((c) => c.slug), ...customCategories, ...items.map((i) => i.category)].filter((v, i, a) => a.indexOf(v) === i);
+  const catInfo = (slug: string) => categories.find((c) => c.slug === slug) ?? { slug, name: slug, icon: "Tag" };
+
+  return (
+    <div className="space-y-5">
+      {/* Filters */}
+      <div className="no-print -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Filter artikelen">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            role="tab"
+            aria-selected={filter === f.id}
+            onClick={() => setFilter(f.id)}
+            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition ${
+              filter === f.id ? "border-ink bg-ink text-white" : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"
+            }`}
+          >
+            {f.label}
+            <span className={`rounded-full px-1.5 text-xs tabular-nums ${filter === f.id ? "bg-white/20" : "bg-sand-100"}`}>{counts[f.id]}</span>
+          </button>
+        ))}
+      </div>
+
+      {(suggestions.length > 0 || dupes.length > 0) && (
+        <div className="space-y-2">
+          {dupes.map((g) => (
+            <p key={g[0].key} className="flex items-start gap-2 rounded-2xl border border-gold/40 bg-[#fbf3e2] px-4 py-3 text-sm">
+              <Copy className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> Mogelijk dubbel: {g.map((x) => x.name).join(" en ")}. Haal er één weg of pas het aantal aan.
+            </p>
+          ))}
+          {suggestions.slice(0, 5).map((s, i) => (
+            <div key={i} className="flex flex-col gap-2 rounded-2xl bg-accent-soft/50 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <span className="flex items-start gap-2">
+                {s.kind === "weer" ? <Sun className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> : s.kind === "ruimte" ? <Ruler className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> : <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent" />}
+                {s.message}
+              </span>
+              {s.articleSlug && perms.edit && props.onAddArticle && (s.kind === "ontbreekt" || s.kind === "tip") && (
+                <button type="button" className="btn btn-secondary btn-sm shrink-0" onClick={() => props.onAddArticle!(s.articleSlug!)}>
+                  <Plus className="h-3.5 w-3.5" /> Toevoegen
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {catOrder.map((cat) => {
+        const all = items.filter((i) => i.category === cat);
+        const list = all.filter((i) => matches(i, filter));
+        if (!list.length && !(filter === "alles" && customCategories.includes(cat) && !all.length)) return null;
+        const info = catInfo(cat);
+        const needed = all.filter((i) => i.status !== "niet_nodig");
+        const open = !collapsed[cat];
+        return (
+          <section key={cat} className="card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setCollapsed((c) => ({ ...c, [cat]: !c[cat] }))}
+              aria-expanded={open}
+              className="flex w-full items-center justify-between gap-3 border-b border-sand-100 bg-sand-50 px-5 py-3 text-left"
+            >
+              <span className="flex items-center gap-2.5 font-semibold">
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-white text-accent shadow-sm">
+                  <Icon name={info.icon} className="h-4 w-4" />
+                </span>
+                {info.name}
+              </span>
+              <span className="flex items-center gap-3 text-xs text-ink-muted">
+                <span className="tabular-nums">
+                  {needed.filter(settled).length}/{needed.length} geregeld
+                </span>
+                <ChevronDown className={`h-4 w-4 transition ${open ? "" : "-rotate-90"}`} />
+              </span>
+            </button>
+            {open && (
+              <ul className="divide-y divide-sand-100">
+                {list.length === 0 && <li className="px-5 py-4 text-sm text-ink-muted">Nog geen artikelen in deze categorie.</li>}
+                {list.map((i) => (
+                  <ItemCard key={i.key} item={i} article={i.articleSlug ? bySlug.get(i.articleSlug) : undefined} styleWord={style?.searchWord} {...props} />
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+
+      {filter !== "alles" && counts[filter] === 0 && (
+        <p className="card p-8 text-center text-sm text-ink-muted">Geen artikelen in deze weergave.</p>
+      )}
+
+      {perms.edit && (props.onAddArticle || props.onAddCustom) && <AddPanel {...props} />}
+
+      <p className="sr-only" aria-live="polite">
+        {stats.settled} van {stats.needed} artikelen geregeld
+      </p>
+    </div>
+  );
+}
+
+function ItemCard({ item, article, styleWord, perms, links, input, partyType, onPatch, onRemove }: ChecklistBoardProps & { item: BoardItem; article?: Article; styleWord?: string }) {
+  const [showCalc, setShowCalc] = useState(false);
+  const off = item.status === "niet_nodig";
+  const isSettled = settled(item);
+  const calcQty = article ? computeQty(ruleFor(article, partyType), effectiveGuests(article, input).count) : null;
+  const statuses = ITEM_STATUSES.filter((s) => !article || (s.id !== "huren" || article.canRent) && (s.id !== "kopen" || article.canBuy));
+
+  const setQty = (q: number) => onPatch(item.key, { qty: Math.max(0, q), qtyManual: true });
+  const setStatus = (s: ItemStatus) => onPatch(item.key, s === "in_bezit" ? { status: s, done: true } : { status: s, done: s === "niet_nodig" ? false : item.done });
+
+  if (off) {
+    return (
+      <li className="flex items-center gap-3 bg-sand-50/60 px-5 py-2.5 text-sm text-ink-muted">
+        {article ? <Icon name={article.icon} className="h-4 w-4 shrink-0 opacity-60" /> : <span className="h-4 w-4" />}
+        <span className="min-w-0 flex-1 truncate line-through decoration-sand-400">{item.name}</span>
+        <span className="hidden text-xs sm:inline">{item.priority}</span>
+        {perms.status && (
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPatch(item.key, { status: article && !article.canBuy && article.canRent ? "huren" : "regelen" })}>
+            <Undo2 className="h-3.5 w-3.5" /> Toch nodig
+          </button>
+        )}
+      </li>
+    );
+  }
+
+  return (
+    <li className={`relative px-4 py-4 transition sm:px-5 ${isSettled ? "bg-sage-soft/40" : "bg-white"}`}>
+      {isSettled && <span className="absolute inset-y-0 left-0 w-1 bg-sage" aria-hidden />}
+      <div className="flex gap-3 sm:gap-4">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={isSettled}
+          aria-label={`${item.name} ${isSettled ? "niet meer afvinken" : "afvinken als geregeld"}`}
+          disabled={!perms.status || item.status === "in_bezit"}
+          onClick={() => onPatch(item.key, { done: !item.done })}
+          className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 transition ${
+            isSettled ? "border-sage bg-sage text-white" : "border-sand-400 bg-white hover:border-sage"
+          } disabled:cursor-default`}
+        >
+          {isSettled && <Check className="h-4 w-4" strokeWidth={3} />}
+        </button>
+
+        <div className="hidden h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-sand-100 sm:grid sm:place-items-center">
+          {article?.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={article.imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+          ) : (
+            <Icon name={article?.icon ?? "Package"} className="h-6 w-6 text-accent" />
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className={`font-medium leading-snug ${isSettled ? "text-ink-soft" : "text-ink"}`}>{item.name}</p>
+              <p className="mt-0.5 flex flex-wrap gap-1.5 text-xs">
+                <span className={`chip ${item.priority === "essentieel" ? "border-accent/30 bg-accent-soft text-accent-dark" : ""}`}>{item.priority}</span>
+                {item.source === "stijl" && <span className="chip">stijl</span>}
+                {item.source === "handmatig" && !item.articleSlug && <span className="chip">eigen artikel</span>}
+                {item.source === "assistent" && <span className="chip">uit je omschrijving</span>}
+              </p>
+            </div>
+            {perms.edit && onRemove && (
+              <button type="button" onClick={() => onRemove(item.key)} className="rounded-full p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger" aria-label={`${item.name} verwijderen`}>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          {(article?.description || item.note) && (
+            <p className="text-sm leading-relaxed text-ink-soft">
+              {article?.description}
+              {item.note && <span className="text-ink-muted"> {article?.description ? "· " : ""}{item.note}</span>}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {/* Aantal */}
+            <div className="flex items-center gap-2">
+              {perms.edit ? (
+                <div className="inline-flex items-center rounded-xl border border-sand-300 bg-white">
+                  <button type="button" className="px-2 py-1.5 text-ink-soft hover:text-ink disabled:opacity-30" disabled={item.qty <= 0} onClick={() => setQty(item.qty - (item.qty > 10 ? 5 : 1))} aria-label={`Minder ${item.name}`}>
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    className="w-14 border-x border-sand-200 py-1.5 text-center text-sm font-semibold tabular-nums focus:outline-none"
+                    value={item.qty}
+                    onChange={(e) => setQty(Number(e.target.value))}
+                    aria-label={`Aantal ${item.name}`}
+                  />
+                  <button type="button" className="px-2 py-1.5 text-ink-soft hover:text-ink" onClick={() => setQty(item.qty + (item.qty >= 10 ? 5 : 1))} aria-label={`Meer ${item.name}`}>
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <span className="text-sm font-semibold tabular-nums">{item.qty}</span>
+              )}
+              <span className="text-sm text-ink-soft">{unitLabel(item.unit, item.qty)}</span>
+              {article && (
+                <button type="button" onClick={() => setShowCalc((v) => !v)} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-ink-muted hover:bg-sand-100 hover:text-ink" aria-expanded={showCalc}>
+                  <Calculator className="h-3.5 w-3.5" /> {item.qtyManual ? "Zelf aangepast" : "Hoe berekend?"}
+                </button>
+              )}
+            </div>
+
+            {/* Status */}
+            {perms.status && (
+              <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={`Status ${item.name}`}>
+                {statuses.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={item.status === s.id}
+                    onClick={() => setStatus(s.id)}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                      item.status === s.id ? statusClass(s.id) : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"
+                    }`}
+                  >
+                    {s.short}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!perms.status && <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusClass(item.status)}`}>{ITEM_STATUSES.find((s) => s.id === item.status)?.label}</span>}
+          </div>
+
+          {showCalc && article && (
+            <div className="rounded-xl bg-sand-50 px-3 py-2 text-xs text-ink-soft">
+              <p>
+                <strong className="text-ink">Berekening:</strong> {explainFor(article, input, partyType)} {unitLabel(item.unit, calcQty ?? 0)}.
+              </p>
+              {item.qtyManual && calcQty !== null && (
+                <p className="mt-1 flex flex-wrap items-center gap-2">
+                  Je hebt het aantal zelf aangepast naar {item.qty}.
+                  {perms.edit && (
+                    <button type="button" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline" onClick={() => onPatch(item.key, { qty: calcQty, qtyManual: false })}>
+                      <RotateCcw className="h-3 w-3" /> Terug naar {calcQty}
+                    </button>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
+
+          {article && (item.status === "kopen" || item.status === "regelen" || item.status === "huren") && !item.done && (
+            <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} />
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function statusClass(s: ItemStatus): string {
+  return {
+    regelen: "border-gold/50 bg-[#fbf3e2] text-[#8a6420]",
+    in_bezit: "border-sage/40 bg-sage-soft text-sage",
+    kopen: "border-accent/40 bg-accent-soft text-accent-dark",
+    huren: "border-[#7c93a8]/40 bg-[#e6edf3] text-[#3f5d78]",
+    niet_nodig: "border-sand-300 bg-sand-100 text-ink-muted",
+  }[s];
+}
+
+function AddPanel({ articles, categories, customCategories = [], items, onAddArticle, onAddCustom, onAddCategory }: ChecklistBoardProps) {
+  const [mode, setMode] = useState<"catalogus" | "eigen" | "categorie">(onAddArticle ? "catalogus" : "eigen");
+  const [q, setQ] = useState("");
+  const [f, setF] = useState({ name: "", category: categories[0]?.slug ?? "praktisch", qty: "1", unit: "stuk" as Unit });
+  const [cat, setCat] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const present = new Map(items.map((i) => [i.articleSlug, i]));
+  const s = q.trim().toLowerCase();
+  const results = s.length >= 2 ? articles.filter((a) => a.name.toLowerCase().includes(s) || a.tags.some((t) => t.includes(s))).slice(0, 8) : [];
+  const catOptions = [...categories.map((c) => ({ v: c.slug, l: c.name })), ...customCategories.map((c) => ({ v: c, l: c }))];
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const qty = Number(f.qty.replace(",", "."));
+    if (f.name.trim().length < 2) return setErr("Geef het artikel een naam.");
+    if (!Number.isFinite(qty) || qty <= 0) return setErr("Vul een geldig aantal in.");
+    const r = await onAddCustom?.({
+      articleSlug: null, name: f.name.trim(), category: f.category, qty, qtyManual: true, unit: f.unit,
+      status: "regelen", done: false, priority: "aanbevolen", note: "", source: "handmatig",
+    });
+    if (r) return setErr(r);
+    setErr(null);
+    setF({ ...f, name: "", qty: "1" });
+  };
+
+  return (
+    <section className="card no-print p-5">
+      <div className="flex flex-wrap gap-2">
+        {onAddArticle && (
+          <button type="button" onClick={() => setMode("catalogus")} className={`btn btn-sm ${mode === "catalogus" ? "btn-primary" : "btn-secondary"}`}>
+            <Search className="h-3.5 w-3.5" /> Uit catalogus
+          </button>
+        )}
+        {onAddCustom && (
+          <button type="button" onClick={() => setMode("eigen")} className={`btn btn-sm ${mode === "eigen" ? "btn-primary" : "btn-secondary"}`}>
+            <Plus className="h-3.5 w-3.5" /> Eigen artikel
+          </button>
+        )}
+        {onAddCategory && (
+          <button type="button" onClick={() => setMode("categorie")} className={`btn btn-sm ${mode === "categorie" ? "btn-primary" : "btn-secondary"}`}>
+            <FolderPlus className="h-3.5 w-3.5" /> Nieuwe categorie
+          </button>
+        )}
+      </div>
+
+      {mode === "catalogus" && onAddArticle && (
+        <div className="mt-4">
+          <input className="input" placeholder="Zoek op naam of trefwoord, bijvoorbeeld 'tent', 'kinderen' of 'licht'" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Zoek in de catalogus" />
+          <ul className="mt-2 divide-y divide-sand-100">
+            {results.map((a) => {
+              const existing = present.get(a.slug);
+              return (
+                <li key={a.slug} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Icon name={a.icon} className="h-4 w-4 shrink-0 text-ink-muted" />
+                    <span className="truncate">{a.name}</span>
+                  </span>
+                  {existing && existing.status !== "niet_nodig" ? (
+                    <span className="chip shrink-0">
+                      <Check className="h-3 w-3" /> Op je lijst
+                    </span>
+                  ) : (
+                    <button type="button" className="btn btn-secondary btn-sm shrink-0" onClick={() => onAddArticle(a.slug)}>
+                      <Plus className="h-3.5 w-3.5" /> {existing ? "Weer aanzetten" : "Toevoegen"}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {s.length >= 2 && !results.length && <p className="mt-3 text-sm text-ink-muted">Niets gevonden. Voeg het toe als eigen artikel.</p>}
+        </div>
+      )}
+
+      {mode === "eigen" && onAddCustom && (
+        <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-6">
+          <input className="input sm:col-span-3" placeholder="Bijvoorbeeld: Haring met uitjes" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={160} aria-label="Naam eigen artikel" />
+          <select className="input sm:col-span-3" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} aria-label="Categorie">
+            {catOptions.map((c) => (
+              <option key={c.v} value={c.v}>
+                {c.l}
+              </option>
+            ))}
+          </select>
+          <input className="input sm:col-span-2" inputMode="decimal" value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} aria-label="Aantal" />
+          <select className="input sm:col-span-2" value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value as Unit })} aria-label="Eenheid">
+            {(Object.keys(UNIT_LABELS) as Unit[]).map((u) => (
+              <option key={u} value={u}>
+                {UNIT_LABELS[u][1]}
+              </option>
+            ))}
+          </select>
+          <button className="btn btn-primary sm:col-span-2">
+            <Plus className="h-4 w-4" /> Toevoegen
+          </button>
+          {err && (
+            <p className="flex items-center gap-1 text-xs text-danger sm:col-span-6">
+              <AlertTriangle className="h-3.5 w-3.5" /> {err}
+            </p>
+          )}
+        </form>
+      )}
+
+      {mode === "categorie" && onAddCategory && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (cat.trim().length < 2) return;
+            onAddCategory(cat.trim());
+            setF((x) => ({ ...x, category: cat.trim() }));
+            setCat("");
+            setMode("eigen");
+          }}
+          className="mt-4 flex flex-col gap-3 sm:flex-row"
+        >
+          <input className="input" placeholder="Bijvoorbeeld: Vervoer, Kleding, Cadeaus" value={cat} onChange={(e) => setCat(e.target.value)} maxLength={60} aria-label="Naam nieuwe categorie" />
+          <button className="btn btn-primary shrink-0" disabled={cat.trim().length < 2}>
+            <FolderPlus className="h-4 w-4" /> Categorie toevoegen
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+/** Voortgangsoverzicht (balk + tellingen), los te gebruiken naast de lijst. */
+export function ProgressSummary({ items, compact = false }: { items: Pick<PlanLine, "status" | "done">[]; compact?: boolean }) {
+  const s = planStats(items);
+  const rows = [
+    { label: "Nodig", value: s.needed },
+    { label: "Geregeld", value: s.settled, tone: "text-sage" },
+    { label: "Nog kopen", value: s.toBuy, tone: "text-accent-dark" },
+    { label: "Nog huren", value: s.toRent, tone: "text-[#3f5d78]" },
+    { label: "Nog regelen", value: s.toArrange, tone: "text-[#8a6420]" },
+    { label: "Heb ik al", value: s.owned },
+  ];
+  return (
+    <div>
+      <div className="flex items-end justify-between">
+        <p className="font-display text-4xl font-semibold tabular-nums">{s.percent}%</p>
+        <p className="text-sm text-ink-soft">
+          {s.settled} van {s.needed} geregeld
+        </p>
+      </div>
+      <div className="mt-3 h-3 overflow-hidden rounded-full bg-sand-100" role="progressbar" aria-valuenow={s.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Voortgang artikelen">
+        <div className="h-full rounded-full bg-gradient-to-r from-sage to-[#93a67f] transition-all duration-500" style={{ width: `${s.percent}%` }} />
+      </div>
+      {!compact && (
+        <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+          {rows.map((r) => (
+            <div key={r.label} className="rounded-xl bg-sand-50 px-2 py-2">
+              <dd className={`font-display text-xl font-semibold tabular-nums ${r.tone ?? ""}`}>{r.value}</dd>
+              <dt className="text-[11px] text-ink-muted">{r.label}</dt>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}

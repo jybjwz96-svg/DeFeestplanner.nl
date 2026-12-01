@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import { ARTICLES } from "@/data/articles";
 import { CATEGORIES } from "@/data/categories";
 import { PARTY_TYPES } from "@/data/partyTypes";
+import { STYLES } from "@/data/styles";
 import { THEME_RULES, BASE_ARTICLES } from "@/data/themes";
 import { analyzeText } from "@/lib/planner/analyze";
-import { generateProposal, sumLines } from "@/lib/planner/generate";
+import { explainFor, generateProposal, recalcLines } from "@/lib/planner/generate";
 import { buildTimeline, generateTasks, milestoneFor } from "@/lib/planner/tasks";
-import { computeQty } from "@/lib/planner/quantity";
-import { findDuplicates, missingSuggestions, shoppingList } from "@/lib/planner/insights";
+import { computeQty, explainQty } from "@/lib/planner/quantity";
+import { findDuplicates, missingSuggestions, planStats, shoppingList } from "@/lib/planner/insights";
+import { affiliateUrl } from "@/lib/affiliate";
 import type { PlanInput } from "@/lib/types";
 
 const zomer = PARTY_TYPES.find((p) => p.slug === "zomerfeest")!;
@@ -18,115 +22,144 @@ const base: PlanInput = {
   date: "2027-07-10",
   guests: 50,
   location: "buiten",
-  budget: 1000,
+  areaM2: null,
   style: "",
-  sourcing: "mix",
   wishes: "",
 };
 
 describe("catalogusdata", () => {
-  it("heeft minstens tien feesttypes en verwijst alleen naar bestaande artikelen", () => {
-    expect(PARTY_TYPES.length).toBeGreaterThanOrEqual(10);
+  it("heeft tien feesttypes met foto en verwijst alleen naar bestaande artikelen en stijlen", () => {
+    expect(PARTY_TYPES.length).toBe(10);
     const slugs = new Set(ARTICLES.map((a) => a.slug));
-    for (const p of PARTY_TYPES) for (const i of p.items) expect(slugs.has(i.article), `${p.slug} → ${i.article}`).toBe(true);
+    const styleIds = new Set(STYLES.map((s) => s.id));
+    for (const p of PARTY_TYPES) {
+      expect(p.imageUrl, p.slug).toMatch(/^https:\/\/images\.unsplash\.com\//);
+      for (const i of p.items) expect(slugs.has(i.article), `${p.slug} → ${i.article}`).toBe(true);
+      for (const s of p.styles) expect(styleIds.has(s), `${p.slug} → stijl ${s}`).toBe(true);
+    }
     for (const t of THEME_RULES) for (const a of t.articles) expect(slugs.has(a.slug), `${t.id} → ${a.slug}`).toBe(true);
+    for (const s of STYLES) for (const a of s.articles) expect(slugs.has(a), `stijl ${s.id} → ${a}`).toBe(true);
     for (const a of BASE_ARTICLES) expect(slugs.has(a.slug)).toBe(true);
   });
 
-  it("artikelen hebben een geldige categorie, unieke slug en minstens één prijs", () => {
+  it("artikelen hebben een geldige categorie, unieke slug, zoekterm en zijn te koop of te huur", () => {
     const cats = new Set(CATEGORIES.map((c) => c.slug));
     expect(new Set(ARTICLES.map((a) => a.slug)).size).toBe(ARTICLES.length);
     for (const a of ARTICLES) {
       expect(cats.has(a.category), a.slug).toBe(true);
-      expect(a.buyPrice !== null || a.rentPrice !== null, a.slug).toBe(true);
-      // Geen verzonnen leveranciers: zonder verificatie geen leverancier of link
-      if (a.priceStatus === "indicatief") expect(a.supplierUrl).toBeNull();
+      expect(a.canBuy || a.canRent, a.slug).toBe(true);
+      expect(a.searchQuery.length, a.slug).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("toont nergens prijzen: geen euro-tekens of prijsvelden in data en UI-code", () => {
+    const files: string[] = [];
+    const walk = (d: string) => {
+      for (const f of fs.readdirSync(d)) {
+        const p = path.join(d, f);
+        if (fs.statSync(p).isDirectory()) walk(p);
+        else if (/\.(ts|tsx)$/.test(f)) files.push(p);
+      }
+    };
+    walk("src");
+    for (const f of files) {
+      const s = fs.readFileSync(f, "utf8");
+      expect(s.includes("€"), `€ in ${f}`).toBe(false);
+      expect(/\b(unitPrice|buyPrice|rentPrice|budgetPerGuest|actualCost)\b/.test(s), `prijsveld in ${f}`).toBe(false);
     }
   });
 });
 
-describe("hoeveelheden", () => {
-  it("rekent per gast en respecteert min/max/afronding", () => {
+describe("rekenregels", () => {
+  it("vast aantal, per gast, per groep, min/max en afronding op verpakkingen", () => {
+    expect(computeQty({ base: 2, perGuest: 0 }, 80)).toBe(2);
+    expect(computeQty({ base: 0, perGuest: 1 }, 40)).toBe(40);
     expect(computeQty({ base: 0, perGuest: 0.125, min: 1 }, 50)).toBe(7);
     expect(computeQty({ base: 0, perGuest: 0.125, min: 1 }, 2)).toBe(1);
     expect(computeQty({ base: 2, perGuest: 0.05, max: 4 }, 200)).toBe(4);
     expect(computeQty({ base: 0, perGuest: 1, roundTo: 6 }, 50)).toBe(54);
   });
+
+  it("legt uit hoe een aantal is berekend", () => {
+    expect(explainQty({ base: 0, perGuest: 0.125, min: 1 }, 50)).toBe("1 per 8 gasten: 50 ÷ 8 = 6,3 → 7");
+    expect(explainQty({ base: 0, perGuest: 1, roundTo: 6 }, 50)).toBe("1 per gast: 50 · afgerond op hele verpakkingen van 6 → 54");
+    expect(explainQty({ base: 1, perGuest: 0 }, 50)).toBe("vast aantal: 1 → 1");
+    expect(explainQty({ base: 0, perGuest: 0.8, min: 4 }, 20)).toBe("0,8 per gast: 0,8 × 20 = 16 → 16");
+  });
+
+  it("schaalt stoelen, tafels en drank mee met het aantal gasten", () => {
+    for (const [g, chairs] of [[20, 16], [40, 32], [60, 48]] as const) {
+      const p = generateProposal({ ...base, partyType: "jubileumfeest", guests: g, location: "binnen" }, PARTY_TYPES.find((x) => x.slug === "jubileumfeest")!, ARTICLES);
+      expect(p.lines.find((l) => l.articleSlug === "klapstoel")?.qty).toBe(chairs);
+    }
+  });
 });
 
-describe("voorstel zomerfeest (50 personen, tuin, € 1.000)", () => {
+describe("voorstel zomerfeest (50 personen, tuin)", () => {
   const p = generateProposal(base, zomer, ARTICLES);
+  const by = (s: string) => p.lines.find((l) => l.articleSlug === s);
 
-  it("bevat BBQ, vlees + vega samen voor alle gasten en een grote tent voor 50 gasten (zonder budgetlimiet)", () => {
-    const vrij = generateProposal({ ...base, budget: 0 }, zomer, ARTICLES);
-    const by = (s: string) => vrij.lines.find((l) => l.articleSlug === s);
+  it("bevat BBQ, vlees + vega samen voor alle gasten en een grote tent", () => {
     expect(by("bbq-vlees")!.qty + by("bbq-vega")!.qty).toBe(50);
     expect(by("barbecue")?.qty).toBe(2);
     expect(by("partytent-6x12")).toBeDefined();
     expect(by("partytent-3x6")).toBeUndefined();
-    expect(by("geluidsset")).toBeDefined();
   });
 
-  it("past het voorstel in het budget door aanbevolen/optionele artikelen weg te laten", () => {
-    const ess = generateProposal({ ...base, budget: 0 }, zomer, ARTICLES).lines.filter((l) => l.priority === "essentieel");
-    const budget = Math.ceil(sumLines(ess)) + 150;
-    const r = generateProposal({ ...base, budget }, zomer, ARTICLES);
-    expect(r.total).toBeLessThanOrEqual(budget);
-    expect(ess.every((e) => r.lines.some((l) => l.articleSlug === e.articleSlug))).toBe(true);
-    expect(r.skipped.length).toBeGreaterThan(0);
+  it("zet optionele artikelen klaar maar uit, en alleen-huur-artikelen op 'huren'", () => {
+    const optional = p.lines.filter((l) => l.priority === "optioneel");
+    expect(optional.length).toBeGreaterThan(0);
+    expect(optional.every((l) => l.status === "niet_nodig")).toBe(true);
+    expect(by("partytent-6x12")?.status).toBe("huren");
+    expect(by("barbecue")?.status).toBe("regelen");
   });
 
-  it("berekent een totaal en verdeling per categorie", () => {
-    expect(p.total).toBe(sumLines(p.lines));
-    expect(p.byCategory.reduce((s, c) => s + c.total, 0)).toBeCloseTo(p.total, 2);
+  it("toont een alternatief in plaats van dubbele BBQ-pakketten", () => {
+    expect(by("bbq-catering")).toBeUndefined();
+    expect(p.suggestions.some((s) => s.articleSlug === "bbq-catering")).toBe(true);
   });
 
-  it("toont een upgrade-alternatief in plaats van dubbele BBQ-pakketten", () => {
-    const vrij = generateProposal({ ...base, budget: 0 }, zomer, ARTICLES);
-    expect(vrij.lines.find((l) => l.articleSlug === "bbq-catering")).toBeUndefined();
-    expect(vrij.suggestions.some((s) => s.articleSlug === "bbq-catering")).toBe(true);
-    // boven budget geen dure upgrade-ideeën
-    expect(p.suggestions.some((s) => s.articleSlug === "bbq-catering")).toBe(false);
+  it("past tenten aan op de beschikbare ruimte", () => {
+    const krap = generateProposal({ ...base, areaM2: 40 }, zomer, ARTICLES);
+    expect(krap.lines.find((l) => l.articleSlug === "partytent-6x12")).toBeUndefined();
+    expect(krap.lines.find((l) => l.articleSlug === "partytent-3x6")?.qty).toBe(2);
+    expect(krap.suggestions.some((s) => s.kind === "ruimte")).toBe(true);
   });
 
-  it("houdt vlees en vega samen kloppend, ook als vega door het budget wegvalt", () => {
-    const vleesQty = p.lines.find((l) => l.articleSlug === "bbq-vlees")!.qty;
-    const vegaQty = p.lines.find((l) => l.articleSlug === "bbq-vega")?.qty ?? 0;
-    expect(vleesQty + vegaQty).toBe(50);
+  it("voegt decoratie toe die bij de gekozen stijl past", () => {
+    const boho = generateProposal({ ...base, style: "bohemian" }, zomer, ARTICLES);
+    const stijl = boho.lines.filter((l) => l.source === "stijl").map((l) => l.articleSlug);
+    expect(stijl).toEqual(expect.arrayContaining(["droogbloemen", "waxinelichtjes"]));
   });
 
-  it("rekent kinderartikelen uit wensen voor een deel van de gasten", () => {
-    const k = generateProposal({ ...base, budget: 0, wishes: "ook iets voor de kinderen" }, zomer, ARTICLES);
-    expect(k.lines.find((l) => l.articleSlug === "snoep")?.qty).toBe(13);
-  });
-
-  it("geeft budgetadvies bij overschrijding", () => {
-    const krap = generateProposal({ ...base, budget: 500 }, zomer, ARTICLES);
-    expect(krap.suggestions.some((s) => s.kind === "budget")).toBe(true);
-    expect(krap.suggestions.some((s) => s.kind === "alternatief" && (s.saving ?? 0) > 0)).toBe(true);
-    expect(krap.lines.every((l) => l.priority !== "optioneel")).toBe(true);
-  });
-
-  it("maakt een checklist met huur-taken als er gehuurd wordt", () => {
+  it("maakt een takenlijst met huur-taken als er gehuurd wordt", () => {
     expect(p.tasks.some((t) => t.title.startsWith("Huurartikelen reserveren"))).toBe(true);
     expect(p.tasks.some((t) => t.title.includes("BBQ"))).toBe(true);
+    expect(p.tasks.some((t) => t.title === "Genieten!")).toBe(true);
   });
 
-  it("kiest altijd kopen bij sourcing 'kopen' als dat kan", () => {
-    const k = generateProposal({ ...base, sourcing: "kopen" }, zomer, ARTICLES);
-    expect(k.lines.find((l) => l.articleSlug === "barbecue")?.acquisition).toBe("kopen");
-    const h = generateProposal({ ...base, sourcing: "huren" }, zomer, ARTICLES);
-    expect(h.lines.find((l) => l.articleSlug === "barbecue")?.acquisition).toBe("huren");
-  });
-
-  it("voegt artikelen toe op basis van wensen", () => {
-    const w = generateProposal({ ...base, budget: 0, wishes: "We willen graag karaoke en veel vegetarisch eten" }, zomer, ARTICLES);
+  it("voegt artikelen toe op basis van wensen, kinderartikelen voor een kwart van de gasten", () => {
+    const w = generateProposal({ ...base, wishes: "Graag karaoke en ook iets voor de kinderen" }, zomer, ARTICLES);
     expect(w.lines.some((l) => l.articleSlug === "karaoke")).toBe(true);
+    expect(w.lines.find((l) => l.articleSlug === "snoep")?.qty).toBe(13);
   });
 
   it("voegt terrasverwarmers toe bij een buitenfeest in de winter", () => {
-    const w = generateProposal({ ...base, budget: 0, date: "2027-12-05", partyType: "verjaardagsfeest", location: "beide" }, PARTY_TYPES[1], ARTICLES);
+    const w = generateProposal({ ...base, date: "2027-12-05", partyType: "verjaardagsfeest", location: "beide" }, PARTY_TYPES[1], ARTICLES);
     expect(w.lines.some((l) => l.articleSlug === "terrasverwarmer")).toBe(true);
+  });
+
+  it("herberekent aantallen bij meer gasten, maar laat zelf aangepaste aantallen staan", () => {
+    const lines = p.lines.map((l) => (l.articleSlug === "barbecue" ? { ...l, qty: 5, qtyManual: true } : l));
+    const more = recalcLines(lines, { ...base, guests: 100 }, zomer, ARTICLES);
+    expect(more.find((l) => l.articleSlug === "barbecue")?.qty).toBe(5);
+    expect(more.find((l) => l.articleSlug === "frisdrank")?.qty).toBe(102);
+    expect(explainFor(ARTICLES.find((a) => a.slug === "frisdrank")!, { ...base, guests: 100 }, zomer)).toContain("→ 102");
+  });
+
+  it("vlees vult aan als vega wordt uitgezet", () => {
+    const off = p.lines.map((l) => (l.articleSlug === "bbq-vega" ? { ...l, status: "niet_nodig" as const } : l));
+    expect(recalcLines(off, base, zomer, ARTICLES).find((l) => l.articleSlug === "bbq-vlees")?.qty).toBe(50);
   });
 });
 
@@ -136,17 +169,17 @@ describe("tekstanalyse eigen feest", () => {
     expect(a.guests).toBe(35);
     expect(a.location).toBe("buiten");
     expect(a.themes.map((t) => t.id)).toEqual(expect.arrayContaining(["hollands", "tent"]));
-    const slugs = a.articles.map((x) => x.slug);
-    expect(slugs).toEqual(expect.arrayContaining(["bittergarnituur", "sjoelbak", "partytent-3x6", "vuilniszakken"]));
+    expect(a.themes.map((t) => t.id)).not.toContain("dansen");
+    expect(a.articles.map((x) => x.slug)).toEqual(expect.arrayContaining(["bittergarnituur", "sjoelbak", "partytent-3x6", "vuilniszakken"]));
     expect(a.suggestedName).toBe("Hollandse avond");
   });
 
-  it("herkent budget en kinderfeest", () => {
-    const a = analyzeText("Kinderfeest voor 12 kinderen thuis, budget €250");
+  it("herkent kinderfeest en een feeststijl", () => {
+    const a = analyzeText("Kinderfeest voor 12 kinderen thuis in boho stijl");
     expect(a.guests).toBe(12);
-    expect(a.budget).toBe(250);
     expect(a.baseParty).toBe("kinderfeest");
     expect(a.location).toBe("binnen");
+    expect(a.style).toBe("bohemian");
   });
 });
 
@@ -168,7 +201,7 @@ describe("tijdlijn", () => {
   });
 
   it("past zich aan een andere datum aan zonder taken te verliezen", () => {
-    const tasks = generateTasks(base, zomer, [{ articleSlug: "barbecue", acquisition: "huren" }]);
+    const tasks = generateTasks(base, zomer, [{ articleSlug: "barbecue", status: "huren" }]);
     const a = buildTimeline("2027-07-10", tasks.map((t, i) => ({ ...t, id: i, done: false })), "2027-01-01");
     const b = buildTimeline("2027-08-21", tasks.map((t, i) => ({ ...t, id: i, done: false })), "2027-01-01");
     expect(a.flatMap((e) => e.tasks).length).toBe(b.flatMap((e) => e.tasks).length);
@@ -188,18 +221,35 @@ describe("slimme hulpfuncties", () => {
     expect(d.length).toBe(2);
   });
 
-  it("stelt ontbrekende essentiële artikelen voor", () => {
-    const s = missingSuggestions(base, [{ articleSlug: "barbecue", name: "Barbecue" }], zomer, ARTICLES);
+  it("stelt ontbrekende essentiële artikelen voor, maar niet wat bewust is uitgezet", () => {
+    const s = missingSuggestions(base, [{ articleSlug: "barbecue", name: "Barbecue", status: "regelen" }, { articleSlug: "ehbo", name: "EHBO-set", status: "niet_nodig" }], zomer, ARTICLES);
     expect(s.some((x) => x.articleSlug === "brandblusser")).toBe(true);
     expect(s.some((x) => x.articleSlug === "vuilniszakken")).toBe(true);
-    expect(s.some((x) => x.articleSlug === "barbecue")).toBe(false);
+    expect(s.some((x) => x.articleSlug === "ehbo")).toBe(false);
   });
 
-  it("maakt een boodschappenlijst van niet-afgevinkte artikelen", () => {
-    const p = generateProposal(base, zomer, ARTICLES);
-    const items = p.lines.map((l, i) => ({ ...l, checked: i === 0 }));
+  it("telt voortgang: 'heb ik al' telt als geregeld, 'niet nodig' telt niet mee", () => {
+    const s = planStats([
+      { status: "kopen", done: false },
+      { status: "kopen", done: true },
+      { status: "in_bezit", done: false },
+      { status: "huren", done: false },
+      { status: "niet_nodig", done: false },
+    ]);
+    expect(s).toMatchObject({ needed: 4, settled: 2, toBuy: 1, toRent: 1, owned: 1, notNeeded: 1, percent: 50 });
+  });
+
+  it("boodschappenlijst bevat alleen wat nog gekocht, gehuurd of geregeld moet worden", () => {
+    const items = generateProposal(base, zomer, ARTICLES).lines.map((l, i) => ({ ...l, done: i === 0 }));
     const list = shoppingList(items);
-    const count = [...list.kopen, ...list.huren, ...list.regelen].reduce((s, g) => s + g.items.length, 0);
-    expect(count).toBe(items.length - 1);
+    const count = [...list.kopen, ...list.huren, ...list.regelen].reduce((n, g) => n + g.items.length, 0);
+    expect(count).toBe(items.filter((l, i) => i !== 0 && l.status !== "niet_nodig" && l.status !== "in_bezit").length);
+  });
+
+  it("laat links ongemoeid zonder affiliate-instelling en voegt een partner-tag toe als die er is", () => {
+    expect(affiliateUrl("https://www.amazon.nl/s?k=test", "amazon")).toBe("https://www.amazon.nl/s?k=test");
+    process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG = "feest-21";
+    expect(affiliateUrl("https://www.amazon.nl/s?k=test", "amazon")).toBe("https://www.amazon.nl/s?k=test&tag=feest-21");
+    delete process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG;
   });
 });

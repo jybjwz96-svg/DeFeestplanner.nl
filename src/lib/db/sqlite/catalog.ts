@@ -1,5 +1,5 @@
-import type { Article, Category, PartyType } from "@/lib/types";
-import { type Row, toArticle, toCategory, toPartyItem, toPartyTypeBase, toTaskTemplate } from "../mappers";
+import type { Article, Category, PartyType, ProductLink } from "@/lib/types";
+import { type Row, toArticle, toCategory, toPartyItem, toPartyTypeBase, toProductLink, toTaskTemplate } from "../mappers";
 import { getDb } from "./index";
 
 export function listCategories(): Category[] {
@@ -27,4 +27,9 @@ export function getPartyType(slug: string): PartyType | null {
   p.items = (db.prepare("SELECT * FROM party_type_items WHERE party_slug = ? ORDER BY sort").all(slug) as Row[]).map(toPartyItem);
   p.tasks = (db.prepare("SELECT * FROM task_templates WHERE party_slug = ? ORDER BY offset_days").all(slug) as Row[]).map(toTaskTemplate);
   return p;
+}
+
+/** Actieve productlinks (Bol.com, Amazon, …), beheerd in de tabel product_links. */
+export function listProductLinks(): ProductLink[] {
+  return (getDb().prepare("SELECT * FROM product_links WHERE active = 1 ORDER BY article_slug, sort, id").all() as Row[]).map(toProductLink);
 }

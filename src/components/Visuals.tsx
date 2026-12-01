@@ -12,6 +12,7 @@ export function PartyVisual({
   name,
   className = "",
   size = "md",
+  priority = false,
 }: {
   theme: PartyTheme;
   icon: string;
@@ -19,6 +20,7 @@ export function PartyVisual({
   name: string;
   className?: string;
   size?: "sm" | "md" | "lg";
+  priority?: boolean;
 }) {
   const iconSize = size === "lg" ? "h-14 w-14" : size === "sm" ? "h-7 w-7" : "h-10 w-10";
   const ring = size === "lg" ? "h-28 w-28" : size === "sm" ? "h-14 w-14" : "h-20 w-20";
@@ -26,7 +28,7 @@ export function PartyVisual({
     <div className={`relative isolate overflow-hidden ${className}`} style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}>
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt={name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        <img src={imageUrl} alt={name} className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />
       ) : (
         <>
           <Bunting color={theme.accent} />

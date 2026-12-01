@@ -2,8 +2,11 @@
  * Centrale datatypes van DeFeestplanner.
  *
  * De catalogus (categorieën, artikelen, feesttypes, taaksjablonen) staat in de
- * database en wordt gevuld vanuit src/data. Planningen van gebruikers staan in
- * dezelfde database (tabellen plans, plan_items, plan_tasks, plan_categories).
+ * database en wordt gevuld vanuit src/data. Productlinks staan alleen in de
+ * database (tabel product_links) zodat ze zonder deploy aan te passen zijn.
+ * Planningen van gebruikers staan in plans, plan_items, plan_tasks, plan_categories.
+ *
+ * Er worden bewust nergens prijzen opgeslagen of getoond.
  */
 
 export type Unit = "stuk" | "set" | "meter" | "liter" | "kg" | "pak" | "rol" | "dagdeel" | "persoon";
@@ -17,7 +20,7 @@ export const UNIT_LABELS: Record<Unit, [string, string]> = {
   pak: ["pak", "pakken"],
   rol: ["rol", "rollen"],
   dagdeel: ["dagdeel", "dagdelen"],
-  persoon: ["persoon", "personen"],
+  persoon: ["portie", "porties"],
 };
 
 export function unitLabel(unit: Unit | string, qty: number): string {
@@ -26,21 +29,20 @@ export function unitLabel(unit: Unit | string, qty: number): string {
   return qty === 1 ? l[0] : l[1];
 }
 
-/** Hoe het aanbevolen aantal van een artikel wordt berekend. */
+/**
+ * Rekenregel voor het aanbevolen aantal:
+ *   aantal = base + perGuest × gasten, begrensd door min/max,
+ *   afgerond naar boven op hele verpakkingen van roundTo.
+ * perGuest 0,125 betekent "1 per 8 gasten" (per groep), 1 betekent "1 per gast".
+ */
 export interface QtyRule {
-  /** Vast deel, los van het aantal gasten. */
   base: number;
-  /** Aantal eenheden per gast (bv. 0.1 = 1 per 10 gasten, 2.5 = 2,5 per gast). */
   perGuest: number;
   min?: number;
   max?: number;
-  /** Afronden naar boven op een veelvoud hiervan (bv. 6 voor glazen per doos). */
+  /** Afronden op hele verpakkingen/veelvouden (bv. 6 flessen per doos). */
   roundTo?: number;
 }
-
-export type PriceStatus = "indicatief" | "geverifieerd";
-export type Availability = "kopen" | "huren" | "beide";
-export type Acquisition = "kopen" | "huren" | "zelf" | "regelen";
 
 export interface Category {
   slug: string;
@@ -56,29 +58,37 @@ export interface Article {
   description: string;
   category: string;
   unit: Unit;
-  /** Richtprijs per eenheid bij kopen (euro), null = niet te koop. */
-  buyPrice: number | null;
-  /** Richtprijs per eenheid voor één huurperiode (euro), null = niet te huur. */
-  rentPrice: number | null;
-  /**
-   * "indicatief": geschatte marktprijs, geen actuele winkelprijs.
-   * "geverifieerd": prijs en leverancier zijn gecontroleerd (alleen invullen als dat echt zo is).
-   */
-  priceStatus: PriceStatus;
-  supplierName: string | null;
-  supplierUrl: string | null;
+  /** Kan gekocht worden. */
+  canBuy: boolean;
+  /** Kan gehuurd worden (bijv. tenten, meubilair). */
+  canRent: boolean;
   imageUrl: string | null;
   icon: string;
   qty: QtyRule;
   tags: string[];
-  /** Artikelen in dezelfde groep zijn onderling uitwisselbaar (voor goedkopere alternatieven). */
+  /** Zoekterm voor webshops (standaard de naam zonder toelichting). */
+  searchQuery: string;
+  /** Artikelen in dezelfde groep zijn alternatieven voor elkaar. */
   altGroup: string | null;
-  tier: "basis" | "comfort" | "premium";
+  /** Vloeroppervlak per stuk in m² (voor tenten: check op beschikbare ruimte). */
+  footprintM2?: number;
+}
+
+/** Externe productlink (bijv. Bol.com of Amazon). Beheerd in de database. */
+export interface ProductLink {
+  id: number;
+  articleSlug: string;
+  provider: string;
+  label: string;
+  url: string;
+  imageUrl: string | null;
+  /** Of dit een affiliate-link is (dan tonen we de disclaimer). */
+  affiliate: boolean;
+  sort: number;
 }
 
 export type Priority = "essentieel" | "aanbevolen" | "optioneel";
 export type LocationKind = "binnen" | "buiten" | "beide";
-export type Sourcing = "kopen" | "huren" | "mix";
 
 export interface ItemCondition {
   location?: LocationKind[];
@@ -94,7 +104,7 @@ export interface PartyItem {
   article: string;
   priority: Priority;
   when?: ItemCondition;
-  /** Overschrijft de standaard hoeveelheidsregel van het artikel. */
+  /** Overschrijft de standaard rekenregel van het artikel. */
   qty?: QtyRule;
   note?: string;
 }
@@ -112,7 +122,6 @@ export interface TaskTemplate {
 }
 
 export interface PartyTheme {
-  /** Twee kleuren voor het sfeerverloop (hex). */
   from: string;
   to: string;
   accent: string;
@@ -128,8 +137,7 @@ export interface PartyType {
   theme: PartyTheme;
   defaultGuests: number;
   defaultLocation: LocationKind;
-  /** Indicatief budget per gast in euro, gebruikt als startwaarde in de configurator. */
-  budgetPerGuest: number;
+  /** Feeststijlen (id's uit src/data/styles.ts) die goed passen. */
   styles: string[];
   highlights: string[];
   inspiration: { title: string; text: string }[];
@@ -138,14 +146,7 @@ export interface PartyType {
   sortOrder: number;
 }
 
-export type TaskPhase =
-  | "voorbereiding"
-  | "inkopen"
-  | "decoratie"
-  | "catering"
-  | "opbouw"
-  | "tijdens"
-  | "nazorg";
+export type TaskPhase = "voorbereiding" | "inkopen" | "decoratie" | "catering" | "opbouw" | "tijdens" | "nazorg";
 
 export const TASK_PHASES: { id: TaskPhase; label: string; icon: string }[] = [
   { id: "voorbereiding", label: "Voorbereiding", icon: "ClipboardList" },
@@ -157,7 +158,18 @@ export const TASK_PHASES: { id: TaskPhase; label: string; icon: string }[] = [
   { id: "nazorg", label: "Na afloop", icon: "Recycle" },
 ];
 
-/** De invoer van de configurator. */
+/** Status van een artikel in een planning. */
+export type ItemStatus = "regelen" | "in_bezit" | "kopen" | "huren" | "niet_nodig";
+
+export const ITEM_STATUSES: { id: ItemStatus; label: string; short: string }[] = [
+  { id: "regelen", label: "Nog regelen", short: "Regelen" },
+  { id: "in_bezit", label: "Heb ik al", short: "Heb ik al" },
+  { id: "kopen", label: "Kopen", short: "Kopen" },
+  { id: "huren", label: "Huren", short: "Huren" },
+  { id: "niet_nodig", label: "Niet nodig", short: "Niet nodig" },
+];
+
+/** De instellingen van een feest. */
 export interface PlanInput {
   partyType: string | null;
   name: string;
@@ -165,9 +177,10 @@ export interface PlanInput {
   date: string | null; // ISO yyyy-mm-dd
   guests: number;
   location: LocationKind;
-  budget: number;
+  /** Beschikbare ruimte in m² (optioneel; gebruikt voor tenten). */
+  areaM2: number | null;
+  /** Feeststijl-id of eigen omschrijving. */
   style: string;
-  sourcing: Sourcing;
   wishes: string;
 }
 
@@ -177,20 +190,21 @@ export interface PlanLine {
   name: string;
   category: string;
   qty: number;
+  /** true als de gebruiker het aantal zelf heeft aangepast. */
+  qtyManual: boolean;
   unit: Unit;
-  acquisition: Acquisition;
-  unitPrice: number;
+  status: ItemStatus;
+  /** Afgevinkt: geregeld/in huis. */
+  done: boolean;
   priority: Priority;
   note: string;
-  source: "voorstel" | "handmatig" | "assistent";
+  source: "voorstel" | "handmatig" | "assistent" | "stijl";
 }
 
 export interface Suggestion {
-  kind: "budget" | "alternatief" | "ontbreekt" | "tip" | "dubbel" | "weer";
+  kind: "tip" | "ontbreekt" | "dubbel" | "weer" | "ruimte";
   message: string;
   articleSlug?: string;
-  replacementSlug?: string;
-  saving?: number;
 }
 
 export interface GeneratedTask {
@@ -202,12 +216,8 @@ export interface GeneratedTask {
 
 export interface Proposal {
   lines: PlanLine[];
-  /** Optionele artikelen die buiten het budget vielen en daarom niet zijn opgenomen. */
-  skipped: PlanLine[];
   suggestions: Suggestion[];
   tasks: GeneratedTask[];
-  total: number;
-  byCategory: { category: string; total: number }[];
 }
 
 /* ---------- Opgeslagen planning ---------- */
@@ -215,6 +225,8 @@ export interface Proposal {
 export interface Plan extends PlanInput {
   id: string;
   shareToken: string;
+  /** Alleen zichtbaar voor de eigenaar: link waarmee helpers mogen meewerken. */
+  editToken: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -222,8 +234,6 @@ export interface Plan extends PlanInput {
 export interface PlanItem extends PlanLine {
   id: number;
   planId: string;
-  checked: boolean;
-  actualCost: number | null;
   sort: number;
 }
 
@@ -235,12 +245,8 @@ export interface PlanTask {
   description: string;
   offsetDays: number;
   done: boolean;
+  assignee: string;
   source: "voorstel" | "handmatig";
-}
-
-export interface PlanCategory {
-  planId: string;
-  name: string;
 }
 
 export interface PlanDetail {
@@ -249,3 +255,6 @@ export interface PlanDetail {
   tasks: PlanTask[];
   customCategories: string[];
 }
+
+/** Toegangsniveau tot een planning. */
+export type AccessLevel = "eigenaar" | "helper" | "kijker";

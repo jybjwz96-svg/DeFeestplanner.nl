@@ -96,16 +96,3 @@ export function NumberStepper({
     </div>
   );
 }
-
-export function BudgetBar({ total, budget }: { total: number; budget: number }) {
-  if (budget <= 0) return null;
-  const pct = Math.min(100, (total / budget) * 100);
-  const over = total > budget;
-  return (
-    <div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-sand-100" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Budgetgebruik">
-        <div className={`h-full rounded-full transition-all duration-500 ${over ? "bg-danger" : pct > 85 ? "bg-gold" : "bg-sage"}`} style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-}

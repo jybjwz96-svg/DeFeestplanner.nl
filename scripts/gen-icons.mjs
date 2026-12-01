@@ -11,7 +11,7 @@ const files = ["src/data", "src/lib/types.ts"].flatMap((p) => {
   const full = path.join(root, p);
   return fs.statSync(full).isDirectory() ? fs.readdirSync(full).map((f) => path.join(full, f)) : [full];
 });
-const names = new Set(["CircleHelp"]);
+const names = new Set(["CircleHelp", "Package", "Tag"]);
 for (const f of files) for (const m of fs.readFileSync(f, "utf8").matchAll(/icon: "([A-Za-z0-9]+)"/g)) names.add(m[1]);
 const missing = [...names].filter((n) => !lucide[n]);
 if (missing.length) {

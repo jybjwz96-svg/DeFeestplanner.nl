@@ -1,4 +1,4 @@
-import type { Article, Category, PartyItem, PartyType, Plan, PlanItem, PlanTask, TaskTemplate } from "@/lib/types";
+import type { Article, Category, PartyItem, PartyType, Plan, PlanItem, PlanTask, ProductLink, TaskTemplate } from "@/lib/types";
 
 /**
  * Omzetting van databaserijen naar app-types. Gedeeld door de SQLite- en de
@@ -27,17 +27,15 @@ export function toArticle(r: Row): Article {
     description: r.description as string,
     category: r.category_slug as string,
     unit: r.unit as Article["unit"],
-    buyPrice: numOrNull(r.buy_price),
-    rentPrice: numOrNull(r.rent_price),
-    priceStatus: r.price_status as Article["priceStatus"],
-    supplierName: (r.supplier_name as string | null) ?? null,
-    supplierUrl: (r.supplier_url as string | null) ?? null,
+    canBuy: !!r.can_buy,
+    canRent: !!r.can_rent,
     imageUrl: (r.image_url as string | null) ?? null,
     icon: r.icon as string,
     qty: j(r.qty_rule, { base: 1, perGuest: 0 }),
     tags: j(r.tags, [] as string[]),
+    searchQuery: (r.search_query as string) || (r.name as string),
     altGroup: (r.alt_group as string | null) ?? null,
-    tier: r.tier as Article["tier"],
+    ...(r.footprint_m2 ? { footprintM2: num(r.footprint_m2) } : {}),
   };
 }
 
@@ -52,7 +50,6 @@ export function toPartyTypeBase(r: Row): PartyType {
     theme: j(r.theme, { from: "#eee", to: "#ddd", accent: "#999" }),
     defaultGuests: num(r.default_guests),
     defaultLocation: r.default_location as PartyType["defaultLocation"],
-    budgetPerGuest: num(r.budget_per_guest),
     styles: j(r.styles, []),
     highlights: j(r.highlights, []),
     inspiration: j(r.inspiration, []),
@@ -89,15 +86,15 @@ export function toPlan(r: Row): Plan {
   return {
     id: r.id as string,
     shareToken: r.share_token as string,
+    editToken: (r.edit_token as string | null) ?? null,
     partyType: (r.party_slug as string | null) ?? null,
     name: r.name as string,
     description: (r.description as string) ?? "",
     date: (r.date as string | null) ?? null,
     guests: num(r.guests),
     location: r.location as Plan["location"],
-    budget: num(r.budget),
+    areaM2: numOrNull(r.area_m2),
     style: (r.style as string) ?? "",
-    sourcing: r.sourcing as Plan["sourcing"],
     wishes: (r.wishes as string) ?? "",
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
@@ -113,13 +110,12 @@ export function toItem(r: Row): PlanItem {
     category: r.category as string,
     qty: num(r.qty),
     unit: r.unit as PlanItem["unit"],
-    acquisition: r.acquisition as PlanItem["acquisition"],
-    unitPrice: num(r.unit_price),
-    actualCost: numOrNull(r.actual_cost),
+    qtyManual: !!r.qty_manual,
+    status: (r.status as PlanItem["status"]) ?? "regelen",
     priority: r.priority as PlanItem["priority"],
     note: (r.note as string) ?? "",
     source: r.source as PlanItem["source"],
-    checked: !!r.checked,
+    done: !!r.done,
     sort: num(r.sort),
   };
 }
@@ -133,6 +129,7 @@ export function toTask(r: Row): PlanTask {
     description: (r.description as string) ?? "",
     offsetDays: num(r.offset_days),
     done: !!r.done,
+    assignee: (r.assignee as string) ?? "",
     source: r.source as PlanTask["source"],
   };
 }
@@ -144,9 +141,8 @@ export const PLAN_COLUMNS: Record<string, string> = {
   date: "date",
   guests: "guests",
   location: "location",
-  budget: "budget",
+  areaM2: "area_m2",
   style: "style",
-  sourcing: "sourcing",
   wishes: "wishes",
 };
 
@@ -155,19 +151,31 @@ export const ITEM_COLUMNS: Record<string, string> = {
   category: "category",
   qty: "qty",
   unit: "unit",
-  acquisition: "acquisition",
-  unitPrice: "unit_price",
-  actualCost: "actual_cost",
+  qtyManual: "qty_manual",
+  status: "status",
+  done: "done",
   priority: "priority",
   note: "note",
-  checked: "checked",
 };
 
-export const TASK_COLUMNS: Record<string, string> = { done: "done", title: "title", description: "description", offsetDays: "offset_days", phase: "phase" };
+export const TASK_COLUMNS: Record<string, string> = { done: "done", title: "title", description: "description", offsetDays: "offset_days", phase: "phase", assignee: "assignee" };
 
 /** Zet een gedeeltelijke update om naar kolom → waarde. */
 export function toColumns(patch: object, columns: Record<string, string>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, col] of Object.entries(columns)) if (k in patch) out[col] = (patch as Record<string, unknown>)[k];
   return out;
+}
+
+export function toProductLink(r: Row): ProductLink {
+  return {
+    id: num(r.id),
+    articleSlug: r.article_slug as string,
+    provider: r.provider as string,
+    label: (r.label as string) || "",
+    url: r.url as string,
+    imageUrl: (r.image_url as string | null) ?? null,
+    affiliate: !!r.affiliate,
+    sort: num(r.sort ?? 0),
+  };
 }

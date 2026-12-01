@@ -1,6 +1,8 @@
-import type { Acquisition, Article, ItemCondition, LocationKind, QtyRule, Sourcing } from "@/lib/types";
+import type { Article, ItemCondition, LocationKind, QtyRule } from "@/lib/types";
 
-/** Aanbevolen aantal op basis van een hoeveelheidsregel en het aantal gasten. */
+const nl = (n: number) => new Intl.NumberFormat("nl-NL", { maximumFractionDigits: 1 }).format(n);
+
+/** Aanbevolen aantal op basis van een rekenregel en het aantal gasten. */
 export function computeQty(rule: QtyRule, guests: number): number {
   const g = Math.max(0, guests);
   let qty = Math.ceil(rule.base + rule.perGuest * g - 1e-9);
@@ -10,19 +12,35 @@ export function computeQty(rule: QtyRule, guests: number): number {
   return Math.max(1, qty);
 }
 
-/** Kies kopen of huren voor een artikel, gegeven de voorkeur van de gebruiker. */
-export function chooseAcquisition(article: Article, sourcing: Sourcing): { acquisition: Acquisition; unitPrice: number } {
-  const { buyPrice: buy, rentPrice: rent } = article;
-  let acq: "kopen" | "huren";
-  if (buy === null && rent === null) return { acquisition: "regelen", unitPrice: 0 };
-  if (buy === null) acq = "huren";
-  else if (rent === null) acq = "kopen";
-  else if (sourcing === "kopen") acq = "kopen";
-  else if (sourcing === "huren") acq = "huren";
-  else acq = rent < buy ? "huren" : "kopen";
-  const price = acq === "kopen" ? buy! : rent!;
-  if (price === 0) return { acquisition: article.category === "praktisch" ? "regelen" : "zelf", unitPrice: 0 };
-  return { acquisition: acq, unitPrice: price };
+/**
+ * Leesbare uitleg van hoe het aantal is berekend, bijvoorbeeld:
+ * "1 per 8 gasten: 50 ÷ 8 = 6,3 → 7".
+ */
+export function explainQty(rule: QtyRule, guests: number, guestLabel = "gasten"): string {
+  const g = Math.max(0, guests);
+  const result = computeQty(rule, g);
+  const parts: string[] = [];
+  if (rule.perGuest > 0) {
+    const inv = 1 / rule.perGuest;
+    const group = rule.perGuest < 1 && Math.abs(inv - Math.round(inv)) < 0.05 ? Math.round(inv) : null;
+    const raw = rule.base + rule.perGuest * g;
+    if (group) parts.push(`1 per ${group} ${guestLabel}: ${g} ÷ ${group} = ${nl(g / group)}`);
+    else if (rule.perGuest === 1) parts.push(`1 per ${guestLabel === "gasten" ? "gast" : guestLabel}: ${g}`);
+    else parts.push(`${nl(rule.perGuest)} per ${guestLabel === "gasten" ? "gast" : guestLabel}: ${nl(rule.perGuest)} × ${g} = ${nl(rule.perGuest * g)}`);
+    if (rule.base) parts.push(`+ ${rule.base} vast = ${nl(raw)}`);
+    if (rule.min !== undefined && Math.ceil(raw - 1e-9) < rule.min) parts.push(`minimaal ${rule.min}`);
+    if (rule.max !== undefined && Math.ceil(raw - 1e-9) > rule.max) parts.push(`maximaal ${rule.max}`);
+  } else {
+    parts.push(`vast aantal: ${rule.base}`);
+  }
+  if (rule.roundTo && rule.roundTo > 1) parts.push(`afgerond op hele verpakkingen van ${rule.roundTo}`);
+  return `${parts.join(" · ")} → ${result}`;
+}
+
+/** Hoeveel tenten passen er op de beschikbare ruimte? null als dat niet te bepalen is. */
+export function maxFitting(article: Pick<Article, "footprintM2">, areaM2: number | null): number | null {
+  if (!article.footprintM2 || !areaM2 || areaM2 <= 0) return null;
+  return Math.floor(areaM2 / article.footprintM2);
 }
 
 export function isWinter(date: string | null): boolean {
@@ -38,10 +56,7 @@ export function isSummer(date: string | null): boolean {
 }
 
 /** Voldoet een feest aan de voorwaarde van een artikel of taak? */
-export function matchesCondition(
-  cond: ItemCondition | undefined,
-  ctx: { guests: number; location: LocationKind; date: string | null },
-): boolean {
+export function matchesCondition(cond: ItemCondition | undefined, ctx: { guests: number; location: LocationKind; date: string | null }): boolean {
   if (!cond) return true;
   if (cond.location && !cond.location.includes(ctx.location)) return false;
   if (cond.minGuests !== undefined && ctx.guests < cond.minGuests) return false;
@@ -50,8 +65,3 @@ export function matchesCondition(
   if (cond.summer && !isSummer(ctx.date)) return false;
   return true;
 }
-
-export const euro = (n: number) =>
-  new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 === 0 ? 0 : 2 }).format(n);
-
-export const round2 = (n: number) => Math.round(n * 100) / 100;

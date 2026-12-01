@@ -5,7 +5,6 @@ import { getOwnerId } from "@/lib/api";
 import { listPlansForOwner } from "@/lib/db/plans";
 import { listPartyTypes } from "@/lib/db/catalog";
 import { formatDate } from "@/lib/planner/tasks";
-import { euro } from "@/lib/planner/quantity";
 import { PartyVisual } from "@/components/Visuals";
 
 export const metadata: Metadata = { title: "Mijn planning", robots: { index: false } };
@@ -45,15 +44,16 @@ export default async function MijnPlanningPage() {
         </div>
       ) : (
         <ul className="mt-10 grid gap-5 md:grid-cols-2">
-          {plans.map(({ plan, estimated, itemCount, itemsChecked, taskCount, tasksDone }) => {
+          {plans.map(({ plan, items, taskCount, tasksDone }) => {
             const party = plan.partyType ? parties.get(plan.partyType) : undefined;
-            const progress = taskCount + itemCount ? Math.round(((tasksDone + itemsChecked) / (taskCount + itemCount)) * 100) : 0;
+            const progress = taskCount + items.needed ? Math.round(((tasksDone + items.settled) / (taskCount + items.needed)) * 100) : 0;
             return (
               <li key={plan.id}>
                 <Link href={`/planning/${plan.id}`} className="card group flex gap-5 p-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
                   <PartyVisual
                     theme={party?.theme ?? { from: "#F6E1D4", to: "#E3EADB", accent: "#C2643C" }}
                     icon={party?.icon ?? "Sparkles"}
+                    imageUrl={party?.imageUrl}
                     name={plan.name}
                     className="h-20 w-20 shrink-0 rounded-2xl"
                     size="sm"
@@ -69,8 +69,7 @@ export default async function MijnPlanningPage() {
                         <Users className="h-3.5 w-3.5" /> {plan.guests}
                       </span>
                       <span>
-                        {euro(Math.round(estimated))}
-                        {plan.budget > 0 && ` / ${euro(plan.budget)}`}
+                        {items.settled}/{items.needed} artikelen · {tasksDone}/{taskCount} taken
                       </span>
                     </p>
                     <div className="mt-3 flex items-center gap-3">

@@ -3,14 +3,15 @@ import Link from "next/link";
 import { ArrowRight, Lightbulb, PartyPopper } from "lucide-react";
 import { listPartyTypesDetailed } from "@/lib/db/catalog";
 import { THEME_RULES } from "@/data/themes";
+import { STYLES, unsplash } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 
 export const metadata: Metadata = { title: "Inspiratie", description: "Ideeën, thema's en activiteiten voor elk soort feest." };
 
 const GENERAL_TIPS = [
   { t: "Reken in porties, niet in pakken", d: "Een richtlijn: 6–8 hapjes per persoon voor een borrel, 250–300 gram vlees per persoon bij een BBQ en ongeveer 1 liter drinken per persoon." },
-  { t: "Huur wat je één keer gebruikt", d: "Tenten, statafels, glazen en terrasverwarmers zijn per feest vaak goedkoper te huren dan te kopen, en je hoeft ze niet op te slaan." },
-  { t: "Houd 10% buffer aan", d: "Er komt altijd iets onverwachts bij: extra ijs, een vergeten verlengsnoer of een paar gasten meer." },
+  { t: "Huur wat je één keer gebruikt", d: "Tenten, statafels, glazen en terrasverwarmers huur je per feest, en je hoeft ze daarna niet op te slaan." },
+  { t: "Reken op een paar gasten extra", d: "Er komt altijd iets onverwachts bij: extra ijs, een vergeten verlengsnoer of een paar gasten meer." },
   { t: "Plan B voor het weer", d: "Organiseer je buiten? Zorg voor een overkapping of tent én een plan voor kou (dekens, heaters) of hitte (schaduw, water)." },
   { t: "Verdeel de taken", d: "Vraag vrienden om één concreet onderdeel: de bar, de muziek of het opruimen. Dat werkt beter dan 'help je even mee?'." },
   { t: "Denk aan de buren", d: "Een kaartje in de bus een paar weken vooraf voorkomt ergernis en maakt van buren soms zelfs gasten." },
@@ -29,6 +30,39 @@ export default async function InspiratiePage() {
       </header>
 
       <section className="mt-12">
+        <h2 className="text-2xl font-semibold">Feeststijlen</h2>
+        <p className="mt-2 max-w-2xl text-ink-soft">Kies je stijl op een feestpagina of bij &lsquo;Eigen feest maken&rsquo;: we passen dan de decoratie-aanbevelingen, kleuren en zoekopdrachten voor producten daarop aan.</p>
+        <div className="mt-6 space-y-8">
+          {STYLES.map((s) => (
+            <article key={s.id} id={s.id} className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] border border-sand-200" style={{ background: s.palette[0] }}>
+              <div className="grid grid-cols-3 gap-1">
+                {s.photos.map((p) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={p.id} src={unsplash(p.id, 700, 480)} alt={p.alt} className="h-36 w-full object-cover sm:h-56" loading="lazy" />
+                ))}
+              </div>
+              <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="max-w-2xl">
+                  <h3 className="text-2xl font-semibold" style={{ color: s.palette[3] }}>
+                    {s.name} <span className="font-sans text-base font-normal opacity-70">· {s.tagline}</span>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed" style={{ color: s.palette[3] }}>
+                    {s.description}
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  {s.palette.map((c) => (
+                    <span key={c} className="h-9 w-9 rounded-full ring-2 ring-white" style={{ background: c }} title={c} />
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-ink-muted">Foto&apos;s: Unsplash</p>
+      </section>
+
+      <section className="mt-16">
         <h2 className="text-2xl font-semibold">Gouden regels van een goede organisator</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {GENERAL_TIPS.map((t) => (
@@ -72,7 +106,7 @@ export default async function InspiratiePage() {
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-xl font-semibold">{p.name}</h3>
-                  <Link href={`/feesten/${p.slug}/plannen`} className="btn btn-secondary btn-sm">
+                  <Link href={`/feesten/${p.slug}`} className="btn btn-secondary btn-sm">
                     Plan dit feest <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>

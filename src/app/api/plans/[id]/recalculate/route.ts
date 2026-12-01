@@ -1,11 +1,11 @@
-import { handle, json, requireOwner } from "@/lib/api";
+import { handle, json, requireAccess } from "@/lib/api";
 import { recalculateQuantities } from "@/lib/planService";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** Herbereken aanbevolen aantallen na het wijzigen van het aantal gasten. */
-export const POST = handle(async (_req: Request, ctx: Ctx) => {
+/** Herbereken aanbevolen aantallen na het wijzigen van het aantal gasten of de ruimte. */
+export const POST = handle(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
-  await requireOwner(id);
-  return json({ changed: (await recalculateQuantities(id)) });
+  await requireAccess(id, req, "eigenaar");
+  return json({ changed: await recalculateQuantities(id) });
 });

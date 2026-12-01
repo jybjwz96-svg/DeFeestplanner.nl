@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import type { z } from "zod";
 import { formatZodError } from "./validation";
-import { getPlanOwner } from "./db/plans";
+import { getPlanAccess } from "./db/plans";
+import type { AccessLevel } from "./types";
 
 /**
  * Eenvoudig eigenaarschap zonder account: elke bezoeker krijgt een willekeurige,
@@ -65,12 +66,36 @@ export async function parseBody<T extends z.ZodType>(req: Request, schema: T): P
   return parsed.data;
 }
 
-/** Controleer of de huidige bezoeker eigenaar is van de planning. */
-export async function requireOwner(planId: string): Promise<void> {
-  const owner = await getPlanOwner(planId);
-  if (!owner) throw new ApiError(404, "Deze planning bestaat niet (meer).");
+/** Header waarmee helpers (via de helperlink) wijzigingen mogen doen. */
+export const HELPER_HEADER = "x-helper-token";
+
+function sameToken(a: string, b: string): boolean {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+}
+
+/**
+ * Bepaal wie de bezoeker is voor deze planning:
+ * - "eigenaar": eigenaar-cookie komt overeen (alles mag);
+ * - "helper": geldige helperlink-token in de header (artikelen en taken bijwerken);
+ * Anders 403. Met minimum "eigenaar" zijn helpers niet genoeg.
+ */
+export async function requireAccess(planId: string, req: Request, minimum: "helper" | "eigenaar"): Promise<AccessLevel> {
+  const access = await getPlanAccess(planId);
+  if (!access) throw new ApiError(404, "Deze planning bestaat niet (meer).");
   const me = await getOwnerId();
-  if (me !== owner) throw new ApiError(403, "Je kunt alleen je eigen planning wijzigen.");
+  if (me && me === access.ownerId) return "eigenaar";
+  const helper = req.headers.get(HELPER_HEADER);
+  if (minimum === "helper" && helper && access.editToken && sameToken(helper, access.editToken)) return "helper";
+  throw new ApiError(403, minimum === "eigenaar" ? "Alleen de organisator kan dit wijzigen." : "Je hebt geen toegang om deze planning te wijzigen.");
+}
+
+/** Alleen de eigenaar (voor pagina's zonder request-object). */
+export async function isOwner(planId: string): Promise<boolean> {
+  const access = await getPlanAccess(planId);
+  const me = await getOwnerId();
+  return !!access && !!me && me === access.ownerId;
 }
 
 export function parseId(v: string): number {

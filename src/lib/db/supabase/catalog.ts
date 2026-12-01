@@ -1,9 +1,9 @@
 import { ARTICLES } from "@/data/articles";
 import { CATEGORIES } from "@/data/categories";
 import { PARTY_TYPES } from "@/data/partyTypes";
-import type { Article, Category, PartyType } from "@/lib/types";
+import type { Article, Category, PartyType, ProductLink } from "@/lib/types";
 import { catalogHash } from "../seedHash";
-import { type Row, toArticle, toCategory, toPartyItem, toPartyTypeBase, toTaskTemplate } from "../mappers";
+import { type Row, toArticle, toCategory, toPartyItem, toPartyTypeBase, toProductLink, toTaskTemplate } from "../mappers";
 import { check, supabase } from "./client";
 
 /**
@@ -36,8 +36,8 @@ export async function syncCatalog(force = false): Promise<boolean> {
     await db.from("articles").upsert(
       ARTICLES.map((a) => ({
         slug: a.slug, name: a.name, description: a.description, category_slug: a.category, unit: a.unit,
-        buy_price: a.buyPrice, rent_price: a.rentPrice, price_status: a.priceStatus, supplier_name: a.supplierName,
-        supplier_url: a.supplierUrl, image_url: a.imageUrl, icon: a.icon, qty_rule: a.qty, tags: a.tags, alt_group: a.altGroup, tier: a.tier,
+        can_buy: a.canBuy, can_rent: a.canRent, image_url: a.imageUrl, icon: a.icon, qty_rule: a.qty, tags: a.tags,
+        search_query: a.searchQuery, alt_group: a.altGroup, footprint_m2: a.footprintM2 ?? null,
       })),
     ),
     "artikelen",
@@ -46,7 +46,7 @@ export async function syncCatalog(force = false): Promise<boolean> {
     await db.from("party_types").upsert(
       PARTY_TYPES.map((p) => ({
         slug: p.slug, name: p.name, tagline: p.tagline, description: p.description, icon: p.icon, image_url: p.imageUrl,
-        theme: p.theme, default_guests: p.defaultGuests, default_location: p.defaultLocation, budget_per_guest: p.budgetPerGuest,
+        theme: p.theme, default_guests: p.defaultGuests, default_location: p.defaultLocation,
         styles: p.styles, highlights: p.highlights, inspiration: p.inspiration, sort_order: p.sortOrder,
       })),
     ),
@@ -135,4 +135,10 @@ export async function listPartyTypes() {
 }
 export async function getPartyType(slug: string) {
   return (await snapshot()).parties.find((p) => p.slug === slug) ?? null;
+}
+
+/** Actieve productlinks; die beheer je in de tabel product_links (niet gecachet, zodat wijzigingen direct zichtbaar zijn). */
+export async function listProductLinks(): Promise<ProductLink[]> {
+  const rows = check(await supabase().from("product_links").select("*").eq("active", true).order("article_slug").order("sort").order("id"), "productlinks") as Row[];
+  return rows.map(toProductLink);
 }

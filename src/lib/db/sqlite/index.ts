@@ -7,12 +7,13 @@ import { PARTY_TYPES } from "@/data/partyTypes";
 import { catalogHash } from "../seedHash";
 
 /**
- * SQLite-database (ingebouwde node:sqlite, geen native build nodig).
+ * Lokale SQLite-database (ingebouwde node:sqlite) voor ontwikkelen en testen.
+ * In productie wordt Supabase gebruikt (zie ../supabase). Het schema is gelijk.
  *
- * - Catalogustabellen (categories, articles, party_types, party_type_items, task_templates)
- *   worden gevuld vanuit src/data en automatisch ververst als die bronbestanden wijzigen.
- * - Gebruikerstabellen (plans, plan_items, plan_tasks, plan_categories) blijven altijd bewaard.
+ * Schemaversie 2: geen prijzen meer; artikelstatussen, helpers en productlinks.
+ * Oudere lokale databases (versie 1) worden automatisch opnieuw opgebouwd.
  */
+const SCHEMA_VERSION = 2;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -27,17 +28,27 @@ CREATE TABLE IF NOT EXISTS articles (
   description TEXT NOT NULL,
   category_slug TEXT NOT NULL REFERENCES categories(slug),
   unit TEXT NOT NULL,
-  buy_price REAL,
-  rent_price REAL,
-  price_status TEXT NOT NULL CHECK (price_status IN ('indicatief','geverifieerd')),
-  supplier_name TEXT,
-  supplier_url TEXT,
+  can_buy INTEGER NOT NULL DEFAULT 1,
+  can_rent INTEGER NOT NULL DEFAULT 0,
   image_url TEXT,
   icon TEXT NOT NULL,
   qty_rule TEXT NOT NULL,
   tags TEXT NOT NULL,
+  search_query TEXT NOT NULL,
   alt_group TEXT,
-  tier TEXT NOT NULL
+  footprint_m2 REAL
+);
+
+CREATE TABLE IF NOT EXISTS product_links (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  article_slug TEXT NOT NULL REFERENCES articles(slug) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  label TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL,
+  image_url TEXT,
+  affiliate INTEGER NOT NULL DEFAULT 1,
+  active INTEGER NOT NULL DEFAULT 1,
+  sort INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS party_types (
@@ -50,7 +61,6 @@ CREATE TABLE IF NOT EXISTS party_types (
   theme TEXT NOT NULL,
   default_guests INTEGER NOT NULL,
   default_location TEXT NOT NULL,
-  budget_per_guest REAL NOT NULL,
   styles TEXT NOT NULL,
   highlights TEXT NOT NULL,
   inspiration TEXT NOT NULL,
@@ -59,7 +69,7 @@ CREATE TABLE IF NOT EXISTS party_types (
 
 CREATE TABLE IF NOT EXISTS party_type_items (
   party_slug TEXT NOT NULL REFERENCES party_types(slug) ON DELETE CASCADE,
-  article_slug TEXT NOT NULL REFERENCES articles(slug),
+  article_slug TEXT NOT NULL REFERENCES articles(slug) ON DELETE CASCADE,
   priority TEXT NOT NULL,
   condition TEXT,
   qty_rule TEXT,
@@ -69,28 +79,28 @@ CREATE TABLE IF NOT EXISTS party_type_items (
 );
 
 CREATE TABLE IF NOT EXISTS task_templates (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  party_slug TEXT REFERENCES party_types(slug) ON DELETE CASCADE,
+  party_slug TEXT NOT NULL REFERENCES party_types(slug) ON DELETE CASCADE,
+  title TEXT NOT NULL,
   phase TEXT NOT NULL,
   offset_days INTEGER NOT NULL,
-  title TEXT NOT NULL,
   description TEXT,
-  rules TEXT
+  rules TEXT,
+  PRIMARY KEY (party_slug, title)
 );
 
 CREATE TABLE IF NOT EXISTS plans (
   id TEXT PRIMARY KEY,
   owner_id TEXT NOT NULL,
   share_token TEXT NOT NULL UNIQUE,
+  edit_token TEXT UNIQUE,
   party_slug TEXT,
   name TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   date TEXT,
   guests INTEGER NOT NULL,
   location TEXT NOT NULL,
-  budget REAL NOT NULL,
+  area_m2 REAL,
   style TEXT NOT NULL DEFAULT '',
-  sourcing TEXT NOT NULL,
   wishes TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
@@ -104,14 +114,13 @@ CREATE TABLE IF NOT EXISTS plan_items (
   name TEXT NOT NULL,
   category TEXT NOT NULL,
   qty REAL NOT NULL,
+  qty_manual INTEGER NOT NULL DEFAULT 0,
   unit TEXT NOT NULL,
-  acquisition TEXT NOT NULL,
-  unit_price REAL NOT NULL,
-  actual_cost REAL,
+  status TEXT NOT NULL DEFAULT 'regelen',
+  done INTEGER NOT NULL DEFAULT 0,
   priority TEXT NOT NULL,
   note TEXT NOT NULL DEFAULT '',
   source TEXT NOT NULL,
-  checked INTEGER NOT NULL DEFAULT 0,
   sort INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS plan_items_plan ON plan_items(plan_id);
@@ -124,6 +133,7 @@ CREATE TABLE IF NOT EXISTS plan_tasks (
   description TEXT NOT NULL DEFAULT '',
   offset_days INTEGER NOT NULL,
   done INTEGER NOT NULL DEFAULT 0,
+  assignee TEXT NOT NULL DEFAULT '',
   source TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS plan_tasks_plan ON plan_tasks(plan_id);
@@ -134,6 +144,8 @@ CREATE TABLE IF NOT EXISTS plan_categories (
   PRIMARY KEY (plan_id, name)
 );
 `;
+
+const ALL_TABLES = ["plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
 
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");
@@ -153,30 +165,38 @@ function seedCatalog(db: DatabaseSync) {
   if (current?.value === hash) return;
 
   transaction(db, () => {
-    db.exec("DELETE FROM task_templates; DELETE FROM party_type_items; DELETE FROM party_types; DELETE FROM articles; DELETE FROM categories;");
-    const cat = db.prepare("INSERT INTO categories (slug, name, icon, description, sort_order) VALUES (?, ?, ?, ?, ?)");
+    // product_links blijven staan (beheerd in de database); alleen links naar verdwenen artikelen vervallen
+    db.exec("DELETE FROM task_templates; DELETE FROM party_type_items; DELETE FROM party_types;");
+    const cat = db.prepare(
+      "INSERT INTO categories (slug, name, icon, description, sort_order) VALUES (?, ?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET name=excluded.name, icon=excluded.icon, description=excluded.description, sort_order=excluded.sort_order",
+    );
     for (const c of CATEGORIES) cat.run(c.slug, c.name, c.icon, c.description, c.sortOrder);
 
     const art = db.prepare(
-      `INSERT INTO articles (slug, name, description, category_slug, unit, buy_price, rent_price, price_status, supplier_name, supplier_url, image_url, icon, qty_rule, tags, alt_group, tier)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO articles (slug, name, description, category_slug, unit, can_buy, can_rent, image_url, icon, qty_rule, tags, search_query, alt_group, footprint_m2)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(slug) DO UPDATE SET name=excluded.name, description=excluded.description, category_slug=excluded.category_slug, unit=excluded.unit,
+         can_buy=excluded.can_buy, can_rent=excluded.can_rent, image_url=excluded.image_url, icon=excluded.icon, qty_rule=excluded.qty_rule,
+         tags=excluded.tags, search_query=excluded.search_query, alt_group=excluded.alt_group, footprint_m2=excluded.footprint_m2`,
     );
     for (const a of ARTICLES) {
-      art.run(a.slug, a.name, a.description, a.category, a.unit, a.buyPrice, a.rentPrice, a.priceStatus, a.supplierName, a.supplierUrl, a.imageUrl, a.icon, JSON.stringify(a.qty), JSON.stringify(a.tags), a.altGroup, a.tier);
+      art.run(a.slug, a.name, a.description, a.category, a.unit, a.canBuy ? 1 : 0, a.canRent ? 1 : 0, a.imageUrl, a.icon, JSON.stringify(a.qty), JSON.stringify(a.tags), a.searchQuery, a.altGroup, a.footprintM2 ?? null);
     }
+    const keep = ARTICLES.map((a) => a.slug);
+    db.prepare(`DELETE FROM articles WHERE slug NOT IN (${keep.map(() => "?").join(",")})`).run(...keep);
+    const keepCats = CATEGORIES.map((c) => c.slug);
+    db.prepare(`DELETE FROM categories WHERE slug NOT IN (${keepCats.map(() => "?").join(",")})`).run(...keepCats);
 
     const pt = db.prepare(
-      `INSERT INTO party_types (slug, name, tagline, description, icon, image_url, theme, default_guests, default_location, budget_per_guest, styles, highlights, inspiration, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO party_types (slug, name, tagline, description, icon, image_url, theme, default_guests, default_location, styles, highlights, inspiration, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     const pti = db.prepare("INSERT INTO party_type_items (party_slug, article_slug, priority, condition, qty_rule, note, sort) VALUES (?, ?, ?, ?, ?, ?, ?)");
-    const tt = db.prepare("INSERT INTO task_templates (party_slug, phase, offset_days, title, description, rules) VALUES (?, ?, ?, ?, ?, ?)");
+    const tt = db.prepare("INSERT OR REPLACE INTO task_templates (party_slug, title, phase, offset_days, description, rules) VALUES (?, ?, ?, ?, ?, ?)");
     for (const p of PARTY_TYPES) {
-      pt.run(p.slug, p.name, p.tagline, p.description, p.icon, p.imageUrl, JSON.stringify(p.theme), p.defaultGuests, p.defaultLocation, p.budgetPerGuest, JSON.stringify(p.styles), JSON.stringify(p.highlights), JSON.stringify(p.inspiration), p.sortOrder);
+      pt.run(p.slug, p.name, p.tagline, p.description, p.icon, p.imageUrl, JSON.stringify(p.theme), p.defaultGuests, p.defaultLocation, JSON.stringify(p.styles), JSON.stringify(p.highlights), JSON.stringify(p.inspiration), p.sortOrder);
       p.items.forEach((i, idx) => pti.run(p.slug, i.article, i.priority, i.when ? JSON.stringify(i.when) : null, i.qty ? JSON.stringify(i.qty) : null, i.note ?? null, idx));
-      for (const t of p.tasks) {
-        tt.run(p.slug, t.phase, t.offsetDays, t.title, t.description ?? null, JSON.stringify({ ifArticles: t.ifArticles, ifRenting: t.ifRenting, when: t.when }));
-      }
+      for (const t of p.tasks) tt.run(p.slug, t.title, t.phase, t.offsetDays, t.description ?? null, JSON.stringify({ ifArticles: t.ifArticles, ifRenting: t.ifRenting, when: t.when }));
     }
     db.prepare("INSERT INTO meta (key, value) VALUES ('seed_hash', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(hash);
   });
@@ -185,8 +205,18 @@ function seedCatalog(db: DatabaseSync) {
 export function openDatabase(file: string): DatabaseSync {
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000;");
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 3000;");
+  const version = (db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
+  const hasTables = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='plans'").get();
+  if (hasTables && version < SCHEMA_VERSION) {
+    // Lokale ontwikkeldatabase met een oud schema (met prijzen): opnieuw opbouwen
+    console.warn(`[db] Lokale database heeft schemaversie ${version}; wordt opnieuw opgebouwd naar versie ${SCHEMA_VERSION}.`);
+    db.exec("PRAGMA foreign_keys = OFF;");
+    for (const t of ALL_TABLES) db.exec(`DROP TABLE IF EXISTS ${t};`);
+  }
+  db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedCatalog(db);
   return db;
 }

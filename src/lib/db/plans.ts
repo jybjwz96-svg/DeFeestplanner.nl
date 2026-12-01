@@ -1,18 +1,22 @@
 import type { GeneratedTask, Plan, PlanDetail, PlanInput, PlanItem, PlanLine, PlanTask } from "@/lib/types";
+import type { planStats } from "@/lib/planner/insights";
 import { sqlitePlans, supabasePlans, usingSupabase } from "./backend";
 
 /** Planningen van gebruikers in de actieve database. Alle functies zijn asynchroon. */
 export interface PlanSummary {
   plan: Plan;
-  estimated: number;
-  itemCount: number;
-  itemsChecked: number;
+  items: ReturnType<typeof planStats>;
   taskCount: number;
   tasksDone: number;
 }
 
-type TaskPatch = Partial<Pick<PlanTask, "done" | "title" | "description" | "offsetDays" | "phase">>;
-type NewTask = { phase: PlanTask["phase"]; title: string; description?: string; offsetDays: number };
+export interface PlanAccess {
+  ownerId: string;
+  editToken: string | null;
+}
+
+export type TaskPatch = Partial<Pick<PlanTask, "done" | "title" | "description" | "offsetDays" | "phase" | "assignee">>;
+export type NewTask = { phase: PlanTask["phase"]; title: string; description?: string; offsetDays: number; assignee?: string };
 
 const repo = () => (usingSupabase() ? supabasePlans() : sqlitePlans());
 
@@ -25,14 +29,21 @@ export async function getPlan(id: string): Promise<PlanDetail | null> {
 export async function getPlanByShareToken(token: string): Promise<PlanDetail | null> {
   return (await repo()).getPlanByShareToken(token);
 }
-export async function getPlanOwner(id: string): Promise<string | null> {
-  return (await repo()).getPlanOwner(id);
+export async function getPlanByEditToken(token: string): Promise<PlanDetail | null> {
+  return (await repo()).getPlanByEditToken(token);
+}
+export async function getPlanAccess(id: string): Promise<PlanAccess | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return (await repo()).getPlanAccess(id);
 }
 export async function listPlansForOwner(ownerId: string): Promise<PlanSummary[]> {
   return (await repo()).listPlansForOwner(ownerId);
 }
 export async function updatePlan(id: string, patch: Partial<PlanInput>): Promise<void> {
   return (await repo()).updatePlan(id, patch);
+}
+export async function resetEditToken(id: string): Promise<string> {
+  return (await repo()).resetEditToken(id);
 }
 export async function deletePlan(id: string): Promise<void> {
   return (await repo()).deletePlan(id);

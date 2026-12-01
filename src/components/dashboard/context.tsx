@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, X } from "lucide-react";
-import type { Article, Category, PartyType, PlanDetail } from "@/lib/types";
+import type { AccessLevel, Article, Category, PartyType, PlanDetail, ProductLink } from "@/lib/types";
 
 interface Toast {
   id: number;
@@ -13,14 +13,19 @@ interface Toast {
 interface Ctx {
   detail: PlanDetail;
   setDetail: (fn: (d: PlanDetail) => PlanDetail) => void;
+  /** eigenaar: alles; helper: afvinken en taken oppakken; kijker: alleen lezen. */
+  access: AccessLevel;
   readOnly: boolean;
+  /** Token voor exports via de deellink (meekijk- of helperlink). */
+  linkToken: string | null;
   articles: Article[];
   bySlug: Map<string, Article>;
   categories: Category[];
+  links: Record<string, ProductLink[]>;
   party: PartyType | null;
   catName: (slug: string) => string;
   catIcon: (slug: string) => string;
-  /** Voer een API-aanroep uit; toont een foutmelding als het misgaat. */
+  /** API-aanroep; toont een foutmelding als het misgaat en geeft dan null terug. */
   call: <T>(url: string, method: string, body?: unknown) => Promise<T | null>;
   toast: (text: string, kind?: Toast["kind"]) => void;
 }
@@ -35,16 +40,20 @@ export function useDashboard() {
 
 export function DashboardProvider({
   initial,
-  readOnly,
+  access,
+  linkToken = null,
   articles,
   categories,
+  links,
   party,
   children,
 }: {
   initial: PlanDetail;
-  readOnly: boolean;
+  access: AccessLevel;
+  linkToken?: string | null;
   articles: Article[];
   categories: Category[];
+  links: Record<string, ProductLink[]>;
   party: PartyType | null;
   children: ReactNode;
 }) {
@@ -61,11 +70,10 @@ export function DashboardProvider({
   const call = useCallback(
     async <T,>(url: string, method: string, body?: unknown): Promise<T | null> => {
       try {
-        const res = await fetch(url, {
-          method,
-          headers: body ? { "Content-Type": "application/json" } : undefined,
-          body: body ? JSON.stringify(body) : undefined,
-        });
+        const headers: Record<string, string> = {};
+        if (body !== undefined) headers["Content-Type"] = "application/json";
+        if (access === "helper" && linkToken) headers["x-helper-token"] = linkToken;
+        const res = await fetch(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error ?? `Er ging iets mis (${res.status}).`);
         return data as T;
@@ -74,7 +82,7 @@ export function DashboardProvider({
         return null;
       }
     },
-    [toast],
+    [toast, access, linkToken],
   );
 
   const value = useMemo<Ctx>(() => {
@@ -83,17 +91,20 @@ export function DashboardProvider({
     return {
       detail,
       setDetail: (fn) => setDetailState((d) => fn(d)),
-      readOnly,
+      access,
+      readOnly: access === "kijker",
+      linkToken,
       articles,
       bySlug,
       categories,
+      links,
       party,
       catName: (s) => cats.get(s)?.name ?? s,
       catIcon: (s) => cats.get(s)?.icon ?? "Tag",
       call,
       toast,
     };
-  }, [detail, readOnly, articles, categories, party, call, toast]);
+  }, [detail, access, linkToken, articles, categories, links, party, call, toast]);
 
   return (
     <DashboardContext.Provider value={value}>
