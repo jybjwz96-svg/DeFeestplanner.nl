@@ -143,6 +143,7 @@ export function CustomParty({ articles, categories, parties, links }: { articles
             <div>
               <p className="label">Locatie</p>
               <ChoiceGroup
+                compact
                 name="Locatie"
                 value={input.location}
                 onChange={(v: LocationKind) => set({ location: v })}

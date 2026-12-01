@@ -10,7 +10,7 @@ export function StylePicker({ value, onChange, suggested = [] }: { value: string
   const [all, setAll] = useState(false);
   const ordered = [...STYLES].sort((a, b) => Number(suggested.includes(b.id)) - Number(suggested.includes(a.id)));
   // Eerst de passende stijlen en een paar andere; de rest achter "Toon alle stijlen".
-  const first = Math.max(8, suggested.length + 4);
+  const first = Math.max(4, suggested.length);
   const visible = all ? ordered : ordered.filter((s, i) => i < first || s.id === value);
   return (
     <div>

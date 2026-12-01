@@ -268,12 +268,7 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
               </button>
             )}
           </div>
-          {(article?.description || item.note) && (
-            <p className="text-sm leading-relaxed text-ink-soft">
-              {article?.description}
-              {item.note && <span className="text-ink-muted"> {article?.description ? "· " : ""}{item.note}</span>}
-            </p>
-          )}
+          {item.note && <p className="text-sm leading-relaxed text-ink-muted">{item.note}</p>}
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {/* Aantal */}
@@ -302,7 +297,7 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
               <span className="text-sm text-ink-soft">{unitLabel(item.unit, item.qty)}</span>
               {article && (
                 <button type="button" onClick={() => setShowCalc((v) => !v)} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-ink-muted hover:bg-sand-100 hover:text-ink" aria-expanded={showCalc}>
-                  <Calculator className="h-3.5 w-3.5" /> {item.qtyManual ? "Zelf aangepast" : "Hoe berekend?"}
+                  <Calculator className="h-3.5 w-3.5" /> {item.qtyManual ? "Zelf aangepast" : "Info"}
                 </button>
               )}
             </div>
@@ -331,6 +326,7 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
 
           {showCalc && article && (
             <div className="rounded-xl bg-sand-50 px-3 py-2 text-xs text-ink-soft">
+              {article.description && <p className="mb-1 text-sm">{article.description}</p>}
               <p>
                 <strong className="text-ink">Berekening:</strong> {explainFor(article, input, partyType)} {unitLabel(item.unit, calcQty ?? 0)}.
               </p>

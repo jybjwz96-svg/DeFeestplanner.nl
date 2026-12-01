@@ -12,16 +12,18 @@ const ACQUIRE_ICONS: Record<AcquirePref, ReactNode> = {
 
 /** Vraag aan het begin van het plannen: vooral huren, vooral kopen of een mix. */
 export function AcquireChoice({ value, onChange }: { value: AcquirePref | undefined; onChange: (v: AcquirePref) => void }) {
+  const current = ACQUIRE_PREFS.find((p) => p.id === (value ?? "mix"));
   return (
     <div>
-      <p className="label">Wil je vooral huren of kopen?</p>
+      <p className="label">Wil je spullen vooral kopen, huren of een mix?</p>
       <ChoiceGroup
         name="Huren of kopen"
         value={value ?? "mix"}
         onChange={onChange}
-        options={ACQUIRE_PREFS.map((p) => ({ value: p.id, label: p.label, description: p.description, icon: ACQUIRE_ICONS[p.id] }))}
+        compact
+        options={ACQUIRE_PREFS.map((p) => ({ value: p.id, label: p.label, icon: ACQUIRE_ICONS[p.id] }))}
       />
-      <p className="mt-1.5 text-xs text-ink-muted">Dit bepaalt de beginstatus van je artikelen en welke links we tonen. Per artikel kun je het altijd nog aanpassen.</p>
+      <p className="mt-1.5 text-xs text-ink-muted">{current?.description} Per artikel kun je het altijd nog aanpassen.</p>
     </div>
   );
 }
@@ -44,13 +46,40 @@ export function ChoiceGroup<T extends string>({
   options,
   name,
   columns = 3,
+  compact = false,
 }: {
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string; description?: string; icon?: ReactNode }[];
   name: string;
   columns?: 2 | 3 | 4;
+  /** Kleine knoppen naast elkaar (ook op de telefoon), zonder omschrijving. */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <div role="radiogroup" aria-label={name} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        {options.map((o) => {
+          const active = o.value === value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(o.value)}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-center text-sm font-semibold transition ${
+                active ? "border-accent bg-accent-soft/60 text-ink ring-2 ring-accent/15" : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"
+              }`}
+            >
+              {o.icon && <span className={active ? "text-accent" : "text-ink-muted"}>{o.icon}</span>}
+              <span className="leading-tight">{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   const cols = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[columns];
   return (
     <div role="radiogroup" aria-label={name} className={`grid gap-3 ${cols}`}>
