@@ -5,7 +5,7 @@ import { Building2, Home, RotateCcw, Ruler, Save, Trees, Users } from "lucide-re
 import type { Article, Category, PartyType, PlanInput, ProductLink } from "@/lib/types";
 import { generateProposal } from "@/lib/planner/generate";
 import { missingSuggestions } from "@/lib/planner/insights";
-import { ChoiceGroup, NumberStepper } from "@/components/configurator/fields";
+import { AcquireChoice, ChoiceGroup, NumberStepper } from "@/components/configurator/fields";
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { AffiliateNotice } from "@/components/ProductLinks";
 import { ChecklistBoard, ProgressSummary } from "./ChecklistBoard";
@@ -56,6 +56,7 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
               </span>
             )}
           </div>
+          <AcquireChoice value={input.acquire} onChange={(v) => plan.setInput({ acquire: v })} />
           <div className="grid gap-6 md:grid-cols-[auto_1fr]">
             <div>
               <p className="label flex items-center gap-1.5">

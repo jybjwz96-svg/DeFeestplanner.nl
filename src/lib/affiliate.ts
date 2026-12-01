@@ -24,7 +24,18 @@ export const PROVIDERS: Provider[] = [
   { id: "amazon", name: "Amazon", search: (q) => `https://www.amazon.nl/s?k=${encodeURIComponent(q)}`, hosts: ["amazon.nl", "www.amazon.nl"] },
 ];
 
-export const providerById = (id: string) => PROVIDERS.find((p) => p.id === id) ?? null;
+/**
+ * Waar je kunt huren. Er is (nog) geen vaste verhuurpartner: we zoeken naar verhuurders
+ * in de buurt. Productlinks in de database met provider "verhuur" (of een id uit deze
+ * lijst) gelden als huurlink.
+ */
+export const RENTAL_PROVIDERS: Provider[] = [
+  { id: "verhuur", name: "verhuurders", search: (q) => `https://www.google.com/search?q=${encodeURIComponent(`${q} huren`)}`, hosts: [] },
+];
+
+export const isRentalProvider = (id: string) => RENTAL_PROVIDERS.some((p) => p.id === id);
+
+export const providerById = (id: string) => [...PROVIDERS, ...RENTAL_PROVIDERS].find((p) => p.id === id) ?? null;
 
 export function providerName(id: string): string {
   return providerById(id)?.name ?? (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Webshop");

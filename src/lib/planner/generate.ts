@@ -1,4 +1,4 @@
-import type { Article, ItemStatus, PartyItem, PartyType, PlanInput, PlanLine, Priority, Proposal, QtyRule, Suggestion } from "@/lib/types";
+import type { AcquirePref, Article, ItemStatus, PartyItem, PartyType, PlanInput, PlanLine, Priority, Proposal, QtyRule, Suggestion } from "@/lib/types";
 import { styleById, styleFromText } from "@/data/styles";
 import { analyzeText } from "./analyze";
 import { computeQty, explainQty, isWinter, matchesCondition, maxFitting } from "./quantity";
@@ -26,14 +26,34 @@ export function explainFor(article: Article, input: Pick<PlanInput, "guests" | "
   return explainQty(ruleFor(article, partyType), eg.count, eg.label.startsWith("kinderen") ? "kinderen" : "gasten");
 }
 
-/** Standaardstatus: alleen-te-huur artikelen staan meteen op "huren". */
-export function defaultStatus(a: Pick<Article, "canBuy" | "canRent">): ItemStatus {
+/**
+ * Standaardstatus van een artikel, afhankelijk van de keuze huren/kopen/mix.
+ * - mix (standaard): alleen-te-huur op "huren", de rest "nog regelen".
+ * - huren: alles wat te huur is op "huren"; wat alleen te koop is op "kopen".
+ * - kopen: alles wat te koop is op "kopen"; wat alleen te huur is op "huren".
+ */
+export function defaultStatus(a: Pick<Article, "canBuy" | "canRent">, pref: AcquirePref = "mix"): ItemStatus {
+  if (pref === "huren") return a.canRent ? "huren" : a.canBuy ? "kopen" : "regelen";
+  if (pref === "kopen") return a.canBuy ? "kopen" : a.canRent ? "huren" : "regelen";
   return a.canRent && !a.canBuy ? "huren" : "regelen";
+}
+
+/**
+ * Keuze huren/kopen/mix gewijzigd: artikelen waar de gebruiker nog niets mee heeft
+ * gedaan (status is nog de oude standaard en niet afgevinkt) krijgen de nieuwe standaard.
+ */
+export function applyAcquirePref<T extends PlanLine>(lines: T[], oldPref: AcquirePref | undefined, newPref: AcquirePref, articles: Article[]): T[] {
+  const bySlug = new Map(articles.map((a) => [a.slug, a]));
+  return lines.map((l) => {
+    const a = l.articleSlug ? bySlug.get(l.articleSlug) : undefined;
+    if (!a || l.done || l.status !== defaultStatus(a, oldPref)) return l;
+    return { ...l, status: defaultStatus(a, newPref) };
+  });
 }
 
 export function lineFromArticle(
   article: Article,
-  input: Pick<PlanInput, "guests" | "partyType">,
+  input: Pick<PlanInput, "guests" | "partyType" | "acquire">,
   priority: Priority,
   opts: { qtyOverride?: PartyItem["qty"]; note?: string; source?: PlanLine["source"]; status?: ItemStatus } = {},
 ): PlanLine {
@@ -44,7 +64,7 @@ export function lineFromArticle(
     qty: computeQty(opts.qtyOverride ?? article.qty, effectiveGuests(article, input).count),
     qtyManual: false,
     unit: article.unit,
-    status: opts.status ?? defaultStatus(article),
+    status: opts.status ?? defaultStatus(article, input.acquire),
     done: false,
     priority,
     note: opts.note ?? "",

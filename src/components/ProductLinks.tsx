@@ -1,8 +1,8 @@
 "use client";
 
-import { ExternalLink, Info, Search } from "lucide-react";
+import { ExternalLink, Info, Search, Truck } from "lucide-react";
 import type { Article, ProductLink } from "@/lib/types";
-import { AFFILIATE_DISCLAIMER, PROVIDERS, affiliateUrl, hasAffiliate, providerName } from "@/lib/affiliate";
+import { AFFILIATE_DISCLAIMER, PROVIDERS, RENTAL_PROVIDERS, affiliateUrl, hasAffiliate, isRentalProvider, providerName } from "@/lib/affiliate";
 
 const REL = "noopener noreferrer nofollow sponsored";
 
@@ -11,8 +11,20 @@ const REL = "noopener noreferrer nofollow sponsored";
  * anders tonen we zoeklinks naar webshops (met de feeststijl in de zoekterm voor decoratie).
  * Nooit prijzen of voorraad.
  */
-export function ProductLinks({ article, links, styleWord, compact = false }: { article: Article; links: ProductLink[]; styleWord?: string; compact?: boolean }) {
+export type LinkMode = "kopen" | "huren" | "beide";
+
+/** Welke links passen bij een status: kopen, huren, of (nog niet besloten) allebei voor zover mogelijk. */
+export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "canRent">): LinkMode {
+  if (status === "kopen") return "kopen";
+  if (status === "huren") return "huren";
+  return article.canBuy && article.canRent ? "beide" : article.canRent ? "huren" : "kopen";
+}
+
+export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen" }: { article: Article; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode }) {
   const query = article.category === "decoratie" && styleWord ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
+  const buy = mode !== "huren";
+  const rent = mode !== "kopen" && article.canRent;
+  const links = allLinks.filter((l) => (isRentalProvider(l.provider) ? rent : buy));
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {links.map((l) => (
@@ -35,7 +47,20 @@ export function ProductLinks({ article, links, styleWord, compact = false }: { a
           Bekijk bij {providerName(l.provider)}
         </a>
       ))}
-      {PROVIDERS.filter((p) => !links.some((l) => l.provider === p.id)).map((p) => (
+      {rent &&
+        RENTAL_PROVIDERS.filter((p) => !links.some((l) => l.provider === p.id)).map((p) => (
+          <a
+            key={p.id}
+            href={p.search(article.searchQuery)}
+            target="_blank"
+            rel={REL}
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink"
+            title={`Zoek verhuurders voor "${article.searchQuery}" (opent in nieuw tabblad)`}
+          >
+            <Truck className="h-3 w-3" /> Zoek {p.name} in de buurt
+          </a>
+        ))}
+      {buy && PROVIDERS.filter((p) => !links.some((l) => l.provider === p.id)).map((p) => (
         <a
           key={p.id}
           href={affiliateUrl(p.search(query), p.id)}

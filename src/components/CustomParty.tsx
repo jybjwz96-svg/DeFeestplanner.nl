@@ -10,7 +10,7 @@ import { styleFromText } from "@/data/styles";
 import { Icon } from "./Icon";
 import { AffiliateNotice } from "./ProductLinks";
 import { StyleInspiration, StylePicker } from "./StylePicker";
-import { ChoiceGroup, Field, NumberStepper } from "./configurator/fields";
+import { AcquireChoice, ChoiceGroup, Field, NumberStepper } from "./configurator/fields";
 import { ChecklistBoard, ProgressSummary } from "./checklist/ChecklistBoard";
 import { SavePlanPanel } from "./checklist/SavePlanPanel";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./checklist/useLocalPlan";
@@ -153,6 +153,7 @@ export function CustomParty({ articles, categories, parties, links }: { articles
                 ]}
               />
             </div>
+            <AcquireChoice value={input.acquire} onChange={(v) => set({ acquire: v })} />
             <div>
               <p className="label">Feeststijl</p>
               <StylePicker value={input.style} onChange={(id) => set({ style: id })} />

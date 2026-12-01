@@ -1,6 +1,30 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Shuffle, ShoppingBag, Truck } from "lucide-react";
+import { ACQUIRE_PREFS, type AcquirePref } from "@/lib/types";
+
+const ACQUIRE_ICONS: Record<AcquirePref, ReactNode> = {
+  huren: <Truck className="h-4 w-4" />,
+  kopen: <ShoppingBag className="h-4 w-4" />,
+  mix: <Shuffle className="h-4 w-4" />,
+};
+
+/** Vraag aan het begin van het plannen: vooral huren, vooral kopen of een mix. */
+export function AcquireChoice({ value, onChange }: { value: AcquirePref | undefined; onChange: (v: AcquirePref) => void }) {
+  return (
+    <div>
+      <p className="label">Wil je vooral huren of kopen?</p>
+      <ChoiceGroup
+        name="Huren of kopen"
+        value={value ?? "mix"}
+        onChange={onChange}
+        options={ACQUIRE_PREFS.map((p) => ({ value: p.id, label: p.label, description: p.description, icon: ACQUIRE_ICONS[p.id] }))}
+      />
+      <p className="mt-1.5 text-xs text-ink-muted">Dit bepaalt de beginstatus van je artikelen en welke links we tonen. Per artikel kun je het altijd nog aanpassen.</p>
+    </div>
+  );
+}
 
 export function Field({ label, hint, error, children, htmlFor }: { label: string; hint?: string; error?: string; children: ReactNode; htmlFor?: string }) {
   return (

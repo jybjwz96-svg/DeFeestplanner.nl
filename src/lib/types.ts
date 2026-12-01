@@ -169,6 +169,15 @@ export const ITEM_STATUSES: { id: ItemStatus; label: string; short: string }[] =
   { id: "niet_nodig", label: "Niet nodig", short: "Niet nodig" },
 ];
 
+/** Voorkeur bij het begin van het plannen: wil je vooral huren, vooral kopen of een mix? */
+export type AcquirePref = "huren" | "kopen" | "mix";
+
+export const ACQUIRE_PREFS: { id: AcquirePref; label: string; description: string }[] = [
+  { id: "huren", label: "Vooral huren", description: "Wat te huur is zetten we op huren; de rest op kopen." },
+  { id: "kopen", label: "Vooral kopen", description: "Alles wat te koop is zetten we op kopen; alleen-te-huur blijft huren." },
+  { id: "mix", label: "Een mix", description: "Je beslist per artikel zelf; we tonen links om te kopen én te huren." },
+];
+
 /** De instellingen van een feest. */
 export interface PlanInput {
   partyType: string | null;
@@ -182,6 +191,8 @@ export interface PlanInput {
   /** Feeststijl-id of eigen omschrijving. */
   style: string;
   wishes: string;
+  /** Huren, kopen of mix. Leeg = mix. Wordt (nog) niet in de database bewaard; de statussen per artikel wel. */
+  acquire?: AcquirePref;
 }
 
 /** Eén regel in een (voorgestelde of opgeslagen) planning. */
