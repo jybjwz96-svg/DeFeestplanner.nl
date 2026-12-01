@@ -142,7 +142,7 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {PHOTO_STYLES().map((s, i) => (
+          {PHOTO_STYLES().slice(0, 7).map((s, i) => (
             <Link
               key={s.id}
               href={`/inspiratie#${s.id}`}

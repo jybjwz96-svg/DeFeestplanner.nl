@@ -3,17 +3,19 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, MessageCircle, Printer, Share2 } from "lucide-react";
-import { STYLES } from "@/data/styles";
+import { STYLES, unsplash } from "@/data/styles";
 import { shopById, shopHomeUrl } from "@/lib/shops";
 
 const KAARTJE2GO = shopById("kaartje2go")!;
 import { defaultsFor, fileName, referralUrl, shareText, type InvitationData } from "@/lib/invitation";
-import { CARD_H, CARD_W, drawInvitation, siteFonts } from "./drawInvitation";
+import { CARD_H, CARD_W, DESIGNS, drawInvitation, siteFonts } from "./drawInvitation";
 
 export interface PartyOption {
   slug: string;
   name: string;
   styles: string[];
+  /** Sfeerfoto van het feesttype (optioneel), voor het ontwerp "Met foto". */
+  imageUrl?: string | null;
 }
 
 const DRAFT_KEY = "fp_uitnodiging";
@@ -29,6 +31,7 @@ function initialData(parties: PartyOption[], partyType: string): InvitationData 
     host: "",
     styleId: party?.styles[0] ?? STYLES[0].id,
     partyType: party?.slug ?? "",
+    design: "feest",
   };
 }
 
@@ -41,8 +44,17 @@ export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: {
   const [fontsReady, setFontsReady] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loaded = useRef(false);
+  const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+  const [showAllStyles, setShowAllStyles] = useState(false);
 
   const style = STYLES.find((s) => s.id === data.styleId) ?? STYLES[0];
+  const party = parties.find((p) => p.slug === data.partyType);
+  const design = data.design ?? "feest";
+  // Foto voor het ontwerp "Met foto": eerst die van de stijl, anders die van het feest.
+  const photoUrl = style.photos[0] ? unsplash(style.photos[0].id, 1080, 600) : party?.imageUrl ? party.imageUrl.replace("w=1600", "w=1080") : "";
+  // Stijlen die bij het feest passen eerst; de rest achter "Meer thema's".
+  const suggested = party?.styles.length ? party.styles : STYLES.slice(0, 8).map((s) => s.id);
+  const visibleStyles = showAllStyles ? STYLES : STYLES.filter((s) => suggested.includes(s.id) || s.id === data.styleId);
 
   // Concept terughalen (alleen als er geen feesttype in de link stond).
   useEffect(() => {
@@ -89,11 +101,28 @@ export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: {
     }
   }, [data]);
 
+  // Foto laden (alleen nodig voor "Met foto"). crossOrigin zodat downloaden blijft werken.
+  useEffect(() => {
+    if (design !== "foto" || !photoUrl) {
+      setPhoto(null);
+      return;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => !cancelled && setPhoto(img);
+    img.onerror = () => !cancelled && setPhoto(null);
+    img.src = photoUrl;
+    return () => {
+      cancelled = true;
+    };
+  }, [design, photoUrl]);
+
   // Tekenen
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
-    if (ctx) drawInvitation(ctx, data, style.palette, siteFonts());
-  }, [data, style, fontsReady]);
+    if (ctx) drawInvitation(ctx, data, style.palette, siteFonts(), design === "foto" ? photo : null);
+  }, [data, style, fontsReady, design, photo]);
 
   const set = <K extends keyof InvitationData>(key: K, value: InvitationData[K]) => {
     if (key === "intro" || key === "title" || key === "note") setTextTouched(true);
@@ -129,6 +158,9 @@ export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch {
+      // foto kon niet mee (bijv. geblokkeerd): teken zonder foto, dan kan het opnieuw
+      setPhoto(null);
     } finally {
       setBusy(false);
     }
@@ -161,7 +193,7 @@ export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_1.05fr] lg:items-start">
-      <form className="card space-y-6 p-5 sm:p-7" onSubmit={(e) => e.preventDefault()} aria-label="Gegevens van de uitnodiging">
+      <form className="card order-2 space-y-6 p-5 sm:p-7 lg:order-none" onSubmit={(e) => e.preventDefault()} aria-label="Gegevens van de uitnodiging">
         <div>
           <label className="label" htmlFor="inv-type">
             Soort feest
@@ -177,9 +209,30 @@ export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: {
         </div>
 
         <fieldset>
-          <legend className="label">Thema</legend>
+          <legend className="label">Ontwerp</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {DESIGNS.map((d) => {
+              const on = d.id === design;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => set("design", d.id)}
+                  className={`rounded-xl border p-2.5 text-left text-sm transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
+                >
+                  <span className="block font-semibold">{d.name}</span>
+                  <span className="block text-xs text-ink-muted">{d.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="label">Kleuren en sfeer</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {STYLES.map((s) => {
+            {visibleStyles.map((s) => {
               const on = s.id === data.styleId;
               return (
                 <button
@@ -199,6 +252,11 @@ export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: {
               );
             })}
           </div>
+          {!showAllStyles && visibleStyles.length < STYLES.length && (
+            <button type="button" className="mt-2 text-sm font-medium text-accent hover:underline" onClick={() => setShowAllStyles(true)}>
+              Toon alle {STYLES.length} stijlen
+            </button>
+          )}
         </fieldset>
 
         <div className="grid gap-4">
@@ -242,7 +300,7 @@ export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: {
         </div>
       </form>
 
-      <div className="space-y-4 lg:sticky lg:top-24">
+      <div className="order-1 space-y-4 lg:sticky lg:top-24 lg:order-none">
         <div className="overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-lift)]">
           <canvas
             ref={canvasRef}

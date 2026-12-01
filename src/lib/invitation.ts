@@ -27,6 +27,8 @@ export interface InvitationData {
   partyType: string;
   /** Link naar de wenslijst (optioneel); gaat mee in de deeltekst. */
   wishlistUrl?: string;
+  /** Ontwerp van de kaart: "feest" (standaard), "foto" of "chic". */
+  design?: "feest" | "foto" | "chic";
 }
 
 /** "2026-12-24" → "donderdag 24 december 2026" (Nederlands, zonder tijdzone-verschuiving). */

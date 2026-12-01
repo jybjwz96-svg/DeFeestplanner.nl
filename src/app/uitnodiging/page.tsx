@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default async function UitnodigingPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[]; wenslijst?: string | string[] }> }) {
   const { feest, wenslijst } = await searchParams;
-  const parties = PARTY_TYPES.map((p) => ({ slug: p.slug, name: p.name, styles: p.styles }));
+  const parties = PARTY_TYPES.map((p) => ({ slug: p.slug, name: p.name, styles: p.styles, imageUrl: p.imageUrl }));
   const wishlistToken = typeof wenslijst === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(wenslijst) ? wenslijst : "";
   const initial = typeof feest === "string" && parties.some((p) => p.slug === feest) ? feest : "";
 
