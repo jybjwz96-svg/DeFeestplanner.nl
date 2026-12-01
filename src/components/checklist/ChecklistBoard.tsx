@@ -21,11 +21,11 @@ import {
 import type { Article, Category, ItemStatus, PartyType, PlanInput, PlanLine, ProductLink, Suggestion, Unit } from "@/lib/types";
 import { ITEM_STATUSES, UNIT_LABELS, unitLabel } from "@/lib/types";
 import { computeQty } from "@/lib/planner/quantity";
-import { effectiveGuests, explainFor, ruleFor } from "@/lib/planner/generate";
+import { defaultStatus, effectiveGuests, explainFor, ruleFor } from "@/lib/planner/generate";
 import { findDuplicates, planStats } from "@/lib/planner/insights";
 import { styleById } from "@/data/styles";
 import { Icon } from "@/components/Icon";
-import { ProductLinks } from "@/components/ProductLinks";
+import { ProductLinks, linkModeFor } from "@/components/ProductLinks";
 
 export interface BoardItem extends PlanLine {
   key: string;
@@ -77,7 +77,7 @@ export interface ChecklistBoardProps {
   categories: Category[];
   customCategories?: string[];
   links: Record<string, ProductLink[]>;
-  input: Pick<PlanInput, "guests" | "partyType" | "areaM2" | "style">;
+  input: Pick<PlanInput, "guests" | "partyType" | "areaM2" | "style" | "acquire">;
   partyType: PartyType | null;
   perms: BoardPerms;
   suggestions?: Suggestion[];
@@ -216,7 +216,7 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
         <span className="min-w-0 flex-1 truncate line-through decoration-sand-400">{item.name}</span>
         <span className="hidden text-xs sm:inline">{item.priority}</span>
         {perms.status && (
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPatch(item.key, { status: article && !article.canBuy && article.canRent ? "huren" : "regelen" })}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPatch(item.key, { status: article ? defaultStatus(article, input.acquire) : "regelen" })}>
             <Undo2 className="h-3.5 w-3.5" /> Toch nodig
           </button>
         )}
@@ -348,7 +348,7 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
           )}
 
           {article && (item.status === "kopen" || item.status === "regelen" || item.status === "huren") && !item.done && (
-            <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} />
+            <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} mode={linkModeFor(item.status, article)} />
           )}
         </div>
       </div>

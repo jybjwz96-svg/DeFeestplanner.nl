@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Article, PartyType, PlanInput, PlanLine } from "@/lib/types";
-import { lineFromArticle, recalcLines } from "@/lib/planner/generate";
+import { applyAcquirePref, lineFromArticle, recalcLines } from "@/lib/planner/generate";
 import { isSame } from "@/lib/planner/insights";
 import { styleById } from "@/data/styles";
 import type { BoardItem } from "./ChecklistBoard";
@@ -68,6 +68,8 @@ export function useLocalPlan(storageKey: string, initial: () => LocalPlanState, 
         if ("guests" in patch || "areaM2" in patch) lines = recalcLines(lines, input, ctx.partyType, ctx.articles);
         // Stijl wisselen past een bestaande lijst aan; nog geen lijst? Dan neemt het samenstellen de stijl mee.
         if ("style" in patch && patch.style !== s.input.style && lines.length) lines = applyStyle(lines, s.input.style, input.style, ctx.articles, input);
+        // Huren/kopen/mix gewijzigd: artikelen die je nog niet hebt aangeraakt volgen de nieuwe keuze
+        if ("acquire" in patch && patch.acquire && patch.acquire !== s.input.acquire) lines = applyAcquirePref(lines, s.input.acquire, patch.acquire, ctx.articles);
         return { ...s, input, lines };
       }),
     [update, ctx.partyType, ctx.articles],
@@ -128,7 +130,7 @@ export function useLocalPlan(storageKey: string, initial: () => LocalPlanState, 
  * Feeststijl wisselen: decoratie van de nieuwe stijl toevoegen; decoratie van de vorige
  * stijl verdwijnt alleen als de gebruiker er nog niets mee heeft gedaan.
  */
-export function applyStyle<T extends BoardItem>(lines: T[], oldStyle: string, newStyle: string, articles: Article[], input: Pick<PlanInput, "guests" | "partyType">): T[] {
+export function applyStyle<T extends BoardItem>(lines: T[], oldStyle: string, newStyle: string, articles: Article[], input: Pick<PlanInput, "guests" | "partyType" | "acquire">): T[] {
   const prev = styleById(oldStyle);
   const next = styleById(newStyle);
   let out = lines.filter((l) => !(l.source === "stijl" && prev?.articles.includes(l.articleSlug ?? "") && !next?.articles.includes(l.articleSlug ?? "") && !l.done && !l.qtyManual && l.status === "regelen"));

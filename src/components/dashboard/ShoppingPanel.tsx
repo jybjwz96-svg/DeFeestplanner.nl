@@ -66,7 +66,7 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
                             </label>
                             {a && s.key !== "regelen" && (
                               <div className="ml-7 mt-1">
-                                <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={styleWord} compact />
+                                <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={styleWord} compact mode={s.key === "huren" ? "huren" : "kopen"} />
                               </div>
                             )}
                           </li>

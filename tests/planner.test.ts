@@ -7,7 +7,7 @@ import { PARTY_TYPES } from "@/data/partyTypes";
 import { STYLES } from "@/data/styles";
 import { THEME_RULES, BASE_ARTICLES } from "@/data/themes";
 import { analyzeText } from "@/lib/planner/analyze";
-import { explainFor, generateProposal, recalcLines } from "@/lib/planner/generate";
+import { applyAcquirePref, defaultStatus, explainFor, generateProposal, recalcLines } from "@/lib/planner/generate";
 import { buildTimeline, generateTasks, milestoneFor } from "@/lib/planner/tasks";
 import { computeQty, explainQty } from "@/lib/planner/quantity";
 import { findDuplicates, missingSuggestions, planStats, shoppingList } from "@/lib/planner/insights";
@@ -251,5 +251,37 @@ describe("slimme hulpfuncties", () => {
     process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG = "feest-21";
     expect(affiliateUrl("https://www.amazon.nl/s?k=test", "amazon")).toBe("https://www.amazon.nl/s?k=test&tag=feest-21");
     delete process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG;
+  });
+});
+
+describe("huren of kopen", () => {
+  const both = { canBuy: true, canRent: true };
+  const buyOnly = { canBuy: true, canRent: false };
+  const rentOnly = { canBuy: false, canRent: true };
+
+  it("bepaalt de standaardstatus per keuze", () => {
+    expect([defaultStatus(both), defaultStatus(buyOnly), defaultStatus(rentOnly)]).toEqual(["regelen", "regelen", "huren"]);
+    expect([defaultStatus(both, "huren"), defaultStatus(buyOnly, "huren"), defaultStatus(rentOnly, "huren")]).toEqual(["huren", "kopen", "huren"]);
+    expect([defaultStatus(both, "kopen"), defaultStatus(buyOnly, "kopen"), defaultStatus(rentOnly, "kopen")]).toEqual(["kopen", "kopen", "huren"]);
+  });
+
+  it("neemt de keuze mee in het voorstel, behalve bij optionele artikelen", () => {
+    const lines = generateProposal({ ...base, acquire: "huren" }, zomer, ARTICLES).lines;
+    const bySlug = new Map(ARTICLES.map((a) => [a.slug, a]));
+    for (const l of lines) {
+      const a = bySlug.get(l.articleSlug!)!;
+      expect(l.status, l.name).toBe(l.priority === "optioneel" ? "niet_nodig" : defaultStatus(a, "huren"));
+    }
+    expect(lines.some((l) => l.status === "huren")).toBe(true);
+  });
+
+  it("past bij een andere keuze alleen artikelen aan waar je nog niets mee deed", () => {
+    const lines = generateProposal({ ...base, acquire: "kopen" }, zomer, ARTICLES).lines;
+    const touched = lines.findIndex((l) => l.status === "kopen");
+    const edited = lines.map((l, i) => (i === touched ? { ...l, status: "in_bezit" as const, done: true } : l));
+    const next = applyAcquirePref(edited, "kopen", "huren", ARTICLES);
+    expect(next[touched].status).toBe("in_bezit");
+    const fresh = generateProposal({ ...base, acquire: "huren" }, zomer, ARTICLES).lines;
+    next.forEach((l, i) => i !== touched && expect(l.status, l.name).toBe(fresh[i].status));
   });
 });
