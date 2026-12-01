@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
 import { generateProposal } from "@/lib/planner/generate";
-import { HERO_PHOTO, STYLES, unsplash } from "@/data/styles";
+import { HERO_PHOTO, PHOTO_STYLES, STYLES, unsplash } from "@/data/styles";
 import { PartyCard } from "@/components/PartyCard";
 
 export default async function HomePage() {
@@ -138,11 +138,11 @@ export default async function HomePage() {
             <p className="mt-2 max-w-xl text-ink-soft">Je feeststijl bepaalt kleuren, decoratie-aanbevelingen en de inspiratie bij je planning.</p>
           </div>
           <Link href="/inspiratie" className="btn btn-secondary self-start sm:self-auto">
-            Meer inspiratie <ArrowRight className="h-4 w-4" />
+            Alle {STYLES.length} stijlen <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {STYLES.map((s, i) => (
+          {PHOTO_STYLES().map((s, i) => (
             <Link
               key={s.id}
               href={`/inspiratie#${s.id}`}

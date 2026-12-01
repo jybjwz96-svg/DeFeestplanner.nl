@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { WISHLIST_PARTIES } from "@/lib/wishlist";
 import {
+  Gift,
   CalendarClock,
   CalendarDays,
   Copy,
@@ -323,6 +326,19 @@ function SharePanel({ exportBase }: { exportBase: string }) {
             <button type="button" className="btn btn-ghost btn-sm" onClick={newHelperLink}>
               <RefreshCw className="h-3.5 w-3.5" /> Nieuwe helperlink maken
             </button>
+            <div className="rounded-2xl bg-sand-50 p-4">
+              <p className="flex items-center gap-2 font-medium">
+                <Gift className="h-4 w-4 text-accent" /> Wenslijst
+              </p>
+              <p className="mt-1 text-sm text-ink-soft">
+                {WISHLIST_PARTIES.includes(plan.partyType ?? "")
+                  ? "Handig bij dit feest: zet de cadeauwensen op een lijst. Gasten strepen af wat ze kopen, zodat er geen dubbele cadeaus komen."
+                  : "Wil je cadeauwensen delen? Gasten strepen af wat ze kopen, zodat er geen dubbele cadeaus komen."}
+              </p>
+              <Link href={`/wenslijst?plan=${plan.id}`} className="btn btn-secondary btn-sm mt-3">
+                Wenslijst maken of bekijken
+              </Link>
+            </div>
           </>
         ) : (
           <p className="text-sm text-ink-soft">Alleen de organisator kan deellinks beheren.</p>

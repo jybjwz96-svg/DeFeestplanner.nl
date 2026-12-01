@@ -1,14 +1,21 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { useState } from "react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { STYLES, styleById, unsplash, type PartyStyle } from "@/data/styles";
+import { StyleSwatch } from "./StyleSwatch";
 
 /** Kies een feeststijl; bepaalt kleuren, inspiratie en decoratie-aanbevelingen. */
 export function StylePicker({ value, onChange, suggested = [] }: { value: string; onChange: (id: string) => void; suggested?: string[] }) {
+  const [all, setAll] = useState(false);
   const ordered = [...STYLES].sort((a, b) => Number(suggested.includes(b.id)) - Number(suggested.includes(a.id)));
+  // Eerst de passende stijlen en een paar andere; de rest achter "Toon alle stijlen".
+  const first = Math.max(8, suggested.length + 4);
+  const visible = all ? ordered : ordered.filter((s, i) => i < first || s.id === value);
   return (
-    <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2" role="radiogroup" aria-label="Feeststijl">
-      {ordered.map((s) => {
+    <div>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="radiogroup" aria-label="Feeststijl">
+      {visible.map((s) => {
         const active = value === s.id;
         return (
           <button
@@ -17,12 +24,16 @@ export function StylePicker({ value, onChange, suggested = [] }: { value: string
             role="radio"
             aria-checked={active}
             onClick={() => onChange(active ? "" : s.id)}
-            className={`group relative w-36 shrink-0 snap-start overflow-hidden rounded-2xl border text-left transition ${
+            className={`group relative overflow-hidden rounded-2xl border text-left transition ${
               active ? "border-accent ring-4 ring-accent/15" : "border-sand-200 hover:border-sand-400"
             }`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={unsplash(s.photos[0].id, 320, 200)} alt="" className="h-20 w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+            {s.photos[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={unsplash(s.photos[0].id, 320, 200)} alt="" className="h-20 w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+            ) : (
+              <StyleSwatch style={s} className="h-20 w-full transition duration-500 group-hover:scale-105" />
+            )}
             <span className="block bg-white px-3 py-2">
               <span className="flex items-center justify-between text-sm font-semibold">
                 {s.name}
@@ -39,6 +50,12 @@ export function StylePicker({ value, onChange, suggested = [] }: { value: string
         );
       })}
     </div>
+    {visible.length < ordered.length && (
+      <button type="button" className="btn btn-ghost btn-sm mt-3" onClick={() => setAll(true)}>
+        <ChevronDown className="h-4 w-4" /> Toon alle {ordered.length} stijlen
+      </button>
+    )}
+    </div>
   );
 }
 
@@ -48,12 +65,16 @@ export function StyleInspiration({ styleId, onClear }: { styleId: string; onClea
   if (!s) return null;
   return (
     <div className="animate-fade-up overflow-hidden rounded-2xl border border-sand-200" style={{ background: s.palette[0] }}>
-      <div className="grid grid-cols-3 gap-1">
-        {s.photos.map((p) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={p.id} src={unsplash(p.id, 600, 420)} alt={p.alt} className="h-28 w-full object-cover sm:h-36" loading="lazy" />
-        ))}
-      </div>
+      {s.photos.length ? (
+        <div className="grid grid-cols-3 gap-1">
+          {s.photos.map((p) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={p.id} src={unsplash(p.id, 600, 420)} alt={p.alt} className="h-28 w-full object-cover sm:h-36" loading="lazy" />
+          ))}
+        </div>
+      ) : (
+        <StyleSwatch style={s} className="h-24 w-full sm:h-32" />
+      )}
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: s.palette[2] }}>
@@ -74,9 +95,11 @@ export function StyleInspiration({ styleId, onClear }: { styleId: string; onClea
           )}
         </div>
       </div>
-      <p className="px-4 pb-3 text-[11px]" style={{ color: s.palette[3], opacity: 0.6 }}>
-        Foto&apos;s: Unsplash
-      </p>
+      {s.photos.length > 0 && (
+        <p className="px-4 pb-3 text-[11px]" style={{ color: s.palette[3], opacity: 0.6 }}>
+          Foto&apos;s: Unsplash
+        </p>
+      )}
     </div>
   );
 }

@@ -18,7 +18,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#F6D7A7", to: "#E9A178", accent: "#C8693F" },
     defaultGuests: 40,
     defaultLocation: "buiten",
-    styles: ["ibiza", "tropical", "bohemian", "landelijk"],
+    styles: ["ibiza", "tropical", "mediterraan", "bohemian", "botanisch", "landelijk"],
     highlights: ["Tuinfeest", "BBQ", "Zomerse decoratie", "Buitenverlichting", "Bar en drankvoorzieningen", "Tuinmeubilair", "Muziek en entertainment"],
     inspiration: [
       { title: "Lange tafel onder de lichtjes", text: "Zet biertafels in één lange rij en hang een prikkabel in zigzag erboven: direct een restaurantgevoel in je eigen tuin." },
@@ -54,7 +54,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#F7D9D2", to: "#E7A3A1", accent: "#B85B61" },
     defaultGuests: 25,
     defaultLocation: "binnen",
-    styles: ["modern", "klassiek", "tropical", "bohemian"],
+    styles: ["modern", "klassiek", "kleurrijk", "goud-glamour", "pastel", "tropical", "bohemian"],
     highlights: ["Ballonnen", "Slingers", "Taart en gebak", "Tafeldecoratie", "Feestservies", "Cadeautafel"],
     inspiration: [
       { title: "Ballonnenwolk boven de tafel", text: "Laat heliumballonnen tegen het plafond zweven met lange linten naar beneden. Groot effect, weinig moeite." },
@@ -88,7 +88,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FBE3B0", to: "#A9D3C4", accent: "#3E8E7E" },
     defaultGuests: 12,
     defaultLocation: "binnen",
-    styles: ["tropical", "modern", "landelijk"],
+    styles: ["kleurrijk", "sprookje", "avontuur", "tropical", "modern", "landelijk"],
     highlights: ["Kinderdecoratie", "Spelletjes", "Knutselmateriaal", "Snoep en traktaties", "Uitdeelcadeautjes", "Activiteiten"],
     inspiration: [
       { title: "Werk met een vast programma", text: "Ontvangst → knutselen → spel → eten → afsluitend spel. Kinderen vinden structuur fijn, en jij houdt overzicht." },
@@ -123,7 +123,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#E3D3F0", to: "#B9A3D6", accent: "#6E4E9E" },
     defaultGuests: 30,
     defaultLocation: "binnen",
-    styles: ["ibiza", "tropical", "industrieel", "klassiek"],
+    styles: ["disco", "goud-glamour", "neon", "ibiza", "tropical", "industrieel", "klassiek"],
     highlights: ["Thema-afhankelijke decoratie", "Verkleedaccessoires", "Fotowand", "Thema-servies", "Muziek", "Verlichting"],
     inspiration: [
       { title: "Dresscode in de uitnodiging", text: "Vermeld de dresscode duidelijk en geef 2–3 voorbeelden, dan komen gasten echt in stijl." },
@@ -154,7 +154,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#DCE6EC", to: "#9FB7C6", accent: "#3F6479" },
     defaultGuests: 30,
     defaultLocation: "beide",
-    styles: ["landelijk", "industrieel", "bohemian"],
+    styles: ["winterwonderland", "landelijk", "scandinavisch", "industrieel", "bohemian"],
     highlights: ["Partytent", "Terrasverwarmers", "Winterdecoratie", "Lichtjes", "Warme dranken", "Dekens"],
     inspiration: [
       { title: "Après-ski in de tuin", text: "Houten krukjes, dennengroen, een vuurkorf en glühwein: binnen een middag sta je in een alpenhut." },
@@ -188,7 +188,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#E6D9C3", to: "#B7C3A3", accent: "#7A2E2E" },
     defaultGuests: 12,
     defaultLocation: "binnen",
-    styles: ["klassiek", "landelijk", "modern"],
+    styles: ["klassiek", "winterwonderland", "goud-glamour", "landelijk", "scandinavisch", "modern"],
     highlights: ["Kerstdecoratie", "Kerstverlichting", "Tafelaankleding", "Kerstservies", "Cadeautjes", "Kerstmuziek"],
     inspiration: [
       { title: "Groene tafelloper", text: "Leg dennentakken, eucalyptus en waxinelichtjes in een lijn over de tafel. Eenvoudig en ontzettend sfeervol." },
@@ -221,7 +221,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#F3E9DD", to: "#D9C3A5", accent: "#9C7A4F" },
     defaultGuests: 80,
     defaultLocation: "beide",
-    styles: ["klassiek", "bohemian", "landelijk", "industrieel", "modern"],
+    styles: ["klassiek", "romantisch", "bohemian", "botanisch", "vintage", "landelijk", "industrieel", "modern"],
     highlights: ["Tafelversiering", "Bloemen", "Verlichting", "Welkomstbord", "Tafelschikking", "Fotomomenten"],
     inspiration: [
       { title: "Welkomstbord met tijdlijn", text: "Zet het programma van de dag op het welkomstbord: ceremonie, toost, diner, openingsdans." },
@@ -260,7 +260,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#F5E6E0", to: "#CFDCE5", accent: "#7C93A8" },
     defaultGuests: 20,
     defaultLocation: "binnen",
-    styles: ["bohemian", "modern", "klassiek"],
+    styles: ["pastel", "bohemian", "botanisch", "modern", "klassiek"],
     highlights: ["Ballonnenbogen", "Thema-decoratie", "Taart", "Fotowand", "Spelletjes", "Uitnodigingen"],
     inspiration: [
       { title: "Voorspellingskaartjes", text: "Laat gasten raden naar geboortedatum, gewicht en naam. Leuk om later terug te lezen." },
@@ -291,7 +291,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#F1E4C6", to: "#D4B483", accent: "#8C6A2F" },
     defaultGuests: 50,
     defaultLocation: "binnen",
-    styles: ["klassiek", "modern", "industrieel"],
+    styles: ["klassiek", "goud-glamour", "vintage", "modern", "industrieel"],
     highlights: ["Feestdecoratie", "Persoonlijke aankleding", "Fotocollage", "Tafeldecoratie", "Muziek", "Catering"],
     inspiration: [
       { title: "Tijdlijn aan de muur", text: "Hang per decennium een foto met jaartal: een gespreksonderwerp voor de hele avond." },
@@ -323,7 +323,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#E4E8CF", to: "#B5C48F", accent: "#5C7A3A" },
     defaultGuests: 60,
     defaultLocation: "buiten",
-    styles: ["landelijk", "tropical", "ibiza"],
+    styles: ["landelijk", "kleurrijk", "oranje", "tropical", "ibiza"],
     highlights: ["Partytent", "Tafels en stoelen", "Bar", "Verlichting", "Geluidsinstallatie", "Catering", "Spelactiviteiten"],
     inspiration: [
       { title: "Iedereen neemt iets mee", text: "Vraag elk huishouden om een salade of toetje: scheelt werk en geeft variatie." },
@@ -361,7 +361,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FFD9A8", to: "#F59A3E", accent: "#C2410C" },
     defaultGuests: 25,
     defaultLocation: "buiten",
-    styles: ["landelijk", "modern"],
+    styles: ["oranje", "kleurrijk", "landelijk", "modern"],
     highlights: ["Oranje versiering", "Oranje accessoires", "Vrijmarkt", "Oudhollandse spellen", "Bittergarnituur", "Muziek"],
     inspiration: [
       { title: "Spelcircuit voor kinderen", text: "Koekhappen, spijkerpoepen en zaklopen met een stempelkaart: elk kind gaat met een prijsje naar huis." },
@@ -395,7 +395,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FFE0B8", to: "#2F8F5B", accent: "#E8590C" },
     defaultGuests: 20,
     defaultLocation: "beide",
-    styles: ["industrieel", "modern"],
+    styles: ["oranje", "industrieel", "modern"],
     highlights: ["Groot scherm", "Voetbaldecoratie", "Oranje accessoires", "Voetbalpoule", "Snacks", "Gekoelde drank"],
     inspiration: [
       { title: "Test het beeld vooraf", text: "Kijk een dag eerder of de stream of tv-ontvangst werkt, ook buiten en bij daglicht." },
@@ -427,7 +427,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#F4C7C3", to: "#B91C1C", accent: "#7F1D1D" },
     defaultGuests: 10,
     defaultLocation: "binnen",
-    styles: ["klassiek", "landelijk"],
+    styles: ["klassiek", "kleurrijk", "landelijk", "vintage"],
     highlights: ["Lootjes", "Surprises", "Gedichten", "Pepernoten", "Chocoladeletters", "Schoencadeautjes"],
     inspiration: [
       { title: "Lootjes op tijd", text: "Trek de lootjes minstens drie weken van tevoren, dan heeft iedereen tijd voor een mooie surprise." },
@@ -460,7 +460,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FDE68A", to: "#DC2626", accent: "#15803D" },
     defaultGuests: 30,
     defaultLocation: "binnen",
-    styles: ["industrieel", "tropical"],
+    styles: ["kleurrijk", "disco", "neon", "industrieel", "tropical"],
     highlights: ["Carnavalsversiering", "Kostuums", "Toeters en confetti", "Muziek", "Bar", "Snacks"],
     inspiration: [
       { title: "Prijs voor het beste pak", text: "Een kleine prijs voor het mooiste of grappigste kostuum geeft extra inzet." },
@@ -491,7 +491,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FEF3C7", to: "#A3C98B", accent: "#4D7C0F" },
     defaultGuests: 12,
     defaultLocation: "beide",
-    styles: ["landelijk", "bohemian", "klassiek"],
+    styles: ["pastel", "landelijk", "botanisch", "bohemian", "klassiek"],
     highlights: ["Paasbrunch", "Eierzoektocht", "Eieren verven", "Paasdecoratie", "Voorjaarsbloemen"],
     inspiration: [
       { title: "Eierzoektocht met hints", text: "Geef oudere kinderen raadsels als aanwijzing, kleintjes zoeken gewoon in het gras." },
@@ -522,7 +522,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FBCFE8", to: "#93C5FD", accent: "#6D28D9" },
     defaultGuests: 20,
     defaultLocation: "beide",
-    styles: ["modern", "bohemian"],
+    styles: ["pastel", "modern", "bohemian", "botanisch"],
     highlights: ["Reveal-moment", "Ballonnen", "Stemspel", "Fotomoment", "Taart", "Mocktails"],
     inspiration: [
       { title: "Laat iemand anders het geheim bewaren", text: "Geef de envelop van de echo aan een vriend(in) die de reveal regelt. Dan zijn jullie zelf ook verrast." },
@@ -553,7 +553,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FBD5E0", to: "#BE185D", accent: "#831843" },
     defaultGuests: 12,
     defaultLocation: "beide",
-    styles: ["ibiza", "modern", "tropical"],
+    styles: ["goud-glamour", "ibiza", "disco", "neon", "modern", "tropical"],
     highlights: ["Groepsactiviteit", "Accessoires", "Bubbels", "Fotomoment", "Diner of borrel", "Feest"],
     inspiration: [
       { title: "Stem de dag af op de hoofdpersoon", text: "Vraag de partner of beste vriend(in) wat de hoofdpersoon echt leuk vindt, en wat juist niet." },
@@ -585,7 +585,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FCE7C8", to: "#C2410C", accent: "#7C2D12" },
     defaultGuests: 40,
     defaultLocation: "binnen",
-    styles: ["klassiek", "modern", "industrieel"],
+    styles: ["klassiek", "goud-glamour", "modern", "industrieel"],
     highlights: ["Speeches", "Fotocollage", "Afscheidscadeau", "Borrel", "Gastenboek"],
     inspiration: [
       { title: "Herinneringen verzamelen", text: "Vraag collega's vooraf om een foto of anekdote; bundel ze in een boekje of presentatie." },
@@ -617,7 +617,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#E7E1D5", to: "#7C9A92", accent: "#2F4F4F" },
     defaultGuests: 25,
     defaultLocation: "binnen",
-    styles: ["modern", "bohemian", "industrieel"],
+    styles: ["scandinavisch", "botanisch", "modern", "bohemian", "industrieel"],
     highlights: ["Borrel", "Hapjes", "Welkomstbord", "Rondleiding", "Nieuwe buren"],
     inspiration: [
       { title: "Inloopborrel", text: "Kies een middag met een begin- en eindtijd; dan loopt het huis niet in één keer vol." },
@@ -647,7 +647,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#DDD6FE", to: "#4F46E5", accent: "#312E81" },
     defaultGuests: 15,
     defaultLocation: "binnen",
-    styles: ["ibiza", "industrieel", "modern"],
+    styles: ["neon", "disco", "ibiza", "kleurrijk", "modern"],
     highlights: ["Muziek en licht", "Silent disco", "Snacks", "Spellen", "Fotowand", "Mocktails"],
     inspiration: [
       { title: "Laat de jarige meebeslissen", text: "Playlist, snacks en activiteit kiezen ze het liefst zelf." },
@@ -678,7 +678,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#FDF2F8", to: "#C4B5FD", accent: "#6B21A8" },
     defaultGuests: 30,
     defaultLocation: "binnen",
-    styles: ["klassiek", "bohemian", "landelijk"],
+    styles: ["pastel", "romantisch", "klassiek", "botanisch", "bohemian"],
     highlights: ["Witte en pastel decoratie", "Bloemen", "Taart", "Lunch of buffet", "Fotomoment", "Kinderactiviteit"],
     inspiration: [
       { title: "Fotomoment", text: "Een bloemenboog of ballonnenboog in wit en pastel geeft prachtige familiefoto's." },
