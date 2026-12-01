@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Wand2 } from "lucide-react";
+import { listPartyTypes } from "@/lib/db/catalog";
+import { PartyCard } from "@/components/PartyCard";
+
+export const metadata: Metadata = { title: "Feesten", description: "Tien volledig uitgewerkte feestconcepten om direct mee te plannen." };
+
+export default function FeestenPage() {
+  const parties = listPartyTypes();
+  return (
+    <div className="container-page py-10 sm:py-14">
+      <header className="max-w-2xl">
+        <p className="eyebrow">Standaardfeesten</p>
+        <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Kies je feest</h1>
+        <p className="mt-4 text-lg leading-relaxed text-ink-soft">
+          Elk feest is volledig uitgewerkt met benodigdheden, richtprijzen en een checklist. Kies er één en stem het in een paar vragen af op jouw situatie.
+        </p>
+      </header>
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {parties.map((p) => (
+          <PartyCard key={p.slug} party={p} />
+        ))}
+        <Link
+          href="/eigen-feest"
+          className="group flex min-h-72 flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-sand-300 p-8 text-center transition hover:border-accent hover:bg-white"
+        >
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-accent-soft text-accent">
+            <Wand2 className="h-6 w-6" />
+          </span>
+          <span className="font-display text-xl font-semibold">Iets anders in gedachten?</span>
+          <span className="max-w-xs text-sm text-ink-soft">Beschrijf je eigen feest en de assistent stelt een passende planning samen.</span>
+          <span className="btn btn-secondary btn-sm mt-2 group-hover:border-accent">Eigen feest maken</span>
+        </Link>
+      </div>
+    </div>
+  );
+}

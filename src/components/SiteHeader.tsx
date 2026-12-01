@@ -1,0 +1,83 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Logo } from "./Logo";
+
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/feesten", label: "Feesten" },
+  { href: "/eigen-feest", label: "Eigen feest maken" },
+  { href: "/inspiratie", label: "Inspiratie" },
+  { href: "/mijn-planning", label: "Mijn planning" },
+];
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/mijn-planning" && pathname.startsWith("/planning")));
+
+  return (
+    <header className={`no-print sticky top-0 z-40 transition ${scrolled || open ? "border-b border-sand-200 bg-sand-50/90 backdrop-blur-md" : "bg-transparent"}`}>
+      <div className="container-page flex h-16 items-center justify-between gap-4">
+        <Link href="/" aria-label="DeFeestplanner.nl – home" className="shrink-0">
+          <Logo />
+        </Link>
+        <nav aria-label="Hoofdnavigatie" className="hidden items-center gap-1 lg:flex">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${active(n.href) ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link href="/feesten" className="btn btn-primary hidden sm:inline-flex">
+            Start met plannen
+          </Link>
+          <button
+            type="button"
+            className="btn btn-ghost px-2.5 lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobiel-menu"
+            aria-label={open ? "Menu sluiten" : "Menu openen"}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav id="mobiel-menu" aria-label="Mobiele navigatie" className="container-page animate-fade-up pb-5 lg:hidden">
+          <ul className="grid gap-1">
+            {NAV.map((n) => (
+              <li key={n.href}>
+                <Link href={n.href} className={`block rounded-xl px-4 py-3 text-base font-medium ${active(n.href) ? "bg-white shadow-sm" : "text-ink-soft"}`}>
+                  {n.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/feesten" className="btn btn-primary mt-3 w-full">
+            Start met plannen
+          </Link>
+        </nav>
+      )}
+    </header>
+  );
+}

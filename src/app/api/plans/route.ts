@@ -1,0 +1,10 @@
+import { createPlanSchema } from "@/lib/validation";
+import { ensureOwnerId, handle, json, parseBody } from "@/lib/api";
+import { createPlanFromRequest } from "@/lib/planService";
+
+export const POST = handle(async (req: Request) => {
+  const body = await parseBody(req, createPlanSchema);
+  const owner = await ensureOwnerId();
+  const plan = createPlanFromRequest(owner, body.input, body.lines, body.customCategories, body.activities);
+  return json({ id: plan.id }, 201);
+});
