@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Gedeelde feestplanning", robots: { i
 
 export default async function GedeeldPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const detail = getPlanByShareToken(token);
+  const detail = (await getPlanByShareToken(token));
   if (!detail) notFound();
-  const party = detail.plan.partyType ? getPartyType(detail.plan.partyType) : null;
-  return <Dashboard initial={detail} readOnly articles={listArticles()} categories={listCategories()} party={party} />;
+  const party = detail.plan.partyType ? (await getPartyType(detail.plan.partyType)) : null;
+  return <Dashboard initial={detail} readOnly articles={(await listArticles())} categories={(await listCategories())} party={party} />;
 }

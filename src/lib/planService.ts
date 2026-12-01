@@ -22,10 +22,10 @@ export function normalizeLine(line: PlanLine, bySlug: Map<string, Article>, sour
   return { ...line, name: art.name, category: art.category, unit: art.unit, acquisition, unitPrice };
 }
 
-export function createPlanFromRequest(ownerId: string, input: PlanInput, lines: PlanLine[] | undefined, customCategories: string[] = [], activities: string[] = []) {
-  const party = input.partyType ? getPartyType(input.partyType) : null;
+export async function createPlanFromRequest(ownerId: string, input: PlanInput, lines: PlanLine[] | undefined, customCategories: string[] = [], activities: string[] = []) {
+  const party = input.partyType ? await getPartyType(input.partyType) : null;
   if (input.partyType && !party) throw new ApiError(422, "Onbekend feesttype.");
-  const articles = listArticles();
+  const articles = await listArticles();
   const bySlug = new Map(articles.map((a) => [a.slug, a]));
   const finalLines = lines ? lines.map((l) => normalizeLine(l, bySlug, input.sourcing)) : generateProposal(input, party, articles).lines;
   const tasks = [
@@ -36,10 +36,10 @@ export function createPlanFromRequest(ownerId: string, input: PlanInput, lines: 
 }
 
 /** Voeg een catalogusartikel toe met een berekend aantal (dubbele worden samengevoegd). */
-export function addArticleToPlan(planId: string, slug: string, qty?: number, acquisition?: PlanLine["acquisition"]) {
-  const detail = getPlan(planId);
+export async function addArticleToPlan(planId: string, slug: string, qty?: number, acquisition?: PlanLine["acquisition"]) {
+  const detail = await getPlan(planId);
   if (!detail) throw new ApiError(404, "Planning niet gevonden.");
-  const articles = listArticles();
+  const articles = await listArticles();
   const bySlug = new Map(articles.map((a) => [a.slug, a]));
   const art = bySlug.get(slug);
   if (!art) throw new ApiError(422, "Onbekend artikel.");
@@ -58,11 +58,11 @@ export function addArticleToPlan(planId: string, slug: string, qty?: number, acq
 }
 
 /** Herbereken aantallen van catalogusartikelen na een wijziging van het aantal gasten. */
-export function recalculateQuantities(planId: string): number {
-  const detail = getPlan(planId);
+export async function recalculateQuantities(planId: string): Promise<number> {
+  const detail = await getPlan(planId);
   if (!detail) throw new ApiError(404, "Planning niet gevonden.");
-  const party = detail.plan.partyType ? getPartyType(detail.plan.partyType) : null;
-  const bySlug = new Map(listArticles().map((a) => [a.slug, a]));
+  const party = detail.plan.partyType ? await getPartyType(detail.plan.partyType) : null;
+  const bySlug = new Map((await listArticles()).map((a) => [a.slug, a]));
   let changed = 0;
   for (const item of detail.items) {
     if (!item.articleSlug || item.source === "handmatig") continue;
@@ -71,7 +71,7 @@ export function recalculateQuantities(planId: string): number {
     const rule = party?.items.find((i) => i.article === art.slug)?.qty ?? art.qty;
     const qty = computeQty(rule, detail.plan.guests);
     if (qty !== item.qty) {
-      updateItem(planId, item.id, { qty });
+      await updateItem(planId, item.id, { qty });
       changed++;
     }
   }

@@ -9,5 +9,5 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
   await requireOwner(id);
   const body = await parseBody(req, taskCreateSchema);
-  return json(addTask(id, { ...body, phase: body.phase as TaskPhase }), 201);
+  return json((await addTask(id, { ...body, phase: body.phase as TaskPhase })), 201);
 });

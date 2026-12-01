@@ -12,16 +12,27 @@ npm run typecheck
 npm run build && npm start
 ```
 
-Vereist **Node.js 22.13 of nieuwer** (de app gebruikt de ingebouwde `node:sqlite`, dus geen native build of externe database nodig).
+Vereist **Node.js 22.13 of nieuwer**.
 
-De database (`data/feestplanner.db`) wordt bij de eerste start automatisch aangemaakt en gevuld. Optioneel in `.env.local`:
+**Database.** Zijn `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` ingesteld, dan gebruikt de app **Supabase** (productie, Netlify). Anders gebruikt hij een lokaal SQLite-bestand (`data/feestplanner.db`, ingebouwde `node:sqlite`), dat bij de eerste start automatisch wordt aangemaakt; handig om zonder configuratie te ontwikkelen. De catalogus (`src/data`) wordt in beide gevallen automatisch in de database gezet en bijgewerkt.
+
+Instellingen in `.env.local` (lokaal) of in Netlify:
 
 | Variabele | Doel |
 | --- | --- |
+| `SUPABASE_URL` | URL van het Supabase-project. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service_role-sleutel (alleen server-side; nooit delen of committen). |
 | `GEMINI_API_KEY` | Zet de AI-feestassistent aan met Google Gemini (heeft voorrang). Bij drukte (429/503) wordt opnieuw geprobeerd en daarna uitgeweken naar `gemini-flash-lite-latest`. |
 | `GEMINI_MODEL` | Optioneel ander Gemini-model (standaard `gemini-flash-latest`). |
 | `ANTHROPIC_API_KEY` | Alternatief: AI-feestassistent met Claude. Zonder sleutel gebruikt de site de ingebouwde regel-gebaseerde assistent. |
-| `FEESTPLANNER_DB` | Ander pad voor het SQLite-bestand. |
+| `FEESTPLANNER_DB` | Ander pad voor het SQLite-bestand (alleen zonder Supabase). |
+
+## Supabase en Netlify instellen
+
+1. **Tabellen aanmaken:** open in Supabase de **SQL Editor**, plak de inhoud van `supabase/migrations/20261201000001_init.sql` en klik **Run**. Het script kan veilig opnieuw worden uitgevoerd. Row Level Security staat aan zonder policies: alleen de server (service_role) kan bij de data.
+2. **Sleutel opzoeken:** Supabase → **Project Settings → API Keys** → de `service_role`-sleutel (secret).
+3. **Netlify:** **Site configuration → Environment variables** → voeg `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` en `GEMINI_API_KEY` toe (markeer de sleutels als *secret*).
+4. **Deploy opnieuw** (Deploys → Trigger deploy). Bij de eerste aanvraag wordt de catalogus automatisch in Supabase gezet.
 
 ## Wat zit erin
 
@@ -53,7 +64,9 @@ src/
   components/          UI (server- en clientcomponenten)
   data/                Bronbestanden catalogus: categorieën, artikelen, feesttypes, taken, thema's
   lib/
-    db/                SQLite: schema, seed, repositories (catalog.ts, plans.ts)
+    db/                catalog.ts + plans.ts kiezen Supabase of SQLite; mappers.ts deelt de rij-omzetting
+      supabase/        Supabase-opslag (catalogus met automatische synchronisatie, planningen)
+      sqlite/          Lokale SQLite-opslag voor ontwikkeling en tests
     planner/           Pure logica (geen I/O): hoeveelheden, voorstel, budget, taken, tijdlijn, tekstanalyse
     api.ts             Fout-afhandeling, validatie, eigenaarschap (cookie)
     validation.ts      Zod-schema's met Nederlandse foutmeldingen
@@ -62,7 +75,7 @@ src/
 tests/                 Vitest: planner-logica en database
 ```
 
-**Database** (`src/lib/db/index.ts`): tabellen `categories`, `articles`, `party_types`, `party_type_items`, `task_templates` (catalogus, automatisch ververst als `src/data` wijzigt) en `plans`, `plan_items`, `plan_tasks`, `plan_categories` (gebruikersdata, blijft altijd bewaard).
+**Database** (`supabase/migrations`, `src/lib/db/sqlite/index.ts`): tabellen `categories`, `articles`, `party_types`, `party_type_items`, `task_templates` (catalogus, automatisch ververst als `src/data` wijzigt) en `plans`, `plan_items`, `plan_tasks`, `plan_categories` (gebruikersdata, blijft altijd bewaard).
 
 **Eigenaarschap zonder account**: elke bezoeker krijgt een willekeurige HttpOnly-cookie (`fp_owner`). Alleen met die cookie kan een planning worden gewijzigd (API geeft anders 403). Anderen kijken mee via een aparte, niet te raden deellink (`/gedeeld/<token>`, alleen-lezen).
 

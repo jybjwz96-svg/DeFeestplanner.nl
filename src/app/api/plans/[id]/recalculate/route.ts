@@ -7,5 +7,5 @@ type Ctx = { params: Promise<{ id: string }> };
 export const POST = handle(async (_req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
   await requireOwner(id);
-  return json({ changed: recalculateQuantities(id) });
+  return json({ changed: (await recalculateQuantities(id)) });
 });

@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Printen", robots: { index: false } }
 export default async function SharedPrintPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ deel?: string }> }) {
   const { token } = await params;
   const { deel } = await searchParams;
-  const detail = getPlanByShareToken(token);
+  const detail = (await getPlanByShareToken(token));
   if (!detail) notFound();
   const part: PrintPart = deel === "checklist" || deel === "boodschappen" ? deel : "alles";
-  return <PrintView detail={detail} categories={listCategories()} part={part} backHref={`/gedeeld/${token}`} />;
+  return <PrintView detail={detail} categories={(await listCategories())} part={part} backHref={`/gedeeld/${token}`} />;
 }

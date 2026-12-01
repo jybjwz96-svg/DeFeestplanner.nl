@@ -5,9 +5,9 @@ import { PriceNote } from "@/components/PriceTag";
 
 export const metadata: Metadata = { title: "Artikelencatalogus", description: "Alle feestartikelen en benodigdheden met richtprijzen om te kopen of te huren." };
 
-export default function CatalogusPage() {
-  const articles = listArticles();
-  const categories = listCategories();
+export default async function CatalogusPage() {
+  const articles = (await listArticles());
+  const categories = (await listCategories());
   return (
     <div className="container-page py-10 sm:py-14">
       <header className="max-w-2xl">

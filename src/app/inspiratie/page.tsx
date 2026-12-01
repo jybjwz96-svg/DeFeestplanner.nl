@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Lightbulb, PartyPopper } from "lucide-react";
-import { getPartyType, listPartyTypes } from "@/lib/db/catalog";
+import { listPartyTypesDetailed } from "@/lib/db/catalog";
 import { THEME_RULES } from "@/data/themes";
 import { PartyVisual } from "@/components/Visuals";
 
@@ -16,8 +16,8 @@ const GENERAL_TIPS = [
   { t: "Denk aan de buren", d: "Een kaartje in de bus een paar weken vooraf voorkomt ergernis en maakt van buren soms zelfs gasten." },
 ];
 
-export default function InspiratiePage() {
-  const parties = listPartyTypes().map((p) => getPartyType(p.slug)!);
+export default async function InspiratiePage() {
+  const parties = await listPartyTypesDetailed();
   const themes = THEME_RULES.filter((t) => t.activities.length >= 2);
 
   return (

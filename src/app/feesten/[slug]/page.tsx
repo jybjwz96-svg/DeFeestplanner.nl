@@ -11,21 +11,21 @@ import { PartyVisual } from "@/components/Visuals";
 import { Icon } from "@/components/Icon";
 import { PriceNote } from "@/components/PriceTag";
 
-export function generateStaticParams() {
-  return listPartyTypes().map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await listPartyTypes()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = getPartyType((await params).slug);
+  const p = (await getPartyType((await params).slug));
   return p ? { title: p.name, description: p.tagline } : {};
 }
 
 export default async function FeestPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const party = getPartyType(slug);
+  const party = (await getPartyType(slug));
   if (!party) notFound();
-  const articles = listArticles();
-  const categories = listCategories();
+  const articles = (await listArticles());
+  const categories = (await listCategories());
   const proposal = generateProposal(
     {
       partyType: party.slug, name: party.name, description: "", date: null, guests: party.defaultGuests,

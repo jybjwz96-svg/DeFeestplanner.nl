@@ -12,8 +12,8 @@ export const metadata: Metadata = { title: "Mijn planning", robots: { index: fal
 
 export default async function MijnPlanningPage() {
   const owner = await getOwnerId();
-  const plans = owner ? listPlansForOwner(owner) : [];
-  const parties = new Map(listPartyTypes().map((p) => [p.slug, p]));
+  const plans = owner ? (await listPlansForOwner(owner)) : [];
+  const parties = new Map((await listPartyTypes()).map((p) => [p.slug, p]));
 
   return (
     <div className="container-page py-10 sm:py-14">

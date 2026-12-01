@@ -6,8 +6,8 @@ import { PartyCard } from "@/components/PartyCard";
 
 export const metadata: Metadata = { title: "Feesten", description: "Tien volledig uitgewerkte feestconcepten om direct mee te plannen." };
 
-export default function FeestenPage() {
-  const parties = listPartyTypes();
+export default async function FeestenPage() {
+  const parties = (await listPartyTypes());
   return (
     <div className="container-page py-10 sm:py-14">
       <header className="max-w-2xl">

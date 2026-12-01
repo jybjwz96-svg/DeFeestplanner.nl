@@ -12,10 +12,10 @@ export const metadata: Metadata = { title: "Mijn feestplanning", robots: { index
 export default async function PlanningPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nieuw?: string }> }) {
   const { id } = await params;
   const { nieuw } = await searchParams;
-  const detail = getPlan(id);
+  const detail = (await getPlan(id));
   if (!detail) notFound();
   const me = await getOwnerId();
-  if (!me || me !== getPlanOwner(id)) {
+  if (!me || me !== (await getPlanOwner(id))) {
     return (
       <div className="container-page py-20">
         <div className="card mx-auto max-w-lg p-8 text-center">
@@ -31,6 +31,6 @@ export default async function PlanningPage({ params, searchParams }: { params: P
       </div>
     );
   }
-  const party = detail.plan.partyType ? getPartyType(detail.plan.partyType) : null;
-  return <Dashboard initial={detail} readOnly={false} articles={listArticles()} categories={listCategories()} party={party} isNew={nieuw === "1"} />;
+  const party = detail.plan.partyType ? (await getPartyType(detail.plan.partyType)) : null;
+  return <Dashboard initial={detail} readOnly={false} articles={(await listArticles())} categories={(await listCategories())} party={party} isNew={nieuw === "1"} />;
 }

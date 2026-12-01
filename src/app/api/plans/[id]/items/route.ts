@@ -17,7 +17,7 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
   await requireOwner(id);
   const body = await parseBody(req, bodySchema);
   if ("line" in body) {
-    return json(addItem(id, { ...body.line, source: "handmatig" }), 201);
+    return json((await addItem(id, { ...body.line, source: "handmatig" })), 201);
   }
-  return json(addArticleToPlan(id, body.articleSlug, body.qty, body.acquisition), 201);
+  return json((await addArticleToPlan(id, body.articleSlug, body.qty, body.acquisition)), 201);
 });

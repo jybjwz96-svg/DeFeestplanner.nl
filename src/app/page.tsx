@@ -20,16 +20,16 @@ import { euro } from "@/lib/planner/quantity";
 import { PartyCard } from "@/components/PartyCard";
 import { HeroScene, PartyVisual } from "@/components/Visuals";
 
-export default function HomePage() {
-  const parties = listPartyTypes();
+export default async function HomePage() {
+  const parties = (await listPartyTypes());
   const popular = ["zomerfeest", "verjaardagsfeest", "kinderfeest", "bruiloft", "buurtfeest", "kerstfeest"]
     .map((s) => parties.find((p) => p.slug === s))
     .filter((p): p is NonNullable<typeof p> => !!p);
   // Live voorbeeld uit de planner: zomerfeest, 50 gasten, tuin, € 1.000
   const voorbeeld = generateProposal(
     { partyType: "zomerfeest", name: "Zomerfeest", description: "", date: null, guests: 50, location: "buiten", budget: 1000, style: "", sourcing: "mix", wishes: "" },
-    getPartyType("zomerfeest"),
-    listArticles(),
+    (await getPartyType("zomerfeest")),
+    (await listArticles()),
   );
   const pct = Math.min(100, Math.round((voorbeeld.total / 1000) * 100));
   const inspiration = parties.slice(0, 6).map((p) => ({ party: p, idea: p.inspiration[0] })).filter((x) => x.idea);

@@ -67,7 +67,7 @@ export async function parseBody<T extends z.ZodType>(req: Request, schema: T): P
 
 /** Controleer of de huidige bezoeker eigenaar is van de planning. */
 export async function requireOwner(planId: string): Promise<void> {
-  const owner = getPlanOwner(planId);
+  const owner = await getPlanOwner(planId);
   if (!owner) throw new ApiError(404, "Deze planning bestaat niet (meer).");
   const me = await getOwnerId();
   if (me !== owner) throw new ApiError(403, "Je kunt alleen je eigen planning wijzigen.");

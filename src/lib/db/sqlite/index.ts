@@ -4,6 +4,7 @@ import path from "node:path";
 import { ARTICLES } from "@/data/articles";
 import { CATEGORIES } from "@/data/categories";
 import { PARTY_TYPES } from "@/data/partyTypes";
+import { catalogHash } from "../seedHash";
 
 /**
  * SQLite-database (ingebouwde node:sqlite, geen native build nodig).
@@ -134,16 +135,6 @@ CREATE TABLE IF NOT EXISTS plan_categories (
 );
 `;
 
-function seedHash(): string {
-  const s = JSON.stringify([CATEGORIES, ARTICLES, PARTY_TYPES]);
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return `${s.length}-${(h >>> 0).toString(16)}`;
-}
-
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");
   try {
@@ -157,7 +148,7 @@ export function transaction<T>(db: DatabaseSync, fn: () => T): T {
 }
 
 function seedCatalog(db: DatabaseSync) {
-  const hash = seedHash();
+  const hash = catalogHash();
   const current = db.prepare("SELECT value FROM meta WHERE key = 'seed_hash'").get() as { value: string } | undefined;
   if (current?.value === hash) return;
 

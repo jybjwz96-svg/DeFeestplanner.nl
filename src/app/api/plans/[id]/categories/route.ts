@@ -8,6 +8,6 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
   await requireOwner(id);
   const { name } = await parseBody(req, z.object({ name: z.string().trim().min(2, "Geef de categorie een naam").max(60) }));
-  addCategory(id, name);
+  (await addCategory(id, name));
   return json({ ok: true, name }, 201);
 });
