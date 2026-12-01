@@ -18,7 +18,9 @@ De database (`data/feestplanner.db`) wordt bij de eerste start automatisch aange
 
 | Variabele | Doel |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | Zet de AI-feestassistent (Claude) aan. Zonder sleutel gebruikt de site de ingebouwde regel-gebaseerde assistent. |
+| `GEMINI_API_KEY` | Zet de AI-feestassistent aan met Google Gemini (heeft voorrang). Bij drukte (429/503) wordt opnieuw geprobeerd en daarna uitgeweken naar `gemini-flash-lite-latest`. |
+| `GEMINI_MODEL` | Optioneel ander Gemini-model (standaard `gemini-flash-latest`). |
+| `ANTHROPIC_API_KEY` | Alternatief: AI-feestassistent met Claude. Zonder sleutel gebruikt de site de ingebouwde regel-gebaseerde assistent. |
 | `FEESTPLANNER_DB` | Ander pad voor het SQLite-bestand. |
 
 ## Wat zit erin
@@ -28,7 +30,7 @@ De database (`data/feestplanner.db`) wordt bij de eerste start automatisch aange
 | Homepage, navigatie, hero, voordelen, CTA | `src/app/page.tsx`, `src/components/SiteHeader.tsx` |
 | 10 standaardfeesten met eigen pagina, sfeer en benodigdheden | `src/app/feesten/*`, data in `src/data/partyTypes.ts` |
 | Configurator (8 vragen in 5 stappen, live voorstel) | `src/components/configurator/Configurator.tsx` |
-| Eigen feest + feestassistent (AI of regels) | `src/components/CustomParty.tsx`, `src/lib/assistant.ts`, `src/lib/planner/analyze.ts` |
+| Eigen feest + feestassistent (Gemini, Claude of regels) | `src/components/CustomParty.tsx`, `src/lib/assistant.ts`, `src/lib/planner/analyze.ts` |
 | Artikelencatalogus (12 categorieën, 110+ artikelen) | `src/app/catalogus`, data in `src/data/articles.ts` |
 | Dashboard: artikelen, checklist, budget, tijdlijn, boodschappenlijst, delen | `src/components/dashboard/*` |
 | Print / PDF (via printdialoog), CSV-export, deellink (alleen-lezen) | `src/components/PrintView.tsx`, `src/app/gedeeld/*`, `src/app/api/plans/[id]/csv` |
@@ -56,7 +58,7 @@ src/
     api.ts             Fout-afhandeling, validatie, eigenaarschap (cookie)
     validation.ts      Zod-schema's met Nederlandse foutmeldingen
     planService.ts     Planning aanmaken/herberekenen; prijzen komen altijd uit de database
-    assistant.ts       AI-feestassistent (Claude) met terugval op regels
+    assistant.ts       AI-feestassistent (Gemini of Claude) met terugval op regels
 tests/                 Vitest: planner-logica en database
 ```
 

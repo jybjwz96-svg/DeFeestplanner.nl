@@ -63,7 +63,8 @@ export async function runAssistant(
   catalog: { articles: Article[]; categories: Category[]; parties: PartyType[] },
 ): Promise<AssistantResult> {
   const rules = ruleBasedAssistant(description);
-  if (!process.env.ANTHROPIC_API_KEY) return rules;
+  const provider = process.env.GEMINI_API_KEY ? "gemini" : process.env.ANTHROPIC_API_KEY ? "claude" : null;
+  if (!provider) return rules;
 
   const catalogText = catalog.articles.map((a) => `${a.slug} | ${a.name} | ${a.category}`).join("\n");
   const system = [
@@ -80,18 +81,10 @@ export async function runAssistant(
   ].join("\n");
 
   try {
-    const client = new Anthropic();
-    const response = await client.messages.parse({
-      model: "claude-opus-5-5",
-      max_tokens: 8000,
-      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-      output_config: { effort: "low", format: zodOutputFormat(AiSchema) },
-      messages: [{ role: "user", content: description }],
-    });
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
+    const out = provider === "gemini" ? await callGemini(system, description) : await callClaude(system, description);
+    if (!out) {
       return { ...rules, notice: "De AI-assistent kon dit verzoek niet verwerken; dit voorstel komt van de ingebouwde assistent." };
     }
-    const out = response.parsed_output;
     const slugs = new Set(catalog.articles.map((a) => a.slug));
     const catSlugs = new Set(catalog.categories.map((c) => c.slug));
     const partySlugs = new Set(catalog.parties.map((p) => p.slug));
@@ -123,7 +116,93 @@ export async function runAssistant(
     };
   } catch (e) {
     if (e instanceof Anthropic.APIError) console.error(`[assistent] Claude API-fout ${e.status}: ${e.message}`);
-    else console.error("[assistent]", e);
+    else console.error(`[assistent] ${provider}:`, e instanceof Error ? e.message : e);
     return { ...rules, notice: "De AI-assistent is tijdelijk niet bereikbaar; dit voorstel komt van de ingebouwde assistent." };
   }
+}
+
+type AiOutput = z.infer<typeof AiSchema>;
+
+async function callClaude(system: string, description: string): Promise<AiOutput | null> {
+  const client = new Anthropic();
+  const response = await client.messages.parse({
+    model: "claude-opus-5-5",
+    max_tokens: 8000,
+    system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+    output_config: { effort: "low", format: zodOutputFormat(AiSchema) },
+    messages: [{ role: "user", content: description }],
+  });
+  if (response.stop_reason === "refusal") return null;
+  return response.parsed_output ?? null;
+}
+
+/** JSON-schema voor Gemini (OpenAPI-subset), gelijk aan AiSchema. */
+const S = { str: { type: "STRING" }, num: { type: "NUMBER" } } as const;
+const GEMINI_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    name: S.str,
+    guests: { type: "INTEGER", nullable: true },
+    location: { type: "STRING", enum: ["binnen", "buiten", "beide"], nullable: true },
+    budget: { type: "NUMBER", nullable: true },
+    style: S.str,
+    baseParty: { type: "STRING", nullable: true },
+    articles: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { slug: S.str, priority: { type: "STRING", enum: ["essentieel", "aanbevolen", "optioneel"] }, reason: S.str },
+        required: ["slug", "priority", "reason"],
+      },
+    },
+    customItems: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { name: S.str, category: S.str, qty: S.num, unit: S.str, unitPrice: S.num, reason: S.str },
+        required: ["name", "category", "qty", "unit", "unitPrice", "reason"],
+      },
+    },
+    activities: { type: "ARRAY", items: S.str },
+  },
+  required: ["name", "guests", "location", "budget", "style", "baseParty", "articles", "customItems", "activities"],
+};
+
+/** Google Gemini via de REST-API (geen extra pakket nodig). Model instelbaar met GEMINI_MODEL. */
+async function callGemini(system: string, description: string): Promise<AiOutput | null> {
+  const primary = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  const fallback = "gemini-flash-lite-latest";
+  let model = primary;
+  const send = () =>
+    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+      signal: AbortSignal.timeout(45_000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: description }] }],
+        generationConfig: { responseMimeType: "application/json", responseSchema: GEMINI_SCHEMA, temperature: 0.4 },
+      }),
+    });
+  // Bij drukte (429/503) tot twee keer opnieuw proberen met korte wachttijd
+  let res = await send();
+  for (let attempt = 1; attempt <= 2 && (res.status === 429 || res.status === 503); attempt++) {
+    await new Promise((r) => setTimeout(r, 1500 * attempt));
+    res = await send();
+  }
+  // Nog steeds druk? Dan één poging met het lichtere model
+  if ((res.status === 429 || res.status === 503) && model !== fallback) {
+    model = fallback;
+    res = await send();
+  }
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Gemini API-fout ${res.status}: ${body.slice(0, 300)}`);
+  }
+  const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] };
+  const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+  if (!text) return null;
+  // Altijd zelf valideren: alleen een antwoord dat aan het schema voldoet wordt gebruikt
+  const parsed = AiSchema.safeParse(JSON.parse(text));
+  return parsed.success ? parsed.data : null;
 }
