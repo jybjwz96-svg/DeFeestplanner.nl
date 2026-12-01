@@ -166,3 +166,16 @@ alter table plans enable row level security;
 alter table plan_items enable row level security;
 alter table plan_tasks enable row level security;
 alter table plan_categories enable row level security;
+
+-- ---------- Tabelrechten voor de server ----------
+-- Nieuwere Supabase-projecten geven tabellen uit de SQL Editor niet automatisch rechten.
+-- Alleen de server-rol (service_role) krijgt toegang; anon/authenticated bewust niet.
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    execute 'grant usage on schema public to service_role';
+    execute 'grant all privileges on all tables in schema public to service_role';
+    execute 'grant all privileges on all sequences in schema public to service_role';
+    execute 'alter default privileges in schema public grant all on tables to service_role';
+    execute 'alter default privileges in schema public grant all on sequences to service_role';
+  end if;
+end $$;
