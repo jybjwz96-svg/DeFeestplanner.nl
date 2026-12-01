@@ -29,7 +29,7 @@ function initialData(parties: PartyOption[], partyType: string): InvitationData 
   };
 }
 
-export function InvitationMaker({ parties, initialParty }: { parties: PartyOption[]; initialParty: string }) {
+export function InvitationMaker({ parties, initialParty, wishlistToken = "" }: { parties: PartyOption[]; initialParty: string; wishlistToken?: string }) {
   const [data, setData] = useState<InvitationData>(() => initialData(parties, initialParty));
   const [textTouched, setTextTouched] = useState(false);
   const [canShareFiles, setCanShareFiles] = useState(false);
@@ -55,6 +55,8 @@ export function InvitationMaker({ parties, initialParty }: { parties: PartyOptio
         /* geen opslag beschikbaar */
       }
     }
+    // Komt de bezoeker vanaf een wenslijst? Dan zetten we die link er alvast in.
+    if (wishlistToken) setData((d) => ({ ...d, wishlistUrl: `${window.location.origin}/cadeaulijst/${wishlistToken}` }));
     loaded.current = true;
     try {
       const probe = new File([new Blob(["x"], { type: "image/png" })], "test.png", { type: "image/png" });
@@ -72,7 +74,7 @@ export function InvitationMaker({ parties, initialParty }: { parties: PartyOptio
     ])
       .catch(() => undefined)
       .then(() => setFontsReady((n) => n + 1));
-  }, [initialParty]);
+  }, [initialParty, wishlistToken]);
 
   // Concept bewaren
   useEffect(() => {
@@ -225,6 +227,16 @@ export function InvitationMaker({ parties, initialParty }: { parties: PartyOptio
         <Field id="inv-place" label="Plaats" value={data.location} onChange={(v) => set("location", v)} placeholder="Dorpsstraat 12, Utrecht" max={80} />
         <Field id="inv-note" label="Extra regel" value={data.note} onChange={(v) => set("note", v)} placeholder="Dresscode: wit · Laat je even weten of je komt?" max={90} optional />
         <Field id="inv-host" label="Namens" value={data.host} onChange={(v) => set("host", v)} placeholder="Lisa en Mark" max={40} optional />
+        <div>
+          <Field id="inv-wish" label="Link naar wenslijst" value={data.wishlistUrl ?? ""} onChange={(v) => set("wishlistUrl", v)} placeholder="https://…/cadeaulijst/…" max={200} optional />
+          <p className="mt-1 text-xs text-ink-muted">
+            Gaat mee in de tekst bij delen via WhatsApp of e-mail. Nog geen wenslijst?{" "}
+            <a href="/wenslijst" className="underline">
+              Maak er een
+            </a>
+            .
+          </p>
+        </div>
       </form>
 
       <div className="space-y-4 lg:sticky lg:top-24">

@@ -1,0 +1,85 @@
+/**
+ * Wenslijst: datatypes en pure hulpfuncties (zonder database of browser), zodat ze te testen zijn.
+ *
+ * - De maker (eigenaar-cookie) beheert de lijst via /wenslijst/<id>.
+ * - Gasten openen de lijst via een eigen deellink /cadeaulijst/<token> en kunnen een
+ *   cadeau afstrepen ("ik koop dit"), zodat er geen dubbele cadeaus komen.
+ * - Verrassingsmodus: de maker ziet niet wat er al is afgestreept (handig als de jarige meekijkt).
+ *
+ * Nergens prijzen. Links die de maker zelf plakt worden alleen getoond als ze met http(s) beginnen.
+ */
+
+export interface Wishlist {
+  id: string;
+  planId: string | null;
+  title: string;
+  /** Voor wie de lijst is, bijv. "Sem". */
+  forName: string;
+  /** Verrassingsmodus: de maker ziet niet wat er al is afgestreept. */
+  surprise: boolean;
+  shareToken: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WishItem {
+  id: number;
+  name: string;
+  url: string | null;
+  note: string;
+  qty: number;
+  sort: number;
+  claimed: boolean;
+  /** Naam van wie het koopt (optioneel, door de gast zelf ingevuld). */
+  claimedName: string;
+}
+
+export interface WishlistDetail {
+  list: Wishlist;
+  items: WishItem[];
+}
+
+/** Wat een gast ziet: zonder eigenaar-gegevens. */
+export interface PublicWishlist {
+  title: string;
+  forName: string;
+  items: WishItem[];
+}
+
+/** Alleen http(s)-links tonen; al het andere (javascript:, data:, …) wordt genegeerd. */
+export function safeUrl(raw: string | null | undefined): string | null {
+  const v = (raw ?? "").trim();
+  if (!v) return null;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    if (!u.hostname.includes(".")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** Korte weergave van een link: alleen de domeinnaam, bijv. "bol.com". */
+export function linkLabel(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "link";
+  }
+}
+
+/** Wat de maker ziet: in verrassingsmodus zonder afstreep-informatie. */
+export function ownerView(d: WishlistDetail): WishlistDetail {
+  if (!d.list.surprise) return d;
+  return { ...d, items: d.items.map((i) => ({ ...i, claimed: false, claimedName: "" })) };
+}
+
+export function publicView(d: WishlistDetail): PublicWishlist {
+  return { title: d.list.title, forName: d.list.forName, items: d.items };
+}
+
+/** Feesttypes waarbij we de wenslijst standaard aanbieden. */
+export const WISHLIST_PARTIES = ["kinderfeest", "verjaardagsfeest"];
+
+export const WISHLIST_PATH = (token: string) => `/cadeaulijst/${token}`;

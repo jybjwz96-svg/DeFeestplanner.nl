@@ -25,6 +25,8 @@ export interface InvitationData {
   styleId: string;
   /** Slug van het feesttype (optioneel), voor de link terug naar de planner. */
   partyType: string;
+  /** Link naar de wenslijst (optioneel); gaat mee in de deeltekst. */
+  wishlistUrl?: string;
 }
 
 /** "2026-12-24" → "donderdag 24 december 2026" (Nederlands, zonder tijdzone-verschuiving). */
@@ -57,6 +59,12 @@ export function referralUrl(partyType = ""): string {
   return `${SITE_URL}${path}?utm_source=uitnodiging&utm_medium=delen`;
 }
 
+/** "🎁 Wenslijst: …" als er een geldige http(s)-link is ingevuld. */
+export function wishlistLine(url: string | undefined): string {
+  const v = (url ?? "").trim();
+  return /^https?:\/\/\S+$/i.test(v) ? `🎁 Wenslijst: ${v}` : "";
+}
+
 /** Tekst die meegaat bij delen via WhatsApp, e-mail of de deelknop van de telefoon. */
 export function shareText(data: InvitationData): string {
   const lines = [
@@ -67,6 +75,7 @@ export function shareText(data: InvitationData): string {
     data.location.trim() && `📍 ${data.location.trim()}`,
     data.note.trim(),
     data.host.trim() && `Groetjes, ${data.host.trim()}`,
+    wishlistLine(data.wishlistUrl),
     "",
     `Uitnodiging gemaakt met ${SITE_NAME}: ${referralUrl(data.partyType)}`,
   ];

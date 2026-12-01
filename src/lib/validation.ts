@@ -95,3 +95,49 @@ export function formatZodError(err: z.ZodError): string {
     .slice(0, 5)
     .join(" · ");
 }
+
+/* ---------------- Wenslijst ---------------- */
+const shortText = (max: number, label: string) => z.string().trim().max(max, `${label} mag maximaal ${max} tekens zijn.`);
+
+export const wishlistCreateSchema = z.object({
+  title: shortText(80, "De titel").min(1, "Geef je wenslijst een titel."),
+  forName: shortText(60, "De naam").default(""),
+  surprise: z.boolean().default(false),
+  planId: z.string().uuid().nullable().optional(),
+});
+
+export const wishlistPatchSchema = z
+  .object({
+    title: shortText(80, "De titel").min(1, "Geef je wenslijst een titel."),
+    forName: shortText(60, "De naam"),
+    surprise: z.boolean(),
+  })
+  .partial();
+
+const wishUrl = z
+  .string()
+  .trim()
+  .max(1000, "De link is te lang.")
+  .nullable()
+  .optional();
+
+export const wishItemSchema = z.object({
+  name: shortText(120, "De naam").min(1, "Vul in wat er op de wenslijst moet."),
+  url: wishUrl,
+  note: shortText(300, "De notitie").default(""),
+  qty: z.coerce.number().int("Het aantal moet een heel getal zijn.").min(1, "Minimaal 1.").max(99, "Maximaal 99.").default(1),
+});
+
+export const wishItemPatchSchema = z
+  .object({
+    name: shortText(120, "De naam").min(1, "Vul in wat er op de wenslijst moet."),
+    url: wishUrl,
+    note: shortText(300, "De notitie"),
+    qty: z.coerce.number().int().min(1).max(99),
+  })
+  .partial();
+
+export const wishClaimSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("claim"), itemId: z.number().int().positive(), name: shortText(60, "Je naam").default("") }),
+  z.object({ action: z.literal("unclaim"), itemId: z.number().int().positive(), claimKey: z.string().min(10).max(64) }),
+]);

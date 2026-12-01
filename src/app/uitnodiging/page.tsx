@@ -7,9 +7,10 @@ export const metadata: Metadata = {
   description: "Maak in een paar klikken een feestelijke uitnodiging met thema, datum en plaats. Download hem of deel hem direct via WhatsApp.",
 };
 
-export default async function UitnodigingPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[] }> }) {
-  const { feest } = await searchParams;
+export default async function UitnodigingPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[]; wenslijst?: string | string[] }> }) {
+  const { feest, wenslijst } = await searchParams;
   const parties = PARTY_TYPES.map((p) => ({ slug: p.slug, name: p.name, styles: p.styles }));
+  const wishlistToken = typeof wenslijst === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(wenslijst) ? wenslijst : "";
   const initial = typeof feest === "string" && parties.some((p) => p.slug === feest) ? feest : "";
 
   return (
@@ -20,7 +21,7 @@ export default async function UitnodigingPage({ searchParams }: { searchParams: 
         Kies een thema, vul datum en plaats in en download je kaart. Je kunt hem ook direct delen via WhatsApp of de deelknop van je telefoon.
       </p>
       <div className="mt-8">
-        <InvitationMaker parties={parties} initialParty={initial} />
+        <InvitationMaker parties={parties} initialParty={initial} wishlistToken={wishlistToken} />
       </div>
     </div>
   );
