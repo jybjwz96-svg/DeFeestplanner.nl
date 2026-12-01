@@ -19,7 +19,62 @@ const a = (slug: string, priority: Priority = "aanbevolen") => ({ slug, priority
 
 export const THEME_RULES: ThemeRule[] = [
   {
-    id: "hollands", label: "Hollandse avond", keywords: ["hollands", "hollandse", "oud-hollands", "oudhollands", "nederlands", "oranje", "koningsdag", "bitterbal", "stamppot", "haring", "kroket"],
+    id: "koningsdag", label: "Koningsdag", keywords: ["koningsdag", "koninginnedag", "vrijmarkt", "oranjefeest"],
+    articles: [a("oranje-decoratie", "essentieel"), a("oranje-accessoires", "essentieel"), a("oudhollandse-spellen"), a("bittergarnituur"), a("vrijmarkt-kleedje", "optioneel")],
+    activities: ["Oudhollandse spelletjes met prijsjes", "Samen naar de vrijmarkt"], baseParty: "koningsdag", styleHint: "Gezellig Hollands",
+  },
+  {
+    id: "voetbal", label: "Voetbal (EK/WK)", keywords: ["voetbal", "voetbalfeest", "ek", "wk", "oranje kijken", "voetbalwedstrijd"],
+    articles: [a("groot-scherm", "essentieel"), a("voetbal-decoratie", "essentieel"), a("oranje-accessoires"), a("voetbalpoule"), a("bittergarnituur"), a("bier")],
+    activities: ["Voetbalpoule met prijs voor de winnaar", "Samen het volkslied zingen voor de aftrap"], baseParty: "voetbalfeest",
+  },
+  {
+    id: "sinterklaas", label: "Sinterklaas", keywords: ["sinterklaas", "pakjesavond", "5 december", "surprise", "surprises", "pepernoten", "lootjes"],
+    articles: [a("sinterklaas-decoratie", "essentieel"), a("surprisepakket", "essentieel"), a("pepernoten", "essentieel"), a("chocoladeletters"), a("schoencadeautjes", "optioneel")],
+    activities: ["Gedichten om de beurt voorlezen", "Surprises uitpakken", "Dobbelspel met cadeautjes"], baseParty: "sinterklaas",
+  },
+  {
+    id: "carnaval", label: "Carnaval", keywords: ["carnaval", "vastelaovend", "polonaise", "elfde van de elfde", "11-11"],
+    articles: [a("carnaval-decoratie", "essentieel"), a("carnavalskostuums", "essentieel"), a("toeters"), a("geluidsset"), a("schminken", "optioneel")],
+    activities: ["Polonaise door de zaal", "Verkiezing beste kostuum"], baseParty: "carnaval",
+  },
+  {
+    id: "pasen", label: "Pasen", keywords: ["pasen", "paas", "paasbrunch", "paaseieren", "eieren zoeken", "paashaas"],
+    articles: [a("paasdecoratie", "essentieel"), a("paasbrunch", "essentieel"), a("paaseieren"), a("eieren-verven")],
+    activities: ["Eierzoektocht in de tuin", "Eieren verven met de kinderen"], baseParty: "pasen",
+  },
+  {
+    id: "genderreveal", label: "Gender reveal", keywords: ["gender reveal", "genderreveal", "jongen of meisje", "roze of blauw"],
+    articles: [a("genderreveal", "essentieel"), a("ballonnenboog"), a("fotowand"), a("mocktails")],
+    activities: ["Stemmen: roze of blauw?", "Het reveal-moment samen aftellen"], baseParty: "genderreveal",
+  },
+  {
+    id: "vrijgezellen", label: "Vrijgezellenfeest", keywords: ["vrijgezellen", "vrijgezellenfeest", "vrijgezellenavond", "bachelor", "bachelorette", "hen party"],
+    articles: [a("vrijgezellen-accessoires", "essentieel"), a("groepsactiviteit", "essentieel"), a("bubbels"), a("polaroid")],
+    activities: ["Foto-opdrachten voor onderweg", "Quiz over de hoofdpersoon"], baseParty: "vrijgezellenfeest",
+  },
+  {
+    id: "afscheid", label: "Pensioen / afscheid", keywords: ["pensioen", "afscheid", "afscheidsfeest", "afscheidsborrel", "met pensioen"],
+    articles: [a("fotocollage", "essentieel"), a("afscheidscadeau", "essentieel"), a("microfoon"), a("gastenboek"), a("bubbels")],
+    activities: ["Speeches en anekdotes", "Fotopresentatie door de jaren heen"], baseParty: "afscheidsfeest",
+  },
+  {
+    id: "housewarming", label: "Housewarming", keywords: ["housewarming", "nieuwe huis", "nieuw huis", "verhuisd", "verhuizing", "inwijding"],
+    articles: [a("hapjes", "essentieel"), a("welkomstbord"), a("gastenboek")],
+    activities: ["Rondleiding door het nieuwe huis", "Kennismaken met de nieuwe buren"], baseParty: "housewarming",
+  },
+  {
+    id: "tiener", label: "Tienerfeest", keywords: ["tiener", "tieners", "tienerfeest", "puber", "13 jaar", "14 jaar", "15 jaar", "16 jaar", "sweet sixteen"],
+    articles: [a("discolamp", "essentieel"), a("silent-disco"), a("tienerspellen"), a("snoep"), a("mocktails")],
+    activities: ["Silent disco", "Weerwolven spelen", "Karaoke"], baseParty: "tienerfeest",
+  },
+  {
+    id: "communie", label: "Communie / lentefeest", keywords: ["communie", "eerste communie", "lentefeest", "vormsel", "doopfeest"],
+    articles: [a("communie-decoratie", "essentieel"), a("taart", "essentieel"), a("bloemstuk"), a("knutselmateriaal")],
+    activities: ["Familiefoto bij de bloemenboog", "Knutseltafel voor de kinderen"], baseParty: "communie",
+  },
+  {
+    id: "hollands", label: "Hollandse avond", keywords: ["hollands", "hollandse", "oud-hollands", "oudhollands", "nederlands", "oranje", "bitterbal", "stamppot", "haring", "kroket"],
     articles: [a("oranje-decoratie", "essentieel"), a("slinger-vlaggetjes"), a("bittergarnituur", "essentieel"), a("frituurpan"), a("zelf-koken"), a("sjoelbak"), a("oudhollandse-spellen"), a("karaoke", "optioneel"), a("bier"), a("biertafelset")],
     activities: ["Sjoeltoernooi met prijs voor de winnaar", "Meezingers-karaoke met Hollandse hits", "Oudhollandse spelletjes: koekhappen, blikgooien, spijkerpoepen", "Bitterballen- en kroketproeverij"],
     styleHint: "Gezellig Hollands",
@@ -89,12 +144,12 @@ export const THEME_RULES: ThemeRule[] = [
     activities: ["Taartmoment met muziek", "Fotoquiz over de jarige"], baseParty: "verjaardagsfeest",
   },
   {
-    id: "jubileum", label: "Jubileum", keywords: ["jubileum", "jarig getrouwd", "jaar getrouwd", "25 jaar", "40 jaar", "50 jaar", "pensioen", "afscheid"],
+    id: "jubileum", label: "Jubileum", keywords: ["jubileum", "jarig getrouwd", "jaar getrouwd", "25 jaar", "40 jaar", "50 jaar"],
     articles: [a("fotocollage", "essentieel"), a("persoonlijke-banner"), a("microfoon"), a("gastenboek"), a("bubbels")],
     activities: ["Speeches en herinneringen", "Fotopresentatie door de jaren heen"], baseParty: "jubileumfeest",
   },
   {
-    id: "baby", label: "Babyshower", keywords: ["babyshower", "baby shower", "gender reveal", "genderreveal", "zwanger", "baby"],
+    id: "baby", label: "Babyshower", keywords: ["babyshower", "baby shower", "zwanger", "baby"],
     articles: [a("ballonnenboog", "essentieel"), a("babyshowerspellen", "essentieel"), a("genderreveal"), a("mocktails")],
     activities: ["Voorspellingskaarten invullen", "Rompertjes beschilderen"], baseParty: "babyshower",
   },

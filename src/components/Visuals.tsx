@@ -13,6 +13,7 @@ export function PartyVisual({
   className = "",
   size = "md",
   priority = false,
+  iconAlign = "center",
 }: {
   theme: PartyTheme;
   icon: string;
@@ -21,6 +22,8 @@ export function PartyVisual({
   className?: string;
   size?: "sm" | "md" | "lg";
   priority?: boolean;
+  /** "end": icoon rechtsboven, zodat tekst eroverheen (zoals op de feestpagina) vrij blijft. */
+  iconAlign?: "center" | "end";
 }) {
   const iconSize = size === "lg" ? "h-14 w-14" : size === "sm" ? "h-7 w-7" : "h-10 w-10";
   const ring = size === "lg" ? "h-28 w-28" : size === "sm" ? "h-14 w-14" : "h-20 w-20";
@@ -34,7 +37,7 @@ export function PartyVisual({
           <Bunting color={theme.accent} />
           <div className="absolute -bottom-10 -right-8 h-40 w-40 rounded-full bg-white/20 blur-[1px]" />
           <div className="absolute -left-6 top-1/3 h-20 w-20 rounded-full bg-white/15" />
-          <div className="absolute inset-0 grid place-items-center">
+          <div className={iconAlign === "end" ? "absolute inset-0 hidden items-start justify-end p-10 pt-20 sm:flex" : "absolute inset-0 grid place-items-center"}>
             <div className={`grid ${ring} place-items-center rounded-full bg-white/85 shadow-[var(--shadow-soft)] backdrop-blur`}>
               <span style={{ color: theme.accent }}>
                 <Icon name={icon} className={iconSize} strokeWidth={1.5} />

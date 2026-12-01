@@ -28,15 +28,19 @@ const base: PlanInput = {
 };
 
 describe("catalogusdata", () => {
-  it("heeft tien feesttypes met foto en verwijst alleen naar bestaande artikelen en stijlen", () => {
-    expect(PARTY_TYPES.length).toBe(10);
+  it("heeft 21 feesttypes met foto of illustratie en verwijst alleen naar bestaande artikelen en stijlen", () => {
+    expect(PARTY_TYPES.length).toBe(21);
+    expect(new Set(PARTY_TYPES.map((p) => p.slug)).size).toBe(PARTY_TYPES.length);
     const slugs = new Set(ARTICLES.map((a) => a.slug));
     const styleIds = new Set(STYLES.map((s) => s.id));
     for (const p of PARTY_TYPES) {
-      expect(p.imageUrl, p.slug).toMatch(/^https:\/\/images\.unsplash\.com\//);
+      if (p.imageUrl !== null) expect(p.imageUrl, p.slug).toMatch(/^https:\/\/images\.unsplash\.com\//);
+      expect(p.theme.accent, p.slug).toMatch(/^#[0-9A-Fa-f]{6}$/);
       for (const i of p.items) expect(slugs.has(i.article), `${p.slug} → ${i.article}`).toBe(true);
       for (const s of p.styles) expect(styleIds.has(s), `${p.slug} → stijl ${s}`).toBe(true);
     }
+    const partySlugs = new Set(PARTY_TYPES.map((p) => p.slug));
+    for (const t of THEME_RULES) if (t.baseParty) expect(partySlugs.has(t.baseParty), `${t.id} → ${t.baseParty}`).toBe(true);
     for (const t of THEME_RULES) for (const a of t.articles) expect(slugs.has(a.slug), `${t.id} → ${a.slug}`).toBe(true);
     for (const s of STYLES) for (const a of s.articles) expect(slugs.has(a), `stijl ${s.id} → ${a}`).toBe(true);
     for (const a of BASE_ARTICLES) expect(slugs.has(a.slug)).toBe(true);
@@ -283,5 +287,31 @@ describe("huren of kopen", () => {
     expect(next[touched].status).toBe("in_bezit");
     const fresh = generateProposal({ ...base, acquire: "huren" }, zomer, ARTICLES).lines;
     next.forEach((l, i) => i !== touched && expect(l.status, l.name).toBe(fresh[i].status));
+  });
+});
+
+describe("nieuwe thema's", () => {
+  it.each([
+    ["Koningsdag in de tuin met de buren", "koningsdag"],
+    ["We kijken de WK-finale met 20 vrienden", "voetbalfeest"],
+    ["Pakjesavond met surprises voor de familie", "sinterklaas"],
+    ["Carnaval in de schuur, iedereen verkleed", "carnaval"],
+    ["Paasbrunch met eieren zoeken voor de kinderen", "pasen"],
+    ["Gender reveal in de tuin", "genderreveal"],
+    ["Vrijgezellenfeest voor mijn zus", "vrijgezellenfeest"],
+    ["Afscheidsborrel voor een collega die met pensioen gaat", "afscheidsfeest"],
+    ["Housewarming in ons nieuwe huis", "housewarming"],
+    ["Feestje voor mijn dochter van 14 jaar", "tienerfeest"],
+    ["Eerste communie van onze zoon", "communie"],
+  ])("herkent '%s' als %s", (text, slug) => {
+    expect(analyzeText(text).baseParty).toBe(slug);
+  });
+
+  it("geeft elk nieuw feesttype een volledige lijst en minstens één taak", () => {
+    for (const p of PARTY_TYPES.filter((x) => x.sortOrder > 10)) {
+      expect(p.items.length, p.slug).toBeGreaterThanOrEqual(12);
+      expect(p.items.some((i) => i.priority === "essentieel"), p.slug).toBe(true);
+      expect(p.tasks.length, p.slug).toBeGreaterThan(0);
+    }
   });
 });
