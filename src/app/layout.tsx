@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Logo />
               <p className="text-sm leading-relaxed text-ink-soft">Jouw persoonlijke digitale feestplanner. Van idee tot opruimen, alles op één plek.</p>
             </div>
-            <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/mijn-planning", "Mijn planning"]]} />
+            <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/uitnodiging", "Uitnodiging maken"], ["/mijn-planning", "Mijn planning"]]} />
             <FooterCol title="Ontdekken" links={[["/inspiratie", "Inspiratie"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
             <div className="space-y-2 text-sm text-ink-soft">
               <p className="font-semibold text-ink">Productlinks</p>

@@ -1,0 +1,300 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, Download, MessageCircle, Share2 } from "lucide-react";
+import { STYLES } from "@/data/styles";
+import { defaultsFor, fileName, referralUrl, shareText, type InvitationData } from "@/lib/invitation";
+import { CARD_H, CARD_W, drawInvitation, siteFonts } from "./drawInvitation";
+
+export interface PartyOption {
+  slug: string;
+  name: string;
+  styles: string[];
+}
+
+const DRAFT_KEY = "fp_uitnodiging";
+
+function initialData(parties: PartyOption[], partyType: string): InvitationData {
+  const party = parties.find((p) => p.slug === partyType);
+  return {
+    ...defaultsFor(party?.slug ?? "", party?.name),
+    date: "",
+    time: "",
+    endTime: "",
+    location: "",
+    host: "",
+    styleId: party?.styles[0] ?? STYLES[0].id,
+    partyType: party?.slug ?? "",
+  };
+}
+
+export function InvitationMaker({ parties, initialParty }: { parties: PartyOption[]; initialParty: string }) {
+  const [data, setData] = useState<InvitationData>(() => initialData(parties, initialParty));
+  const [textTouched, setTextTouched] = useState(false);
+  const [canShareFiles, setCanShareFiles] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [fontsReady, setFontsReady] = useState(0);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const loaded = useRef(false);
+
+  const style = STYLES.find((s) => s.id === data.styleId) ?? STYLES[0];
+
+  // Concept terughalen (alleen als er geen feesttype in de link stond).
+  useEffect(() => {
+    if (!initialParty) {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw) as Partial<InvitationData>;
+          setData((d) => ({ ...d, ...saved }));
+          setTextTouched(true);
+        }
+      } catch {
+        /* geen opslag beschikbaar */
+      }
+    }
+    loaded.current = true;
+    try {
+      const probe = new File([new Blob(["x"], { type: "image/png" })], "test.png", { type: "image/png" });
+      setCanShareFiles(typeof navigator.canShare === "function" && navigator.canShare({ files: [probe] }));
+    } catch {
+      setCanShareFiles(false);
+    }
+    // Lettertypen laden voordat we tekenen, anders gebruikt het canvas een standaardletter.
+    const f = siteFonts();
+    Promise.all([
+      document.fonts.load(`600 80px ${f.display}`),
+      document.fonts.load(`italic 400 40px ${f.display}`),
+      document.fonts.load(`500 40px ${f.sans}`),
+      document.fonts.load(`600 32px ${f.sans}`),
+    ])
+      .catch(() => undefined)
+      .then(() => setFontsReady((n) => n + 1));
+  }, [initialParty]);
+
+  // Concept bewaren
+  useEffect(() => {
+    if (!loaded.current) return;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    } catch {
+      /* geen opslag beschikbaar */
+    }
+  }, [data]);
+
+  // Tekenen
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (ctx) drawInvitation(ctx, data, style.palette, siteFonts());
+  }, [data, style, fontsReady]);
+
+  const set = <K extends keyof InvitationData>(key: K, value: InvitationData[K]) => {
+    if (key === "intro" || key === "title" || key === "note") setTextTouched(true);
+    setData((d) => ({ ...d, [key]: value }));
+  };
+
+  const choosePartyType = (slug: string) => {
+    const party = parties.find((p) => p.slug === slug);
+    setData((d) => ({
+      ...d,
+      partyType: slug,
+      ...(textTouched ? {} : defaultsFor(slug, party?.name)),
+      styleId: party && !party.styles.includes(d.styleId) ? party.styles[0] ?? d.styleId : d.styleId,
+    }));
+  };
+
+  const toBlob = () =>
+    new Promise<Blob>((resolve, reject) => {
+      const c = canvasRef.current;
+      if (!c) return reject(new Error("geen canvas"));
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error("leeg"))), "image/png");
+    });
+
+  const download = async () => {
+    setBusy(true);
+    try {
+      const blob = await toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName(data.title);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const share = async () => {
+    setBusy(true);
+    try {
+      const blob = await toBlob();
+      const file = new File([blob], fileName(data.title), { type: "image/png" });
+      await navigator.share({ files: [file], title: data.title || "Uitnodiging", text: shareText(data) });
+    } catch {
+      /* gebruiker annuleerde het delen */
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copyText = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText(data));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* klembord niet beschikbaar */
+    }
+  };
+
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(shareText(data))}`;
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_1.05fr] lg:items-start">
+      <form className="card space-y-6 p-5 sm:p-7" onSubmit={(e) => e.preventDefault()} aria-label="Gegevens van de uitnodiging">
+        <div>
+          <label className="label" htmlFor="inv-type">
+            Soort feest
+          </label>
+          <select id="inv-type" className="input" value={data.partyType} onChange={(e) => choosePartyType(e.target.value)}>
+            <option value="">Iets anders</option>
+            {parties.map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <fieldset>
+          <legend className="label">Thema</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {STYLES.map((s) => {
+              const on = s.id === data.styleId;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => set("styleId", s.id)}
+                  className={`flex flex-col items-start gap-2 rounded-xl border p-2.5 text-left text-xs font-medium transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
+                >
+                  <span className="flex w-full overflow-hidden rounded-md">
+                    {s.palette.map((c) => (
+                      <span key={c} className="h-5 flex-1" style={{ background: c }} />
+                    ))}
+                  </span>
+                  {s.name}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="grid gap-4">
+          <Field id="inv-intro" label="Openingszin" value={data.intro} onChange={(v) => set("intro", v)} placeholder="Je bent uitgenodigd!" max={60} />
+          <Field id="inv-title" label="Titel" value={data.title} onChange={(v) => set("title", v)} placeholder="Lisa wordt 30!" max={60} />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="sm:col-span-3">
+            <label className="label" htmlFor="inv-date">
+              Datum
+            </label>
+            <input id="inv-date" type="date" className="input" value={data.date} onChange={(e) => set("date", e.target.value)} />
+          </div>
+          <div>
+            <label className="label" htmlFor="inv-time">
+              Begintijd
+            </label>
+            <input id="inv-time" type="time" className="input" value={data.time} onChange={(e) => set("time", e.target.value)} />
+          </div>
+          <div>
+            <label className="label" htmlFor="inv-end">
+              Eindtijd <span className="font-normal text-ink-muted">(optioneel)</span>
+            </label>
+            <input id="inv-end" type="time" className="input" value={data.endTime} onChange={(e) => set("endTime", e.target.value)} />
+          </div>
+        </div>
+
+        <Field id="inv-place" label="Plaats" value={data.location} onChange={(v) => set("location", v)} placeholder="Dorpsstraat 12, Utrecht" max={80} />
+        <Field id="inv-note" label="Extra regel" value={data.note} onChange={(v) => set("note", v)} placeholder="Dresscode: wit · Laat je even weten of je komt?" max={90} optional />
+        <Field id="inv-host" label="Namens" value={data.host} onChange={(v) => set("host", v)} placeholder="Lisa en Mark" max={40} optional />
+      </form>
+
+      <div className="space-y-4 lg:sticky lg:top-24">
+        <div className="overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-lift)]">
+          <canvas
+            ref={canvasRef}
+            width={CARD_W}
+            height={CARD_H}
+            className="block h-auto w-full"
+            role="img"
+            aria-label={`Voorbeeld van de uitnodiging: ${data.title}`}
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-primary" onClick={download} disabled={busy}>
+            <Download className="h-4 w-4" /> Downloaden
+          </button>
+          {canShareFiles && (
+            <button type="button" className="btn btn-secondary" onClick={share} disabled={busy}>
+              <Share2 className="h-4 w-4" /> Delen
+            </button>
+          )}
+          <a className="btn btn-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <MessageCircle className="h-4 w-4" /> WhatsApp
+          </a>
+          <button type="button" className="btn btn-ghost" onClick={copyText}>
+            {copied ? <Check className="h-4 w-4 text-sage" /> : <Copy className="h-4 w-4" />} {copied ? "Gekopieerd" : "Tekst kopiëren"}
+          </button>
+        </div>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          Tip: download de afbeelding en stuur hem mee in je groepsapp. Via WhatsApp gaat alleen de tekst mee, met een link naar{" "}
+          <a href={referralUrl(data.partyType)} className="underline hover:text-accent">
+            DeFeestplanner.nl
+          </a>
+          .
+        </p>
+        {data.partyType && (
+          <Link href={`/feesten/${data.partyType}`} className="inline-block text-sm font-medium text-accent hover:underline">
+            Nu je feest ook plannen? Bekijk de checklist →
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  max,
+  optional,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  max?: number;
+  optional?: boolean;
+}) {
+  return (
+    <div>
+      <label className="label" htmlFor={id}>
+        {label} {optional && <span className="font-normal text-ink-muted">(optioneel)</span>}
+      </label>
+      <input id={id} className="input" value={value} maxLength={max} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}

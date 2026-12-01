@@ -10,6 +10,7 @@ const NAV = [
   { href: "/", label: "Home" },
   { href: "/feesten", label: "Feesten" },
   { href: "/eigen-feest", label: "Eigen feest maken" },
+  { href: "/uitnodiging", label: "Uitnodiging" },
   { href: "/inspiratie", label: "Inspiratie" },
   { href: "/mijn-planning", label: "Mijn planning" },
 ];
