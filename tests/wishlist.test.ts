@@ -100,3 +100,33 @@ describe("feeststijlen", () => {
     expect(styleFromText("Goud & glamour")?.id).toBe("goud-glamour");
   });
 });
+
+describe("winkels en cocktails", async () => {
+  const { SHOPS, SERVICE_SEARCHES, shopSearchUrl, shopHomeUrl, shopsForCategory } = await import("@/lib/shops");
+  const { COCKTAILS } = await import("@/data/cocktails");
+  const { CATEGORIES } = await import("@/data/categories");
+
+  it("heeft unieke winkels met geldige categorieën en https-links", () => {
+    expect(new Set(SHOPS.map((s) => s.id)).size).toBe(SHOPS.length);
+    const cats = new Set(CATEGORIES.map((c) => c.slug));
+    for (const s of SHOPS) {
+      for (const c of s.categories) expect(cats.has(c), `${s.id} → ${c}`).toBe(true);
+      expect(shopHomeUrl(s)).toBe(`https://www.${s.domain}/`);
+      const u = new URL(shopSearchUrl(s, "slinger goud"));
+      expect(u.protocol).toBe("https:");
+      if (!s.search) expect(u.searchParams.get("q")).toBe(`site:${s.domain} slinger goud`);
+    }
+    for (const x of SERVICE_SEARCHES) expect(x.query.length).toBeGreaterThan(3);
+    expect(shopsForCategory("dranken").some((s) => s.adult)).toBe(true);
+  });
+
+  it("cocktails: mocktails zonder alcohol, cocktails met", () => {
+    expect(COCKTAILS.filter((c) => c.alcoholFree).length).toBeGreaterThanOrEqual(3);
+    for (const c of COCKTAILS) {
+      const hasAlcohol = c.ingredients.some((i) => i.kind === "alcohol");
+      expect(hasAlcohol, c.id).toBe(!c.alcoholFree);
+      expect(c.steps.length, c.id).toBeGreaterThan(0);
+    }
+    expect(new Set(COCKTAILS.map((c) => c.id)).size).toBe(COCKTAILS.length);
+  });
+});

@@ -31,7 +31,7 @@ Instellingen in `.env.local` (lokaal) of in Netlify:
 
 ## Supabase en Netlify instellen
 
-1. **Tabellen aanmaken:** open in Supabase de **SQL Editor**, plak `supabase/migrations/20261201000001_init.sql` en klik **Run**. Had je de eerdere versie al uitgevoerd? Voer dan ook `20261202000001_v2.sql` uit (verwijdert prijs- en budgetkolommen en zet bestaande planningen om). Beide scripts kunnen veilig opnieuw worden uitgevoerd. Row Level Security staat aan zonder policies: alleen de server (service_role) kan bij de data.
+1. **Tabellen aanmaken:** open in Supabase de **SQL Editor**, plak `supabase/migrations/20261201000001_init.sql` en klik **Run**. Had je de eerdere versie al uitgevoerd? Voer dan ook `20261202000001_v2.sql` uit (verwijdert prijs- en budgetkolommen en zet bestaande planningen om). Voer daarna ook `20261203000001_wenslijst.sql` uit (tabellen voor de wenslijst). Alle scripts kunnen veilig opnieuw worden uitgevoerd. Row Level Security staat aan zonder policies: alleen de server (service_role) kan bij de data.
 2. **Sleutel opzoeken:** Supabase → **Project Settings → API Keys** → de `service_role`- of `sb_secret_…`-sleutel.
 3. **Netlify:** **Site configuration → Environment variables** → voeg `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` en `GEMINI_API_KEY` toe (markeer de sleutels als *secret*).
 4. **Deploy opnieuw** (Deploys → Trigger deploy).
@@ -41,7 +41,11 @@ Instellingen in `.env.local` (lokaal) of in Netlify:
 | Onderdeel | Waar |
 | --- | --- |
 | Homepage met sfeerfoto's, populaire feesten, stijlen, voordelen | `src/app/page.tsx` |
-| 10 standaardfeesten: eigen pagina met foto, uitleg en **interactieve checklist** | `src/app/feesten/[slug]`, `src/components/checklist/PartyPlanner.tsx` |
+| 21 standaardfeesten (o.a. Koningsdag, Sinterklaas, carnaval, Pasen, vrijgezellenfeest): eigen pagina met foto, uitleg en **interactieve checklist** | `src/app/feesten/[slug]`, `src/components/checklist/PartyPlanner.tsx` |
+| 22 feeststijlen (met foto of geïllustreerd patroon) | `src/data/styles.ts`, `src/components/StyleSwatch.tsx` |
+| Wenslijst: gasten strepen cadeaus af, verrassingsmodus | `src/app/wenslijst`, `src/app/cadeaulijst/[token]`, `src/components/wishlist` |
+| Hubpagina "Alles voor je feest" en centrale winkellijst | `src/app/alles-voor-je-feest`, `src/lib/shops.ts` |
+| Cocktails en mocktails met 18+-melding | `src/app/cocktails`, `src/data/cocktails.ts` |
 | Interactieve artikelenlijst (afvinken, status, aantallen, eigen artikelen) | `src/components/checklist/ChecklistBoard.tsx` |
 | Lokale opslag zonder account | `src/components/checklist/useLocalPlan.ts` |
 | Eigen feest samenstellen + feestassistent (Gemini, Claude of regels) | `src/components/CustomParty.tsx`, `src/lib/assistant.ts`, `src/lib/planner/analyze.ts` |
@@ -101,7 +105,8 @@ tests/                 Vitest: planner, database (SQLite), migraties (PGlite)
 
 - **Nieuw feesttype:** object toevoegen aan `src/data/partyTypes.ts` (artikelen met prioriteit en voorwaarden, taken, passende stijlen, foto).
 - **Nieuw artikel:** regel in `src/data/articles.ts`; nieuw icoon? Draai `npm run gen:icons`.
-- **Nieuwe feeststijl:** object in `src/data/styles.ts` (kleuren, foto's, decoratie-artikelen, zoekwoord).
+- **Nieuwe feeststijl:** object in `src/data/styles.ts` (kleuren, foto's óf een `motif`-patroon, decoratie-artikelen, zoekwoord).
+- **Nieuwe winkel:** regel in `src/lib/shops.ts`. Vul `search` alleen in als je het zoekadres van de winkel zelf hebt gecontroleerd; anders zoekt de site via Google binnen hun website.
 - **Nieuw thema voor de assistent:** regel in `src/data/themes.ts`.
 
 Sfeerfoto's komen van [Unsplash](https://unsplash.com/license) (vrije licentie).

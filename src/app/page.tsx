@@ -160,6 +160,25 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ALLES VOOR JE FEEST */}
+      <section className="container-page pb-20">
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { href: "/alles-voor-je-feest", title: "Alles voor je feest", text: "Per onderwerp de juiste winkels en diensten: van versiering tot verhuur." },
+            { href: "/wenslijst", title: "Wenslijst maken", text: "Gasten strepen af wat ze kopen, zo komen er geen dubbele cadeaus." },
+            { href: "/cocktails", title: "Cocktails en mocktails", text: "Makkelijke recepten voor een hele groep, ook alcoholvrij." },
+          ].map((c) => (
+            <Link key={c.href} href={c.href} className="card group p-6 transition hover:-translate-y-0.5">
+              <p className="font-display text-xl font-semibold">{c.title}</p>
+              <p className="mt-1 text-sm text-ink-soft">{c.text}</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                Bekijk <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* VOORDELEN */}
       <section className="bg-ink py-20 text-sand-50">
         <div className="container-page">
