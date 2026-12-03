@@ -24,6 +24,7 @@ import { computeQty } from "@/lib/planner/quantity";
 import { defaultStatus, effectiveGuests, explainFor, ruleFor } from "@/lib/planner/generate";
 import { findDuplicates, planStats } from "@/lib/planner/insights";
 import { styleById } from "@/data/styles";
+import { activeGroups, displayCategory, groupLines, type ArticleGroup } from "@/data/articleGroups";
 import { Icon } from "@/components/Icon";
 import { ProductLinks, linkModeFor } from "@/components/ProductLinks";
 
@@ -93,13 +94,16 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
   const { items, categories, customCategories = [], perms, suggestions = [] } = props;
   const [filter, setFilter] = useState<Filter>("alles");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const bySlug = useMemo(() => new Map(props.articles.map((a) => [a.slug, a])), [props.articles]);
   const style = styleById(props.input.style);
   const stats = planStats(items);
   const dupes = findDuplicates(items.filter((i) => i.status !== "niet_nodig"));
 
   const counts = Object.fromEntries(FILTERS.map((f) => [f.id, items.filter((i) => matches(i, f.id)).length])) as Record<Filter, number>;
-  const catOrder = [...categories.map((c) => c.slug), ...customCategories, ...items.map((i) => i.category)].filter((v, i, a) => a.indexOf(v) === i);
+  const active = activeGroups(items);
+  const catOf = (i: BoardItem) => displayCategory(i, active);
+  const catOrder = [...categories.map((c) => c.slug), ...customCategories, ...items.map(catOf)].filter((v, i, a) => a.indexOf(v) === i);
   const catInfo = (slug: string) => categories.find((c) => c.slug === slug) ?? { slug, name: slug, icon: "Tag" };
 
   return (
@@ -147,7 +151,7 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
       )}
 
       {catOrder.map((cat) => {
-        const all = items.filter((i) => i.category === cat);
+        const all = items.filter((i) => catOf(i) === cat);
         const list = all.filter((i) => matches(i, filter));
         if (!list.length && !(filter === "alles" && customCategories.includes(cat) && !all.length)) return null;
         const info = catInfo(cat);
@@ -177,9 +181,26 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
             {open && (
               <ul className="divide-y divide-sand-100">
                 {list.length === 0 && <li className="px-5 py-4 text-sm text-ink-muted">Nog geen artikelen in deze categorie.</li>}
-                {list.map((i) => (
-                  <ItemCard key={i.key} item={i} article={i.articleSlug ? bySlug.get(i.articleSlug) : undefined} styleWord={style?.searchWord} {...props} />
-                ))}
+                {groupLines(list, items).map((e) =>
+                  e.kind === "los" ? (
+                    <ItemCard key={e.line.key} item={e.line} article={e.line.articleSlug ? bySlug.get(e.line.articleSlug) : undefined} styleWord={style?.searchWord} {...props} />
+                  ) : (
+                    <GroupRow
+                      key={`g:${e.group.id}`}
+                      group={e.group}
+                      shown={e.lines}
+                      members={items.filter((i) => e.group.members.includes(i.articleSlug ?? ""))}
+                      open={!!openGroups[e.group.id]}
+                      onToggle={() => setOpenGroups((g) => ({ ...g, [e.group.id]: !g[e.group.id] }))}
+                      perms={perms}
+                      onPatch={props.onPatch}
+                    >
+                      {e.lines.map((i) => (
+                        <ItemCard key={i.key} item={i} article={i.articleSlug ? bySlug.get(i.articleSlug) : undefined} styleWord={style?.searchWord} {...props} />
+                      ))}
+                    </GroupRow>
+                  ),
+                )}
               </ul>
             )}
           </section>
@@ -196,6 +217,69 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
         {stats.settled} van {stats.needed} artikelen geregeld
       </p>
     </div>
+  );
+}
+
+/**
+ * Eén regel voor een groep artikelen (bijv. "Kerstboom & versiering"): in één keer afvinken,
+ * de losse artikelen staan ingeklapt eronder.
+ */
+function GroupRow({
+  group,
+  shown,
+  members,
+  open,
+  onToggle,
+  perms,
+  onPatch,
+  children,
+}: Pick<ChecklistBoardProps, "perms" | "onPatch"> & { group: ArticleGroup; shown: BoardItem[]; members: BoardItem[]; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  const needed = members.filter((i) => i.status !== "niet_nodig");
+  const tickable = needed.filter((i) => i.status !== "in_bezit");
+  const allSettled = needed.length > 0 && needed.every(settled);
+  const settledCount = needed.filter(settled).length;
+  const toggleAll = () => {
+    const done = !allSettled;
+    for (const i of tickable) if (i.done !== done) onPatch(i.key, { done });
+  };
+  const names = shown.map((i) => i.name.replace(/\s*\(.*?\)/g, "")).join(", ");
+
+  return (
+    <li className={`relative transition ${allSettled ? "bg-sage-soft/40" : "bg-white"}`}>
+      {allSettled && <span className="absolute inset-y-0 left-0 w-1 bg-sage" aria-hidden />}
+      <div className="flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={allSettled}
+          aria-label={`${group.name} ${allSettled ? "niet meer afvinken" : "in één keer afvinken als geregeld"}`}
+          disabled={!perms.status || tickable.length === 0}
+          onClick={toggleAll}
+          className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 transition ${
+            allSettled ? "border-sage bg-sage text-white" : settledCount > 0 ? "border-sage bg-sage-soft text-sage" : "border-sand-400 bg-white hover:border-sage"
+          } disabled:cursor-default`}
+        >
+          {allSettled ? <Check className="h-4 w-4" strokeWidth={3} /> : settledCount > 0 ? <Minus className="h-4 w-4" strokeWidth={3} /> : null}
+        </button>
+        <div className="hidden h-14 w-14 shrink-0 place-items-center rounded-xl bg-accent-soft sm:grid">
+          <Icon name={group.icon} className="h-6 w-6 text-accent" />
+        </div>
+        <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left">
+          <span className="min-w-0">
+            <span className={`block font-medium leading-snug ${allSettled ? "text-ink-soft" : "text-ink"}`}>{group.name}</span>
+            <span className="mt-0.5 block truncate text-xs text-ink-muted">{names}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-2 text-xs text-ink-muted">
+            <span className="tabular-nums">
+              {settledCount}/{needed.length}
+            </span>
+            <span className="hidden sm:inline">{open ? "Inklappen" : "Losse items"}</span>
+            <ChevronDown className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`} />
+          </span>
+        </button>
+      </div>
+      {open && <ul className="ml-4 divide-y divide-sand-100 border-l-2 border-sand-100 sm:ml-8">{children}</ul>}
+    </li>
   );
 }
 

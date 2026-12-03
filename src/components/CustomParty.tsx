@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Bot, Building2, Home, Loader2, PartyPopper, RotateCcw, Sparkles, Trash2, Trees, Wand2 } from "lucide-react";
 import type { Article, Category, LocationKind, PartyType, PlanInput, PlanLine, ProductLink } from "@/lib/types";
 import type { AssistantResult } from "@/lib/assistant";
@@ -29,7 +29,7 @@ const BASE_INPUT: PlanInput = { partyType: null, name: "", description: "", date
  * feestassistent (AI als die is ingesteld, anders ingebouwd) een checklist maken.
  * Alles wordt automatisch in de browser bewaard.
  */
-export function CustomParty({ articles, categories, parties, links }: { articles: Article[]; categories: Category[]; parties: PartyType[]; links: Record<string, ProductLink[]> }) {
+export function CustomParty({ articles, categories, parties, links, idea }: { articles: Article[]; categories: Category[]; parties: PartyType[]; links: Record<string, ProductLink[]>; idea?: string }) {
   const initial = useCallback((): LocalPlanState => ({ v: 2, input: BASE_INPUT, lines: [], customCategories: [], updatedAt: new Date().toISOString() }), []);
   const [partyCtx, setPartyCtx] = useState<PartyType | null>(null);
   const plan = useLocalPlan("fp:eigen-feest", initial, { partyType: partyCtx, articles });
@@ -44,6 +44,16 @@ export function CustomParty({ articles, categories, parties, links }: { articles
   useEffect(() => setPartyCtx(parties.find((p) => p.slug === input.partyType) ?? null), [input.partyType, parties]);
 
   const set = (patch: Partial<PlanInput>) => plan.setInput(patch);
+
+  // Vanuit de keuzehulp: het gekozen idee alvast invullen .
+  // Loopt na het terugzetten van de bewaarde stand (die zit eerder in dezelfde render), dus het idee wint.
+  const ideaApplied = useRef(false);
+  const { setInput } = plan;
+  useEffect(() => {
+    if (!idea || ideaApplied.current) return;
+    ideaApplied.current = true;
+    setInput({ description: idea });
+  }, [idea, setInput]);
   const hasList = lines.length > 0;
 
   const build = async (useAssistant: boolean) => {

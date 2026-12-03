@@ -39,6 +39,10 @@ export async function getPlanAccess(id: string): Promise<PlanAccess | null> {
 export async function listPlansForOwner(ownerId: string): Promise<PlanSummary[]> {
   return (await repo()).listPlansForOwner(ownerId);
 }
+/** Alle planningen (nieuwste eerst), alleen voor de beheerpagina. */
+export async function listAllPlans(limit = 500): Promise<Plan[]> {
+  return (await repo()).listAllPlans(limit);
+}
 export async function updatePlan(id: string, patch: Partial<PlanInput>): Promise<void> {
   return (await repo()).updatePlan(id, patch);
 }

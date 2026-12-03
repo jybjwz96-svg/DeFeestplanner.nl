@@ -29,8 +29,10 @@ export function ItemsPanel() {
     const before = items.find((i) => i.id === id);
     if (!before) return;
     const next = items.map((i) => (i.id === id ? { ...i, ...patch } : i));
-    const recalced = owner && ("status" in patch || "qty" in patch) ? recalcLines(next, plan, party, articles) : next;
-    setDetail((d) => ({ ...d, items: recalced }));
+    const needsRecalc = owner && ("status" in patch || "qty" in patch);
+    const recalced = needsRecalc ? recalcLines(next, plan, party, articles) : next;
+    // Zonder herberekening functioneel bijwerken, zodat meerdere wijzigingen tegelijk (groep afvinken) elkaar niet overschrijven.
+    setDetail((d) => ({ ...d, items: needsRecalc ? recalced : d.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
     const saved = await call<PlanItem>(`/api/plans/${plan.id}/items/${id}`, "PATCH", patch);
     if (!saved) return setDetail((d) => ({ ...d, items: d.items.map((i) => (i.id === id ? before : i)) }));
     for (const r of recalced) {

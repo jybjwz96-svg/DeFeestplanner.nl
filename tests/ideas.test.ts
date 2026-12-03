@@ -57,16 +57,36 @@ describe("spelletjes en muziek", () => {
 describe("feestkeuzehulp", () => {
   it("stelt een kinderfeest voor bij kinderen", () => {
     const r = findParties({ who: "kinderen", size: "klein", vibe: "uitbundig" }, partyStyles, 5);
-    expect(r[0].party).toBe("kinderfeest");
-    expect(partyStyles.kinderfeest).toContain(r[0].style);
+    expect(r.some((x) => x.id === "kinderfeest")).toBe(true);
+    const k = r.find((x) => x.id === "kinderfeest")!;
+    expect(partyStyles.kinderfeest).toContain(k.style);
   });
-  it("stelt in december iets winters voor bij familie en gezellig", () => {
+  it("stelt in december ook iets winters voor bij familie en gezellig", () => {
     const r = findParties({ who: "familie", size: "klein", vibe: "gezellig" }, partyStyles, 11);
-    expect(["kerstfeest", "sinterklaas", "winterfeest"]).toContain(r[0].party);
+    expect(r.slice(0, 2).some((x) => ["kerstfeest", "sinterklaas", "winterfeest"].includes(x.id))).toBe(true);
   });
-  it("geeft altijd drie verschillende feesten", () => {
-    const r = findParties({ who: "buren", size: "groot", vibe: "buiten" }, partyStyles, 6);
-    expect(new Set(r.map((x) => x.party)).size).toBe(3);
+  it("zet bij een chic feest met vrienden in december geen kerst bovenaan", () => {
+    const r = findParties({ who: "vrienden", size: "klein", vibe: "chic" }, partyStyles, 11);
+    expect(r[0].id).not.toBe("kerstfeest");
+    expect(r.map((x) => x.id)).toContain("diner");
+    expect(r.filter((x) => ["kerstfeest", "sinterklaas", "pasen", "carnaval", "koningsdag"].includes(x.id)).length).toBeLessThanOrEqual(1);
+  });
+  it("geeft altijd vier verschillende voorstellen voor elke combinatie", () => {
+    for (const who of ["kinderen", "tieners", "vrienden", "familie", "buren"] as const)
+      for (const size of ["klein", "middel", "groot"] as const)
+        for (const vibe of ["gezellig", "uitbundig", "chic", "buiten", "verkleden"] as const)
+          for (const month of [0, 6, 11]) {
+            const r = findParties({ who, size, vibe }, partyStyles, month);
+            expect(r.length).toBe(4);
+            expect(new Set(r.map((x) => x.id)).size).toBe(4);
+            expect(r.every((x) => x.style)).toBe(true);
+          }
+  });
+  it("geeft verschillende uitkomsten voor verschillende antwoorden", () => {
+    const firsts = new Set<string>();
+    for (const who of ["kinderen", "tieners", "vrienden", "familie", "buren"] as const)
+      for (const vibe of ["gezellig", "uitbundig", "chic", "buiten", "verkleden"] as const) firsts.add(findParties({ who, size: "klein", vibe }, partyStyles, 11)[0].id);
+    expect(firsts.size).toBeGreaterThanOrEqual(10);
   });
 });
 
@@ -184,6 +204,75 @@ describe("verkleedideeën", () => {
     for (const t of COSTUME_THEMES) {
       expect(t.outfits.length).toBe(3);
       for (const p of t.parties) expect(slugs.has(p), `${t.id}: ${p}`).toBe(true);
+    }
+  });
+});
+
+import { mapsSearchUrl, venueKindsFor } from "@/lib/venues";
+
+describe("locatie huren", () => {
+  it("geeft voor elk feest passende soorten locaties", () => {
+    for (const p of PARTY_TYPES) expect(venueKindsFor(p.slug).length, p.slug).toBeGreaterThan(1);
+    expect(venueKindsFor("kinderfeest")[0].id).toBe("kinderfeest");
+    expect(venueKindsFor("onbekend").length).toBeGreaterThan(0);
+    expect(venueKindsFor("babyshower", 120).map((k) => k.id)).toContain("partycentrum");
+  });
+  it("maakt een Google Maps-zoeklink", () => {
+    expect(mapsSearchUrl("feestzaal huren", " Den  Haag ")).toBe("https://www.google.com/maps/search/?api=1&query=feestzaal%20huren%20Den%20Haag");
+  });
+});
+
+describe("spotify-playlists", () => {
+  it("heeft voor elk feest een echte playlist", () => {
+    for (const p of PARTY_TYPES) {
+      const pl = musicFor(p.slug).playlist;
+      expect(pl, p.slug).toBeDefined();
+      expect(pl!.id).toMatch(/^[A-Za-z0-9]{22}$/);
+    }
+  });
+});
+
+import { ARTICLE_GROUPS, activeGroups, groupLines } from "@/data/articleGroups";
+import { ARTICLES } from "@/data/articles";
+import { CATEGORIES } from "@/data/categories";
+
+describe("checklist-groepen", () => {
+  it("bevatten alleen bestaande artikelen, elk in hooguit één groep", () => {
+    const slugs = new Set(ARTICLES.map((a) => a.slug));
+    const seen = new Set<string>();
+    for (const g of ARTICLE_GROUPS) {
+      expect(CATEGORIES.some((c) => c.slug === g.category)).toBe(true);
+      for (const m of g.members) {
+        expect(slugs.has(m), m).toBe(true);
+        expect(seen.has(m), m).toBe(false);
+        seen.add(m);
+      }
+    }
+  });
+  it("bundelt de kerstboomspullen tot één regel", () => {
+    const kerst = PARTY_TYPES.find((p) => p.slug === "kerstfeest")!;
+    const lines = kerst.items.map((i) => ({ articleSlug: i.article }));
+    const entries = groupLines(lines);
+    expect(entries.length).toBeLessThan(lines.length * 0.7);
+    const boom = entries.find((e) => e.kind === "groep" && e.group.id === "kerstboom");
+    expect(boom && boom.kind === "groep" ? boom.lines.map((l) => l.articleSlug) : []).toEqual(["kerstboom", "kerstdecoratie", "kerstverlichting"]);
+  });
+  it("laat een groep met maar één artikel gewoon los staan", () => {
+    expect(activeGroups([{ articleSlug: "taart" }, { articleSlug: null }]).size).toBe(0);
+    expect(groupLines([{ articleSlug: "taart" }])[0].kind).toBe("los");
+  });
+});
+
+import { shopArticlesFor } from "@/lib/shopping";
+
+describe("shoppen per feest", () => {
+  it("geeft voor elk feest koopbare spullen, onmisbare eerst", () => {
+    for (const p of PARTY_TYPES) {
+      const list = shopArticlesFor(p, ARTICLES);
+      expect(list.length, p.slug).toBeGreaterThanOrEqual(3);
+      expect(list.every((x) => x.article.canBuy)).toBe(true);
+      const prios = list.map((x) => x.priority);
+      expect(prios.indexOf("essentieel") === -1 || prios.lastIndexOf("essentieel") < Math.max(prios.indexOf("aanbevolen"), prios.indexOf("optioneel"), 999)).toBe(true);
     }
   });
 });

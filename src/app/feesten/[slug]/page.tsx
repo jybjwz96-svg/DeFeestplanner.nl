@@ -11,6 +11,7 @@ import { gamesForParty } from "@/data/games";
 import { snacksForParty } from "@/data/snacks";
 import { drinksForParty } from "@/data/cocktails";
 import { SnackCard } from "@/components/ideas/SnackCard";
+import { CostumeStrip, QuickNav, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
 
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
 export const revalidate = 300;
@@ -33,6 +34,38 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
   const snacks = snacksForParty(party.slug, 3);
   const drinks = drinksForParty(party.slug);
   const drinkList = [...drinks.mocktails, ...drinks.cocktails];
+  const hasCostumes = costumesFor(party.slug).length > 0;
+  const hasTreats = treatsFor(party.slug).length > 0;
+  // Bij kinderfeest en verkleedfeesten horen spelletjes, kostuums en traktaties bovenaan, vóór de checklist.
+  const extrasFirst = hasCostumes || hasTreats;
+  const gamesFirst = party.slug === "kinderfeest";
+  const nav = [
+    hasCostumes && { href: "#verkleden", label: "🎭 Kostuums" },
+    hasTreats && { href: "#traktaties", label: "🍓 Traktaties" },
+    games.length > 0 && { href: "#spelletjes", label: "🎲 Spelletjes" },
+    { href: "#checklist", label: "✅ Checklist" },
+    (snacks.length > 0 || drinkList.length > 0) && { href: "#hapjes", label: "🍢 Hapjes en drankjes" },
+    { href: "#muziek", label: "🎵 Muziek" },
+  ].filter((x): x is { href: string; label: string } => !!x);
+
+  const gamesBlock = games.length > 0 && (
+    <section id="spelletjes" className={`container-page scroll-mt-24 ${gamesFirst ? "mt-12" : "mt-16"}`}>
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p className="eyebrow">Spelletjes</p>
+          <h2 className="mt-2 text-3xl font-semibold">Leuk om te doen</h2>
+        </div>
+        <Link href="/spelletjes" className="btn btn-secondary self-start sm:self-auto">
+          Meer spelletjes
+        </Link>
+      </div>
+      <div className="mt-6 grid gap-5 md:grid-cols-3">
+        {games.map((g) => (
+          <GameCard key={g.id} g={g} compact />
+        ))}
+      </div>
+    </section>
+  );
 
   return (
     <div className="pb-10">
@@ -75,7 +108,19 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         </ul>
       </div>
 
-      <div className="container-page mt-10">
+      <div className="container-page mt-8">
+        <QuickNav items={nav} />
+      </div>
+
+      {extrasFirst && (
+        <div className="container-page mt-10 space-y-12">
+          <CostumeStrip slug={party.slug} />
+          <TreatStrip slug={party.slug} />
+        </div>
+      )}
+      {gamesFirst && gamesBlock}
+
+      <div id="checklist" className="container-page mt-12 scroll-mt-24">
         <PartyPlanner party={party} articles={articles} categories={categories} links={links} />
       </div>
 
@@ -94,7 +139,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       </section>
 
       {(snacks.length > 0 || drinkList.length > 0) && (
-        <section className="container-page mt-16">
+        <section id="hapjes" className="container-page mt-16 scroll-mt-24">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <p className="eyebrow">Eten en drinken</p>
@@ -127,36 +172,14 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
-      {games.length > 0 && (
-        <section className="container-page mt-16">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="eyebrow">Spelletjes</p>
-              <h2 className="mt-2 text-3xl font-semibold">Leuk om te doen</h2>
-            </div>
-            <Link href="/spelletjes" className="btn btn-secondary self-start sm:self-auto">
-              Meer spelletjes
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
-            {games.map((g) => (
-              <GameCard key={g.id} g={g} compact />
-            ))}
-          </div>
-        </section>
-      )}
+      {!gamesFirst && gamesBlock}
 
-      <section className="container-page mt-10 space-y-4">
+      <section id="muziek" className="container-page mt-10 scroll-mt-24 space-y-4">
         <MusicLinks slug={party.slug} name={party.name} />
         <div className="flex flex-wrap gap-2">
           {party.slug === "sinterklaas" && (
             <Link href="/teksten?soort=sinterklaasgedicht" className="btn btn-secondary">
               ✍️ Hulp bij je Sinterklaasgedicht
-            </Link>
-          )}
-          {party.slug === "kinderfeest" && (
-            <Link href="/traktaties" className="btn btn-secondary">
-              🍓 Traktatie-ideeën voor school
             </Link>
           )}
           {["verjaardagsfeest", "bruiloft", "jubileumfeest", "afscheidsfeest"].includes(party.slug) && (
@@ -169,11 +192,12 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
               🎲 Feestbingo om te printen
             </Link>
           )}
-          {["themafeest", "carnaval", "koningsdag", "voetbalfeest", "vrijgezellenfeest", "kinderfeest"].includes(party.slug) && (
-            <Link href="/verkleden" className="btn btn-secondary">
-              🎭 Verkleedideeën
-            </Link>
-          )}
+          <Link href={`/aanbiedingen?feest=${party.slug}`} className="btn btn-secondary">
+            🛍️ Shoppen voor dit feest
+          </Link>
+          <Link href={`/locatie-huren?feest=${party.slug}`} className="btn btn-secondary">
+            📍 Locatie huren in de buurt
+          </Link>
           <Link href={`/bedankkaartje?feest=${party.slug}`} className="btn btn-secondary">
             💌 Bedankkaartje voor na het feest
           </Link>

@@ -146,7 +146,7 @@ export function defaultsFor(partyType: string, partyName = ""): Pick<InvitationD
     babyshower: { intro: "Je bent uitgenodigd voor de", title: "Babyshower", note: "Laat je even weten of je komt?" },
     jubileumfeest: { intro: "Vier het met ons", title: "25 jaar!", note: "Laat je even weten of je komt?" },
     buurtfeest: { intro: "Beste buren,", title: "Buurtfeest", note: "Iedereen is welkom!" },
-    themafeest: { intro: "Je bent uitgenodigd voor ons", title: "Themafeest", note: "Kom verkleed!" },
+    themafeest: { intro: "Je bent uitgenodigd voor ons", title: "Verkleedfeest", note: "Kom verkleed!" },
     koningsdag: { intro: "Oranje boven!", title: "Koningsdag", note: "Kom in het oranje!" },
     voetbalfeest: { intro: "Kijk je mee?", title: "Oranje kijken", note: "Neem je oranje shirt mee!" },
     sinterklaas: { intro: "Sinterklaas komt eraan!", title: "Pakjesavond", note: "Vergeet je surprise en gedicht niet" },

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Info, Search } from "lucide-react";
 import { TREATS, TREAT_KINDS } from "@/data/treats";
 import { shopById, shopSearchUrl } from "@/lib/shops";
+import { unsplash } from "@/data/styles";
 
 export const metadata: Metadata = {
   title: "Traktatie-ideeën voor school",
@@ -32,7 +33,12 @@ export default function TraktatiesPage() {
             <h2 className="text-2xl font-semibold">{k.label}</h2>
             <div className="mt-4 grid gap-5 md:grid-cols-2">
               {list.map((t) => (
-                <article key={t.id} id={t.id} className="card scroll-mt-24 p-5 sm:p-6">
+                <article key={t.id} id={t.id} className="card scroll-mt-24 overflow-hidden">
+                  {t.photo && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={unsplash(t.photo.id, 800, 360)} alt={t.photo.alt} loading="lazy" className="h-44 w-full bg-sand-100 object-cover" />
+                  )}
+                  <div className="p-5 sm:p-6">
                   <div className="flex items-start gap-3">
                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sand-100 text-2xl" aria-hidden>
                       {t.emoji}
@@ -57,6 +63,7 @@ export default function TraktatiesPage() {
                     ))}
                   </ul>
                   {t.tip && <p className="mt-4 rounded-xl bg-sand-50 px-3 py-2 text-sm text-ink-soft">Tip: {t.tip}</p>}
+                  </div>
                 </article>
               ))}
             </div>

@@ -21,18 +21,19 @@ export async function createPlan(ownerId: string, input: PlanInput, lines: PlanL
   const db = supabase();
   const id = crypto.randomUUID();
   const ts = now();
-  const plan = check(
-    await db
-      .from("plans")
-      .insert({
-        id, owner_id: ownerId, share_token: token(), edit_token: token(), party_slug: input.partyType, name: input.name,
-        description: input.description, date: input.date, guests: input.guests, location: input.location, area_m2: input.areaM2,
-        style: input.style, wishes: input.wishes, created_at: ts, updated_at: ts,
-      })
-      .select()
-      .single(),
-    "planning aanmaken",
-  ) as Row;
+  const row: Record<string, unknown> = {
+    id, owner_id: ownerId, share_token: token(), edit_token: token(), party_slug: input.partyType, name: input.name,
+    description: input.description, date: input.date, guests: input.guests, location: input.location, area_m2: input.areaM2,
+    style: input.style, wishes: input.wishes, created_at: ts, updated_at: ts,
+  };
+  if (input.organizer) row.organizer = input.organizer;
+  let res = await db.from("plans").insert(row).select().single();
+  if (res.error && row.organizer !== undefined && /organizer/i.test(res.error.message)) {
+    // Kolom "organizer" bestaat nog niet (migratie nog niet uitgevoerd): opslaan zonder naam
+    delete row.organizer;
+    res = await db.from("plans").insert(row).select().single();
+  }
+  const plan = check(res, "planning aanmaken") as Row;
   try {
     if (lines.length) check(await db.from("plan_items").insert(lines.map((l, i) => itemRow(id, l, i))), "artikelen opslaan");
     if (tasks.length)
@@ -107,6 +108,12 @@ export async function listPlansForOwner(ownerId: string): Promise<PlanSummary[]>
       };
     })
     .sort((a, b) => (a.plan.date ?? "9999").localeCompare(b.plan.date ?? "9999"));
+}
+
+/** Alle planningen (nieuwste eerst), voor de beheerpagina. */
+export async function listAllPlans(limit: number): Promise<Plan[]> {
+  const rows = check(await supabase().from("plans").select("*").order("created_at", { ascending: false }).limit(limit), "alle planningen") as Row[];
+  return rows.map(toPlan);
 }
 
 export async function updatePlan(id: string, patch: Partial<PlanInput>): Promise<void> {

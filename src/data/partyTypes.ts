@@ -114,8 +114,8 @@ export const PARTY_TYPES: PartyType[] = [
   },
   {
     slug: "themafeest",
-    name: "Themafeest",
-    tagline: "Volledig in stijl: van jaren '80 tot Great Gatsby",
+    name: "Verkleed- en themafeest",
+    tagline: "Iedereen verkleed: van jaren '80 en Halloween tot Great Gatsby",
     description:
       "Kies een thema en laat alles daarop aansluiten: decoratie, verkleedaccessoires, fotowand, muziek en verlichting. Vul bij 'sfeer' je thema in (bijvoorbeeld 'jaren 80', 'Hawaii' of 'casino') en de planner stemt het voorstel daarop af.",
     icon: "Drama",

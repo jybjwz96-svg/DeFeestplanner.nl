@@ -26,6 +26,7 @@ export function SavePlanPanel({
   const router = useRouter();
   const [name, setName] = useState(input.name);
   const [date, setDate] = useState(input.date ?? "");
+  const [organizer, setOrganizer] = useState(input.organizer ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,7 +41,7 @@ export function SavePlanPanel({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          input: { ...input, name: name.trim(), date: date || null },
+          input: { ...input, name: name.trim(), date: date || null, organizer: organizer.trim() },
           lines: lines.map(({ key: _k, ...l }) => l),
           customCategories,
           activities,
@@ -63,6 +64,13 @@ export function SavePlanPanel({
           Naam van je feest
         </label>
         <input id="sp-naam" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+      </div>
+      <div>
+        <label htmlFor="sp-wie" className="label">
+          Jouw naam <span className="font-normal text-ink-muted">(mag je leeg laten)</span>
+        </label>
+        <input id="sp-wie" className="input" value={organizer} onChange={(e) => setOrganizer(e.target.value)} maxLength={60} autoComplete="given-name" />
+        <p className="mt-1 text-xs text-ink-muted">Alleen zichtbaar voor de beheerder van DeFeestplanner, niet voor je gasten.</p>
       </div>
       <div>
         <label htmlFor="sp-datum" className="label">

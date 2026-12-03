@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PartyButton } from "@/components/PartyButton";
 import {
   ArrowRight,
   Calculator,
@@ -52,6 +53,7 @@ export default async function HomePage() {
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-white/85">Van een gezellig tuinfeest tot een compleet themafeest. Wij helpen je alles te regelen.</p>
+            <PartyButton />
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link href="/feesten" className="btn btn-primary px-6 py-3 text-base">
                 Kies een standaardfeest <ArrowRight className="h-4 w-4" />
@@ -183,6 +185,8 @@ export default async function HomePage() {
             { href: "/traktaties", title: "Traktatie-ideeën", text: "Makkelijke en gezonde traktaties voor op school of de opvang." },
             { href: "/bedankkaartje", title: "Bedankkaartje maken", text: "Bedank je gasten na het feest met een mooi kaartje." },
             { href: "/wenslijst", title: "Wenslijst maken", text: "Gasten strepen af wat ze kopen, zo komen er geen dubbele cadeaus." },
+            { href: "/aanbiedingen", title: "Shoppen per feest", text: "Decoratie, lichtjes en spelletjes die bij jouw feest passen, met één klik naar de webshop." },
+            { href: "/locatie-huren", title: "Locatie huren in de buurt", text: "Zaal, partycentrum, restaurant of boerderij: vind wat past in jouw woonplaats." },
             { href: "/hapjes", title: "Hapjes per feest", text: "Van bladerdeeg-kerstboompjes tot een Hollandse borrelplank met bitterballen." },
             { href: "/cocktails", title: "Cocktails en mocktails", text: "Drankjes per feest, voor een hele groep en ook alcoholvrij." },
             { href: "/alles-voor-je-feest", title: "Alles voor je feest", text: "Per onderwerp de juiste winkels en diensten: van versiering tot verhuur." },
