@@ -122,3 +122,68 @@ describe("hapjes en drankjes per feest", () => {
     expect(snacksForParty("koningsdag").map((s) => s.id)).toContain("hollandse-borrelplank");
   });
 });
+
+import { cleanNames, decodeTicket, drawLots, encodeTicket, validateDraw } from "@/lib/lootjes";
+import { BINGO_THEMES, FREE, makeCards, seededRng } from "@/lib/bingo";
+import { COSTUME_THEMES } from "@/data/costumes";
+
+describe("lootjes", () => {
+  const names = ["Anna", "Bram", "Cor", "Dewi", "Eva"];
+  it("iedereen geeft en krijgt precies één lootje, niemand zichzelf", () => {
+    for (let s = 1; s < 50; s++) {
+      const map = drawLots(names, [], seededRng(s))!;
+      expect([...map.keys()].sort()).toEqual([...names].sort());
+      expect([...map.values()].sort()).toEqual([...names].sort());
+      for (const [g, r] of map) expect(g).not.toBe(r);
+    }
+  });
+  it("houdt rekening met uitzonderingen", () => {
+    for (let s = 1; s < 50; s++) {
+      const map = drawLots(names, [["Anna", "Bram"]], seededRng(s))!;
+      expect(map.get("Anna")).not.toBe("Bram");
+      expect(map.get("Bram")).not.toBe("Anna");
+    }
+  });
+  it("meldt onmogelijke situaties", () => {
+    expect(validateDraw(["A", "B"])).toMatch(/minstens 3/);
+    expect(validateDraw(["A", "B", "C"], [["A", "B"], ["A", "C"]])).toMatch(/lukt het niet/);
+  });
+  it("schoont namen op", () => {
+    expect(cleanNames([" Anna ", "anna", "", "Bram  de  Vries"])).toEqual(["Anna", "Bram de Vries"]);
+  });
+  it("versluiert en leest een lootje, ook met speciale tekens", () => {
+    const t = { giver: "Zoë", receiver: "Jan-Willem", title: "Sinterklaas 🎁", budget: "€ 20", date: "2026-12-05" };
+    const code = encodeTicket(t);
+    expect(code).not.toContain("Jan");
+    expect(code).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(decodeTicket(code)).toEqual(t);
+    expect(decodeTicket("onzin")).toBeNull();
+  });
+});
+
+describe("bingo", () => {
+  it("maakt unieke kaarten met 25 vakjes en een vrij midden", () => {
+    for (const theme of BINGO_THEMES) {
+      expect(theme.words.length, theme.id).toBeGreaterThanOrEqual(24);
+      expect(new Set(theme.words).size, theme.id).toBe(theme.words.length);
+      const cards = makeCards(theme.words, 20, 42);
+      expect(cards).toHaveLength(20);
+      for (const c of cards) {
+        expect(c).toHaveLength(25);
+        expect(c[12]).toBe(FREE);
+        expect(new Set(c).size).toBe(25);
+      }
+      expect(new Set(cards.map((c) => c.join("|"))).size).toBe(20);
+    }
+  });
+});
+
+describe("verkleedideeën", () => {
+  it("verwijst alleen naar bestaande feesten en heeft drie outfits per thema", () => {
+    const slugs = new Set(PARTY_TYPES.map((p) => p.slug));
+    for (const t of COSTUME_THEMES) {
+      expect(t.outfits.length).toBe(3);
+      for (const p of t.parties) expect(slugs.has(p), `${t.id}: ${p}`).toBe(true);
+    }
+  });
+});

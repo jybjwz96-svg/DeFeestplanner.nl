@@ -53,6 +53,11 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
               ✍️ Hulp bij je gedicht
             </Link>
           )}
+          {(party.slug === "sinterklaas" || party.slug === "kerstfeest") && (
+            <Link href="/lootjes" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
+              🎁 Lootjes trekken
+            </Link>
+          )}
         </div>
       </section>
 
@@ -157,6 +162,16 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           {["verjaardagsfeest", "bruiloft", "jubileumfeest", "afscheidsfeest"].includes(party.slug) && (
             <Link href="/teksten?soort=speech" className="btn btn-secondary">
               🎤 Hulp bij een speech
+            </Link>
+          )}
+          {["kerstfeest", "sinterklaas", "babyshower", "bruiloft", "verjaardagsfeest", "jubileumfeest", "winterfeest", "vrijgezellenfeest"].includes(party.slug) && (
+            <Link href="/bingo" className="btn btn-secondary">
+              🎲 Feestbingo om te printen
+            </Link>
+          )}
+          {["themafeest", "carnaval", "koningsdag", "voetbalfeest", "vrijgezellenfeest", "kinderfeest"].includes(party.slug) && (
+            <Link href="/verkleden" className="btn btn-secondary">
+              🎭 Verkleedideeën
             </Link>
           )}
           <Link href={`/bedankkaartje?feest=${party.slug}`} className="btn btn-secondary">

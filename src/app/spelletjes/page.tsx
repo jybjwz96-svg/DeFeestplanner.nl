@@ -15,6 +15,14 @@ export default function SpelletjesPage() {
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">
         Van koekhappen tot pubquiz: spelletjes die altijd werken, met korte uitleg en wat je nodig hebt. Kies voor wie en waar, en je ziet wat past.
       </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href="/bingo" className="btn btn-secondary btn-sm">
+          🎲 Feestbingo om te printen
+        </Link>
+        <Link href="/lootjes" className="btn btn-secondary btn-sm">
+          🎁 Lootjes trekken
+        </Link>
+      </div>
       <div className="mt-8">
         <GameBrowser />
       </div>

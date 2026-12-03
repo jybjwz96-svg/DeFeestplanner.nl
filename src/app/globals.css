@@ -94,3 +94,10 @@ h1, h2, h3, .font-display {
   body { background: white; }
   .card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
 }
+
+/* Bingokaarten: één grote kaart per A4 bij het printen */
+@media print {
+  .bingo-sheet { display: block !important; margin: 0 !important; }
+  .bingo-card { padding: 4mm !important; break-after: page; break-inside: avoid; }
+  .bingo-card .grid > div { font-size: 15px !important; }
+}

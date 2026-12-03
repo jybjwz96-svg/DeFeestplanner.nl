@@ -175,7 +175,10 @@ export default async function HomePage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { href: "/welk-feest", title: "Welk feest past bij mij?", text: "Drie korte vragen en je krijgt een feest en stijl die bij je passen." },
+            { href: "/lootjes", title: "Lootjes trekken", text: "Voor Sinterklaas of Kerst: iedereen krijgt een eigen WhatsApp-linkje." },
             { href: "/spelletjes", title: "Spelletjes en activiteiten", text: "Van koekhappen tot pubquiz, met uitleg en wat je nodig hebt." },
+            { href: "/bingo", title: "Feestbingo om te printen", text: "Unieke bingokaarten voor Kerst, Sinterklaas, babyshower of bruiloft." },
+            { href: "/verkleden", title: "Verkleedideeën", text: "Jaren 80, Halloween, Oranje of Gatsby: outfits van wat je thuis hebt." },
             { href: "/teksten", title: "Hulp bij teksten", text: "Een Sinterklaasgedicht, kaartversje of speech, in een paar tellen geschreven." },
             { href: "/traktaties", title: "Traktatie-ideeën", text: "Makkelijke en gezonde traktaties voor op school of de opvang." },
             { href: "/bedankkaartje", title: "Bedankkaartje maken", text: "Bedank je gasten na het feest met een mooi kaartje." },
