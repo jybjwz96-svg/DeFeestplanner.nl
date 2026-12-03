@@ -33,7 +33,15 @@ export function SiteHeader() {
   return (
     <header className={`no-print sticky top-0 z-40 transition ${scrolled || open ? "border-b border-sand-200 bg-sand-50/90 backdrop-blur-md" : "bg-transparent"}`}>
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" aria-label="DeFeestplanner.nl – home" className="shrink-0">
+        <Link
+          href="/"
+          aria-label="DeFeestplanner.nl – home"
+          className="shrink-0"
+          onClick={() => {
+            // Al op de homepage? Dan terug naar boven.
+            if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        >
           <Logo />
         </Link>
         <nav aria-label="Hoofdnavigatie" className="hidden items-center gap-1 lg:flex">

@@ -393,4 +393,4 @@ export function styleFromText(text: string): PartyStyle | null {
 export const PHOTO_STYLES = () => STYLES.filter((s) => s.photos.length > 0);
 
 /** Hero-foto voor de homepage. */
-export const HERO_PHOTO = { id: "photo-1781184307914-00ea8c9b3f6f", alt: "Gedekte buitentafel met kaarsen en bloemen" };
+export const HERO_PHOTO = { id: "photo-1699730185428-d11054059c7f", alt: "Vrienden vieren feest met confetti en ballonnen" };
