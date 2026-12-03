@@ -11,6 +11,7 @@ import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { AffiliateNotice } from "@/components/ProductLinks";
 import { ChecklistBoard, ProgressSummary } from "./ChecklistBoard";
 import { SavePlanPanel } from "./SavePlanPanel";
+import { VenueQuick } from "@/components/ideas/VenueFinder";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./useLocalPlan";
 
 /**
@@ -77,6 +78,7 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
                   { value: "beide", label: "Allebei", icon: <Building2 className="h-4 w-4" /> },
                 ]}
               />
+              <VenueQuick party={party.slug} guests={input.guests} />
             </div>
           </div>
           <AcquireChoice value={input.acquire} onChange={(v) => plan.setInput({ acquire: v })} />

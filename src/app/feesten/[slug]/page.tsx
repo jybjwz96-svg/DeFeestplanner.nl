@@ -124,6 +124,10 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         <PartyPlanner party={party} articles={articles} categories={categories} links={links} />
       </div>
 
+      <div id="muziek" className="container-page mt-10 scroll-mt-24">
+        <MusicLinks slug={party.slug} name={party.name} />
+      </div>
+
       <section className="container-page mt-16">
         <p className="eyebrow">Inspiratie</p>
         <h2 className="mt-2 text-3xl font-semibold">Ideeën voor jouw {party.name.toLowerCase()}</h2>
@@ -174,8 +178,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
 
       {!gamesFirst && gamesBlock}
 
-      <section id="muziek" className="container-page mt-10 scroll-mt-24 space-y-4">
-        <MusicLinks slug={party.slug} name={party.name} />
+      <section className="container-page mt-10 space-y-4">
         <div className="flex flex-wrap gap-2">
           {party.slug === "sinterklaas" && (
             <Link href="/teksten?soort=sinterklaasgedicht" className="btn btn-secondary">
