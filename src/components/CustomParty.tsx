@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Bot, Building2, Home, Loader2, PartyPopper, RotateCcw, Sparkles, Trash2, Trees, Wand2 } from "lucide-react";
 import type { Article, Category, LocationKind, PartyType, PlanInput, PlanLine, ProductLink } from "@/lib/types";
 import type { AssistantResult } from "@/lib/assistant";
@@ -46,12 +46,14 @@ export function CustomParty({ articles, categories, parties, links, idea }: { ar
   const set = (patch: Partial<PlanInput>) => plan.setInput(patch);
 
   // Vanuit de keuzehulp: het gekozen idee alvast invullen .
-  const [ideaApplied, setIdeaApplied] = useState(false);
+  // Loopt na het terugzetten van de bewaarde stand (die zit eerder in dezelfde render), dus het idee wint.
+  const ideaApplied = useRef(false);
+  const { setInput } = plan;
   useEffect(() => {
-    if (!idea || ideaApplied || !plan.restored) return;
-    setIdeaApplied(true);
-    plan.setInput({ description: idea });
-  }, [idea, ideaApplied, plan]);
+    if (!idea || ideaApplied.current) return;
+    ideaApplied.current = true;
+    setInput({ description: idea });
+  }, [idea, setInput]);
   const hasList = lines.length > 0;
 
   const build = async (useAssistant: boolean) => {
