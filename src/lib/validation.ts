@@ -17,6 +17,7 @@ export const planInputSchema = z.object({
   areaM2: z.number().positive("Ruimte moet groter dan 0 m² zijn").max(100_000).nullable().default(null),
   style: text(120).default(""),
   wishes: text(2000).default(""),
+  organizer: text(60).default(""),
 });
 
 export const planLineSchema = z.object({

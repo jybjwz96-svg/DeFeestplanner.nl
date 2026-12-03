@@ -191,6 +191,8 @@ export interface PlanInput {
   /** Feeststijl-id of eigen omschrijving. */
   style: string;
   wishes: string;
+  /** Naam van de organisator (optioneel). Alleen zichtbaar voor de beheerder. */
+  organizer?: string;
   /** Huren, kopen of mix. Leeg = mix. Wordt (nog) niet in de database bewaard; de statussen per artikel wel. */
   acquire?: AcquirePref;
 }

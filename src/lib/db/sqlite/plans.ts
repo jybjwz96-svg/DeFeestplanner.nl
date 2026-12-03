@@ -24,9 +24,9 @@ export function createPlan(ownerId: string, input: PlanInput, lines: PlanLine[],
   const ts = now();
   transaction(db, () => {
     db.prepare(
-      `INSERT INTO plans (id, owner_id, share_token, edit_token, party_slug, name, description, date, guests, location, area_m2, style, wishes, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(id, ownerId, token(), token(), input.partyType, input.name, input.description, input.date, input.guests, input.location, input.areaM2, input.style, input.wishes, ts, ts);
+      `INSERT INTO plans (id, owner_id, share_token, edit_token, party_slug, name, description, date, guests, location, area_m2, style, wishes, organizer, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(id, ownerId, token(), token(), input.partyType, input.name, input.description, input.date, input.guests, input.location, input.areaM2, input.style, input.wishes, input.organizer ?? "", ts, ts);
     lines.forEach((l, i) => insertItem(id, l, i));
     const tIns = db.prepare("INSERT INTO plan_tasks (plan_id, phase, title, description, offset_days, source) VALUES (?, ?, ?, ?, ?, 'voorstel')");
     for (const t of tasks) tIns.run(id, t.phase, t.title, t.description, t.offsetDays);
@@ -77,6 +77,11 @@ export function listPlansForOwner(ownerId: string): PlanSummary[] {
     const stats = planStats(items.map((i) => ({ status: i.status as PlanItem["status"], done: !!i.done })));
     return { plan, items: stats, taskCount: tasks.length, tasksDone: tasks.filter((t) => !!t.done).length };
   });
+}
+
+/** Alle planningen (nieuwste eerst), voor de beheerpagina. */
+export function listAllPlans(limit: number): Plan[] {
+  return (getDb().prepare("SELECT * FROM plans ORDER BY created_at DESC LIMIT ?").all(limit) as Row[]).map(toPlan);
 }
 
 export function updatePlan(id: string, patch: Partial<PlanInput>): void {

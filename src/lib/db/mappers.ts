@@ -96,6 +96,7 @@ export function toPlan(r: Row): Plan {
     areaM2: numOrNull(r.area_m2),
     style: (r.style as string) ?? "",
     wishes: (r.wishes as string) ?? "",
+    organizer: (r.organizer as string | null | undefined) ?? "",
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   };

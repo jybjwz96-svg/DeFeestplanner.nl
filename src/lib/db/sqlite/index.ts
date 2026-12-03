@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS plans (
   area_m2 REAL,
   style TEXT NOT NULL DEFAULT '',
   wishes TEXT NOT NULL DEFAULT '',
+  organizer TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -244,6 +245,9 @@ export function openDatabase(file: string): DatabaseSync {
   }
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  // Kolommen die later zijn toegevoegd (bestaande lokale databases bijwerken)
+  const planCols = (db.prepare("PRAGMA table_info(plans)").all() as { name: string }[]).map((c) => c.name);
+  if (!planCols.includes("organizer")) db.exec("ALTER TABLE plans ADD COLUMN organizer TEXT NOT NULL DEFAULT ''");
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedCatalog(db);
   return db;
