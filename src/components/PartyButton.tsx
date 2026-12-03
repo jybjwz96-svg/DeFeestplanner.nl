@@ -51,9 +51,9 @@ export function PartyButton() {
           setRun((r) => r + 1);
           setOn(true);
         }}
-        className="party-rainbow inline-block -rotate-2 font-display text-2xl font-black italic tracking-tight transition hover:scale-105 hover:rotate-0 sm:text-3xl"
+        className="party-rainbow party-pulse inline-block -rotate-2 font-display text-3xl font-black italic tracking-tight transition hover:rotate-0 sm:whitespace-nowrap sm:text-[2.6rem]"
       >
-        Klik hier voor feest! 🎉
+        ✨ Klik hier voor feest! 🎉
       </button>
 
       {on &&
@@ -65,6 +65,8 @@ export function PartyButton() {
           >
             {/* Discolicht */}
             <div className="party-lights absolute inset-0" />
+            {/* Draaiende discostralen */}
+            <div className="party-beams absolute left-1/2 top-1/2 h-[220vmax] w-[220vmax]" />
             {/* Discobollen */}
             {[12, 50, 86].map((x, i) => (
               <div
