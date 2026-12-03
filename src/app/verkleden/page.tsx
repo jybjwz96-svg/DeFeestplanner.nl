@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Home, Search } from "lucide-react";
 import { COSTUME_THEMES } from "@/data/costumes";
+import { unsplash } from "@/data/styles";
 import { affiliateUrl, providerById } from "@/lib/affiliate";
 
 export const metadata: Metadata = {
@@ -30,10 +31,16 @@ export default function VerkledenPage() {
 
       {COSTUME_THEMES.map((t) => (
         <section key={t.id} id={t.id} className="mt-12 scroll-mt-24">
-          <h2 className="text-2xl font-semibold sm:text-3xl">
-            {t.emoji} {t.name}
-          </h2>
-          <p className="mt-1 max-w-2xl text-ink-soft">{t.intro}</p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={unsplash(t.photo.id, 900, 420)} alt={t.photo.alt} className="h-40 w-full rounded-2xl object-cover sm:h-32 sm:w-64" loading="lazy" />
+            <div>
+              <h2 className="text-2xl font-semibold sm:text-3xl">
+                {t.emoji} {t.name}
+              </h2>
+              <p className="mt-1 max-w-2xl text-ink-soft">{t.intro}</p>
+            </div>
+          </div>
           <div className="mt-4 grid gap-5 md:grid-cols-3">
             {t.outfits.map((o) => (
               <article key={o.name} className="card p-5">

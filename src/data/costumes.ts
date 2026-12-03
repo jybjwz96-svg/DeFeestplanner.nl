@@ -13,12 +13,15 @@ export interface CostumeTheme {
   intro: string;
   /** Feesten waar dit thema bij past. */
   parties: string[];
+  /** Voorbeeldfoto (Unsplash-id). */
+  photo: { id: string; alt: string };
   outfits: Outfit[];
 }
 
 export const COSTUME_THEMES: CostumeTheme[] = [
   {
     id: "jaren-80",
+    photo: { id: "photo-1790015527670-375a105c6cea", alt: "Feestgangers in kleurrijke jaren-80-outfits" },
     name: "Jaren 80",
     emoji: "📼",
     intro: "Felle kleuren, grote kapsels en veel neon. Hoe drukker, hoe beter.",
@@ -31,6 +34,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "disco",
+    photo: { id: "photo-1784174135236-a745082ca52a", alt: "Discobal en glitter op een feest" },
     name: "Jaren 70 disco",
     emoji: "🪩",
     intro: "Glitter, wijde pijpen en grote zonnebrillen. Klaar voor de dansvloer.",
@@ -43,6 +47,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "halloween",
+    photo: { id: "photo-1540593223609-78f7da0dd6f3", alt: "Halloweenkostuums en pompoenen" },
     name: "Halloween",
     emoji: "🎃",
     intro: "Griezelig, maar het hoeft niet moeilijk. Met een beetje schmink kom je al ver.",
@@ -55,6 +60,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "oranje",
+    photo: { id: "photo-1636928166828-a793f6f94939", alt: "Mensen in het oranje op Koningsdag" },
     name: "Oranje",
     emoji: "🧡",
     intro: "Voor Koningsdag of een grote wedstrijd: alles mag, als het maar oranje is.",
@@ -67,6 +73,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "carnaval",
+    photo: { id: "photo-1742541922679-95cc82ba6c7d", alt: "Kleurrijke carnavalskostuums" },
     name: "Carnaval",
     emoji: "🎭",
     intro: "Alaaf! Bij carnaval is alles goed, als je maar verkleed bent. Een groepsthema is extra leuk.",
@@ -79,6 +86,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "tropical",
+    photo: { id: "photo-1773146916297-c9f61093c308", alt: "Tropisch feest met bloemenkransen" },
     name: "Tropisch / Hawaii",
     emoji: "🌺",
     intro: "Zomers, kleurrijk en makkelijk: ideaal voor een tuin- of zomerfeest.",
@@ -91,6 +99,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "gatsby",
+    photo: { id: "photo-1764172321810-477e87ee95b7", alt: "Jaren-20-outfits met veren en parels" },
     name: "Jaren 20 (Gatsby)",
     emoji: "🎩",
     intro: "Chic en glamoureus: glitter, veren en pakken. Perfect voor een stijlvol feest.",
@@ -103,6 +112,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "fout",
+    photo: { id: "photo-1671221767273-943f75c891f9", alt: "Foute feestoutfits in felle kleuren" },
     name: "Fout feest",
     emoji: "🕶️",
     intro: "Hoe lelijker, hoe beter! Duik in je kast of de kringloopwinkel.",
@@ -115,6 +125,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "superhelden",
+    photo: { id: "photo-1767035698194-920cbe5b9f1c", alt: "Kind verkleed als superheld" },
     name: "Superhelden",
     emoji: "🦸",
     intro: "Voor jong en oud. Met een cape en een masker ben je al een held.",
@@ -127,6 +138,7 @@ export const COSTUME_THEMES: CostumeTheme[] = [
   },
   {
     id: "piraten",
+    photo: { id: "photo-1763363784076-b1a30c5335f0", alt: "Piratenkostuum met hoed" },
     name: "Piraten",
     emoji: "🏴‍☠️",
     intro: "Ahoy! Makkelijk met spullen van thuis, en leuk voor kinderfeestjes.",
