@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Wand2 } from "lucide-react";
 import { listPartyTypes } from "@/lib/db/catalog";
 import { PartyCard } from "@/components/PartyCard";
+import { QuickStart } from "@/components/QuickStart";
 
-export const metadata: Metadata = { title: "Feesten", description: "Tien volledig uitgewerkte feestconcepten om direct mee te plannen." };
+export const metadata: Metadata = { title: "Feesten", description: "Ruim twintig volledig uitgewerkte feesten om direct mee te plannen." };
 
 export default async function FeestenPage() {
   const parties = (await listPartyTypes());
@@ -14,9 +15,12 @@ export default async function FeestenPage() {
         <p className="eyebrow">Standaardfeesten</p>
         <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Kies je feest</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-          Elk feest is volledig uitgewerkt met benodigdheden, richtprijzen en een checklist. Kies er één en stem het in een paar vragen af op jouw situatie.
+          Elk feest is volledig uitgewerkt met benodigdheden, aantallen en een checklist. Kies er één en stem het in een paar vragen af op jouw situatie.
         </p>
       </header>
+      <div className="mt-8">
+        <QuickStart parties={parties.map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
+      </div>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {parties.map((p) => (
           <PartyCard key={p.slug} party={p} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Building2, CalendarDays, Home, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
 import { Countdown } from "@/components/Countdown";
 import type { Article, Category, PartyType, PlanInput, ProductLink } from "@/lib/types";
@@ -37,6 +37,21 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
 
   const plan = useLocalPlan(`fp:feest:${party.slug}`, initial, { partyType: party, articles });
   const { input, lines, customCategories } = plan.state;
+
+  // Snelstart: ?gasten=40&datum=2027-06-12 vult aantal gasten en datum in (na het terugzetten van bewaarde keuzes).
+  const quickApplied = useRef(false);
+  const { setInput } = plan;
+  useEffect(() => {
+    if (quickApplied.current) return;
+    quickApplied.current = true;
+    const q = new URLSearchParams(window.location.search);
+    const patch: Partial<PlanInput> = {};
+    const g = Number(q.get("gasten"));
+    if (Number.isInteger(g) && g >= 1 && g <= 2000) patch.guests = g;
+    const d = q.get("datum");
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) patch.date = d;
+    if (Object.keys(patch).length) setInput(patch);
+  }, [setInput]);
 
   const suggestions = useMemo(() => {
     const generated = generateProposal(input, party, articles).suggestions.filter((s) => s.kind === "weer" || s.kind === "ruimte");
