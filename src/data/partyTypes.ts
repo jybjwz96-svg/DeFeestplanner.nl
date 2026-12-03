@@ -357,7 +357,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Alles voor een oranje dag: versiering, oranje accessoires, oudhollandse spelletjes voor de kinderen en een borrel met bittergarnituur. Verkoop je iets op de vrijmarkt, dan staat ook dat op je lijst.",
     icon: "Crown",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1778231790434-e893eee0cb40?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#FFD9A8", to: "#F59A3E", accent: "#C2410C" },
     defaultGuests: 25,
     defaultLocation: "buiten",
@@ -391,7 +391,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Een groot scherm, oranje versiering en genoeg drinken in de koeling: zo kijk je de wedstrijd met vrienden of de hele straat. Met een voetbalpoule erbij blijft het tot het laatste fluitsignaal spannend.",
     icon: "Volleyball",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1772724317636-d876f3986b7e?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#FFE0B8", to: "#2F8F5B", accent: "#E8590C" },
     defaultGuests: 20,
     defaultLocation: "beide",
@@ -423,7 +423,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Lootjes trekken, surprises maken, gedichten schrijven en natuurlijk pepernoten en chocoladeletters. De planner zet de belangrijke data op een rij, van het lootjes trekken tot het zingen bij de schoorsteen.",
     icon: "Gift",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1698076184576-8d56e04f4e04?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#F4C7C3", to: "#B91C1C", accent: "#7F1D1D" },
     defaultGuests: 10,
     defaultLocation: "binnen",
@@ -456,7 +456,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Een carnavalsfeest draait om verkleden, muziek en gezelligheid. Met carnavalsversiering, toeters, een goede installatie en genoeg te eten en te drinken voor de hele dag.",
     icon: "VenetianMask",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1743926936553-f6520e07d875?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#FDE68A", to: "#DC2626", accent: "#15803D" },
     defaultGuests: 30,
     defaultLocation: "binnen",
@@ -487,7 +487,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Een uitgebreide paasbrunch met familie, een eierzoektocht voor de kinderen en een tafel vol voorjaarsbloemen. De planner rekent uit hoeveel eitjes en brunch je nodig hebt.",
     icon: "Egg",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1775474197774-d73b979b1080?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#FEF3C7", to: "#A3C98B", accent: "#4D7C0F" },
     defaultGuests: 12,
     defaultLocation: "beide",
@@ -518,7 +518,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Het moment dat iedereen te weten komt of het een jongen of een meisje wordt. Met een confettikanon of ballon, een stemspel vooraf, hapjes en een mooie plek voor de foto's.",
     icon: "Baby",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1768776180290-81e0661b846f?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#FBCFE8", to: "#93C5FD", accent: "#6D28D9" },
     defaultGuests: 20,
     defaultLocation: "beide",
@@ -549,7 +549,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Een activiteit overdag, een diner of borrel en daarna feest. De planner helpt met de accessoires voor de groep, de reservering van de activiteit en een planning die je met de andere organisatoren kunt delen.",
     icon: "Martini",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1770135005669-0094609c733e?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#FBD5E0", to: "#BE185D", accent: "#831843" },
     defaultGuests: 12,
     defaultLocation: "beide",
@@ -581,7 +581,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Of het nu om pensioen of een nieuwe baan gaat: een afscheid verdient een warme borrel met speeches, herinneringen en een cadeau. De planner zet alles op een rij, van fotocollage tot microfoon.",
     icon: "Sunset",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1498429152472-9a433d9ddf3b?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#FCE7C8", to: "#C2410C", accent: "#7C2D12" },
     defaultGuests: 40,
     defaultLocation: "binnen",
@@ -613,7 +613,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Een ontspannen borrel om je nieuwe huis te laten zien aan vrienden, familie en de nieuwe buren. Hapjes, drankjes, een rondleiding en een paar slimme dingen zodat je huis heel blijft.",
     icon: "House",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1764174861962-5b109301b1ad?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#E7E1D5", to: "#7C9A92", accent: "#2F4F4F" },
     defaultGuests: 25,
     defaultLocation: "binnen",
@@ -643,7 +643,7 @@ export const PARTY_TYPES: PartyType[] = [
     description:
       "Tieners willen muziek, licht, snacks en vooral niet te veel ouders in de buurt. Met een silent disco, karaoke of spellen als weerwolven wordt het een avond waar ze het nog lang over hebben.",
     icon: "Headphones",
-    imageUrl: null,
+    imageUrl: "https://images.unsplash.com/photo-1744838017539-0d56ecc14916?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#DDD6FE", to: "#4F46E5", accent: "#312E81" },
     defaultGuests: 15,
     defaultLocation: "binnen",

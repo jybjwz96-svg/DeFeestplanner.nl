@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { Building2, Home, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
+import { Building2, CalendarDays, Home, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
+import { Countdown } from "@/components/Countdown";
 import type { Article, Category, PartyType, PlanInput, ProductLink } from "@/lib/types";
 import { generateProposal } from "@/lib/planner/generate";
 import { missingSuggestions } from "@/lib/planner/insights";
@@ -144,6 +145,13 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <div className="card p-5">
+          <label htmlFor="pp-datum" className="label flex items-center gap-1.5">
+            <CalendarDays className="h-4 w-4 text-ink-muted" /> Wanneer is het feest?
+          </label>
+          <input id="pp-datum" type="date" className="input" value={input.date ?? ""} onChange={(e) => plan.setInput({ date: e.target.value || null })} />
+          {input.date ? <Countdown date={input.date} className="mt-3" /> : <p className="mt-2 text-xs text-ink-muted">Vul de datum in en zie hoeveel dagen je nog hebt.</p>}
+        </div>
         <div className="card p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Jouw voortgang</p>
           <div className="mt-3">

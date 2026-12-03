@@ -45,11 +45,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="no-print mt-24 border-t border-sand-200 bg-sand-100/60">
           <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-3">
-              <Logo />
+              <Link href="/" aria-label="DeFeestplanner.nl – home" className="inline-block">
+                <Logo />
+              </Link>
               <p className="text-sm leading-relaxed text-ink-soft">Jouw persoonlijke digitale feestplanner. Van idee tot opruimen, alles op één plek.</p>
             </div>
-            <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/uitnodiging", "Uitnodiging maken"], ["/wenslijst", "Wenslijst maken"], ["/mijn-planning", "Mijn planning"]]} />
-            <FooterCol title="Ontdekken" links={[["/alles-voor-je-feest", "Alles voor je feest"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
+            <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/welk-feest", "Welk feest past bij mij?"], ["/uitnodiging", "Uitnodiging maken"], ["/bedankkaartje", "Bedankkaartje maken"], ["/wenslijst", "Wenslijst maken"], ["/mijn-planning", "Mijn planning"]]} />
+            <FooterCol title="Ontdekken" links={[["/alles-voor-je-feest", "Alles voor je feest"], ["/lootjes", "Lootjes trekken"], ["/spelletjes", "Spelletjes"], ["/bingo", "Feestbingo"], ["/verkleden", "Verkleedideeën"], ["/teksten", "Hulp bij teksten"], ["/traktaties", "Traktaties"], ["/hapjes", "Hapjes"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
             <div className="space-y-2 text-sm text-ink-soft">
               <p className="font-semibold text-ink">Productlinks</p>
               <p className="leading-relaxed">{AFFILIATE_DISCLAIMER}</p>

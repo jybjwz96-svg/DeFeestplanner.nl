@@ -19,6 +19,7 @@ import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
 import { generateProposal } from "@/lib/planner/generate";
 import { HERO_PHOTO, PHOTO_STYLES, STYLES, unsplash } from "@/data/styles";
 import { PartyCard } from "@/components/PartyCard";
+import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
 
 export default async function HomePage() {
   const parties = await listPartyTypes();
@@ -59,7 +60,12 @@ export default async function HomePage() {
                 <Wand2 className="h-4 w-4" /> Stel je eigen feest samen
               </Link>
             </div>
-            <p className="text-sm text-white/70">Gratis · zonder account · je voortgang wordt automatisch bewaard</p>
+            <p className="text-sm text-white/70">
+              Gratis · zonder account · je voortgang wordt automatisch bewaard ·{" "}
+              <Link href="/welk-feest" className="font-semibold text-white underline underline-offset-2 hover:text-[#F2B796]">
+                Twijfel je? Doe de feestkeuzehulp
+              </Link>
+            </p>
           </div>
           <div className="animate-fade-up hidden justify-self-end [animation-delay:150ms] lg:block">
             <div className="card w-80 p-5">
@@ -85,6 +91,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <UpcomingOccasions />
 
       {/* POPULAIR */}
       <section className="container-page py-16">
@@ -142,7 +150,7 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {PHOTO_STYLES().map((s, i) => (
+          {PHOTO_STYLES().slice(0, 7).map((s, i) => (
             <Link
               key={s.id}
               href={`/inspiratie#${s.id}`}
@@ -162,11 +170,22 @@ export default async function HomePage() {
 
       {/* ALLES VOOR JE FEEST */}
       <section className="container-page pb-20">
-        <div className="grid gap-4 md:grid-cols-3">
+        <p className="eyebrow">Handig voor je feest</p>
+        <h2 className="mt-2 mb-6 text-3xl font-semibold sm:text-4xl">Nog meer ideeën en hulp</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { href: "/alles-voor-je-feest", title: "Alles voor je feest", text: "Per onderwerp de juiste winkels en diensten: van versiering tot verhuur." },
+            { href: "/welk-feest", title: "Welk feest past bij mij?", text: "Drie korte vragen en je krijgt een feest en stijl die bij je passen." },
+            { href: "/lootjes", title: "Lootjes trekken", text: "Voor Sinterklaas of Kerst: iedereen krijgt een eigen WhatsApp-linkje." },
+            { href: "/spelletjes", title: "Spelletjes en activiteiten", text: "Van koekhappen tot pubquiz, met uitleg en wat je nodig hebt." },
+            { href: "/bingo", title: "Feestbingo om te printen", text: "Unieke bingokaarten voor Kerst, Sinterklaas, babyshower of bruiloft." },
+            { href: "/verkleden", title: "Verkleedideeën", text: "Jaren 80, Halloween, Oranje of Gatsby: outfits van wat je thuis hebt." },
+            { href: "/teksten", title: "Hulp bij teksten", text: "Een Sinterklaasgedicht, kaartversje of speech, in een paar tellen geschreven." },
+            { href: "/traktaties", title: "Traktatie-ideeën", text: "Makkelijke en gezonde traktaties voor op school of de opvang." },
+            { href: "/bedankkaartje", title: "Bedankkaartje maken", text: "Bedank je gasten na het feest met een mooi kaartje." },
             { href: "/wenslijst", title: "Wenslijst maken", text: "Gasten strepen af wat ze kopen, zo komen er geen dubbele cadeaus." },
-            { href: "/cocktails", title: "Cocktails en mocktails", text: "Makkelijke recepten voor een hele groep, ook alcoholvrij." },
+            { href: "/hapjes", title: "Hapjes per feest", text: "Van bladerdeeg-kerstboompjes tot een Hollandse borrelplank met bitterballen." },
+            { href: "/cocktails", title: "Cocktails en mocktails", text: "Drankjes per feest, voor een hele groep en ook alcoholvrij." },
+            { href: "/alles-voor-je-feest", title: "Alles voor je feest", text: "Per onderwerp de juiste winkels en diensten: van versiering tot verhuur." },
           ].map((c) => (
             <Link key={c.href} href={c.href} className="card group p-6 transition hover:-translate-y-0.5">
               <p className="font-display text-xl font-semibold">{c.title}</p>

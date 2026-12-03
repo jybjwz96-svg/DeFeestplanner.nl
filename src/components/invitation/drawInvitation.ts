@@ -26,27 +26,61 @@ function seeded(seed: number) {
   };
 }
 
+export type InvitationDesign = "feest" | "foto" | "chic";
+
+export const DESIGNS: { id: InvitationDesign; name: string; hint: string }[] = [
+  { id: "feest", name: "Feestelijk", hint: "Vlaggetjes en confetti" },
+  { id: "foto", name: "Met foto", hint: "Sfeerfoto bovenaan" },
+  { id: "chic", name: "Chique", hint: "Rustig met sierlijst" },
+];
+
+const FOOTER_H = 150;
+
 /**
  * Tekent de uitnodiging op een canvas van CARD_W × CARD_H.
  * palette: [achtergrond, licht accent, hoofdaccent, donker] uit de gekozen feeststijl.
+ * photo: geladen sfeerfoto voor het ontwerp "Met foto" (zonder foto tekenen we een kleurvlak).
  */
-export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationData, palette: [string, string, string, string], fonts: CardFonts) {
-  const [bg, soft, accent, dark] = palette;
-  const W = CARD_W;
-  const H = CARD_H;
-  const FOOTER_H = 150;
-  const cx = W / 2;
+export function drawInvitation(
+  ctx: CanvasRenderingContext2D,
+  data: InvitationData,
+  palette: [string, string, string, string],
+  fonts: CardFonts,
+  photo: HTMLImageElement | null = null,
+) {
+  const [bg] = palette;
+  const design: InvitationDesign = data.design ?? "feest";
 
   ctx.save();
-  ctx.clearRect(0, 0, W, H);
+  ctx.clearRect(0, 0, CARD_W, CARD_H);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-
-  // Achtergrond
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-  // Confetti
+  if (design === "foto") {
+    const photoH = 560;
+    drawPhotoHeader(ctx, palette, photo, photoH);
+    drawText(ctx, data, palette, fonts, photoH + 20, CARD_H - FOOTER_H - 40, CARD_W - 200);
+  } else if (design === "chic") {
+    drawChicFrame(ctx, palette);
+    drawText(ctx, data, palette, fonts, 170, CARD_H - FOOTER_H - 90, CARD_W - 300);
+  } else {
+    drawFestive(ctx, palette);
+    drawText(ctx, data, palette, fonts, 210, CARD_H - FOOTER_H - 60, CARD_W - 260);
+  }
+
+  drawFooter(ctx, palette, fonts, data.kind === "bedankt" ? "Kaartje" : "Uitnodiging");
+  ctx.restore();
+}
+
+/** Ontwerp "Feestelijk": confetti aan de zijkanten, vlaggenlijn en kader. */
+function drawFestive(ctx: CanvasRenderingContext2D, palette: [string, string, string, string]) {
+  const [, soft, accent, dark] = palette;
+  const W = CARD_W;
+  const H = CARD_H;
+  const cx = W / 2;
+
   const rnd = seeded(7);
   const colors = [soft, accent, dark];
   for (let i = 0; i < 110; i++) {
@@ -83,7 +117,7 @@ export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationDa
   for (let i = 0; i < flags; i++) {
     const t = (i + 0.5) / flags;
     const x = t * W;
-    const y = 30 + 120 * 2 * t * (1 - t) * 1; // punt op de boog (kwadratische Bézier)
+    const y = 30 + 120 * 2 * t * (1 - t); // punt op de boog (kwadratische Bézier)
     ctx.fillStyle = [accent, soft, dark][i % 3];
     ctx.globalAlpha = i % 3 === 2 ? 0.8 : 1;
     ctx.beginPath();
@@ -101,9 +135,89 @@ export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationDa
   ctx.globalAlpha = 0.5;
   ctx.strokeRect(60, 210, W - 120, H - FOOTER_H - 270);
   ctx.globalAlpha = 1;
+}
 
-  // Tekstblok verticaal centreren binnen het kader
-  const maxText = W - 260;
+/** Ontwerp "Met foto": foto bovenaan die zacht overloopt in de achtergrond. */
+function drawPhotoHeader(ctx: CanvasRenderingContext2D, palette: [string, string, string, string], photo: HTMLImageElement | null, h: number) {
+  const [bg, soft, accent] = palette;
+  const W = CARD_W;
+  if (photo && photo.naturalWidth > 0) {
+    // "cover": vul het vlak en snijd het teveel weg
+    const scale = Math.max(W / photo.naturalWidth, h / photo.naturalHeight);
+    const sw = W / scale;
+    const sh = h / scale;
+    const sx = (photo.naturalWidth - sw) / 2;
+    const sy = (photo.naturalHeight - sh) / 2;
+    ctx.drawImage(photo, sx, sy, sw, sh, 0, 0, W, h);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, W, h);
+    g.addColorStop(0, soft);
+    g.addColorStop(1, accent);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, h);
+    const rnd = seeded(11);
+    for (let i = 0; i < 40; i++) {
+      ctx.globalAlpha = 0.25 + rnd() * 0.35;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(rnd() * W, rnd() * h, 6 + rnd() * 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // zachte overgang naar de achtergrond
+  const fade = ctx.createLinearGradient(0, h - 160, 0, h);
+  fade.addColorStop(0, hexAlpha(bg, 0));
+  fade.addColorStop(1, hexAlpha(bg, 1));
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, h - 160, W, 160);
+}
+
+/** Ontwerp "Chique": dubbele sierlijst met hoekjes, geen confetti. */
+function drawChicFrame(ctx: CanvasRenderingContext2D, palette: [string, string, string, string]) {
+  const [, soft, accent, dark] = palette;
+  const W = CARD_W;
+  const bottom = CARD_H - FOOTER_H - 50;
+  ctx.fillStyle = soft;
+  ctx.globalAlpha = 0.35;
+  ctx.fillRect(50, 50, W - 100, bottom - 50);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(70, 70, W - 140, bottom - 90);
+  ctx.strokeStyle = dark;
+  ctx.globalAlpha = 0.4;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(88, 88, W - 176, bottom - 126);
+  ctx.globalAlpha = 1;
+  // hoekjes
+  ctx.fillStyle = accent;
+  for (const [x, y] of [
+    [70, 70],
+    [W - 70, 70],
+    [70, bottom - 20],
+    [W - 70, bottom - 20],
+  ]) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-14, -14, 28, 28);
+    ctx.restore();
+  }
+}
+
+/** De tekst (opening, titel, datum, plaats, extra regel, namens), verticaal gecentreerd tussen top en bottom. */
+function drawText(
+  ctx: CanvasRenderingContext2D,
+  data: InvitationData,
+  palette: [string, string, string, string],
+  fonts: CardFonts,
+  top: number,
+  bottom: number,
+  maxText: number,
+) {
+  const [, , accent, dark] = palette;
+  const cx = CARD_W / 2;
   const title = data.title.trim() || "Feest!";
   let titleSize = 132;
   let titleLines: string[] = [];
@@ -119,7 +233,7 @@ export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationDa
   const whenLines = [formatDateNl(data.date), formatTimeNl(data.time, data.endTime)].filter(Boolean);
   const placeLines = data.location.trim() ? wrapText(data.location, maxText, (s) => ctx.measureText(s).width, 2) : [];
   ctx.font = `italic 400 40px ${fonts.display}`;
-  const noteLines = data.note.trim() ? wrapText(data.note, maxText, (s) => ctx.measureText(s).width, 3) : [];
+  const noteLines = data.note.trim() ? wrapText(data.note, maxText, (s) => ctx.measureText(s).width, data.kind === "bedankt" ? 4 : 3) : [];
 
   const intro = data.intro.trim();
   const host = data.host.trim();
@@ -131,9 +245,7 @@ export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationDa
     (placeLines.length ? 14 + placeLines.length * 54 : 0) +
     (noteLines.length ? 46 + noteLines.length * 52 : 0) +
     (host ? 90 : 0);
-  const top = 210;
-  const bottom = H - FOOTER_H - 60;
-  let y = top + Math.max(40, (bottom - top - blocks) / 2);
+  let y = top + Math.max(20, (bottom - top - blocks) / 2);
 
   if (intro) {
     ctx.fillStyle = accent;
@@ -150,7 +262,7 @@ export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationDa
     y += titleLH * 0.18;
   }
 
-  // Scheidingslijn met hartje/rondje in het midden
+  // Scheidingslijn met rondje in het midden
   y += 30;
   ctx.strokeStyle = accent;
   ctx.lineWidth = 3;
@@ -201,8 +313,14 @@ export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationDa
     ctx.fillText(`— ${host} —`, cx, y - 30);
     ctx.globalAlpha = 1;
   }
+}
 
-  // Voettekst met verwijzing naar DeFeestplanner
+/** Voettekst met verwijzing naar DeFeestplanner. */
+function drawFooter(ctx: CanvasRenderingContext2D, palette: [string, string, string, string], fonts: CardFonts, what = "Uitnodiging") {
+  const [, , accent, dark] = palette;
+  const W = CARD_W;
+  const H = CARD_H;
+  const cx = W / 2;
   ctx.fillStyle = dark;
   ctx.fillRect(0, H - FOOTER_H, W, FOOTER_H);
   const fy = H - FOOTER_H / 2;
@@ -219,10 +337,16 @@ export function drawInvitation(ctx: CanvasRenderingContext2D, data: InvitationDa
   ctx.textAlign = "center";
   ctx.font = `400 26px ${fonts.sans}`;
   ctx.globalAlpha = 0.8;
-  ctx.fillText("Uitnodiging gemaakt met DeFeestplanner.nl · plan ook jouw feest", cx, fy + 46);
+  ctx.fillText(`${what} gemaakt met DeFeestplanner.nl · plan ook jouw feest`, cx, fy + 46);
   ctx.globalAlpha = 1;
+}
 
-  ctx.restore();
+/** "#RRGGBB" + doorzichtigheid → "rgba(...)" (voor verlopen). */
+function hexAlpha(hex: string, a: number): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return `rgba(255,255,255,${a})`;
+  const n = parseInt(m[1], 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
 function drawSpaced(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, spacing: number) {

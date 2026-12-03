@@ -27,7 +27,13 @@ export interface InvitationData {
   partyType: string;
   /** Link naar de wenslijst (optioneel); gaat mee in de deeltekst. */
   wishlistUrl?: string;
+  /** Ontwerp van de kaart: "feest" (standaard), "foto" of "chic". */
+  design?: "feest" | "foto" | "chic";
+  /** Soort kaart: uitnodiging (standaard) of bedankkaartje na het feest. */
+  kind?: CardKind;
 }
+
+export type CardKind = "uitnodiging" | "bedankt";
 
 /** "2026-12-24" → "donderdag 24 december 2026" (Nederlands, zonder tijdzone-verschuiving). */
 export function formatDateNl(iso: string): string {
@@ -54,9 +60,9 @@ export function whenLine(data: Pick<InvitationData, "date" | "time" | "endTime">
 }
 
 /** Link naar DeFeestplanner, met bron-parameter zodat we kunnen zien dat bezoekers via een uitnodiging komen. */
-export function referralUrl(partyType = ""): string {
+export function referralUrl(partyType = "", kind: CardKind = "uitnodiging"): string {
   const path = partyType ? `/feesten/${encodeURIComponent(partyType)}` : "/";
-  return `${SITE_URL}${path}?utm_source=uitnodiging&utm_medium=delen`;
+  return `${SITE_URL}${path}?utm_source=${kind === "bedankt" ? "bedankkaartje" : "uitnodiging"}&utm_medium=delen`;
 }
 
 /** "🎁 Wenslijst: …" als er een geldige http(s)-link is ingevuld. */
@@ -77,7 +83,7 @@ export function shareText(data: InvitationData): string {
     data.host.trim() && `Groetjes, ${data.host.trim()}`,
     wishlistLine(data.wishlistUrl),
     "",
-    `Uitnodiging gemaakt met ${SITE_NAME}: ${referralUrl(data.partyType)}`,
+    `${data.kind === "bedankt" ? "Kaartje" : "Uitnodiging"} gemaakt met ${SITE_NAME}: ${referralUrl(data.partyType, data.kind)}`,
   ];
   return lines
     .filter((l): l is string => typeof l === "string")
@@ -87,7 +93,7 @@ export function shareText(data: InvitationData): string {
 }
 
 /** Bestandsnaam voor de download, bijv. "uitnodiging-lisa-wordt-30.png". */
-export function fileName(title: string): string {
+export function fileName(title: string, kind: CardKind = "uitnodiging"): string {
   const slug = title
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -96,7 +102,8 @@ export function fileName(title: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 40)
     .replace(/-+$/g, "");
-  return `uitnodiging${slug ? `-${slug}` : ""}.png`;
+  const base = kind === "bedankt" ? "bedankkaartje" : "uitnodiging";
+  return `${base}${slug ? `-${slug}` : ""}.png`;
 }
 
 /**
@@ -153,4 +160,19 @@ export function defaultsFor(partyType: string, partyName = ""): Pick<InvitationD
     communie: { intro: "Vier je het met ons?", title: "Mijn communiefeest", note: "Laat je even weten of je komt?" },
   };
   return map[partyType] ?? { intro: "Je bent uitgenodigd!", title: partyName || "Feest!", note: "Laat je even weten of je komt?" };
+}
+
+/** Standaardtekst voor een bedankkaartje na het feest. */
+export function thankYouDefaults(partyType: string): Pick<InvitationData, "intro" | "title" | "note"> {
+  const map: Record<string, Pick<InvitationData, "intro" | "title" | "note">> = {
+    verjaardagsfeest: { intro: "Dank je wel!", title: "Wat een feest!", note: "Bedankt voor je komst en het mooie cadeau. Je hebt mijn verjaardag extra bijzonder gemaakt." },
+    kinderfeest: { intro: "Dank je wel!", title: "Het was supergezellig!", note: "Bedankt dat je naar mijn feestje kwam en voor het leuke cadeau." },
+    bruiloft: { intro: "Dank jullie wel", title: "Voor onze mooiste dag", note: "Fijn dat jullie erbij waren. Bedankt voor de lieve wensen en het mooie cadeau." },
+    babyshower: { intro: "Dank je wel!", title: "Wat was het fijn", note: "Bedankt voor de gezellige babyshower en de lieve cadeautjes voor ons kleintje." },
+    jubileumfeest: { intro: "Dank je wel!", title: "Wat een jubileum!", note: "Bedankt dat je dit met ons hebt gevierd. We hebben ervan genoten." },
+    afscheidsfeest: { intro: "Dank jullie wel", title: "Voor een mooi afscheid", note: "Bedankt voor de fijne jaren, de lieve woorden en het gezellige afscheid." },
+    housewarming: { intro: "Dank je wel!", title: "Welkom in ons huis", note: "Bedankt voor je komst en het leuke cadeau. Je bent altijd welkom!" },
+    communie: { intro: "Dank je wel!", title: "Voor mijn communiefeest", note: "Bedankt dat je erbij was en voor het mooie cadeau." },
+  };
+  return map[partyType] ?? { intro: "Dank je wel!", title: "Wat was het een feest!", note: "Bedankt dat je erbij was. Het was een onvergetelijke dag." };
 }

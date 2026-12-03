@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { InvitationMaker } from "@/components/invitation/InvitationMaker";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default async function UitnodigingPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[]; wenslijst?: string | string[] }> }) {
   const { feest, wenslijst } = await searchParams;
-  const parties = PARTY_TYPES.map((p) => ({ slug: p.slug, name: p.name, styles: p.styles }));
+  const parties = PARTY_TYPES.map((p) => ({ slug: p.slug, name: p.name, styles: p.styles, imageUrl: p.imageUrl }));
   const wishlistToken = typeof wenslijst === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(wenslijst) ? wenslijst : "";
   const initial = typeof feest === "string" && parties.some((p) => p.slug === feest) ? feest : "";
 
@@ -19,6 +20,13 @@ export default async function UitnodigingPage({ searchParams }: { searchParams: 
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Maak je uitnodiging</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">
         Kies een thema, vul datum en plaats in en download je kaart. Je kunt hem ook direct delen via WhatsApp of de deelknop van je telefoon.
+      </p>
+      <p className="mt-2 text-sm text-ink-muted">
+        Feest al geweest?{" "}
+        <Link href="/bedankkaartje" className="text-accent underline">
+          Maak een bedankkaartje
+        </Link>
+        .
       </p>
       <div className="mt-8">
         <InvitationMaker parties={parties} initialParty={initial} wishlistToken={wishlistToken} />

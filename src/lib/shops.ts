@@ -37,13 +37,13 @@ export interface Shop {
 }
 
 export const SHOPS: Shop[] = [
-  { id: "hema", name: "HEMA", domain: "hema.nl", type: "shop", topics: ["versieren", "uitnodigen"], categories: ["decoratie", "servies", "verlichting"], blurb: "Ballonnen, slingers, servetten en feestservies." },
+  { id: "hema", name: "HEMA", domain: "hema.nl", type: "shop", topics: ["versieren", "uitnodigen"], categories: ["decoratie", "servies", "verlichting"], blurb: "Ballonnen, slingers, servetten en feestservies.", search: (q) => `https://www.hema.nl/search?q=${encodeURIComponent(q)}` },
   { id: "action", name: "Action", domain: "action.com", type: "shop", topics: ["versieren"], categories: ["decoratie", "verlichting", "servies", "praktisch"], blurb: "Voordelige decoratie, lichtjes en wegwerpservies." },
   { id: "xenos", name: "Xenos", domain: "xenos.nl", type: "shop", topics: ["versieren"], categories: ["decoratie", "verlichting", "servies"], blurb: "Tafelaankleding, kaarsen en seizoensdecoratie." },
   { id: "intertoys", name: "Intertoys", domain: "intertoys.nl", type: "shop", topics: ["cadeaus", "entertainment"], categories: ["spelletjes", "entertainment"], blurb: "Speelgoed, spellen en cadeaus voor kinderen." },
   { id: "kaartje2go", name: "Kaartje2go", domain: "kaartje2go.nl", type: "shop", topics: ["uitnodigen"], categories: [], blurb: "Gedrukte uitnodigingen en kaarten, thuisbezorgd.", affiliateEnv: "NEXT_PUBLIC_KAARTJE2GO_AFFILIATE_URL" },
-  { id: "ah", name: "Albert Heijn", domain: "ah.nl", type: "shop", topics: ["eten", "drinken"], categories: ["catering", "dranken"], blurb: "Boodschappen, hapjes en frisdrank, ook bezorgd." },
-  { id: "jumbo", name: "Jumbo", domain: "jumbo.com", type: "shop", topics: ["eten", "drinken"], categories: ["catering", "dranken"], blurb: "Boodschappen en feestpakketten, ook bezorgd." },
+  { id: "ah", name: "Albert Heijn", domain: "ah.nl", type: "shop", topics: ["eten", "drinken"], categories: ["catering", "dranken"], blurb: "Boodschappen, hapjes en frisdrank, ook bezorgd.", search: (q) => `https://www.ah.nl/zoeken?query=${encodeURIComponent(q)}` },
+  { id: "jumbo", name: "Jumbo", domain: "jumbo.com", type: "shop", topics: ["eten", "drinken"], categories: ["catering", "dranken"], blurb: "Boodschappen en feestpakketten, ook bezorgd.", search: (q) => `https://www.jumbo.com/producten/?searchType=keyword&searchTerms=${encodeURIComponent(q)}` },
   { id: "gall", name: "Gall & Gall", domain: "gall.nl", type: "shop", topics: ["drinken"], categories: ["dranken"], blurb: "Wijn, bier, bubbels en sterke drank.", adult: true },
   { id: "drankdozijn", name: "Drankdozijn", domain: "drankdozijn.nl", type: "shop", topics: ["drinken"], categories: ["dranken"], blurb: "Online slijterij met een groot assortiment.", adult: true },
   { id: "thuisbezorgd", name: "Thuisbezorgd.nl", domain: "thuisbezorgd.nl", type: "service", topics: ["eten"], categories: ["catering"], blurb: "Eten laten bezorgen bij restaurants in de buurt." },
