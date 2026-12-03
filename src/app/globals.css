@@ -101,3 +101,66 @@ h1, h2, h3, .font-display {
   .bingo-card { padding: 4mm !important; break-after: page; break-inside: avoid; }
   .bingo-card .grid > div { font-size: 15px !important; }
 }
+
+/* ---------- "Klik hier voor feest" ---------- */
+.party-rainbow {
+  background: linear-gradient(90deg, #ff4d4d, #ffb020, #ffe14d, #3ddc84, #3db8ff, #7a5cff, #ff5cc8, #ff4d4d);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: party-rainbow 3s linear infinite;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
+}
+@keyframes party-rainbow {
+  to { background-position: 200% center; }
+}
+.party-confetti {
+  animation-name: party-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+  animation-fill-mode: both;
+}
+@keyframes party-fall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0), 105vh, 0) rotate(720deg); opacity: 0; }
+}
+.party-ball {
+  transform: translateX(-50%);
+  animation: party-drop 5s ease-out both;
+}
+@keyframes party-drop {
+  0% { transform: translate(-50%, -110%); }
+  15%, 85% { transform: translate(-50%, 0); }
+  100% { transform: translate(-50%, -110%); }
+}
+.party-ball-spin {
+  display: inline-block;
+  animation: party-spin 1.2s linear infinite;
+  filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.9));
+}
+@keyframes party-spin {
+  0% { transform: rotate(-12deg) scale(1); }
+  50% { transform: rotate(12deg) scale(1.06); }
+  100% { transform: rotate(-12deg) scale(1); }
+}
+.party-lights {
+  background:
+    radial-gradient(circle at 15% 25%, rgb(255 77 77 / 0.35), transparent 30%),
+    radial-gradient(circle at 80% 30%, rgb(61 184 255 / 0.35), transparent 30%),
+    radial-gradient(circle at 50% 70%, rgb(122 92 255 / 0.3), transparent 35%),
+    radial-gradient(circle at 25% 80%, rgb(61 220 132 / 0.3), transparent 30%);
+  mix-blend-mode: screen;
+  animation: party-flash 0.8s steps(2) infinite, party-fade 5s ease-out both;
+}
+@keyframes party-flash {
+  50% { filter: hue-rotate(140deg); }
+}
+@keyframes party-fade {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .party-rainbow, .party-lights, .party-ball-spin { animation: none; }
+  .party-lights { opacity: 0.6; }
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PartyButton } from "@/components/PartyButton";
 import {
   ArrowRight,
   Calculator,
@@ -52,6 +53,7 @@ export default async function HomePage() {
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-white/85">Van een gezellig tuinfeest tot een compleet themafeest. Wij helpen je alles te regelen.</p>
+            <PartyButton />
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link href="/feesten" className="btn btn-primary px-6 py-3 text-base">
                 Kies een standaardfeest <ArrowRight className="h-4 w-4" />
