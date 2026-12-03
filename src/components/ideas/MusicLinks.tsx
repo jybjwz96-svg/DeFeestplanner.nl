@@ -1,5 +1,5 @@
 import { Music } from "lucide-react";
-import { musicFor, spotifyUrl, youtubeUrl } from "@/data/music";
+import { musicFor, spotifyPlaylistUrl, spotifyUrl, youtubeUrl } from "@/data/music";
 
 /** Knoppen naar een passende playlist op Spotify en YouTube. */
 export function MusicLinks({ slug, name }: { slug: string; name: string }) {
@@ -11,11 +11,19 @@ export function MusicLinks({ slug, name }: { slug: string; name: string }) {
       </span>
       <div className="min-w-0 flex-1">
         <h3 className="text-xl font-semibold">Muziek bij je feest</h3>
-        <p className="text-sm text-ink-soft">Kant-en-klare playlists met {m.label}. Zet hem aan en je hoeft er de hele avond niet meer naar om te kijken.</p>
+        <p className="text-sm text-ink-soft">
+          {m.playlist ? (
+            <>
+              Onze tip: de playlist <strong className="font-semibold text-ink">{m.playlist.title}</strong> op Spotify, vol {m.label}. Zet hem aan en je hoeft er de hele avond niet meer naar om te kijken.
+            </>
+          ) : (
+            <>Kant-en-klare playlists met {m.label}. Zet hem aan en je hoeft er de hele avond niet meer naar om te kijken.</>
+          )}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <a href={spotifyUrl(m.query)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-          Spotify
+        <a href={m.playlist ? spotifyPlaylistUrl(m.playlist.id) : spotifyUrl(m.query)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+          {m.playlist ? "Open op Spotify" : "Spotify"}
         </a>
         <a href={youtubeUrl(m.query)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
           YouTube

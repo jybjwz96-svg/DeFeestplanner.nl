@@ -10,6 +10,8 @@ export interface Treat {
   needs: { name: string; search: string }[];
   how: string;
   tip?: string;
+  /** Voorbeeldfoto (Unsplash-id), optioneel. */
+  photo?: { id: string; alt: string };
 }
 
 export const TREAT_KINDS = [
@@ -21,6 +23,7 @@ export const TREAT_KINDS = [
 export const TREATS: Treat[] = [
   {
     id: "fruitspiesjes",
+    photo: { id: "photo-1778712532895-08b9b698573f", alt: "Schaal met fruitspiesjes met aardbeien en druiven" },
     name: "Fruitspiesjes",
     emoji: "🍓",
     kind: "gezond",
@@ -35,6 +38,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "mandarijn-pompoen",
+    photo: { id: "photo-1564415900645-30612d54dd0c", alt: "Mandarijnen" },
     name: "Mandarijn-pompoentjes",
     emoji: "🍊",
     kind: "gezond",
@@ -47,6 +51,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "komkommer-krokodil",
+    photo: { id: "photo-1630748661719-875c3b7ebfb7", alt: "Kaas en komkommer" },
     name: "Komkommerkrokodil",
     emoji: "🐊",
     kind: "gezond",
@@ -62,6 +67,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "rozijnen-raketjes",
+    photo: { id: "photo-1642102903918-b97c37955bbf", alt: "Rozijnen" },
     name: "Rozijnenraketjes",
     emoji: "🚀",
     kind: "gezond",
@@ -87,6 +93,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "popcorn-zakjes",
+    photo: { id: "photo-1731004270604-78999bfc0bf6", alt: "Rood-witte zakjes popcorn" },
     name: "Popcornzakjes",
     emoji: "🍿",
     kind: "half",
@@ -99,6 +106,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "minikrentenbollen",
+    photo: { id: "photo-1752630169799-fc5d4b48a922", alt: "Vers gebakken broodjes op een rij" },
     name: "Mini-krentenbolletjes met vlaggetje",
     emoji: "🥯",
     kind: "half",
@@ -111,6 +119,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "cakepops",
+    photo: { id: "photo-1767129788040-7224b261ab0d", alt: "Chocolade-cakepops" },
     name: "Cakepops",
     emoji: "🍭",
     kind: "lekkers",
@@ -126,6 +135,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "versierde-koekjes",
+    photo: { id: "photo-1639610806434-ef56b7522338", alt: "Tafel vol versierde koekjes" },
     name: "Versierde koekjes",
     emoji: "🍪",
     kind: "lekkers",
@@ -139,6 +149,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "zelfgemaakte-ijsjes",
+    photo: { id: "photo-1677513633949-6148b9c6702b", alt: "Drie ijsjes met aardbeien" },
     name: "Yoghurt-fruitijsjes",
     emoji: "🍦",
     kind: "half",
@@ -152,6 +163,7 @@ export const TREATS: Treat[] = [
   },
   {
     id: "uitdeelcadeautje",
+    photo: { id: "photo-1618085238478-b0d7a59884a7", alt: "Iemand houdt een zeepbel vast" },
     name: "Klein cadeautje in plaats van eten",
     emoji: "🎁",
     kind: "gezond",

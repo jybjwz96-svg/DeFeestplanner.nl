@@ -187,3 +187,27 @@ describe("verkleedideeën", () => {
     }
   });
 });
+
+import { mapsSearchUrl, venueKindsFor } from "@/lib/venues";
+
+describe("locatie huren", () => {
+  it("geeft voor elk feest passende soorten locaties", () => {
+    for (const p of PARTY_TYPES) expect(venueKindsFor(p.slug).length, p.slug).toBeGreaterThan(1);
+    expect(venueKindsFor("kinderfeest")[0].id).toBe("kinderfeest");
+    expect(venueKindsFor("onbekend").length).toBeGreaterThan(0);
+    expect(venueKindsFor("babyshower", 120).map((k) => k.id)).toContain("partycentrum");
+  });
+  it("maakt een Google Maps-zoeklink", () => {
+    expect(mapsSearchUrl("feestzaal huren", " Den  Haag ")).toBe("https://www.google.com/maps/search/?api=1&query=feestzaal%20huren%20Den%20Haag");
+  });
+});
+
+describe("spotify-playlists", () => {
+  it("heeft voor elk feest een echte playlist", () => {
+    for (const p of PARTY_TYPES) {
+      const pl = musicFor(p.slug).playlist;
+      expect(pl, p.slug).toBeDefined();
+      expect(pl!.id).toMatch(/^[A-Za-z0-9]{22}$/);
+    }
+  });
+});

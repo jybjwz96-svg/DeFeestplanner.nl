@@ -174,6 +174,9 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
               🎭 Verkleedideeën
             </Link>
           )}
+          <Link href={`/locatie-huren?feest=${party.slug}`} className="btn btn-secondary">
+            📍 Locatie huren in de buurt
+          </Link>
           <Link href={`/bedankkaartje?feest=${party.slug}`} className="btn btn-secondary">
             💌 Bedankkaartje voor na het feest
           </Link>
