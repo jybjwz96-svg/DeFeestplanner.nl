@@ -141,3 +141,11 @@ export const wishClaimSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("claim"), itemId: z.number().int().positive(), name: shortText(60, "Je naam").default("") }),
   z.object({ action: z.literal("unclaim"), itemId: z.number().int().positive(), claimKey: z.string().min(10).max(64) }),
 ]);
+
+export const textHelpSchema = z.object({
+  kind: z.enum(["sinterklaasgedicht", "kaartversje", "speech", "bedankje"], { error: "Kies wat voor tekst je wilt" }),
+  forWhom: text(80).min(1, "Vul in voor wie de tekst is"),
+  details: text(600).default(""),
+  tone: z.enum(["grappig", "lief", "netjes"]).default("lief"),
+  gift: text(120).default(""),
+});

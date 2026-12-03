@@ -70,7 +70,7 @@ export function drawInvitation(
     drawText(ctx, data, palette, fonts, 210, CARD_H - FOOTER_H - 60, CARD_W - 260);
   }
 
-  drawFooter(ctx, palette, fonts);
+  drawFooter(ctx, palette, fonts, data.kind === "bedankt" ? "Kaartje" : "Uitnodiging");
   ctx.restore();
 }
 
@@ -233,7 +233,7 @@ function drawText(
   const whenLines = [formatDateNl(data.date), formatTimeNl(data.time, data.endTime)].filter(Boolean);
   const placeLines = data.location.trim() ? wrapText(data.location, maxText, (s) => ctx.measureText(s).width, 2) : [];
   ctx.font = `italic 400 40px ${fonts.display}`;
-  const noteLines = data.note.trim() ? wrapText(data.note, maxText, (s) => ctx.measureText(s).width, 3) : [];
+  const noteLines = data.note.trim() ? wrapText(data.note, maxText, (s) => ctx.measureText(s).width, data.kind === "bedankt" ? 4 : 3) : [];
 
   const intro = data.intro.trim();
   const host = data.host.trim();
@@ -316,7 +316,7 @@ function drawText(
 }
 
 /** Voettekst met verwijzing naar DeFeestplanner. */
-function drawFooter(ctx: CanvasRenderingContext2D, palette: [string, string, string, string], fonts: CardFonts) {
+function drawFooter(ctx: CanvasRenderingContext2D, palette: [string, string, string, string], fonts: CardFonts, what = "Uitnodiging") {
   const [, , accent, dark] = palette;
   const W = CARD_W;
   const H = CARD_H;
@@ -337,7 +337,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, palette: [string, string, str
   ctx.textAlign = "center";
   ctx.font = `400 26px ${fonts.sans}`;
   ctx.globalAlpha = 0.8;
-  ctx.fillText("Uitnodiging gemaakt met DeFeestplanner.nl · plan ook jouw feest", cx, fy + 46);
+  ctx.fillText(`${what} gemaakt met DeFeestplanner.nl · plan ook jouw feest`, cx, fy + 46);
   ctx.globalAlpha = 1;
 }
 

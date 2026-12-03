@@ -28,9 +28,10 @@ import {
   Users,
 } from "lucide-react";
 import type { AccessLevel, Article, Category, PartyType, PlanDetail, PlanInput, ProductLink } from "@/lib/types";
-import { daysBetween, formatDate, todayIso } from "@/lib/planner/tasks";
+import { formatDate } from "@/lib/planner/tasks";
 import { styleById } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
+import { Countdown } from "@/components/Countdown";
 import { ChoiceGroup, Field } from "@/components/configurator/fields";
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { ProgressSummary } from "@/components/checklist/ChecklistBoard";
@@ -155,19 +156,6 @@ function DashboardInner({ isNew }: { isNew?: boolean }) {
         {tab === "delen" && <SharePanel exportBase={exportBase} />}
         {tab === "instellingen" && access === "eigenaar" && <SettingsPanel />}
       </div>
-    </div>
-  );
-}
-
-function Countdown({ date }: { date: string | null }) {
-  const [today, setToday] = useState<string | null>(null);
-  useEffect(() => setToday(todayIso()), []);
-  if (!date || !today) return null;
-  const d = daysBetween(today, date);
-  return (
-    <div className="rounded-2xl bg-sand-100 px-5 py-3 text-center">
-      <p className="font-display text-3xl font-semibold tabular-nums">{d > 0 ? d : d === 0 ? "🎉" : "✓"}</p>
-      <p className="text-xs text-ink-muted">{d > 1 ? "dagen te gaan" : d === 1 ? "dag te gaan" : d === 0 ? "Vandaag is het feest!" : "Feest geweest"}</p>
     </div>
   );
 }

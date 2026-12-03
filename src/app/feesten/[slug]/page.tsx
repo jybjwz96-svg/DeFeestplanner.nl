@@ -5,6 +5,9 @@ import { ArrowLeft, Check, Lightbulb, Mail } from "lucide-react";
 import { getPartyType, listArticles, listCategories, listPartyTypes, productLinksByArticle } from "@/lib/db/catalog";
 import { PartyVisual } from "@/components/Visuals";
 import { PartyPlanner } from "@/components/checklist/PartyPlanner";
+import { MusicLinks } from "@/components/ideas/MusicLinks";
+import { GameCard } from "@/components/ideas/GameCard";
+import { gamesForParty } from "@/data/games";
 
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
 export const revalidate = 300;
@@ -23,6 +26,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
   const party = await getPartyType(slug);
   if (!party) notFound();
   const [articles, categories, links] = await Promise.all([listArticles(), listCategories(), productLinksByArticle()]);
+  const games = gamesForParty(party.slug, 3);
 
   return (
     <div className="pb-10">
@@ -38,6 +42,11 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           <Link href={`/uitnodiging?feest=${party.slug}`} className="btn mt-4 bg-white/90 text-ink hover:bg-white">
             <Mail className="h-4 w-4" /> Maak een uitnodiging
           </Link>
+          {party.slug === "sinterklaas" && (
+            <Link href="/teksten?soort=sinterklaasgedicht" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
+              ✍️ Hulp bij je gedicht
+            </Link>
+          )}
         </div>
       </section>
 
@@ -70,6 +79,49 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">{i.text}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      {games.length > 0 && (
+        <section className="container-page mt-16">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="eyebrow">Spelletjes</p>
+              <h2 className="mt-2 text-3xl font-semibold">Leuk om te doen</h2>
+            </div>
+            <Link href="/spelletjes" className="btn btn-secondary self-start sm:self-auto">
+              Meer spelletjes
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            {games.map((g) => (
+              <GameCard key={g.id} g={g} compact />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="container-page mt-10 space-y-4">
+        <MusicLinks slug={party.slug} name={party.name} />
+        <div className="flex flex-wrap gap-2">
+          {party.slug === "sinterklaas" && (
+            <Link href="/teksten?soort=sinterklaasgedicht" className="btn btn-secondary">
+              ✍️ Hulp bij je Sinterklaasgedicht
+            </Link>
+          )}
+          {party.slug === "kinderfeest" && (
+            <Link href="/traktaties" className="btn btn-secondary">
+              🍓 Traktatie-ideeën voor school
+            </Link>
+          )}
+          {["verjaardagsfeest", "bruiloft", "jubileumfeest", "afscheidsfeest"].includes(party.slug) && (
+            <Link href="/teksten?soort=speech" className="btn btn-secondary">
+              🎤 Hulp bij een speech
+            </Link>
+          )}
+          <Link href={`/bedankkaartje?feest=${party.slug}`} className="btn btn-secondary">
+            💌 Bedankkaartje voor na het feest
+          </Link>
         </div>
       </section>
     </div>
