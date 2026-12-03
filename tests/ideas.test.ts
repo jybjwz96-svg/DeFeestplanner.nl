@@ -211,3 +211,34 @@ describe("spotify-playlists", () => {
     }
   });
 });
+
+import { ARTICLE_GROUPS, activeGroups, groupLines } from "@/data/articleGroups";
+import { ARTICLES } from "@/data/articles";
+import { CATEGORIES } from "@/data/categories";
+
+describe("checklist-groepen", () => {
+  it("bevatten alleen bestaande artikelen, elk in hooguit één groep", () => {
+    const slugs = new Set(ARTICLES.map((a) => a.slug));
+    const seen = new Set<string>();
+    for (const g of ARTICLE_GROUPS) {
+      expect(CATEGORIES.some((c) => c.slug === g.category)).toBe(true);
+      for (const m of g.members) {
+        expect(slugs.has(m), m).toBe(true);
+        expect(seen.has(m), m).toBe(false);
+        seen.add(m);
+      }
+    }
+  });
+  it("bundelt de kerstboomspullen tot één regel", () => {
+    const kerst = PARTY_TYPES.find((p) => p.slug === "kerstfeest")!;
+    const lines = kerst.items.map((i) => ({ articleSlug: i.article }));
+    const entries = groupLines(lines);
+    expect(entries.length).toBeLessThan(lines.length * 0.7);
+    const boom = entries.find((e) => e.kind === "groep" && e.group.id === "kerstboom");
+    expect(boom && boom.kind === "groep" ? boom.lines.map((l) => l.articleSlug) : []).toEqual(["kerstboom", "kerstdecoratie", "kerstverlichting"]);
+  });
+  it("laat een groep met maar één artikel gewoon los staan", () => {
+    expect(activeGroups([{ articleSlug: "taart" }, { articleSlug: null }]).size).toBe(0);
+    expect(groupLines([{ articleSlug: "taart" }])[0].kind).toBe("los");
+  });
+});
