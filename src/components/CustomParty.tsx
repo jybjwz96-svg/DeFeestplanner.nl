@@ -29,7 +29,7 @@ const BASE_INPUT: PlanInput = { partyType: null, name: "", description: "", date
  * feestassistent (AI als die is ingesteld, anders ingebouwd) een checklist maken.
  * Alles wordt automatisch in de browser bewaard.
  */
-export function CustomParty({ articles, categories, parties, links }: { articles: Article[]; categories: Category[]; parties: PartyType[]; links: Record<string, ProductLink[]> }) {
+export function CustomParty({ articles, categories, parties, links, idea }: { articles: Article[]; categories: Category[]; parties: PartyType[]; links: Record<string, ProductLink[]>; idea?: string }) {
   const initial = useCallback((): LocalPlanState => ({ v: 2, input: BASE_INPUT, lines: [], customCategories: [], updatedAt: new Date().toISOString() }), []);
   const [partyCtx, setPartyCtx] = useState<PartyType | null>(null);
   const plan = useLocalPlan("fp:eigen-feest", initial, { partyType: partyCtx, articles });
@@ -44,6 +44,14 @@ export function CustomParty({ articles, categories, parties, links }: { articles
   useEffect(() => setPartyCtx(parties.find((p) => p.slug === input.partyType) ?? null), [input.partyType, parties]);
 
   const set = (patch: Partial<PlanInput>) => plan.setInput(patch);
+
+  // Vanuit de keuzehulp: het gekozen idee alvast invullen .
+  const [ideaApplied, setIdeaApplied] = useState(false);
+  useEffect(() => {
+    if (!idea || ideaApplied || !plan.restored) return;
+    setIdeaApplied(true);
+    plan.setInput({ description: idea });
+  }, [idea, ideaApplied, plan]);
   const hasList = lines.length > 0;
 
   const build = async (useAssistant: boolean) => {

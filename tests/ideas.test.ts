@@ -57,16 +57,36 @@ describe("spelletjes en muziek", () => {
 describe("feestkeuzehulp", () => {
   it("stelt een kinderfeest voor bij kinderen", () => {
     const r = findParties({ who: "kinderen", size: "klein", vibe: "uitbundig" }, partyStyles, 5);
-    expect(r[0].party).toBe("kinderfeest");
-    expect(partyStyles.kinderfeest).toContain(r[0].style);
+    expect(r.some((x) => x.id === "kinderfeest")).toBe(true);
+    const k = r.find((x) => x.id === "kinderfeest")!;
+    expect(partyStyles.kinderfeest).toContain(k.style);
   });
-  it("stelt in december iets winters voor bij familie en gezellig", () => {
+  it("stelt in december ook iets winters voor bij familie en gezellig", () => {
     const r = findParties({ who: "familie", size: "klein", vibe: "gezellig" }, partyStyles, 11);
-    expect(["kerstfeest", "sinterklaas", "winterfeest"]).toContain(r[0].party);
+    expect(r.slice(0, 2).some((x) => ["kerstfeest", "sinterklaas", "winterfeest"].includes(x.id))).toBe(true);
   });
-  it("geeft altijd drie verschillende feesten", () => {
-    const r = findParties({ who: "buren", size: "groot", vibe: "buiten" }, partyStyles, 6);
-    expect(new Set(r.map((x) => x.party)).size).toBe(3);
+  it("zet bij een chic feest met vrienden in december geen kerst bovenaan", () => {
+    const r = findParties({ who: "vrienden", size: "klein", vibe: "chic" }, partyStyles, 11);
+    expect(r[0].id).not.toBe("kerstfeest");
+    expect(r.map((x) => x.id)).toContain("diner");
+    expect(r.filter((x) => ["kerstfeest", "sinterklaas", "pasen", "carnaval", "koningsdag"].includes(x.id)).length).toBeLessThanOrEqual(1);
+  });
+  it("geeft altijd vier verschillende voorstellen voor elke combinatie", () => {
+    for (const who of ["kinderen", "tieners", "vrienden", "familie", "buren"] as const)
+      for (const size of ["klein", "middel", "groot"] as const)
+        for (const vibe of ["gezellig", "uitbundig", "chic", "buiten", "verkleden"] as const)
+          for (const month of [0, 6, 11]) {
+            const r = findParties({ who, size, vibe }, partyStyles, month);
+            expect(r.length).toBe(4);
+            expect(new Set(r.map((x) => x.id)).size).toBe(4);
+            expect(r.every((x) => x.style)).toBe(true);
+          }
+  });
+  it("geeft verschillende uitkomsten voor verschillende antwoorden", () => {
+    const firsts = new Set<string>();
+    for (const who of ["kinderen", "tieners", "vrienden", "familie", "buren"] as const)
+      for (const vibe of ["gezellig", "uitbundig", "chic", "buiten", "verkleden"] as const) firsts.add(findParties({ who, size: "klein", vibe }, partyStyles, 11)[0].id);
+    expect(firsts.size).toBeGreaterThanOrEqual(10);
   });
 });
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
-import { findParties, QUESTIONS, type FinderAnswers, type FinderResult } from "@/lib/partyFinder";
+import { findParties, PARTY_IDEAS, QUESTIONS, type FinderAnswers, type FinderResult } from "@/lib/partyFinder";
 
 export interface FinderParty {
   slug: string;
@@ -13,7 +13,17 @@ export interface FinderParty {
   styles: string[];
 }
 
-export function PartyFinder({ parties, styleNames }: { parties: FinderParty[]; styleNames: Record<string, string> }) {
+interface Shown {
+  title: string;
+  tagline: string;
+  href: string;
+  imageUrl: string | null;
+  emoji?: string;
+  style: string;
+  cta: string;
+}
+
+export function PartyFinder({ parties, styleNames, styleImages }: { parties: FinderParty[]; styleNames: Record<string, string>; styleImages: Record<string, string> }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Partial<FinderAnswers>>({});
   const [results, setResults] = useState<FinderResult[] | null>(null);
@@ -32,20 +42,31 @@ export function PartyFinder({ parties, styleNames }: { parties: FinderParty[]; s
     setResults(null);
   };
 
-  if (done && results) {
-    const [best, ...rest] = results;
-    const bestParty = parties.find((p) => p.slug === best.party)!;
+  const show = (r: FinderResult): Shown => {
+    if (r.kind === "idee") {
+      const i = PARTY_IDEAS.find((x) => x.id === r.id)!;
+      return { title: i.name, tagline: i.tagline, href: r.href!, imageUrl: styleImages[r.style] ?? null, emoji: i.emoji, style: r.style, cta: "Maak hier een lijst voor" };
+    }
+    const p = parties.find((x) => x.slug === r.id)!;
+    return { title: p.name, tagline: p.tagline, href: `/feesten/${p.slug}`, imageUrl: p.imageUrl ? p.imageUrl.replace("w=1600", "w=1000") : (styleImages[r.style] ?? null), style: r.style, cta: "Plan dit feest" };
+  };
+
+  if (done && results && results.length) {
+    const [best, ...rest] = results.map(show);
     return (
       <div className="animate-fade-up space-y-6">
         <div className="card overflow-hidden">
-          {bestParty.imageUrl && (
+          {best.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={bestParty.imageUrl.replace("w=1600", "w=1000")} alt="" className="h-56 w-full object-cover sm:h-72" />
+            <img src={best.imageUrl} alt="" className="h-56 w-full object-cover sm:h-72" />
           )}
           <div className="p-6 sm:p-8">
             <p className="eyebrow">Dit past het best bij jou</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{bestParty.name}</h2>
-            <p className="mt-2 text-lg text-ink-soft">{bestParty.tagline}</p>
+            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">
+              {best.emoji && <span aria-hidden>{best.emoji} </span>}
+              {best.title}
+            </h2>
+            <p className="mt-2 text-lg text-ink-soft">{best.tagline}</p>
             <p className="mt-3 text-sm text-ink-soft">
               Stijltip:{" "}
               <Link href={`/inspiratie#${best.style}`} className="font-semibold text-accent underline">
@@ -53,8 +74,8 @@ export function PartyFinder({ parties, styleNames }: { parties: FinderParty[]; s
               </Link>
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link href={`/feesten/${bestParty.slug}`} className="btn btn-primary px-6 py-3 text-base">
-                Plan dit feest <ArrowRight className="h-4 w-4" />
+              <Link href={best.href} className="btn btn-primary px-6 py-3 text-base">
+                {best.cta} <ArrowRight className="h-4 w-4" />
               </Link>
               <button type="button" className="btn btn-ghost" onClick={restart}>
                 <RotateCcw className="h-4 w-4" /> Opnieuw
@@ -65,17 +86,23 @@ export function PartyFinder({ parties, styleNames }: { parties: FinderParty[]; s
         {rest.length > 0 && (
           <div>
             <p className="text-sm font-semibold text-ink-muted">Ook leuk voor jou</p>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              {rest.map((r) => {
-                const p = parties.find((x) => x.slug === r.party)!;
-                return (
-                  <Link key={r.party} href={`/feesten/${p.slug}`} className="card group p-5 transition hover:-translate-y-0.5">
-                    <p className="font-display text-xl font-semibold">{p.name}</p>
-                    <p className="mt-1 text-sm text-ink-soft">{p.tagline}</p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-3">
+              {rest.map((r) => (
+                <Link key={r.href} href={r.href} className="card group overflow-hidden transition hover:-translate-y-0.5">
+                  {r.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.imageUrl} alt="" className="h-28 w-full object-cover" loading="lazy" />
+                  )}
+                  <div className="p-4">
+                    <p className="font-display text-lg font-semibold leading-snug">
+                      {r.emoji && <span aria-hidden>{r.emoji} </span>}
+                      {r.title}
+                    </p>
+                    <p className="mt-1 text-sm text-ink-soft">{r.tagline}</p>
                     <p className="mt-2 text-xs text-ink-muted">Stijltip: {styleNames[r.style] ?? r.style}</p>
-                  </Link>
-                );
-              })}
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         )}
