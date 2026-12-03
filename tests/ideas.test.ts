@@ -98,3 +98,27 @@ describe("bedankkaartje", () => {
     expect(text).not.toContain("📅");
   });
 });
+
+import { COCKTAILS, drinksForParty } from "@/data/cocktails";
+import { SNACKS, snacksForParty } from "@/data/snacks";
+
+describe("hapjes en drankjes per feest", () => {
+  const slugs = new Set(PARTY_TYPES.map((p) => p.slug));
+  it("verwijst alleen naar bestaande feesten", () => {
+    for (const s of SNACKS) for (const p of s.parties) expect(slugs.has(p), `${s.id}: ${p}`).toBe(true);
+    for (const c of COCKTAILS) for (const p of c.parties ?? []) expect(slugs.has(p), `${c.id}: ${p}`).toBe(true);
+  });
+  it("heeft voor elk feest hapjes en een alcoholvrij drankje", () => {
+    for (const p of PARTY_TYPES) {
+      expect(snacksForParty(p.slug).length, p.slug).toBeGreaterThan(0);
+      expect(drinksForParty(p.slug).mocktails.length, p.slug).toBeGreaterThan(0);
+    }
+  });
+  it("stelt geen alcohol voor bij een kinderfeest", () => {
+    expect(drinksForParty("kinderfeest").cocktails).toEqual([]);
+  });
+  it("heeft kerstboompjes bij Kerst en bitterballen bij Koningsdag", () => {
+    expect(snacksForParty("kerstfeest").map((s) => s.id)).toContain("bladerdeeg-kerstboompjes");
+    expect(snacksForParty("koningsdag").map((s) => s.id)).toContain("hollandse-borrelplank");
+  });
+});

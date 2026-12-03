@@ -180,7 +180,8 @@ export default async function HomePage() {
             { href: "/traktaties", title: "Traktatie-ideeën", text: "Makkelijke en gezonde traktaties voor op school of de opvang." },
             { href: "/bedankkaartje", title: "Bedankkaartje maken", text: "Bedank je gasten na het feest met een mooi kaartje." },
             { href: "/wenslijst", title: "Wenslijst maken", text: "Gasten strepen af wat ze kopen, zo komen er geen dubbele cadeaus." },
-            { href: "/cocktails", title: "Cocktails en mocktails", text: "Makkelijke recepten voor een hele groep, ook alcoholvrij." },
+            { href: "/hapjes", title: "Hapjes per feest", text: "Van bladerdeeg-kerstboompjes tot een Hollandse borrelplank met bitterballen." },
+            { href: "/cocktails", title: "Cocktails en mocktails", text: "Drankjes per feest, voor een hele groep en ook alcoholvrij." },
             { href: "/alles-voor-je-feest", title: "Alles voor je feest", text: "Per onderwerp de juiste winkels en diensten: van versiering tot verhuur." },
           ].map((c) => (
             <Link key={c.href} href={c.href} className="card group p-6 transition hover:-translate-y-0.5">

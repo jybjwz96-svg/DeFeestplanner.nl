@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GlassWater, Info, Search, Wine } from "lucide-react";
 import { COCKTAILS, type Cocktail, type Ingredient } from "@/data/cocktails";
+import { PARTY_TYPES } from "@/data/partyTypes";
 import { ADULT_NOTICE, shopById, shopSearchUrl } from "@/lib/shops";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 const REL = "noopener noreferrer nofollow sponsored";
+const PARTY_NAME = Object.fromEntries(PARTY_TYPES.map((p) => [p.slug, p.name]));
 
 function IngredientLink({ i }: { i: Ingredient }) {
   if (i.kind === "basis") return null;
@@ -67,13 +69,34 @@ function Card({ c }: { c: Cocktail }) {
         ))}
       </ol>
       {c.batchTip && <p className="mt-4 rounded-xl bg-sand-50 px-3 py-2 text-sm text-ink-soft">Tip voor een groep: {c.batchTip}</p>}
+      {c.parties && c.parties.length > 0 && (
+        <p className="mt-4 text-xs text-ink-muted">
+          Past bij:{" "}
+          {c.parties
+            .filter((slug) => PARTY_NAME[slug])
+            .map((slug, i) => (
+              <span key={slug}>
+                {i > 0 && ", "}
+                <Link href={`/cocktails?feest=${slug}`} className="underline hover:text-accent" scroll={false}>
+                  {PARTY_NAME[slug]}
+                </Link>
+              </span>
+            ))}
+        </p>
+      )}
     </article>
   );
 }
 
-export default function CocktailsPage() {
-  const withAlcohol = COCKTAILS.filter((c) => !c.alcoholFree);
-  const mocktails = COCKTAILS.filter((c) => c.alcoholFree);
+export default async function CocktailsPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[] }> }) {
+  const { feest } = await searchParams;
+  const withDrinks = PARTY_TYPES.filter((p) => COCKTAILS.some((c) => c.parties?.includes(p.slug)));
+  const party = typeof feest === "string" ? withDrinks.find((p) => p.slug === feest) : undefined;
+  const list = party ? COCKTAILS.filter((c) => c.parties?.includes(party.slug)) : COCKTAILS;
+  const kidsParty = party && ["kinderfeest", "tienerfeest", "communie"].includes(party.slug);
+  const withAlcohol = kidsParty ? [] : list.filter((c) => !c.alcoholFree);
+  const mocktails = list.filter((c) => c.alcoholFree);
+  const chip = (on: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${on ? "border-ink bg-ink text-white" : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"}`;
   return (
     <div className="container-page pt-8 pb-12 sm:pt-12">
       <p className="eyebrow">Eten en drinken</p>
@@ -84,6 +107,17 @@ export default function CocktailsPage() {
       <p className="mt-4 flex max-w-2xl items-start gap-2 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-dark">
         <Info className="mt-0.5 h-4 w-4 shrink-0" /> {ADULT_NOTICE} Zorg ook altijd voor lekkere alcoholvrije drankjes.
       </p>
+
+      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Kies een feest">
+        <Link href="/cocktails" className={chip(!party)} scroll={false}>
+          Alle drankjes
+        </Link>
+        {withDrinks.map((p) => (
+          <Link key={p.slug} href={`/cocktails?feest=${p.slug}`} className={chip(party?.slug === p.slug)} scroll={false}>
+            {p.name}
+          </Link>
+        ))}
+      </nav>
 
       <section className="mt-10">
         <h2 className="flex items-center gap-2 text-2xl font-semibold">
@@ -96,6 +130,7 @@ export default function CocktailsPage() {
         </div>
       </section>
 
+      {withAlcohol.length > 0 && (
       <section className="mt-12">
         <h2 className="flex items-center gap-2 text-2xl font-semibold">
           <Wine className="h-5 w-5 text-accent" /> Cocktails (18+)
@@ -106,13 +141,19 @@ export default function CocktailsPage() {
           ))}
         </div>
       </section>
+      )}
 
       <p className="mt-10 max-w-2xl text-xs leading-relaxed text-ink-muted">
         Zoekknoppen openen een zoekopdracht binnen de website van de winkel, in een nieuw tabblad. Deze website kan affiliate-links bevatten; als je via zo&apos;n link iets koopt, ontvangen wij mogelijk een kleine commissie. Dit kost jou niets extra.
       </p>
-      <Link href="/alles-voor-je-feest" className="btn btn-secondary mt-6">
-        Alles voor je feest
-      </Link>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Link href={party ? `/hapjes?feest=${party.slug}` : "/hapjes"} className="btn btn-secondary">
+          Hapjes erbij
+        </Link>
+        <Link href="/alles-voor-je-feest" className="btn btn-secondary">
+          Alles voor je feest
+        </Link>
+      </div>
     </div>
   );
 }

@@ -8,6 +8,9 @@ import { PartyPlanner } from "@/components/checklist/PartyPlanner";
 import { MusicLinks } from "@/components/ideas/MusicLinks";
 import { GameCard } from "@/components/ideas/GameCard";
 import { gamesForParty } from "@/data/games";
+import { snacksForParty } from "@/data/snacks";
+import { drinksForParty } from "@/data/cocktails";
+import { SnackCard } from "@/components/ideas/SnackCard";
 
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
 export const revalidate = 300;
@@ -27,6 +30,9 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
   if (!party) notFound();
   const [articles, categories, links] = await Promise.all([listArticles(), listCategories(), productLinksByArticle()]);
   const games = gamesForParty(party.slug, 3);
+  const snacks = snacksForParty(party.slug, 3);
+  const drinks = drinksForParty(party.slug);
+  const drinkList = [...drinks.mocktails, ...drinks.cocktails];
 
   return (
     <div className="pb-10">
@@ -81,6 +87,40 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           ))}
         </div>
       </section>
+
+      {(snacks.length > 0 || drinkList.length > 0) && (
+        <section className="container-page mt-16">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="eyebrow">Eten en drinken</p>
+              <h2 className="mt-2 text-3xl font-semibold">Hapjes en drankjes</h2>
+            </div>
+            <Link href={`/hapjes?feest=${party.slug}`} className="btn btn-secondary self-start sm:self-auto">
+              Meer hapjes
+            </Link>
+          </div>
+          {snacks.length > 0 && (
+            <div className="mt-6 grid gap-5 md:grid-cols-3">
+              {snacks.map((s) => (
+                <SnackCard key={s.id} s={s} compact />
+              ))}
+            </div>
+          )}
+          {drinkList.length > 0 && (
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {drinkList.map((c) => (
+                <Link key={c.id} href={`/cocktails?feest=${party.slug}#${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5">
+                  <span className="h-10 w-10 shrink-0 rounded-full" style={{ background: `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})` }} aria-hidden />
+                  <span className="min-w-0">
+                    <span className="block text-xs text-ink-muted">{c.alcoholFree ? "Mocktail · alcoholvrij" : "Cocktail · 18+"}</span>
+                    <span className="block truncate font-semibold">{c.name}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {games.length > 0 && (
         <section className="container-page mt-16">

@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p className="text-sm leading-relaxed text-ink-soft">Jouw persoonlijke digitale feestplanner. Van idee tot opruimen, alles op één plek.</p>
             </div>
             <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/welk-feest", "Welk feest past bij mij?"], ["/uitnodiging", "Uitnodiging maken"], ["/bedankkaartje", "Bedankkaartje maken"], ["/wenslijst", "Wenslijst maken"], ["/mijn-planning", "Mijn planning"]]} />
-            <FooterCol title="Ontdekken" links={[["/alles-voor-je-feest", "Alles voor je feest"], ["/spelletjes", "Spelletjes"], ["/teksten", "Hulp bij teksten"], ["/traktaties", "Traktaties"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
+            <FooterCol title="Ontdekken" links={[["/alles-voor-je-feest", "Alles voor je feest"], ["/spelletjes", "Spelletjes"], ["/teksten", "Hulp bij teksten"], ["/traktaties", "Traktaties"], ["/hapjes", "Hapjes"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
             <div className="space-y-2 text-sm text-ink-soft">
               <p className="font-semibold text-ink">Productlinks</p>
               <p className="leading-relaxed">{AFFILIATE_DISCLAIMER}</p>
