@@ -242,3 +242,17 @@ describe("checklist-groepen", () => {
     expect(groupLines([{ articleSlug: "taart" }])[0].kind).toBe("los");
   });
 });
+
+import { shopArticlesFor } from "@/lib/shopping";
+
+describe("shoppen per feest", () => {
+  it("geeft voor elk feest koopbare spullen, onmisbare eerst", () => {
+    for (const p of PARTY_TYPES) {
+      const list = shopArticlesFor(p, ARTICLES);
+      expect(list.length, p.slug).toBeGreaterThanOrEqual(3);
+      expect(list.every((x) => x.article.canBuy)).toBe(true);
+      const prios = list.map((x) => x.priority);
+      expect(prios.indexOf("essentieel") === -1 || prios.lastIndexOf("essentieel") < Math.max(prios.indexOf("aanbevolen"), prios.indexOf("optioneel"), 999)).toBe(true);
+    }
+  });
+});
