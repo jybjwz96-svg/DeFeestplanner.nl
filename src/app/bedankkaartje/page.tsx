@@ -4,7 +4,7 @@ import { PARTY_TYPES } from "@/data/partyTypes";
 import { InvitationMaker } from "@/components/invitation/InvitationMaker";
 
 export const metadata: Metadata = {
-  title: "Bedankkaartje maken",
+  title: "Bedankkaartje maken en delen via WhatsApp",
   description: "Maak na je feest in een paar klikken een bedankkaartje met je eigen tekst. Download hem of deel hem direct via WhatsApp.",
 };
 

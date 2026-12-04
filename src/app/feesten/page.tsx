@@ -5,7 +5,7 @@ import { listPartyTypes } from "@/lib/db/catalog";
 import { PartyCard } from "@/components/PartyCard";
 import { QuickStart } from "@/components/QuickStart";
 
-export const metadata: Metadata = { title: "Feesten", description: "Ruim twintig volledig uitgewerkte feesten om direct mee te plannen." };
+export const metadata: Metadata = { title: "Feest organiseren: kies je feest en krijg een checklist", description: "Ruim twintig volledig uitgewerkte feesten om direct mee te plannen." };
 
 export default async function FeestenPage() {
   const parties = (await listPartyTypes());

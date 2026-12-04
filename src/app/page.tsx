@@ -22,6 +22,7 @@ import { generateProposal } from "@/lib/planner/generate";
 import { HERO_PHOTO, PHOTO_STYLES, STYLES, unsplash } from "@/data/styles";
 import { PartyCard } from "@/components/PartyCard";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
+import { JsonLd, siteLd } from "@/components/JsonLd";
 
 export default async function HomePage() {
   const parties = await listPartyTypes();
@@ -99,6 +100,7 @@ export default async function HomePage() {
         <QuickStart parties={parties.map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
       </section>
 
+      <JsonLd data={siteLd()} />
       <UpcomingOccasions />
 
       {/* POPULAIR */}

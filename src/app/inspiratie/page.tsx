@@ -7,7 +7,7 @@ import { STYLES, unsplash } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { StyleSwatch } from "@/components/StyleSwatch";
 
-export const metadata: Metadata = { title: "Inspiratie", description: "Ideeën, thema's en activiteiten voor elk soort feest." };
+export const metadata: Metadata = { title: "Feeststijlen en inspiratie voor je decoratie", description: "Ideeën, thema's en activiteiten voor elk soort feest." };
 
 const GENERAL_TIPS = [
   { t: "Reken in porties, niet in pakken", d: "Een richtlijn: 6–8 hapjes per persoon voor een borrel, 250–300 gram vlees per persoon bij een BBQ en ongeveer 1 liter drinken per persoon." },
