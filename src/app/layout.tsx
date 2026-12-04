@@ -28,6 +28,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
+  verification: { google: "KJjve9yEXsU5cLzWsO1sHS_jpNRvfZfjTlMZ7Os7-DU" },
 };
 
 export const viewport: Viewport = { themeColor: "#fcfaf6" };
