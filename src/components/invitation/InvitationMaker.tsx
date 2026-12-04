@@ -84,6 +84,9 @@ export function InvitationMaker({
         /* geen opslag beschikbaar */
       }
     }
+    // Komt de bezoeker vanuit de planner? Dan staat de feestdatum er alvast in.
+    const datum = new URLSearchParams(window.location.search).get("datum");
+    if (datum && /^\d{4}-\d{2}-\d{2}$/.test(datum)) setData((d) => ({ ...d, date: datum }));
     // Komt de bezoeker vanaf een wenslijst? Dan zetten we die link er alvast in.
     if (wishlistToken) setData((d) => ({ ...d, wishlistUrl: `${window.location.origin}/cadeaulijst/${wishlistToken}` }));
     loaded.current = true;

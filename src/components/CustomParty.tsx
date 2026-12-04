@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Bot, Building2, Home, Loader2, PartyPopper, RotateCcw, Sparkles, Trash2, Trees, Wand2 } from "lucide-react";
+import { AlertTriangle, Bot, Building2, Home, Loader2, Mail, PartyPopper, RotateCcw, Save, Sparkles, Trash2, Trees, Wand2 } from "lucide-react";
 import type { Article, Category, LocationKind, PartyType, PlanInput, PlanLine, ProductLink } from "@/lib/types";
 import type { AssistantResult } from "@/lib/assistant";
 import { generateProposal } from "@/lib/planner/generate";
@@ -349,6 +349,24 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
               <AffiliateNotice always className="mt-4" />
             </section>
           )}
+
+          {hasList && (
+            <section className="no-print card flex flex-col gap-4 bg-accent-soft/40 p-5 sm:p-6">
+              <div>
+                <p className="eyebrow">Volgende stap</p>
+                <h2 className="mt-1 text-2xl font-semibold">Lijst klaar? Nodig je gasten uit</h2>
+                <p className="mt-1 text-sm text-ink-soft">Maak nu je uitnodiging, of bewaar je planning om hem te delen.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <a href={`/uitnodiging${input.date ? `?datum=${input.date}` : ""}`} className="btn btn-primary">
+                  <Mail className="h-4 w-4" /> Maak je uitnodiging
+                </a>
+                <a href="#opslaan" className="btn btn-secondary">
+                  <Save className="h-4 w-4" /> Opslaan en delen
+                </a>
+              </div>
+            </section>
+          )}
         </div>
 
         <aside className="space-y-4 lg:self-start">
@@ -364,7 +382,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
             )}
           </div>
           {hasList && (
-            <div className="card p-5">
+            <div id="opslaan" className="card scroll-mt-24 p-5">
               <SavePlanPanel input={input} lines={lines} customCategories={customCategories} activities={activities} />
             </div>
           )}

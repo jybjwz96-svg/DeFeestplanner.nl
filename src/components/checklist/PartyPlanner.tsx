@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { Building2, CalendarDays, Home, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
+import { Building2, CalendarDays, Home, Mail, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
 import { Countdown } from "@/components/Countdown";
 import type { Article, Category, PartyType, PlanInput, ProductLink } from "@/lib/types";
 import { generateProposal } from "@/lib/planner/generate";
@@ -58,6 +58,7 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
   }, [setInput]);
 
   const stats = planStats(lines);
+  const inviteHref = `/uitnodiging?feest=${party.slug}${input.date ? `&datum=${input.date}` : ""}`;
 
   const suggestions = useMemo(() => {
     const generated = generateProposal(input, party, articles).suggestions.filter((s) => s.kind === "weer" || s.kind === "ruimte");
@@ -170,13 +171,16 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
         <section className="no-print card flex flex-col gap-4 bg-accent-soft/40 p-5 sm:p-6">
           <div>
             <p className="eyebrow">Volgende stap</p>
-            <h2 className="mt-1 text-2xl font-semibold">Lijst klaar? Bewaar en deel hem</h2>
+            <h2 className="mt-1 text-2xl font-semibold">Lijst klaar? Nodig je gasten uit</h2>
             <p className="mt-1 text-sm text-ink-soft">
-              {stats.settled} van {stats.needed} geregeld. Bewaar je planning om hem met een medeorganisator te delen, of kijk wat er nog meer leuk is.
+              {stats.settled} van {stats.needed} geregeld. Maak nu je uitnodiging, of bewaar je planning om hem te delen.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href="#opslaan" className="btn btn-primary">
+            <a href={inviteHref} className="btn btn-primary">
+              <Mail className="h-4 w-4" /> Maak je uitnodiging
+            </a>
+            <a href="#opslaan" className="btn btn-secondary">
               <Save className="h-4 w-4" /> Opslaan en delen
             </a>
             <a href="#muziek" className="btn btn-secondary">
@@ -185,8 +189,8 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
             <a href="#hapjes" className="btn btn-secondary">
               🍢 Hapjes en drankjes
             </a>
-            <a href="#handig" className="btn btn-secondary">
-              ✉️ Uitnodiging en meer
+            <a href="#extras" className="btn btn-secondary">
+              Meer handigs
             </a>
           </div>
         </section>
@@ -221,11 +225,11 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
             </strong>{" "}
             geregeld
           </span>
-          <a href="#extras" className="btn btn-secondary btn-sm">
-            Meer
+          <a href={inviteHref} className="btn btn-secondary btn-sm">
+            <Mail className="h-3.5 w-3.5" /> Uitnodiging
           </a>
           <a href="#opslaan" className="btn btn-primary btn-sm">
-            <Save className="h-3.5 w-3.5" /> Opslaan en delen
+            <Save className="h-3.5 w-3.5" /> Opslaan
           </a>
         </div>
       </div>
