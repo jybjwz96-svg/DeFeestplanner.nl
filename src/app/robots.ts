@@ -6,8 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Persoonlijke en technische pagina's horen niet in Google.
-      disallow: ["/api/", "/beheer", "/planning/", "/samen/", "/gedeeld/", "/cadeaulijst/", "/wenslijst/", "/lootjes/bekijk", "/mijn-planning"],
+      // Persoonlijke pagina's (planning, lijsten) hebben zelf "noindex". Die blokkeren we hier niet,
+      // anders kan WhatsApp er geen voorbeeldplaatje van maken.
+      disallow: ["/api/", "/beheer"],
     },
     sitemap: abs("/sitemap.xml"),
   };
