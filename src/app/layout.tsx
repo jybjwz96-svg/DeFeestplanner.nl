@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Analytics } from "@/components/Analytics";
 import { Logo } from "@/components/Logo";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 import "./globals.css";
@@ -13,7 +14,7 @@ const SITE_DESCRIPTION =
   "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.";
 
 /** Volledig webadres van de site; nodig voor voorbeeldplaatjes in WhatsApp en sociale media. */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://defeestplanner.nl";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </a>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );

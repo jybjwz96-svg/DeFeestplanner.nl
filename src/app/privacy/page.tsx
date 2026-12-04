@@ -5,15 +5,13 @@ export const metadata: Metadata = {
   description: "Welke gegevens DeFeestplanner.nl bewaart, waarom, en hoe je ze weer verwijdert.",
 };
 
-const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
     title: "Kort gezegd",
     body: (
       <ul className="list-disc space-y-1 pl-5">
         <li>Je hebt geen account nodig en we vragen nooit om je e-mailadres.</li>
-        <li>We gebruiken geen advertentie- of volgcookies en geen bezoekersstatistieken die je volgen.</li>
+        <li>We gebruiken geen cookies voor reclame of om je te volgen. We tellen alleen anoniem hoeveel bezoekers de site heeft.</li>
         <li>We bewaren alleen wat je zelf invult, en alleen als dat nodig is om de site te laten werken.</li>
         <li>We verkopen of delen je gegevens niet met anderen voor reclame.</li>
       </ul>
@@ -60,6 +58,15 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
+    title: "Bezoekers tellen",
+    body: (
+      <p>
+        We tellen hoeveel mensen de site bezoeken en welke pagina&apos;s populair zijn, met GoatCounter. Dat werkt zonder cookies en zonder je te volgen over andere websites. We zien geen
+        namen of IP-adressen, alleen totalen, zoals het aantal bezoeken per pagina, het soort apparaat en het land. Zo weten we wat we kunnen verbeteren.
+      </p>
+    ),
+  },
+  {
     title: "Hosting en links naar winkels",
     body: (
       <>
@@ -77,16 +84,6 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
       <p>
         Een opgeslagen planning verwijder je zelf via je planning: open het tabblad &lsquo;Instellingen&rsquo; en kies onder &lsquo;Planning verwijderen&rsquo; voor &lsquo;Definitief verwijderen&rsquo;. Daarmee verdwijnen ook de artikelen, taken en
         deellinks. Gegevens die alleen in je browser staan, wis je door je browsergegevens voor deze site te verwijderen.
-        {CONTACT && (
-          <>
-            {" "}
-            Lukt het niet of heb je een vraag? Mail naar{" "}
-            <a href={`mailto:${CONTACT}`} className="text-accent underline">
-              {CONTACT}
-            </a>
-            .
-          </>
-        )}
       </p>
     ),
   },
