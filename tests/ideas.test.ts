@@ -219,6 +219,7 @@ describe("locatie huren", () => {
   });
   it("maakt een Google Maps-zoeklink", () => {
     expect(mapsSearchUrl("feestzaal huren", " Den  Haag ")).toBe("https://www.google.com/maps/search/?api=1&query=feestzaal%20huren%20Den%20Haag");
+    expect(mapsSearchUrl("feestzaal huren", "Utrecht", { lat: 52.09071, lng: 5.12142 })).toBe("https://www.google.com/maps/search/feestzaal%20huren/@52.091,5.121,13z");
   });
 });
 

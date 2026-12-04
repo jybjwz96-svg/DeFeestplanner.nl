@@ -38,6 +38,9 @@ export function UpcomingOccasions() {
               </Link>
             ))}
       </div>
+      <Link href="/feestkalender" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
+        Bekijk de hele feestkalender met tips <ArrowRight className="h-4 w-4" />
+      </Link>
     </section>
   );
 }

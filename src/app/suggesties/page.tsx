@@ -47,7 +47,7 @@ export default function SuggestiesPage() {
     id: i.id,
     name: `${i.emoji} ${i.name}`,
     tagline: i.tagline,
-    href: `/eigen-feest?idee=${encodeURIComponent(i.prompt.replace("{gasten}", "20"))}`,
+    href: `/eigen-feest?idee=${encodeURIComponent(i.prompt.replace("{gasten}", "20"))}&stijl=${i.styles[0] ?? ""}`,
     cta: "Maak hier een lijst voor",
     photos: photosFor(i.styles, used, undefined, 2),
   }));

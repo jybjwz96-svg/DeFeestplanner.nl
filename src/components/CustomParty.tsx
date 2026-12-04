@@ -6,13 +6,15 @@ import type { Article, Category, LocationKind, PartyType, PlanInput, PlanLine, P
 import type { AssistantResult } from "@/lib/assistant";
 import { generateProposal } from "@/lib/planner/generate";
 import { missingSuggestions } from "@/lib/planner/insights";
-import { styleFromText } from "@/data/styles";
+import { STYLES, styleFromText } from "@/data/styles";
+import { partyName } from "@/lib/partyNames";
 import { Icon } from "./Icon";
 import { AffiliateNotice } from "./ProductLinks";
 import { StyleInspiration, StylePicker } from "./StylePicker";
 import { AcquireChoice, ChoiceGroup, Field, NumberStepper } from "./configurator/fields";
 import { ChecklistBoard, ProgressSummary } from "./checklist/ChecklistBoard";
 import { SavePlanPanel } from "./checklist/SavePlanPanel";
+import { BudgetCounter } from "./budget/BudgetCounter";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./checklist/useLocalPlan";
 
 const EXAMPLES = [
@@ -29,7 +31,7 @@ const BASE_INPUT: PlanInput = { partyType: null, name: "", description: "", date
  * feestassistent (AI als die is ingesteld, anders ingebouwd) een checklist maken.
  * Alles wordt automatisch in de browser bewaard.
  */
-export function CustomParty({ articles, categories, parties, links, idea }: { articles: Article[]; categories: Category[]; parties: PartyType[]; links: Record<string, ProductLink[]>; idea?: string }) {
+export function CustomParty({ articles, categories, parties, links, idea, ideaStyle }: { articles: Article[]; categories: Category[]; parties: PartyType[]; links: Record<string, ProductLink[]>; idea?: string; ideaStyle?: string }) {
   const initial = useCallback((): LocalPlanState => ({ v: 2, input: BASE_INPUT, lines: [], customCategories: [], updatedAt: new Date().toISOString() }), []);
   const [partyCtx, setPartyCtx] = useState<PartyType | null>(null);
   const plan = useLocalPlan("fp:eigen-feest", initial, { partyType: partyCtx, articles });
@@ -48,12 +50,35 @@ export function CustomParty({ articles, categories, parties, links, idea }: { ar
   // Vanuit de keuzehulp: het gekozen idee alvast invullen .
   // Loopt na het terugzetten van de bewaarde stand (die zit eerder in dezelfde render), dus het idee wint.
   const ideaApplied = useRef(false);
+  const autoName = useRef("");
+  const legacyName = useRef(false);
+  const [nameIdx, setNameIdx] = useState(1);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("fp:eigen-feest:autonaam");
+      // Oudere bezoekers: een bewaarde naam van vóór deze versie was (vrijwel altijd) automatisch bedacht.
+      legacyName.current = saved === null;
+      autoName.current = saved ?? "";
+    } catch {
+      // geen opslag
+    }
+  }, []);
   const { setInput } = plan;
   useEffect(() => {
     if (!idea || ideaApplied.current) return;
     ideaApplied.current = true;
-    setInput({ description: idea });
-  }, [idea, setInput]);
+    // Thema en naam horen bij het idee: meteen invullen, zodat je niet opnieuw hoeft te kiezen.
+    const style = (ideaStyle && STYLES.some((x) => x.id === ideaStyle) ? ideaStyle : styleFromText(idea)?.id) ?? "";
+    const name = partyName(idea);
+    autoName.current = name;
+    legacyName.current = false;
+    try {
+      localStorage.setItem("fp:eigen-feest:autonaam", name);
+    } catch {
+      // geen opslag
+    }
+    setInput({ description: idea, style, name, partyType: null });
+  }, [idea, ideaStyle, setInput]);
   const hasList = lines.length > 0;
 
   const build = async (useAssistant: boolean) => {
@@ -74,7 +99,8 @@ export function CustomParty({ articles, categories, parties, links, idea }: { ar
       const next: PlanInput = {
         ...input,
         partyType: base?.slug ?? null,
-        name: input.name.trim() || r?.name || "Mijn feest",
+        // Een naam die de assistent eerder bedacht, vervangen we bij een nieuwe omschrijving; een zelf getypte naam blijft staan.
+        name: (input.name.trim() && input.name.trim() !== autoName.current && !legacyName.current ? input.name.trim() : "") || r?.name || partyName(description),
         guests: r?.guests ?? input.guests,
         location: r?.location ?? input.location,
         style,
@@ -92,6 +118,13 @@ export function CustomParty({ articles, categories, parties, links, idea }: { ar
         articleSlug: null, name: c.name, category: c.category, qty: c.qty, qtyManual: true, unit: c.unit,
         status: "regelen", done: false, priority: "aanbevolen", note: c.reason, source: "assistent",
       }));
+      autoName.current = next.name;
+      legacyName.current = false;
+      try {
+        localStorage.setItem("fp:eigen-feest:autonaam", next.name);
+      } catch {
+        // geen opslag
+      }
       setPartyCtx(base);
       setResult(r);
       setActivities(r?.activities ?? []);
@@ -129,14 +162,35 @@ export function CustomParty({ articles, categories, parties, links, idea }: { ar
             </Field>
             <div className="flex flex-wrap gap-2">
               {EXAMPLES.map((ex) => (
-                <button key={ex} type="button" onClick={() => set({ description: ex })} className="rounded-full border border-sand-200 bg-sand-50 px-3 py-1.5 text-left text-xs text-ink-soft transition hover:border-accent hover:text-ink">
+                <button key={ex} type="button" onClick={() => {
+                    const name = partyName(ex);
+                    autoName.current = name;
+                    legacyName.current = false;
+                    set({ description: ex, name, style: styleFromText(ex)?.id ?? input.style });
+                  }} className="rounded-full border border-sand-200 bg-sand-50 px-3 py-1.5 text-left text-xs text-ink-soft transition hover:border-accent hover:text-ink">
                   {ex.length > 60 ? ex.slice(0, 58) + "…" : ex}
                 </button>
               ))}
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Naam van het feest" htmlFor="eig-naam" hint="Leeg laten? Dan bedenkt de assistent er één.">
-                <input id="eig-naam" className="input" value={input.name} onChange={(e) => set({ name: e.target.value })} maxLength={120} />
+                <div className="flex gap-2">
+                  <input id="eig-naam" className="input" value={input.name} onChange={(e) => set({ name: e.target.value })} maxLength={120} />
+                  <button
+                    type="button"
+                    className="btn btn-secondary shrink-0 px-3"
+                    title="Bedenk een leuke naam"
+                    aria-label="Bedenk een leuke naam"
+                    onClick={() => {
+                      const n = partyName(`${input.description} ${input.style}`, nameIdx);
+                      setNameIdx((i) => i + 1);
+                      autoName.current = n;
+                      set({ name: n });
+                    }}
+                  >
+                    🎲
+                  </button>
+                </div>
               </Field>
               <Field label="Datum" htmlFor="eig-datum">
                 <input id="eig-datum" type="date" className="input" value={input.date ?? ""} onChange={(e) => set({ date: e.target.value || null })} />
@@ -288,7 +342,7 @@ export function CustomParty({ articles, categories, parties, links, idea }: { ar
           )}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-4 lg:self-start">
           <div className="card p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Jouw feest</p>
             <p className="mt-1 truncate font-display text-2xl font-semibold">{input.name || "Naamloos feest"}</p>
@@ -305,6 +359,7 @@ export function CustomParty({ articles, categories, parties, links, idea }: { ar
               <SavePlanPanel input={input} lines={lines} customCategories={customCategories} activities={activities} />
             </div>
           )}
+          {hasList && <BudgetCounter compact storageKey="eigen-feest" suggestions={lines.map((l) => l.name)} />}
         </aside>
       </div>
     </div>

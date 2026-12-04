@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getWishlist } from "@/lib/db/wishlists";
-import { ownerView } from "@/lib/wishlist";
+import { forNameOf, isBringList, ownerView } from "@/lib/wishlist";
 import { isWishlistOwner } from "@/lib/wishlistApi";
 import { WishlistEditor } from "@/components/wishlist/WishlistEditor";
 
@@ -13,13 +13,14 @@ export default async function WenslijstBeheerPage({ params }: { params: Promise<
   const detail = await getWishlist(id);
   if (!detail || !(await isWishlistOwner(id))) notFound();
   const view = ownerView(detail);
+  const bring = isBringList(view.list);
 
   return (
     <div className="container-page pt-8 pb-12 sm:pt-12">
-      <Link href="/wenslijst" className="text-sm text-ink-muted hover:text-ink">
-        ← Mijn wenslijsten
+      <Link href={bring ? "/wie-neemt-wat-mee" : "/wenslijst"} className="text-sm text-ink-muted hover:text-ink">
+        ← {bring ? "Mijn meeneemlijsten" : "Mijn wenslijsten"}
       </Link>
-      <p className="eyebrow mt-4">Wenslijst{view.list.forName ? ` voor ${view.list.forName}` : ""}</p>
+      <p className="eyebrow mt-4">{bring ? "Wie neemt wat mee?" : `Wenslijst${forNameOf(view.list) ? ` voor ${forNameOf(view.list)}` : ""}`}</p>
       <h1 className="mt-2 text-4xl font-semibold">{view.list.title}</h1>
       <div className="mt-8">
         <WishlistEditor initial={view} />

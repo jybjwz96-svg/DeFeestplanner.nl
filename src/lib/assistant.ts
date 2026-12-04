@@ -5,6 +5,7 @@ import type { Article, Category, LocationKind, PartyType, Priority, Unit } from 
 import { UNIT_LABELS } from "@/lib/types";
 import { analyzeText } from "@/lib/planner/analyze";
 import { STYLES } from "@/data/styles";
+import { partyName, partyNameOptions } from "@/lib/partyNames";
 
 export interface AssistantResult {
   mode: "ai" | "regels";
@@ -25,7 +26,8 @@ export function ruleBasedAssistant(description: string): AssistantResult {
   const a = analyzeText(description);
   return {
     mode: "regels",
-    name: a.suggestedName ?? "Mijn feest",
+    // Een leuke naam bij het thema; lukt dat niet, dan de naam uit de omschrijving, anders iets algemeens.
+    name: partyNameOptions(description).length && a.themes.length + (/(cocktail|zomer|summer)/i.test(description) ? 1 : 0) > 0 ? partyName(description) : (a.suggestedName ?? partyName(description)),
     guests: a.guests,
     location: a.location,
     style: a.style ?? a.themes[0]?.label ?? "",

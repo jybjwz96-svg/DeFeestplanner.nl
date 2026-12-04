@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { WISHLIST_PARTIES } from "@/lib/wishlist";
+import { BudgetCounter } from "@/components/budget/BudgetCounter";
 import {
   Gift,
   CalendarClock,
@@ -106,7 +107,7 @@ function DashboardInner({ isNew }: { isNew?: boolean }) {
       )}
       <header className="card overflow-hidden">
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-          <PartyVisual theme={theme} icon={party?.icon ?? "Sparkles"} imageUrl={party?.imageUrl} name={plan.name} className="h-20 w-full shrink-0 rounded-2xl sm:w-28" size="sm" />
+          <PartyVisual theme={theme} icon={party?.icon ?? "Sparkles"} imageUrl={party?.imageUrl} name={plan.name} className="h-20 w-full shrink-0 rounded-2xl sm:w-28" size="sm" sizes="(min-width: 640px) 112px, 100vw" />
           <div className="min-w-0 flex-1">
             <p className="eyebrow" style={style ? { color: style.palette[2] } : undefined}>
               {party?.name ?? "Eigen feest"}
@@ -253,6 +254,11 @@ function Overview({ go }: { go: (t: TabId) => void }) {
           <StyleInspiration styleId={plan.style} />
         </section>
       )}
+      {access === "eigenaar" && (
+        <div className="no-print lg:col-span-2">
+          <BudgetCounter storageKey={`planning:${plan.id}`} suggestions={items.map((i) => i.name)} />
+        </div>
+      )}
     </div>
   );
 }
@@ -351,6 +357,15 @@ function SharePanel({ exportBase }: { exportBase: string }) {
               </p>
               <Link href={`/wenslijst?plan=${plan.id}`} className="btn btn-secondary btn-sm mt-3">
                 Wenslijst maken of bekijken
+              </Link>
+            </div>
+            <div className="rounded-2xl bg-sand-50 p-4">
+              <p className="flex items-center gap-2 font-medium">
+                <Users className="h-4 w-4 text-accent" /> Wie neemt wat mee?
+              </p>
+              <p className="mt-1 text-sm text-ink-soft">Laat gasten zelf kiezen wat ze meebrengen, zoals een salade of het toetje. Zo komt er niets dubbel.</p>
+              <Link href={`/wie-neemt-wat-mee?plan=${plan.id}`} className="btn btn-secondary btn-sm mt-3">
+                Meeneemlijst maken of bekijken
               </Link>
             </div>
           </>

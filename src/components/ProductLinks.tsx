@@ -22,7 +22,7 @@ export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "c
   return article.canBuy && article.canRent ? "beide" : article.canRent ? "huren" : "kopen";
 }
 
-export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen" }: { article: Article; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode }) {
+export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen" }: { article: Pick<Article, "category" | "searchQuery" | "canRent">; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode }) {
   const query = article.category === "decoratie" && styleWord ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
   const buy = mode !== "huren";
   const rent = mode !== "kopen" && article.canRent;

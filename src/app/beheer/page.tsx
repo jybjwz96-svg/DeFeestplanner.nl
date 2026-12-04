@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Eye, LogOut, Lock, Users } from "lucide-react";
+import { BarChart3, CalendarDays, Eye, LogOut, Lock, Users } from "lucide-react";
 import { adminEnabled, isAdmin, MIN_PASSWORD_LENGTH } from "@/lib/admin";
 import { listAllPlans } from "@/lib/db/plans";
 import { listPartyTypes } from "@/lib/db/catalog";
 import { formatDate } from "@/lib/planner/tasks";
 import { DeleteButton } from "./DeleteButton";
+import { visitorStats } from "@/lib/goatcounter";
 
 export const metadata: Metadata = { title: "Beheer", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -52,7 +53,7 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const [plans, parties] = await Promise.all([listAllPlans(500), listPartyTypes()]);
+  const [plans, parties, visitors] = await Promise.all([listAllPlans(500), listPartyTypes(), visitorStats()]);
   const partyName = new Map(parties.map((p) => [p.slug, p.name]));
   const named = plans.filter((p) => p.organizer).length;
 
@@ -73,6 +74,50 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
           </button>
         </form>
       </div>
+
+      <section className="card mt-8 p-6" aria-labelledby="bezoekers">
+        <h2 id="bezoekers" className="flex items-center gap-2 text-2xl font-semibold">
+          <BarChart3 className="h-5 w-5 text-accent" /> Bezoekers
+        </h2>
+        {visitors.ok ? (
+          <>
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              {[
+                ["Vandaag", visitors.stats.today],
+                ["Laatste 7 dagen", visitors.stats.week],
+                ["Laatste 30 dagen", visitors.stats.month],
+              ].map(([label, n]) => (
+                <div key={label} className="rounded-2xl bg-sand-50 p-4 text-center">
+                  <p className="font-display text-3xl font-semibold tabular-nums">{Number(n).toLocaleString("nl-NL")}</p>
+                  <p className="mt-1 text-xs text-ink-muted">{label}</p>
+                </div>
+              ))}
+            </div>
+            {visitors.stats.topPages.length > 0 && (
+              <>
+                <h3 className="mt-6 text-sm font-semibold">Populairste pagina&apos;s (30 dagen)</h3>
+                <ol className="mt-2 divide-y divide-sand-100 text-sm">
+                  {visitors.stats.topPages.map((p) => (
+                    <li key={p.path} className="flex justify-between gap-3 py-1.5">
+                      <span className="min-w-0 truncate">{p.title || p.path}</span>
+                      <span className="shrink-0 tabular-nums text-ink-muted">{p.count.toLocaleString("nl-NL")}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            <a href="https://defeestplanner.goatcounter.com" target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-4">
+              Alle cijfers bij GoatCounter
+            </a>
+          </>
+        ) : visitors.reason === "geen_token" ? (
+          <p className="mt-2 text-sm text-ink-soft">
+            Nog niet gekoppeld. Maak bij GoatCounter een API-sleutel aan en zet die in Netlify als <code>GOATCOUNTER_API_TOKEN</code>. Daarna zie je hier de bezoekers.
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-danger">De cijfers konden niet worden opgehaald. {visitors.message}</p>
+        )}
+      </section>
 
       {sp.verwijderd && <p className="mt-6 rounded-xl bg-white/70 px-4 py-2 text-sm">De planning is verwijderd.</p>}
 

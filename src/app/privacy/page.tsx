@@ -5,15 +5,13 @@ export const metadata: Metadata = {
   description: "Welke gegevens DeFeestplanner.nl bewaart, waarom, en hoe je ze weer verwijdert.",
 };
 
-const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
     title: "Kort gezegd",
     body: (
       <ul className="list-disc space-y-1 pl-5">
         <li>Je hebt geen account nodig en we vragen nooit om je e-mailadres.</li>
-        <li>We gebruiken geen advertentie- of volgcookies en geen bezoekersstatistieken die je volgen.</li>
+        <li>We gebruiken geen cookies voor reclame of om je te volgen. We tellen alleen anoniem hoeveel bezoekers de site heeft.</li>
         <li>We bewaren alleen wat je zelf invult, en alleen als dat nodig is om de site te laten werken.</li>
         <li>We verkopen of delen je gegevens niet met anderen voor reclame.</li>
       </ul>
@@ -26,6 +24,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>
           Zolang je een feest plant zonder op &lsquo;opslaan&rsquo; te klikken, staat alles alleen in de opslag van je eigen browser (localStorage). Het gaat om je checklist, aantallen, stijl en datum, je
           woonplaats bij &lsquo;Locatie huren&rsquo; en je naam bij een wenslijst. Wij krijgen dat niet te zien. Wis je je browsergegevens, dan is het weg.
+        </p>
+        <p className="mt-2">
+          Tik je bij &lsquo;Locatie huren&rsquo; op &lsquo;Zoek in mijn omgeving&rsquo;, dan vraagt je browser eerst om toestemming. Je locatie wordt dan alleen (afgerond) meegegeven aan Google Maps als je op een
+          zoekknop tikt. Wij krijgen hem niet te zien en bewaren hem niet.
         </p>
         <p className="mt-2">Bij lootjes trekken staat wie wie heeft getrokken alleen in het linkje zelf. Dat deel van de link wordt nooit naar onze server gestuurd.</p>
       </>
@@ -56,6 +58,15 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
+    title: "Bezoekers tellen",
+    body: (
+      <p>
+        We tellen hoeveel mensen de site bezoeken en welke pagina&apos;s populair zijn, met GoatCounter. Dat werkt zonder cookies en zonder je te volgen over andere websites. We zien geen
+        namen of IP-adressen, alleen totalen, zoals het aantal bezoeken per pagina, het soort apparaat en het land. Zo weten we wat we kunnen verbeteren.
+      </p>
+    ),
+  },
+  {
     title: "Hosting en links naar winkels",
     body: (
       <>
@@ -71,18 +82,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "Gegevens verwijderen",
     body: (
       <p>
-        Een opgeslagen planning verwijder je zelf via je planning: open het tabblad &lsquo;Instellingen&rsquo; en kies onder kies &lsquo;Planning verwijderen&rsquo;lsquo;Planning verwijderenkies &lsquo;Planning verwijderen&rsquo;rsquo; voor kies &lsquo;Planning verwijderen&rsquo;lsquo;Definitief verwijderenkies &lsquo;Planning verwijderen&rsquo;rsquo;. Daarmee verdwijnen ook de artikelen, taken en
+        Een opgeslagen planning verwijder je zelf via je planning: open het tabblad &lsquo;Instellingen&rsquo; en kies onder &lsquo;Planning verwijderen&rsquo; voor &lsquo;Definitief verwijderen&rsquo;. Daarmee verdwijnen ook de artikelen, taken en
         deellinks. Gegevens die alleen in je browser staan, wis je door je browsergegevens voor deze site te verwijderen.
-        {CONTACT && (
-          <>
-            {" "}
-            Lukt het niet of heb je een vraag? Mail naar{" "}
-            <a href={`mailto:${CONTACT}`} className="text-accent underline">
-              {CONTACT}
-            </a>
-            .
-          </>
-        )}
       </p>
     ),
   },

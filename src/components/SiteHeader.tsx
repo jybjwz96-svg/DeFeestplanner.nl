@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 
@@ -21,7 +21,15 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => setOpen(false), [pathname]);
+  // Via het logo naar home: altijd helemaal bovenaan beginnen (de sticky header liet de pagina anders iets te laag starten).
+  const toTop = useRef(false);
+  useEffect(() => {
+    setOpen(false);
+    if (toTop.current && pathname === "/") {
+      toTop.current = false;
+      window.scrollTo({ top: 0 });
+    }
+  }, [pathname]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
     on();
@@ -36,11 +44,13 @@ export function SiteHeader() {
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
+          scroll={false}
           aria-label="DeFeestplanner.nl – home"
           className="shrink-0"
           onClick={() => {
-            // Al op de homepage? Dan terug naar boven.
+            // Al op de homepage? Dan terug naar boven. Anders na het laden bovenaan beginnen.
             if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+            else toTop.current = true;
           }}
         >
           <Logo />

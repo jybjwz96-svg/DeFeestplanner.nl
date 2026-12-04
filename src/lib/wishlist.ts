@@ -83,3 +83,21 @@ export function publicView(d: WishlistDetail): PublicWishlist {
 export const WISHLIST_PARTIES = ["kinderfeest", "verjaardagsfeest"];
 
 export const WISHLIST_PATH = (token: string) => `/cadeaulijst/${token}`;
+
+/**
+ * "Wie neemt wat mee?" is een wenslijst met dit vaste merkteken in forName (geen databasewijziging nodig).
+ * Gasten kiezen wat ze meebrengen, zodat er niets dubbel komt.
+ */
+export const BRING_MARKER = "#meenemen";
+export const isBringList = (l: { forName: string }) => l.forName === BRING_MARKER;
+/** Voor wie de lijst is, zonder het merkteken. */
+export const forNameOf = (l: { forName: string }) => (isBringList(l) ? "" : l.forName);
+
+export function listWords(bring: boolean) {
+  return bring
+    ? { label: "Wie neemt wat mee?", noun: "meeneemlijst", one: "ding", many: "dingen", action: "Ik neem dit mee", mine: "Jij neemt dit mee", taken: "Wordt al meegenomen", add: "Iets toevoegen", placeholder: "Bijv. pastasalade", notePlaceholder: "Bijv. genoeg voor 10 personen", empty: "Nog leeg. Voeg hierboven toe wat er mee moet komen, of tik op een suggestie.", share: "Gasten zien de lijst en kiezen wat ze meenemen. Zo komt er niets dubbel." }
+    : { label: "Wenslijst", noun: "wenslijst", one: "wens", many: "wensen", action: "Ik koop dit", mine: "Jij koopt dit", taken: "Wordt al gekocht", add: "Wens toevoegen", placeholder: "Bijv. LEGO brandweerkazerne", notePlaceholder: "Bijv. maat 122, liefst in het blauw", empty: "Nog leeg. Voeg hierboven de eerste wens toe.", share: "Gasten zien de lijst en strepen af wat ze kopen. Zo komen er geen dubbele cadeaus." };
+}
+
+/** Snelle suggesties voor een meeneemlijst (potluck). */
+export const BRING_SUGGESTIONS = ["Pastasalade", "Groene salade", "Stokbrood met kruidenboter", "Chips en nootjes", "Toetje", "Taart", "Fris en sap", "Bier", "Wijn", "IJs", "Extra stoelen", "Bluetooth-speaker", "Lichtsnoer", "Spelletje"];

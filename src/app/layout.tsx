@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Analytics } from "@/components/Analytics";
 import { Logo } from "@/components/Logo";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 import "./globals.css";
@@ -13,7 +14,7 @@ const SITE_DESCRIPTION =
   "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.";
 
 /** Volledig webadres van de site; nodig voor voorbeeldplaatjes in WhatsApp en sociale media. */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://defeestplanner.nl";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -50,8 +51,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
               <p className="text-sm leading-relaxed text-ink-soft">Jouw persoonlijke digitale feestplanner. Van idee tot opruimen, alles op één plek.</p>
             </div>
-            <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/welk-feest", "Welk feest past bij mij?"], ["/uitnodiging", "Uitnodiging maken"], ["/bedankkaartje", "Bedankkaartje maken"], ["/wenslijst", "Wenslijst maken"], ["/mijn-planning", "Mijn planning"]]} />
-            <FooterCol title="Ontdekken" links={[["/alles-voor-je-feest", "Alles voor je feest"], ["/lootjes", "Lootjes trekken"], ["/spelletjes", "Spelletjes"], ["/bingo", "Feestbingo"], ["/verkleden", "Verkleedideeën"], ["/teksten", "Hulp bij teksten"], ["/traktaties", "Traktaties"], ["/hapjes", "Hapjes"], ["/aanbiedingen", "Shoppen per feest"], ["/locatie-huren", "Locatie huren"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/suggesties", "Suggesties met foto's"], ["/catalogus", "Artikelencatalogus"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
+            <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/welk-feest", "Welk feest past bij mij?"], ["/uitnodiging", "Uitnodiging maken"], ["/bedankkaartje", "Bedankkaartje maken"], ["/wenslijst", "Wenslijst maken"], ["/wie-neemt-wat-mee", "Wie neemt wat mee?"], ["/feestkalender", "Feestkalender"], ["/mijn-planning", "Mijn planning"]]} />
+            <FooterCol title="Ontdekken" links={[["/gidsen", "Gidsen: zo organiseer je een feest"], ["/alles-voor-je-feest", "Alles voor je feest"], ["/lootjes", "Lootjes trekken"], ["/spelletjes", "Spelletjes"], ["/bingo", "Feestbingo"], ["/verkleden", "Verkleedideeën"], ["/teksten", "Hulp bij teksten"], ["/traktaties", "Traktaties"], ["/hapjes", "Hapjes"], ["/aanbiedingen", "Shoppen per feest"], ["/locatie-huren", "Locatie huren"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/suggesties", "Suggesties met foto's"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
             <div className="space-y-2 text-sm text-ink-soft">
               <p className="font-semibold text-ink">Productlinks</p>
               <p className="leading-relaxed">{AFFILIATE_DISCLAIMER}</p>
@@ -59,8 +60,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <div className="border-t border-sand-200 py-5 text-center text-xs text-ink-muted">
             © {new Date().getFullYear()} DeFeestplanner.nl ·{" "}
+            <Link href="/over-ons" className="underline hover:text-accent">
+              Over ons
+            </Link>{" "}
+            ·{" "}
             <Link href="/privacy" className="underline hover:text-accent">
               Privacy
+            </Link>{" "}
+            ·{" "}
+            <Link href="/voorwaarden" className="underline hover:text-accent">
+              Voorwaarden
             </Link>{" "}
             · Sfeerfoto&apos;s:{" "}
             <a href="https://unsplash.com/license" className="underline hover:text-accent" target="_blank" rel="noopener noreferrer">
@@ -68,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </a>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );

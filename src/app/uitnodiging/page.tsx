@@ -4,7 +4,7 @@ import { PARTY_TYPES } from "@/data/partyTypes";
 import { InvitationMaker } from "@/components/invitation/InvitationMaker";
 
 export const metadata: Metadata = {
-  title: "Uitnodiging maken",
+  title: "Uitnodiging maken: gratis online uitnodiging voor je feest",
   description: "Maak in een paar klikken een feestelijke uitnodiging met thema, datum en plaats. Download hem of deel hem direct via WhatsApp.",
 };
 

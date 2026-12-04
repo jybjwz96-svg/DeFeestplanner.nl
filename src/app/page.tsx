@@ -19,9 +19,10 @@ import {
 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
 import { generateProposal } from "@/lib/planner/generate";
-import { HERO_PHOTO, PHOTO_STYLES, STYLES, unsplash } from "@/data/styles";
+import { HERO_PHOTO, PHOTO_STYLES, STYLES, unsplash, unsplashSrcSet } from "@/data/styles";
 import { PartyCard } from "@/components/PartyCard";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
+import { JsonLd, siteLd } from "@/components/JsonLd";
 
 export default async function HomePage() {
   const parties = await listPartyTypes();
@@ -43,7 +44,7 @@ export default async function HomePage() {
       {/* HERO */}
       <section className="relative isolate overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={unsplash(HERO_PHOTO.id, 2000)} alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
+        <img src={unsplash(HERO_PHOTO.id, 2000)} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 2000))} sizes="100vw" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/55 to-[#1f1813]/10" />
         <div className="container-page grid items-center gap-10 py-20 sm:py-28 lg:grid-cols-[1.1fr_0.9fr] lg:py-32">
           <div className="animate-fade-up space-y-6 text-white">
@@ -99,6 +100,7 @@ export default async function HomePage() {
         <QuickStart parties={parties.map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
       </section>
 
+      <JsonLd data={siteLd()} />
       <UpcomingOccasions />
 
       {/* POPULAIR */}

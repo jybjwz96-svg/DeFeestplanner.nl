@@ -38,7 +38,6 @@ const SECTIONS: Section[] = [
     intro: "Ballonnen, slingers, lichtjes en tafeldecoratie. Kies eerst een feeststijl, dan passen kleuren en decoratie bij elkaar.",
     internal: [
       { href: "/inspiratie", label: "Feeststijlen bekijken" },
-      { href: "/catalogus", label: "Alle artikelen" },
     ],
     topics: ["versieren"],
     generic: { label: "feestdecoratie", query: "feestdecoratie" },

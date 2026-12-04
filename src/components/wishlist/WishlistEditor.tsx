@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertTriangle, Check, EyeOff, Gift, Loader2, Mail, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { WishItem, WishlistDetail } from "@/lib/wishlist";
-import { WISHLIST_PATH } from "@/lib/wishlist";
+import { BRING_SUGGESTIONS, WISHLIST_PATH, forNameOf, isBringList, listWords } from "@/lib/wishlist";
 import { WishShopLinks } from "./WishShopLinks";
 import { ShareLink } from "./ShareLink";
 import { AffiliateNotice } from "@/components/ProductLinks";
@@ -22,6 +22,8 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { list, items } = detail;
+  const bring = isBringList(list);
+  const w = listWords(bring);
 
   async function call<T>(url: string, method: string, body?: unknown): Promise<T | null> {
     setError(null);
@@ -40,7 +42,7 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!draft.name.trim()) return setError("Vul in wat er op de wenslijst moet.");
+    if (!draft.name.trim()) return setError(`Vul in wat er op de ${w.noun} moet.`);
     setBusy("add");
     const r = await call<{ item: WishItem }>(`${base}/items`, "POST", { ...draft, url: draft.url.trim() || null });
     if (r) {
@@ -77,28 +79,30 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
   };
 
   const removeList = async () => {
-    if (!window.confirm("Weet je zeker dat je deze wenslijst wilt verwijderen? De deellink werkt daarna niet meer.")) return;
+    if (!window.confirm(`Weet je zeker dat je deze ${w.noun} wilt verwijderen? De deellink werkt daarna niet meer.`)) return;
     setBusy("list");
-    if (await call(base, "DELETE")) router.push("/wenslijst");
+    if (await call(base, "DELETE")) router.push(bring ? "/wie-neemt-wat-mee" : "/wenslijst");
     else setBusy(null);
   };
 
   const claimedCount = items.filter((i) => i.claimed).length;
-  const shareText = `${list.title}${list.forName ? ` (voor ${list.forName})` : ""}: kijk wat er op de wenslijst staat en streep af wat jij koopt, zo komen er geen dubbele cadeaus.`;
+  const shareText = bring
+    ? `${list.title}: kies wat jij meeneemt, dan komt er niets dubbel.`
+    : `${list.title}${forNameOf(list) ? ` (voor ${forNameOf(list)})` : ""}: kijk wat er op de wenslijst staat en streep af wat jij koopt, zo komen er geen dubbele cadeaus.`;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-6">
         <section className="card p-6">
           <h2 className="flex items-center gap-2 text-2xl font-semibold">
-            <Plus className="h-5 w-5 text-accent" /> Wens toevoegen
+            <Plus className="h-5 w-5 text-accent" /> {w.add}
           </h2>
           <form onSubmit={add} className="mt-4 grid gap-3 sm:grid-cols-[1fr_6rem]">
             <div>
               <label htmlFor="w-naam" className="label">
                 Wat staat er op de lijst?
               </label>
-              <input id="w-naam" className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={120} placeholder="Bijv. LEGO brandweerkazerne" />
+              <input id="w-naam" className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={120} placeholder={w.placeholder} />
             </div>
             <div>
               <label htmlFor="w-aantal" className="label">
@@ -106,22 +110,33 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
               </label>
               <input id="w-aantal" type="number" min={1} max={99} className="input" value={draft.qty} onChange={(e) => setDraft({ ...draft, qty: Math.max(1, Math.min(99, Number(e.target.value) || 1)) })} />
             </div>
+            {!bring && (
             <div className="sm:col-span-2">
               <label htmlFor="w-link" className="label">
                 Link naar het product <span className="font-normal text-ink-muted">(optioneel, plak hem uit de webshop)</span>
               </label>
               <input id="w-link" className="input" inputMode="url" value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} maxLength={1000} placeholder="https://…" />
             </div>
+            )}
             <div className="sm:col-span-2">
               <label htmlFor="w-notitie" className="label">
                 Notitie <span className="font-normal text-ink-muted">(optioneel)</span>
               </label>
-              <input id="w-notitie" className="input" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} maxLength={300} placeholder="Bijv. maat 122, liefst in het blauw" />
+              <input id="w-notitie" className="input" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} maxLength={300} placeholder={w.notePlaceholder} />
             </div>
             <button className="btn btn-primary sm:col-span-2" disabled={busy === "add"}>
               {busy === "add" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Toevoegen
             </button>
           </form>
+          {bring && (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {BRING_SUGGESTIONS.filter((x) => !items.some((i) => i.name.toLowerCase() === x.toLowerCase())).map((x) => (
+                <button key={x} type="button" className="chip hover:border-accent hover:text-accent" onClick={() => setDraft({ ...draft, name: x })}>
+                  + {x}
+                </button>
+              ))}
+            </div>
+          )}
           {error && (
             <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {error}
@@ -132,10 +147,10 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
         <section className="card p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="flex items-center gap-2 text-2xl font-semibold">
-              <Gift className="h-5 w-5 text-accent" /> De wenslijst
+              <Gift className="h-5 w-5 text-accent" /> De {w.noun}
             </h2>
             <p className="text-sm text-ink-muted">
-              {items.length} {items.length === 1 ? "wens" : "wensen"}
+              {items.length} {items.length === 1 ? w.one : w.many}
               {!list.surprise && items.length > 0 && ` · ${claimedCount} afgestreept`}
             </p>
           </div>
@@ -145,7 +160,7 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
             </p>
           )}
           {items.length === 0 ? (
-            <p className="mt-4 text-sm text-ink-soft">Nog leeg. Voeg hierboven de eerste wens toe.</p>
+            <p className="mt-4 text-sm text-ink-soft">{w.empty}</p>
           ) : (
             <ul className="mt-4 divide-y divide-sand-100">
               {items.map((i) =>
@@ -174,10 +189,12 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
                         {i.qty > 1 && <span className="ml-1 text-sm font-normal text-ink-muted">× {i.qty}</span>}
                       </p>
                       {i.note && <p className="text-sm text-ink-soft">{i.note}</p>}
-                      {i.claimed && <p className="mt-1 text-xs font-medium text-sage">Afgestreept{i.claimedName ? ` door ${i.claimedName}` : ""}</p>}
-                      <div className="mt-2">
-                        <WishShopLinks name={i.name} url={i.url} />
-                      </div>
+                      {i.claimed && <p className="mt-1 text-xs font-medium text-sage">{bring ? "Neemt mee" : "Afgestreept"}{i.claimedName ? `${bring ? ":" : " door"} ${i.claimedName}` : ""}</p>}
+                      {!bring && (
+                        <div className="mt-2">
+                          <WishShopLinks name={i.name} url={i.url} />
+                        </div>
+                      )}
                     </div>
                     <div className="flex shrink-0 gap-1">
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing({ id: i.id, draft: { name: i.name, url: i.url ?? "", note: i.note, qty: i.qty } })} aria-label={`${i.name} bewerken`}>
@@ -192,22 +209,23 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
               )}
             </ul>
           )}
-          <AffiliateNotice className="mt-4" />
+          {!bring && <AffiliateNotice className="mt-4" />}
         </section>
       </div>
 
       <aside className="space-y-6">
         <section className="card space-y-4 p-6">
           <h2 className="text-xl font-semibold">Deel met je gasten</h2>
-          <p className="text-sm text-ink-soft">Gasten zien de lijst en strepen af wat ze kopen. Zo komen er geen dubbele cadeaus.</p>
+          <p className="text-sm text-ink-soft">{w.share}</p>
           <ShareLink path={WISHLIST_PATH(list.shareToken)} title={list.title} text={shareText} />
           <Link href={`/uitnodiging?wenslijst=${encodeURIComponent(list.shareToken)}`} className="btn btn-secondary w-full">
-            <Mail className="h-4 w-4" /> Uitnodiging maken met deze wenslijst
+            <Mail className="h-4 w-4" /> Uitnodiging maken met deze {w.noun}
           </Link>
         </section>
 
         <section className="card space-y-3 p-6">
           <h2 className="text-xl font-semibold">Instellingen</h2>
+          {!bring && (
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-accent)]" checked={list.surprise} disabled={busy === "surprise"} onChange={(e) => setSurprise(e.target.checked)} />
             <span>
@@ -215,13 +233,14 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
               <span className="block text-ink-soft">Verberg voor jezelf (en de jarige) wat er al is afgestreept. Gasten zien het wel.</span>
             </span>
           </label>
+          )}
           {list.planId && (
             <Link href={`/planning/${list.planId}`} className="btn btn-ghost btn-sm">
               Terug naar je planning
             </Link>
           )}
           <button type="button" className="btn btn-ghost btn-sm text-danger" onClick={removeList} disabled={busy === "list"}>
-            <Trash2 className="h-3.5 w-3.5" /> Wenslijst verwijderen
+            <Trash2 className="h-3.5 w-3.5" /> {bring ? "Meeneemlijst" : "Wenslijst"} verwijderen
           </button>
         </section>
       </aside>

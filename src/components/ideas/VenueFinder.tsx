@@ -1,13 +1,57 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MapPin, Search } from "lucide-react";
+import { Loader2, LocateFixed, MapPin, Search, X } from "lucide-react";
 import { mapsSearchUrl, venueKindsFor } from "@/lib/venues";
+
+type Near = { lat: number; lng: number };
+
+/** Locatie van het apparaat, alleen na toestemming. Wordt niet bewaard en niet naar ons gestuurd. */
+function useNearby() {
+  const [near, setNear] = useState<Near | null>(null);
+  const [status, setStatus] = useState<"" | "zoeken" | "fout">("");
+  const locate = () => {
+    if (!("geolocation" in navigator)) return setStatus("fout");
+    setStatus("zoeken");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setStatus("");
+      },
+      () => setStatus("fout"),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
+    );
+  };
+  return { near, status, locate, clear: () => setNear(null) };
+}
+
+/** Knop "In mijn omgeving" of, als die actief is, een label met een kruisje. */
+function NearbyButton({ nearby }: { nearby: ReturnType<typeof useNearby> }) {
+  if (nearby.near) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent-dark">
+        <LocateFixed className="h-4 w-4" /> Rond mijn locatie
+        <button type="button" onClick={nearby.clear} aria-label="Toch een plaats invullen" className="ml-1 rounded-full p-0.5 hover:bg-white/60">
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <button type="button" onClick={nearby.locate} disabled={nearby.status === "zoeken"} className="btn btn-secondary btn-sm">
+        {nearby.status === "zoeken" ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />} Zoek in mijn omgeving
+      </button>
+      {nearby.status === "fout" && <span className="text-xs text-ink-muted">Je locatie kon niet worden opgehaald. Geef toestemming in je browser of vul een plaats in.</span>}
+    </span>
+  );
+}
 
 export function VenueFinder({ parties, initialParty = "" }: { parties: { slug: string; name: string }[]; initialParty?: string }) {
   const [place, setPlace] = useState("");
   const [party, setParty] = useState(initialParty);
   const [guests, setGuests] = useState(40);
+  const nearby = useNearby();
 
   useEffect(() => {
     try {
@@ -26,7 +70,8 @@ export function VenueFinder({ parties, initialParty = "" }: { parties: { slug: s
   }, [place]);
 
   const kinds = venueKindsFor(party, guests);
-  const ready = place.trim().length >= 2;
+  const ready = !!nearby.near || place.trim().length >= 2;
+  const where = nearby.near ? "je omgeving" : place.trim();
 
   return (
     <div className="space-y-6">
@@ -35,7 +80,10 @@ export function VenueFinder({ parties, initialParty = "" }: { parties: { slug: s
           <label className="label" htmlFor="v-plaats">
             Woonplaats
           </label>
-          <input id="v-plaats" className="input" value={place} maxLength={60} onChange={(e) => setPlace(e.target.value)} placeholder="Bijvoorbeeld Utrecht" autoComplete="address-level2" />
+          <input id="v-plaats" className="input" value={place} maxLength={60} onChange={(e) => { setPlace(e.target.value); nearby.clear(); }} placeholder="Bijvoorbeeld Utrecht" autoComplete="address-level2" />
+          <div className="mt-2">
+            <NearbyButton nearby={nearby} />
+          </div>
         </div>
         <div>
           <label className="label" htmlFor="v-feest">
@@ -58,7 +106,7 @@ export function VenueFinder({ parties, initialParty = "" }: { parties: { slug: s
         </div>
       </div>
 
-      {!ready && <p className="text-sm text-ink-muted">Vul je woonplaats in, dan zie je hieronder zoekknoppen voor locaties in de buurt.</p>}
+      {!ready && <p className="text-sm text-ink-muted">Vul je woonplaats in of tik op &lsquo;Zoek in mijn omgeving&rsquo;, dan zie je hieronder zoekknoppen voor locaties in de buurt.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {kinds.map((k) => (
@@ -70,8 +118,8 @@ export function VenueFinder({ parties, initialParty = "" }: { parties: { slug: s
               <h3 className="text-lg font-semibold">{k.label}</h3>
               <p className="text-sm text-ink-soft">{k.hint}</p>
               {ready ? (
-                <a href={mapsSearchUrl(k.query, place)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-3">
-                  <MapPin className="h-4 w-4" /> Zoek in {place.trim()}
+                <a href={mapsSearchUrl(k.query, place, nearby.near)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-3">
+                  <MapPin className="h-4 w-4" /> Zoek in {where}
                 </a>
               ) : (
                 <span className="btn btn-secondary btn-sm mt-3 cursor-not-allowed" aria-disabled>
@@ -94,6 +142,7 @@ export function VenueFinder({ parties, initialParty = "" }: { parties: { slug: s
 export function VenueQuick({ party, guests }: { party: string; guests: number }) {
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState("");
+  const nearby = useNearby();
 
   useEffect(() => {
     try {
@@ -105,6 +154,7 @@ export function VenueQuick({ party, guests }: { party: string; guests: number })
   }, []);
   const save = (v: string) => {
     setPlace(v);
+    nearby.clear();
     try {
       if (v.trim()) localStorage.setItem("fp_woonplaats", v.trim());
     } catch {
@@ -112,7 +162,7 @@ export function VenueQuick({ party, guests }: { party: string; guests: number })
     }
   };
 
-  const ready = place.trim().length >= 2;
+  const ready = !!nearby.near || place.trim().length >= 2;
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
@@ -126,10 +176,13 @@ export function VenueQuick({ party, guests }: { party: string; guests: number })
         Locatie huren: in welke plaats?
       </label>
       <input id="vq-plaats" className="input max-w-xs" value={place} maxLength={60} onChange={(e) => save(e.target.value)} placeholder="Bijvoorbeeld Utrecht" autoComplete="address-level2" />
+      <div className="mt-2">
+        <NearbyButton nearby={nearby} />
+      </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {venueKindsFor(party, guests).map((k) =>
           ready ? (
-            <a key={k.id} href={mapsSearchUrl(k.query, place)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+            <a key={k.id} href={mapsSearchUrl(k.query, place, nearby.near)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
               {k.emoji} {k.label}
             </a>
           ) : (
@@ -140,7 +193,7 @@ export function VenueQuick({ party, guests }: { party: string; guests: number })
         )}
       </div>
       <p className="mt-2 text-xs text-ink-muted">
-        {ready ? "Opent Google Maps met locaties in de buurt, met foto's en reviews." : "Vul eerst je woonplaats in."}{" "}
+        {ready ? "Opent Google Maps met locaties in de buurt, met foto's en reviews." : "Vul eerst je woonplaats in of zoek in je omgeving."}{" "}
         <a href={`/locatie-huren?feest=${party}`} className="underline">
           Tips voor het boeken
         </a>

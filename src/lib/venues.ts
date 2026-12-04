@@ -59,7 +59,12 @@ export function venueKindsFor(partySlug: string, guests = 0): VenueKind[] {
 }
 
 /** Google Maps-zoeklink, bijvoorbeeld "feestzaal huren Utrecht". */
-export function mapsSearchUrl(query: string, place: string): string {
+export function mapsSearchUrl(query: string, place: string, near?: { lat: number; lng: number } | null): string {
+  if (near) {
+    // Rond je eigen locatie: Google Maps zoekt dan op de kaart rond dit punt (afgerond, ongeveer op 100 meter).
+    const q = query.trim().replace(/\s+/g, " ");
+    return `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${near.lat.toFixed(3)},${near.lng.toFixed(3)},13z`;
+  }
   const q = `${query} ${place}`.trim().replace(/\s+/g, " ");
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
