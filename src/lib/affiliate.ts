@@ -19,6 +19,11 @@ export interface Provider {
   hosts: string[];
 }
 
+/** Bol partnerprogramma: site-code van DeFeestplanner. NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE mag dit overschrijven. */
+export const BOL_SITE_ID = "1567609";
+const BOL_DEFAULT_TEMPLATE = `https://partner.bol.com/click/click?p=2&t=url&s=${BOL_SITE_ID}&f=TXL&url={url}&name=DeFeestplanner`;
+const bolTemplate = () => process.env.NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE || BOL_DEFAULT_TEMPLATE;
+
 export const PROVIDERS: Provider[] = [
   { id: "bol", name: "Bol.com", search: (q) => `https://www.bol.com/nl/nl/s/?searchtext=${encodeURIComponent(q)}`, hosts: ["bol.com", "www.bol.com"] },
   { id: "amazon", name: "Amazon", search: (q) => `https://www.amazon.nl/s?k=${encodeURIComponent(q)}`, hosts: ["amazon.nl", "www.amazon.nl"] },
@@ -49,9 +54,9 @@ export function affiliateUrl(url: string, providerId: string): string {
       u.searchParams.set("tag", process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG);
       return u.toString();
     }
-    const bolTemplate = process.env.NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE;
-    if (providerId === "bol" && bolTemplate && bolTemplate.includes("{url}")) {
-      return bolTemplate.replace("{url}", encodeURIComponent(url));
+    const template = bolTemplate();
+    if (providerId === "bol" && template.includes("{url}") && !url.startsWith("https://partner.bol.com/")) {
+      return template.replace("{url}", encodeURIComponent(url));
     }
   } catch {
     // ongeldige URL: ongewijzigd teruggeven
@@ -62,7 +67,7 @@ export function affiliateUrl(url: string, providerId: string): string {
 /** Is er affiliate-tracking actief voor deze aanbieder? (bepaalt of we de disclaimer tonen) */
 export function hasAffiliate(providerId: string): boolean {
   if (providerId === "amazon") return !!process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG;
-  if (providerId === "bol") return !!process.env.NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE;
+  if (providerId === "bol") return bolTemplate().includes("{url}");
   return false;
 }
 
