@@ -57,7 +57,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/feesten" className="btn btn-primary hidden sm:inline-flex">
+          <Link href="/feesten" className="btn btn-primary hidden whitespace-nowrap sm:inline-flex">
             Start met plannen
           </Link>
           <button

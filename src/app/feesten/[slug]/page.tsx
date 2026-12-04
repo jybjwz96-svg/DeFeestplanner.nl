@@ -6,6 +6,7 @@ import { getPartyType, listArticles, listCategories, listPartyTypes, productLink
 import { PartyVisual } from "@/components/Visuals";
 import { PartyPlanner } from "@/components/checklist/PartyPlanner";
 import { MusicLinks } from "@/components/ideas/MusicLinks";
+import { ExtrasTabs } from "@/components/ideas/ExtrasTabs";
 import { GameCard } from "@/components/ideas/GameCard";
 import { gamesForParty } from "@/data/games";
 import { snacksForParty } from "@/data/snacks";
@@ -42,14 +43,14 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
   const nav = [
     hasCostumes && { href: "#verkleden", label: "🎭 Kostuums" },
     hasTreats && { href: "#traktaties", label: "🍓 Traktaties" },
-    games.length > 0 && { href: "#spelletjes", label: "🎲 Spelletjes" },
+    games.length > 0 && { href: gamesFirst ? "#spelletjes-boven" : "#spelletjes", label: "🎲 Spelletjes" },
     { href: "#checklist", label: "✅ Checklist" },
     (snacks.length > 0 || drinkList.length > 0) && { href: "#hapjes", label: "🍢 Hapjes en drankjes" },
     { href: "#muziek", label: "🎵 Muziek" },
   ].filter((x): x is { href: string; label: string } => !!x);
 
-  const gamesBlock = games.length > 0 && (
-    <section id="spelletjes" className={`container-page scroll-mt-24 ${gamesFirst ? "mt-12" : "mt-16"}`}>
+  const gamesBlock = gamesFirst && games.length > 0 && (
+    <section id="spelletjes-boven" className="container-page mt-12 scroll-mt-24">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <p className="eyebrow">Spelletjes</p>
@@ -124,84 +125,117 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         <PartyPlanner party={party} articles={articles} categories={categories} links={links} />
       </div>
 
-      <section className="container-page mt-16">
-        <p className="eyebrow">Inspiratie</p>
-        <h2 className="mt-2 text-3xl font-semibold">Ideeën voor jouw {party.name.toLowerCase()}</h2>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {party.inspiration.map((i) => (
-            <article key={i.title} className="card p-6">
-              <Lightbulb className="h-6 w-6 text-gold" strokeWidth={1.6} />
-              <h3 className="mt-3 text-lg font-semibold">{i.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{i.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {(snacks.length > 0 || drinkList.length > 0) && (
-        <section id="hapjes" className="container-page mt-16 scroll-mt-24">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="eyebrow">Eten en drinken</p>
-              <h2 className="mt-2 text-3xl font-semibold">Hapjes en drankjes</h2>
-            </div>
-            <Link href={`/hapjes?feest=${party.slug}`} className="btn btn-secondary self-start sm:self-auto">
-              Meer hapjes
-            </Link>
-          </div>
-          {snacks.length > 0 && (
-            <div className="mt-6 grid gap-5 md:grid-cols-3">
-              {snacks.map((s) => (
-                <SnackCard key={s.id} s={s} compact />
-              ))}
-            </div>
-          )}
-          {drinkList.length > 0 && (
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {drinkList.map((c) => (
-                <Link key={c.id} href={`/cocktails?feest=${party.slug}#${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5">
-                  <span className="h-10 w-10 shrink-0 rounded-full" style={{ background: `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})` }} aria-hidden />
-                  <span className="min-w-0">
-                    <span className="block text-xs text-ink-muted">{c.alcoholFree ? "Mocktail · alcoholvrij" : "Cocktail · 18+"}</span>
-                    <span className="block truncate font-semibold">{c.name}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {!gamesFirst && gamesBlock}
-
-      <section id="muziek" className="container-page mt-10 scroll-mt-24 space-y-4">
-        <MusicLinks slug={party.slug} name={party.name} />
-        <div className="flex flex-wrap gap-2">
-          {party.slug === "sinterklaas" && (
-            <Link href="/teksten?soort=sinterklaasgedicht" className="btn btn-secondary">
-              ✍️ Hulp bij je Sinterklaasgedicht
-            </Link>
-          )}
-          {["verjaardagsfeest", "bruiloft", "jubileumfeest", "afscheidsfeest"].includes(party.slug) && (
-            <Link href="/teksten?soort=speech" className="btn btn-secondary">
-              🎤 Hulp bij een speech
-            </Link>
-          )}
-          {["kerstfeest", "sinterklaas", "babyshower", "bruiloft", "verjaardagsfeest", "jubileumfeest", "winterfeest", "vrijgezellenfeest"].includes(party.slug) && (
-            <Link href="/bingo" className="btn btn-secondary">
-              🎲 Feestbingo om te printen
-            </Link>
-          )}
-          <Link href={`/aanbiedingen?feest=${party.slug}`} className="btn btn-secondary">
-            🛍️ Shoppen voor dit feest
-          </Link>
-          <Link href={`/locatie-huren?feest=${party.slug}`} className="btn btn-secondary">
-            📍 Locatie huren in de buurt
-          </Link>
-          <Link href={`/bedankkaartje?feest=${party.slug}`} className="btn btn-secondary">
-            💌 Bedankkaartje voor na het feest
-          </Link>
-        </div>
+      <section id="extras" className="container-page mt-12 scroll-mt-24">
+        <ExtrasTabs
+          tabs={[
+            { id: "muziek", label: "🎵 Muziek", content: <MusicLinks slug={party.slug} name={party.name} /> },
+            ...(snacks.length > 0 || drinkList.length > 0
+              ? [
+                  {
+                    id: "hapjes",
+                    label: "🍢 Hapjes en drankjes",
+                    content: (
+                      <>
+                        {snacks.length > 0 && (
+                          <div className="grid gap-5 md:grid-cols-3">
+                            {snacks.map((s) => (
+                              <SnackCard key={s.id} s={s} compact />
+                            ))}
+                          </div>
+                        )}
+                        {drinkList.length > 0 && (
+                          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            {drinkList.map((c) => (
+                              <Link key={c.id} href={`/cocktails?feest=${party.slug}#${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5">
+                                <span className="h-10 w-10 shrink-0 rounded-full" style={{ background: `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})` }} aria-hidden />
+                                <span className="min-w-0">
+                                  <span className="block text-xs text-ink-muted">{c.alcoholFree ? "Mocktail · alcoholvrij" : "Cocktail · 18+"}</span>
+                                  <span className="block truncate font-semibold">{c.name}</span>
+                                </span>
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                        <Link href={`/hapjes?feest=${party.slug}`} className="btn btn-secondary mt-5">
+                          Meer hapjes
+                        </Link>
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+            ...(!gamesFirst && games.length > 0
+              ? [
+                  {
+                    id: "spelletjes",
+                    label: "🎲 Spelletjes",
+                    content: (
+                      <>
+                        <div className="grid gap-5 md:grid-cols-3">
+                          {games.map((g) => (
+                            <GameCard key={g.id} g={g} compact />
+                          ))}
+                        </div>
+                        <Link href="/spelletjes" className="btn btn-secondary mt-5">
+                          Meer spelletjes
+                        </Link>
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+            {
+              id: "ideeen",
+              label: "💡 Ideeën",
+              content: (
+                <div className="grid gap-5 md:grid-cols-3">
+                  {party.inspiration.map((i) => (
+                    <article key={i.title} className="card p-6">
+                      <Lightbulb className="h-6 w-6 text-gold" strokeWidth={1.6} />
+                      <h3 className="mt-3 text-lg font-semibold">{i.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-soft">{i.text}</p>
+                    </article>
+                  ))}
+                </div>
+              ),
+            },
+            {
+              id: "handig",
+              label: "🧰 Handig",
+              content: (
+                <div className="flex flex-wrap gap-2">
+                  {party.slug === "sinterklaas" && (
+                    <Link href="/teksten?soort=sinterklaasgedicht" className="btn btn-secondary">
+                      ✍️ Hulp bij je Sinterklaasgedicht
+                    </Link>
+                  )}
+                  {["verjaardagsfeest", "bruiloft", "jubileumfeest", "afscheidsfeest"].includes(party.slug) && (
+                    <Link href="/teksten?soort=speech" className="btn btn-secondary">
+                      🎤 Hulp bij een speech
+                    </Link>
+                  )}
+                  {["kerstfeest", "sinterklaas", "babyshower", "bruiloft", "verjaardagsfeest", "jubileumfeest", "winterfeest", "vrijgezellenfeest"].includes(party.slug) && (
+                    <Link href="/bingo" className="btn btn-secondary">
+                      🎲 Feestbingo om te printen
+                    </Link>
+                  )}
+                  <Link href={`/uitnodiging?feest=${party.slug}`} className="btn btn-secondary">
+                    ✉️ Uitnodiging maken
+                  </Link>
+                  <Link href={`/aanbiedingen?feest=${party.slug}`} className="btn btn-secondary">
+                    🛍️ Shoppen voor dit feest
+                  </Link>
+                  <Link href={`/locatie-huren?feest=${party.slug}`} className="btn btn-secondary">
+                    📍 Locatie huren in de buurt
+                  </Link>
+                  <Link href={`/bedankkaartje?feest=${party.slug}`} className="btn btn-secondary">
+                    💌 Bedankkaartje voor na het feest
+                  </Link>
+                </div>
+              ),
+            },
+          ]}
+        />
       </section>
     </div>
   );

@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Building2, CalendarDays, Home, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
 import { Countdown } from "@/components/Countdown";
 import type { Article, Category, PartyType, PlanInput, ProductLink } from "@/lib/types";
 import { generateProposal } from "@/lib/planner/generate";
-import { missingSuggestions } from "@/lib/planner/insights";
+import { missingSuggestions, planStats } from "@/lib/planner/insights";
 import { AcquireChoice, ChoiceGroup, NumberStepper } from "@/components/configurator/fields";
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { AffiliateNotice } from "@/components/ProductLinks";
 import { ChecklistBoard, ProgressSummary } from "./ChecklistBoard";
 import { SavePlanPanel } from "./SavePlanPanel";
+import { VenueQuick } from "@/components/ideas/VenueFinder";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./useLocalPlan";
 
 /**
@@ -36,6 +37,23 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
 
   const plan = useLocalPlan(`fp:feest:${party.slug}`, initial, { partyType: party, articles });
   const { input, lines, customCategories } = plan.state;
+
+  // Snelstart: ?gasten=40&datum=2027-06-12 vult aantal gasten en datum in (na het terugzetten van bewaarde keuzes).
+  const quickApplied = useRef(false);
+  const { setInput } = plan;
+  useEffect(() => {
+    if (quickApplied.current) return;
+    quickApplied.current = true;
+    const q = new URLSearchParams(window.location.search);
+    const patch: Partial<PlanInput> = {};
+    const g = Number(q.get("gasten"));
+    if (Number.isInteger(g) && g >= 1 && g <= 2000) patch.guests = g;
+    const d = q.get("datum");
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) patch.date = d;
+    if (Object.keys(patch).length) setInput(patch);
+  }, [setInput]);
+
+  const stats = planStats(lines);
 
   const suggestions = useMemo(() => {
     const generated = generateProposal(input, party, articles).suggestions.filter((s) => s.kind === "weer" || s.kind === "ruimte");
@@ -77,6 +95,7 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
                   { value: "beide", label: "Allebei", icon: <Building2 className="h-4 w-4" /> },
                 ]}
               />
+              <VenueQuick party={party.slug} guests={input.guests} />
             </div>
           </div>
           <AcquireChoice value={input.acquire} onChange={(v) => plan.setInput({ acquire: v })} />
@@ -142,6 +161,31 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
           />
           <AffiliateNotice always className="mt-4" />
         </section>
+
+        {/* Direct na het afvinken: de volgende stap, zodat niemand verder hoeft te zoeken */}
+        <section className="no-print card flex flex-col gap-4 bg-accent-soft/40 p-5 sm:p-6">
+          <div>
+            <p className="eyebrow">Volgende stap</p>
+            <h2 className="mt-1 text-2xl font-semibold">Lijst klaar? Bewaar en deel hem</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              {stats.settled} van {stats.needed} geregeld. Bewaar je planning om hem met een medeorganisator te delen, of kijk wat er nog meer leuk is.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a href="#opslaan" className="btn btn-primary">
+              <Save className="h-4 w-4" /> Opslaan en delen
+            </a>
+            <a href="#muziek" className="btn btn-secondary">
+              🎵 Muziek
+            </a>
+            <a href="#hapjes" className="btn btn-secondary">
+              🍢 Hapjes en drankjes
+            </a>
+            <a href="#handig" className="btn btn-secondary">
+              ✉️ Uitnodiging en meer
+            </a>
+          </div>
+        </section>
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
@@ -159,10 +203,29 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
           </div>
           <p className="mt-4 text-xs text-ink-muted">Wordt automatisch bewaard in deze browser.</p>
         </div>
-        <div className="card p-5">
+        <div id="opslaan" className="card scroll-mt-24 p-5">
           <SavePlanPanel input={input} lines={lines} customCategories={customCategories} />
         </div>
       </aside>
+
+      {/* Mobiel: altijd binnen handbereik */}
+      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-sand-200 bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <span className="min-w-0 flex-1 text-sm">
+            <strong className="tabular-nums">
+              {stats.settled}/{stats.needed}
+            </strong>{" "}
+            geregeld
+          </span>
+          <a href="#extras" className="btn btn-secondary btn-sm">
+            Meer
+          </a>
+          <a href="#opslaan" className="btn btn-primary btn-sm">
+            <Save className="h-3.5 w-3.5" /> Opslaan en delen
+          </a>
+        </div>
+      </div>
+      <div className="h-14 lg:hidden" aria-hidden />
     </div>
   );
 }

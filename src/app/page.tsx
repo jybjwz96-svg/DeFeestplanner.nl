@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PartyButton } from "@/components/PartyButton";
+import { QuickStart } from "@/components/QuickStart";
 import {
   ArrowRight,
   Calculator,
@@ -92,6 +93,10 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="container-page relative z-10 -mt-10 sm:-mt-12">
+        <QuickStart parties={parties.map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
       </section>
 
       <UpcomingOccasions />

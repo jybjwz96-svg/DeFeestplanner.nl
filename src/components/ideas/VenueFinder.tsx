@@ -86,3 +86,65 @@ export function VenueFinder({ parties, initialParty = "" }: { parties: { slug: s
     </div>
   );
 }
+
+/**
+ * Compacte versie voor in de planner, direct bij "Waar vindt het plaats?":
+ * woonplaats invullen en meteen zoekknoppen naar passende locaties.
+ */
+export function VenueQuick({ party, guests }: { party: string; guests: number }) {
+  const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("fp_woonplaats");
+      if (saved) setPlace(saved);
+    } catch {
+      /* geen opslag */
+    }
+  }, []);
+  const save = (v: string) => {
+    setPlace(v);
+    try {
+      if (v.trim()) localStorage.setItem("fp_woonplaats", v.trim());
+    } catch {
+      /* geen opslag */
+    }
+  };
+
+  const ready = place.trim().length >= 2;
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
+        <MapPin className="h-4 w-4" /> Liever een locatie huren? Zoek er een in de buurt
+      </button>
+    );
+  }
+  return (
+    <div className="mt-3 rounded-2xl bg-sand-50 p-4">
+      <label className="label" htmlFor="vq-plaats">
+        Locatie huren: in welke plaats?
+      </label>
+      <input id="vq-plaats" className="input max-w-xs" value={place} maxLength={60} onChange={(e) => save(e.target.value)} placeholder="Bijvoorbeeld Utrecht" autoComplete="address-level2" />
+      <div className="mt-3 flex flex-wrap gap-2">
+        {venueKindsFor(party, guests).map((k) =>
+          ready ? (
+            <a key={k.id} href={mapsSearchUrl(k.query, place)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+              {k.emoji} {k.label}
+            </a>
+          ) : (
+            <span key={k.id} className="btn btn-secondary btn-sm cursor-not-allowed opacity-60" aria-disabled>
+              {k.emoji} {k.label}
+            </span>
+          ),
+        )}
+      </div>
+      <p className="mt-2 text-xs text-ink-muted">
+        {ready ? "Opent Google Maps met locaties in de buurt, met foto's en reviews." : "Vul eerst je woonplaats in."}{" "}
+        <a href={`/locatie-huren?feest=${party}`} className="underline">
+          Tips voor het boeken
+        </a>
+      </p>
+    </div>
+  );
+}

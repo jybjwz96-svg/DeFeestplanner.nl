@@ -58,7 +58,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <div className="border-t border-sand-200 py-5 text-center text-xs text-ink-muted">
-            © {new Date().getFullYear()} DeFeestplanner.nl · Sfeerfoto&apos;s:{" "}
+            © {new Date().getFullYear()} DeFeestplanner.nl ·{" "}
+            <Link href="/privacy" className="underline hover:text-accent">
+              Privacy
+            </Link>{" "}
+            · Sfeerfoto&apos;s:{" "}
             <a href="https://unsplash.com/license" className="underline hover:text-accent" target="_blank" rel="noopener noreferrer">
               Unsplash
             </a>

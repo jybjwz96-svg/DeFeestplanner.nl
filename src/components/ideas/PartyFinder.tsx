@@ -156,6 +156,17 @@ export function PartyFinder({ parties, styleNames, styleImages }: { parties: Fin
           );
         })}
       </div>
+      <button
+        type="button"
+        className="party-rainbow mt-6 font-display text-lg font-black italic"
+        onClick={() => {
+          const pick = (list: readonly { id: string }[]) => list[Math.floor(Math.random() * list.length)].id;
+          setAnswers(Object.fromEntries(QUESTIONS.map((x) => [x.key, pick(x.options)])) as unknown as FinderAnswers);
+          setStep(QUESTIONS.length);
+        }}
+      >
+        🎲 Verras me met een random feest!
+      </button>
     </div>
   );
 }

@@ -161,7 +161,9 @@ function DashboardInner({ isNew }: { isNew?: boolean }) {
 }
 
 function Overview({ go }: { go: (t: TabId) => void }) {
-  const { detail } = useDashboard();
+  const { detail, access } = useDashboard();
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
   const { plan, items, tasks } = detail;
   const tasksDone = tasks.filter((t) => t.done).length;
   const nextTasks = tasks.filter((t) => !t.done).sort((a, c) => a.offsetDays - c.offsetDays).slice(0, 6);
@@ -169,6 +171,22 @@ function Overview({ go }: { go: (t: TabId) => void }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-3">
+      {access === "eigenaar" && plan.editToken && origin && (
+        <section className="no-print flex flex-col gap-3 rounded-[var(--radius-card)] bg-[#e7f6ec] p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-3">
+          <div>
+            <h2 className="font-sans text-lg font-semibold tracking-normal">Samen organiseren?</h2>
+            <p className="text-sm text-ink-soft">Stuur je medeorganisator een linkje. Diegene kan dan meteen meekijken en afvinken, zonder account.</p>
+          </div>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(shareMessage("helper", plan.name, `${origin}/samen/${plan.editToken}`))}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn shrink-0 bg-[#128C7E] text-white hover:bg-[#0e6f64]"
+          >
+            <Share2 className="h-4 w-4" /> Deel via WhatsApp
+          </a>
+        </section>
+      )}
       <section className="card p-6 lg:col-span-2">
         <div className="flex items-center justify-between">
           <h2 className="font-sans text-lg font-semibold tracking-normal">Voortgang artikelen</h2>
@@ -239,7 +257,14 @@ function Overview({ go }: { go: (t: TabId) => void }) {
   );
 }
 
-function CopyField({ label, value, hint }: { label: string; value: string; hint: string }) {
+/** WhatsApp-bericht voor een medeorganisator (helperlink) of meekijker. */
+export function shareMessage(kind: "helper" | "kijken", planName: string, url: string): string {
+  return kind === "helper"
+    ? `Hoi! Help je mee met "${planName}"? Via deze link zie je de hele planning en kun je afvinken wat je regelt: ${url}`
+    : `Hoi! Hier kun je meekijken met de planning van "${planName}": ${url}`;
+}
+
+function CopyField({ label, value, hint, message }: { label: string; value: string; hint: string; message?: string }) {
   const { toast } = useDashboard();
   const copy = async () => {
     try {
@@ -257,7 +282,7 @@ function CopyField({ label, value, hint }: { label: string; value: string; hint:
         <button type="button" onClick={copy} className="btn btn-secondary shrink-0" aria-label={`Kopieer ${label.toLowerCase()}`}>
           <Copy className="h-4 w-4" />
         </button>
-        <a href={`https://wa.me/?text=${encodeURIComponent(value)}`} target="_blank" rel="noreferrer" className="btn btn-secondary shrink-0 px-3 text-xs">
+        <a href={`https://wa.me/?text=${encodeURIComponent(message ?? value)}`} target="_blank" rel="noreferrer" className="btn btn-secondary shrink-0 px-3 text-xs">
           WhatsApp
         </a>
       </div>
@@ -307,10 +332,11 @@ function SharePanel({ exportBase }: { exportBase: string }) {
               <CopyField
                 label="Helperlink"
                 value={`${origin}/samen/${plan.editToken}`}
+                message={shareMessage("helper", plan.name, `${origin}/samen/${plan.editToken}`)}
                 hint="Voor vrienden en familie die meehelpen: zij kunnen artikelen afvinken, de status aanpassen en taken op hun naam zetten. De voortgang is voor iedereen direct zichtbaar."
               />
             )}
-            <CopyField label="Meekijklink" value={`${origin}/gedeeld/${plan.shareToken}`} hint="Alleen bekijken, niets wijzigen. Handig voor gasten of je partner." />
+            <CopyField label="Meekijklink" value={`${origin}/gedeeld/${plan.shareToken}`} message={shareMessage("kijken", plan.name, `${origin}/gedeeld/${plan.shareToken}`)} hint="Alleen bekijken, niets wijzigen. Handig voor gasten of je partner." />
             <button type="button" className="btn btn-ghost btn-sm" onClick={newHelperLink}>
               <RefreshCw className="h-3.5 w-3.5" /> Nieuwe helperlink maken
             </button>
