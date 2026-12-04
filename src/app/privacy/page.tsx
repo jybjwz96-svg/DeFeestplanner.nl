@@ -27,6 +27,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           Zolang je een feest plant zonder op &lsquo;opslaan&rsquo; te klikken, staat alles alleen in de opslag van je eigen browser (localStorage). Het gaat om je checklist, aantallen, stijl en datum, je
           woonplaats bij &lsquo;Locatie huren&rsquo; en je naam bij een wenslijst. Wij krijgen dat niet te zien. Wis je je browsergegevens, dan is het weg.
         </p>
+        <p className="mt-2">
+          Tik je bij &lsquo;Locatie huren&rsquo; op &lsquo;Zoek in mijn omgeving&rsquo;, dan vraagt je browser eerst om toestemming. Je locatie wordt dan alleen (afgerond) meegegeven aan Google Maps als je op een
+          zoekknop tikt. Wij krijgen hem niet te zien en bewaren hem niet.
+        </p>
         <p className="mt-2">Bij lootjes trekken staat wie wie heeft getrokken alleen in het linkje zelf. Dat deel van de link wordt nooit naar onze server gestuurd.</p>
       </>
     ),
