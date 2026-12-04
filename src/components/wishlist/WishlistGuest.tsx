@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle, Check, Gift, Loader2, Undo2 } from "lucide-react";
-import type { PublicWishlist } from "@/lib/wishlist";
+import { type PublicWishlist, isBringList, listWords } from "@/lib/wishlist";
 import { WishShopLinks } from "./WishShopLinks";
 import { AffiliateNotice } from "@/components/ProductLinks";
 
@@ -95,6 +95,8 @@ export function WishlistGuest({ token, initial }: { token: string; initial: Publ
   };
 
   const open = list.items.filter((i) => !i.claimed).length;
+  const bring = isBringList(list);
+  const w = listWords(bring);
 
   return (
     <div className="space-y-6">
@@ -104,7 +106,7 @@ export function WishlistGuest({ token, initial }: { token: string; initial: Publ
         </label>
         <input id="gast-naam" className="input max-w-sm" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Bijv. Tante Ria" />
         <p className="text-sm text-ink-soft">
-          Nog {open} van de {list.items.length} {list.items.length === 1 ? "wens" : "wensen"} vrij. Klik op <strong>Ik koop dit</strong> zodat niemand anders hetzelfde koopt.
+          Nog {open} van de {list.items.length} {list.items.length === 1 ? w.one : w.many} vrij. Klik op <strong>{w.action}</strong> zodat {bring ? "er niets dubbel komt" : "niemand anders hetzelfde koopt"}.
         </p>
       </section>
 
@@ -115,7 +117,7 @@ export function WishlistGuest({ token, initial }: { token: string; initial: Publ
       )}
 
       {list.items.length === 0 ? (
-        <p className="card p-6 text-ink-soft">Er staat nog niets op deze wenslijst.</p>
+        <p className="card p-6 text-ink-soft">Er staat nog niets op deze {w.noun}.</p>
       ) : (
         <ul className="card divide-y divide-sand-100">
           {list.items.map((i) => {
@@ -130,8 +132,8 @@ export function WishlistGuest({ token, initial }: { token: string; initial: Publ
                   </p>
                   {i.note && <p className="text-sm text-ink-soft">{i.note}</p>}
                   {i.claimed ? (
-                    <p className="mt-1 text-xs font-medium text-sage">{mine ? "Jij koopt dit" : `Wordt al gekocht${i.claimedName ? ` door ${i.claimedName}` : ""}`}</p>
-                  ) : (
+                    <p className="mt-1 text-xs font-medium text-sage">{mine ? w.mine : `${w.taken}${i.claimedName ? ` door ${i.claimedName}` : ""}`}</p>
+                  ) : bring ? null : (
                     <div className="mt-2">
                       <WishShopLinks name={i.name} url={i.url} />
                     </div>
@@ -140,7 +142,7 @@ export function WishlistGuest({ token, initial }: { token: string; initial: Publ
                 <div className="shrink-0">
                   {!i.claimed ? (
                     <button type="button" className="btn btn-primary btn-sm" onClick={() => claim(i.id)} disabled={busy === i.id}>
-                      {busy === i.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Ik koop dit
+                      {busy === i.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {w.action}
                     </button>
                   ) : mine ? (
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => unclaim(i.id)} disabled={busy === i.id}>
@@ -153,7 +155,7 @@ export function WishlistGuest({ token, initial }: { token: string; initial: Publ
           })}
         </ul>
       )}
-      <AffiliateNotice />
+      {!bring && <AffiliateNotice />}
     </div>
   );
 }

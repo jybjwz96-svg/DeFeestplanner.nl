@@ -7,6 +7,7 @@ import { PartyVisual } from "@/components/Visuals";
 import { PartyPlanner } from "@/components/checklist/PartyPlanner";
 import { MusicLinks } from "@/components/ideas/MusicLinks";
 import { ExtrasTabs } from "@/components/ideas/ExtrasTabs";
+import { BudgetCounter } from "@/components/budget/BudgetCounter";
 import { GameCard } from "@/components/ideas/GameCard";
 import { gamesForParty } from "@/data/games";
 import { snacksForParty } from "@/data/snacks";
@@ -129,6 +130,22 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         <ExtrasTabs
           tabs={[
             { id: "muziek", label: "🎵 Muziek", content: <MusicLinks slug={party.slug} name={party.name} /> },
+            {
+              id: "budget",
+              label: "💰 Budget",
+              content: (
+                <div className="grid gap-5 lg:grid-cols-2">
+                  <BudgetCounter storageKey={`feest:${party.slug}`} />
+                  <div className="card p-6">
+                    <h2 className="text-xl font-semibold">🙋 Wie neemt wat mee?</h2>
+                    <p className="mt-1 text-sm text-ink-soft">Bespaar op je budget: laat gasten zelf kiezen wat ze meebrengen, zoals een salade of het toetje. Zo komt er niets dubbel.</p>
+                    <Link href="/wie-neemt-wat-mee" className="btn btn-secondary btn-sm mt-3">
+                      Maak een meeneemlijst
+                    </Link>
+                  </div>
+                </div>
+              ),
+            },
             ...(snacks.length > 0 || drinkList.length > 0
               ? [
                   {

@@ -317,7 +317,7 @@ export function InvitationMaker({
         <Field id="inv-host" label="Namens" value={data.host} onChange={(v) => set("host", v)} placeholder="Lisa en Mark" max={40} optional />
         {!thanks && (
         <div>
-          <Field id="inv-wish" label="Link naar wenslijst" value={data.wishlistUrl ?? ""} onChange={(v) => set("wishlistUrl", v)} placeholder="https://…/cadeaulijst/…" max={200} optional />
+          <Field id="inv-wish" label="Link naar wenslijst of meeneemlijst" value={data.wishlistUrl ?? ""} onChange={(v) => set("wishlistUrl", v)} placeholder="https://…/cadeaulijst/…" max={200} optional />
           <p className="mt-1 text-xs text-ink-muted">
             Gaat mee in de tekst bij delen via WhatsApp of e-mail. Nog geen wenslijst?{" "}
             <a href="/wenslijst" className="underline">

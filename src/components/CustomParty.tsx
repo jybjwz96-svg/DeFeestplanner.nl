@@ -14,6 +14,7 @@ import { StyleInspiration, StylePicker } from "./StylePicker";
 import { AcquireChoice, ChoiceGroup, Field, NumberStepper } from "./configurator/fields";
 import { ChecklistBoard, ProgressSummary } from "./checklist/ChecklistBoard";
 import { SavePlanPanel } from "./checklist/SavePlanPanel";
+import { BudgetCounter } from "./budget/BudgetCounter";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./checklist/useLocalPlan";
 
 const EXAMPLES = [
@@ -341,7 +342,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
           )}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-4 lg:self-start">
           <div className="card p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Jouw feest</p>
             <p className="mt-1 truncate font-display text-2xl font-semibold">{input.name || "Naamloos feest"}</p>
@@ -358,6 +359,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
               <SavePlanPanel input={input} lines={lines} customCategories={customCategories} activities={activities} />
             </div>
           )}
+          {hasList && <BudgetCounter compact storageKey="eigen-feest" suggestions={lines.map((l) => l.name)} />}
         </aside>
       </div>
     </div>
