@@ -58,6 +58,7 @@ describe("bol partnerlinks", () => {
     expect(u.startsWith("https://partner.bol.com/click/click?p=2&t=url&s=1567609&f=TXL&url=https%3A%2F%2Fwww.bol.com")).toBe(true);
     expect(hasAffiliate("bol")).toBe(true);
     expect(affiliateUrl(u, "bol")).toBe(u);
-    expect(affiliateUrl("https://www.amazon.nl/s?k=x", "amazon")).toBe("https://www.amazon.nl/s?k=x");
+    expect(affiliateUrl("https://www.amazon.nl/s?k=x", "amazon")).toBe("https://www.amazon.nl/s?k=x&tag=defeestplanne-21");
+    expect(hasAffiliate("amazon")).toBe(true);
   });
 });
