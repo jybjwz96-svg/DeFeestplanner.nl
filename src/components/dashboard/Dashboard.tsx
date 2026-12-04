@@ -107,7 +107,7 @@ function DashboardInner({ isNew }: { isNew?: boolean }) {
       )}
       <header className="card overflow-hidden">
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-          <PartyVisual theme={theme} icon={party?.icon ?? "Sparkles"} imageUrl={party?.imageUrl} name={plan.name} className="h-20 w-full shrink-0 rounded-2xl sm:w-28" size="sm" />
+          <PartyVisual theme={theme} icon={party?.icon ?? "Sparkles"} imageUrl={party?.imageUrl} name={plan.name} className="h-20 w-full shrink-0 rounded-2xl sm:w-28" size="sm" sizes="(min-width: 640px) 112px, 100vw" />
           <div className="min-w-0 flex-1">
             <p className="eyebrow" style={style ? { color: style.palette[2] } : undefined}>
               {party?.name ?? "Eigen feest"}

@@ -40,3 +40,13 @@ describe("interne links", () => {
     for (const u of sitemap()) expect(routeExists(new URL(u.url).pathname), u.url).toBe(true);
   });
 });
+
+import { unsplashSrcSet } from "@/data/styles";
+describe("foto's", () => {
+  it("maakt een srcset met kleinere maten voor telefoons", () => {
+    const s = unsplashSrcSet("https://images.unsplash.com/photo-1?auto=format&fit=crop&w=1600&q=70")!;
+    expect(s).toContain("w=480&q=70 480w");
+    expect(s.split(", ")).toHaveLength(5);
+    expect(unsplashSrcSet("/eigen.jpg")).toBeUndefined();
+  });
+});

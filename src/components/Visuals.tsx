@@ -1,5 +1,6 @@
 import type { PartyTheme } from "@/lib/types";
 import { Icon } from "./Icon";
+import { unsplashSrcSet } from "@/data/styles";
 
 /**
  * Sfeerbeeld van een feesttype. Als er een foto is ingesteld (imageUrl) wordt
@@ -14,6 +15,7 @@ export function PartyVisual({
   size = "md",
   priority = false,
   iconAlign = "center",
+  sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
 }: {
   theme: PartyTheme;
   icon: string;
@@ -24,6 +26,8 @@ export function PartyVisual({
   priority?: boolean;
   /** "end": icoon rechtsboven, zodat tekst eroverheen (zoals op de feestpagina) vrij blijft. */
   iconAlign?: "center" | "end";
+  /** Hoe breed de foto op het scherm is, zodat de browser de juiste maat kiest. */
+  sizes?: string;
 }) {
   const iconSize = size === "lg" ? "h-14 w-14" : size === "sm" ? "h-7 w-7" : "h-10 w-10";
   const ring = size === "lg" ? "h-28 w-28" : size === "sm" ? "h-14 w-14" : "h-20 w-20";
@@ -31,7 +35,7 @@ export function PartyVisual({
     <div className={`relative isolate overflow-hidden ${className}`} style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}>
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt={name} className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />
+        <img src={imageUrl} srcSet={unsplashSrcSet(imageUrl)} sizes={sizes} alt={name} className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />
       ) : (
         <>
           <Bunting color={theme.accent} />

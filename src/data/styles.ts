@@ -27,6 +27,15 @@ export type StyleMotif = "dots" | "stripes" | "waves" | "confetti" | "stars" | "
 export const unsplash = (id: string, w = 1200, h?: number) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}${h ? `&h=${h}` : ""}&q=70`;
 
+/**
+ * srcset voor een Unsplash-foto, zodat een telefoon een kleine versie laadt in plaats van de grote.
+ * Werkt op elke Unsplash-URL met een w=-parameter; andere URL's krijgen geen srcset.
+ */
+export function unsplashSrcSet(url: string, widths = [480, 800, 1200, 1600, 2000]): string | undefined {
+  if (!/^https:\/\/images\.unsplash\.com\/.*[?&]w=\d+/.test(url)) return undefined;
+  return widths.map((w) => `${url.replace(/([?&])w=\d+/, `$1w=${w}`).replace(/([?&])h=\d+/, "")} ${w}w`).join(", ");
+}
+
 export const STYLES: PartyStyle[] = [
   {
     id: "ibiza",

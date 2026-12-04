@@ -85,7 +85,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         ])}
       />
       <section className="relative">
-        <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl} name={party.name} className="h-64 sm:h-96" size="lg" iconAlign="end" priority />
+        <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl} name={party.name} className="h-64 sm:h-96" size="lg" iconAlign="end" priority sizes="100vw" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
         <div className="container-page absolute inset-x-0 bottom-0 pb-8 text-white">
           <Link href="/feesten" className="inline-flex items-center gap-1 text-sm text-white/80 hover:text-white">
