@@ -17,11 +17,13 @@ import { SavePlanPanel } from "./checklist/SavePlanPanel";
 import { BudgetCounter } from "./budget/BudgetCounter";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./checklist/useLocalPlan";
 
+/** Voorbeelden: korte knop, met één tik staat de hele omschrijving erin. */
 const EXAMPLES = [
-  "Ik wil een gezellige Hollandse avond organiseren voor 35 personen in een partytent.",
-  "Een jaren 80 feest voor mijn 40e verjaardag met 50 vrienden, met karaoke en een fotowand.",
-  "Kinderfeest voor 10 kinderen thuis met een dino-thema.",
-  "Winterse BBQ in de tuin met vuurkorven en glühwein voor 25 mensen.",
+  { label: "🍸 Zomerse cocktailavond", text: "Een zomerse cocktailparty in de tuin voor 25 vrienden, met mocktails, lichtsnoeren en loungemuziek." },
+  { label: "🕺 Jaren 80 verjaardag", text: "Een jaren 80 feest voor mijn 40e verjaardag met 50 vrienden, met karaoke en een fotowand." },
+  { label: "🦖 Dino-kinderfeest", text: "Kinderfeest voor 10 kinderen thuis met een dino-thema, spelletjes en een speurtocht." },
+  { label: "🔥 Winterse BBQ", text: "Winterse BBQ in de tuin met vuurkorven en glühwein voor 25 mensen." },
+  { label: "🧡 Hollandse avond", text: "Een gezellige Hollandse avond voor 35 personen in een partytent, met bitterballen en meezingers." },
 ];
 
 const BASE_INPUT: PlanInput = { partyType: null, name: "", description: "", date: null, guests: 25, location: "binnen", areaM2: null, style: "", wishes: "" };
@@ -139,14 +141,14 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
   const suggestions = useMemo(() => (hasList ? missingSuggestions(input, lines, partyCtx, articles).slice(0, 3) : []), [hasList, input, lines, partyCtx, articles]);
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page pt-8 pb-12 sm:pt-12">
       <header className="max-w-2xl">
         <p className="eyebrow">Eigen feest maken</p>
         <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Stel je eigen feest samen</h1>
-        <p className="mt-4 text-lg leading-relaxed text-ink-soft">Beschrijf in je eigen woorden wat je wilt vieren. De feestassistent zet er een complete checklist en takenlijst bij klaar.</p>
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">Beschrijf wat je wilt vieren. De feestassistent maakt er een complete checklist en takenlijst bij.</p>
       </header>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
           <section className="card space-y-6 p-5 sm:p-8">
             <Field label="Beschrijf je feestidee" htmlFor="omschrijving" hint="Noem gerust het aantal gasten, de plek, een thema of bijzondere wensen.">
@@ -154,21 +156,28 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
                 id="omschrijving"
                 rows={4}
                 className="input text-base"
-                placeholder="Bijvoorbeeld: Ik wil een gezellige Hollandse avond organiseren voor 35 personen in een partytent."
+                placeholder="Bijvoorbeeld: een verjaardag voor 30 vrienden in de tuin, met een barbecue en muziek."
                 value={input.description}
                 onChange={(e) => set({ description: e.target.value })}
                 maxLength={2000}
               />
             </Field>
             <div className="flex flex-wrap gap-2">
+              <span className="w-full text-xs font-medium text-ink-muted">Of kies een voorbeeld:</span>
               {EXAMPLES.map((ex) => (
-                <button key={ex} type="button" onClick={() => {
-                    const name = partyName(ex);
+                <button
+                  key={ex.label}
+                  type="button"
+                  title={ex.text}
+                  onClick={() => {
+                    const name = partyName(ex.text);
                     autoName.current = name;
                     legacyName.current = false;
-                    set({ description: ex, name, style: styleFromText(ex)?.id ?? input.style });
-                  }} className="rounded-full border border-sand-200 bg-sand-50 px-3 py-1.5 text-left text-xs text-ink-soft transition hover:border-accent hover:text-ink">
-                  {ex.length > 60 ? ex.slice(0, 58) + "…" : ex}
+                    set({ description: ex.text, name, style: styleFromText(ex.text)?.id ?? input.style });
+                  }}
+                  className="rounded-full border border-sand-200 bg-sand-50 px-3 py-1.5 text-sm text-ink-soft transition hover:border-accent hover:text-ink"
+                >
+                  {ex.label}
                 </button>
               ))}
             </div>

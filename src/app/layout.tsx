@@ -43,9 +43,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="inhoud" className="flex-1">
           {children}
         </main>
-        <footer className="no-print mt-24 border-t border-sand-200 bg-sand-100/60">
-          <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-3">
+        <footer className="no-print mt-16 border-t border-sand-200 bg-sand-100/60 sm:mt-24">
+          <div className="container-page grid gap-0 py-8 sm:grid-cols-2 sm:gap-10 sm:py-12 lg:grid-cols-4">
+            <div className="space-y-3 pb-3 sm:pb-0">
               <Link href="/" aria-label="DeFeestplanner.nl – home" className="inline-block">
                 <Logo />
               </Link>
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/welk-feest", "Welk feest past bij mij?"], ["/uitnodiging", "Uitnodiging maken"], ["/bedankkaartje", "Bedankkaartje maken"], ["/wenslijst", "Wenslijst maken"], ["/wie-neemt-wat-mee", "Wie neemt wat mee?"], ["/feestkalender", "Feestkalender"], ["/mijn-planning", "Mijn planning"]]} />
             <FooterCol title="Ontdekken" links={[["/gidsen", "Gidsen: zo organiseer je een feest"], ["/alles-voor-je-feest", "Alles voor je feest"], ["/lootjes", "Lootjes trekken"], ["/spelletjes", "Spelletjes"], ["/bingo", "Feestbingo"], ["/verkleden", "Verkleedideeën"], ["/teksten", "Hulp bij teksten"], ["/traktaties", "Traktaties"], ["/hapjes", "Hapjes"], ["/aanbiedingen", "Shoppen per feest"], ["/locatie-huren", "Locatie huren"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/suggesties", "Suggesties met foto's"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
-            <div className="space-y-2 text-sm text-ink-soft">
+            <div className="space-y-2 pt-4 text-xs text-ink-soft sm:pt-0 sm:text-sm">
               <p className="font-semibold text-ink">Productlinks</p>
               <p className="leading-relaxed">{AFFILIATE_DISCLAIMER}</p>
             </div>
@@ -84,18 +84,33 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+  const list = (
+    <ul className="space-y-1.5">
+      {links.map(([href, label]) => (
+        <li key={href}>
+          <Link href={href} className="text-ink-soft hover:text-accent">
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
-    <div className="space-y-2 text-sm">
-      <p className="font-semibold text-ink">{title}</p>
-      <ul className="space-y-1.5">
-        {links.map(([href, label]) => (
-          <li key={href}>
-            <Link href={href} className="text-ink-soft hover:text-accent">
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <div className="text-sm">
+      {/* Telefoon: inklapbaar, zodat je niet langs tientallen links hoeft te scrollen */}
+      <details className="group border-b border-sand-200 py-3 sm:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-ink">
+          {title}
+          <span className="text-ink-muted transition group-open:rotate-45" aria-hidden>
+            +
+          </span>
+        </summary>
+        <div className="pt-3">{list}</div>
+      </details>
+      <div className="hidden space-y-2 sm:block">
+        <p className="font-semibold text-ink">{title}</p>
+        {list}
+      </div>
     </div>
   );
 }

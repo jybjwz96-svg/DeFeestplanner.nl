@@ -15,7 +15,7 @@ export default async function MijnPlanningPage() {
   const parties = new Map((await listPartyTypes()).map((p) => [p.slug, p]));
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page pt-8 pb-12 sm:pt-12">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="eyebrow">Mijn planning</p>

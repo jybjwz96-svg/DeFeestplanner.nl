@@ -207,7 +207,7 @@ export function InvitationMaker({
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_1.05fr] lg:items-start">
-      <form className="card order-2 space-y-6 p-5 sm:p-7 lg:order-none" onSubmit={(e) => e.preventDefault()} aria-label={thanks ? "Gegevens van het bedankkaartje" : "Gegevens van de uitnodiging"}>
+      <form className="card space-y-6 p-5 sm:p-7" onSubmit={(e) => e.preventDefault()} aria-label={thanks ? "Gegevens van het bedankkaartje" : "Gegevens van de uitnodiging"}>
         <div>
           <label className="label" htmlFor="inv-type">
             Soort feest
@@ -221,57 +221,6 @@ export function InvitationMaker({
             ))}
           </select>
         </div>
-
-        <fieldset>
-          <legend className="label">Ontwerp</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {DESIGNS.map((d) => {
-              const on = d.id === design;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => set("design", d.id)}
-                  className={`rounded-xl border p-2.5 text-left text-sm transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
-                >
-                  <span className="block font-semibold">{d.name}</span>
-                  <span className="block text-xs text-ink-muted">{d.hint}</span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend className="label">Kleuren en sfeer</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {visibleStyles.map((s) => {
-              const on = s.id === data.styleId;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => set("styleId", s.id)}
-                  className={`flex flex-col items-start gap-2 rounded-xl border p-2.5 text-left text-xs font-medium transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
-                >
-                  <span className="flex w-full overflow-hidden rounded-md">
-                    {s.palette.map((c) => (
-                      <span key={c} className="h-5 flex-1" style={{ background: c }} />
-                    ))}
-                  </span>
-                  {s.name}
-                </button>
-              );
-            })}
-          </div>
-          {!showAllStyles && visibleStyles.length < STYLES.length && (
-            <button type="button" className="mt-2 text-sm font-medium text-accent hover:underline" onClick={() => setShowAllStyles(true)}>
-              Toon alle {STYLES.length} stijlen
-            </button>
-          )}
-        </fieldset>
 
         <div className="grid gap-4">
           <Field id="inv-intro" label="Openingszin" value={data.intro} onChange={(v) => set("intro", v)} placeholder="Je bent uitgenodigd!" max={60} />
@@ -327,9 +276,63 @@ export function InvitationMaker({
           </p>
         </div>
         )}
+        <fieldset>
+          <legend className="label">Ontwerp</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {DESIGNS.map((d) => {
+              const on = d.id === design;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => set("design", d.id)}
+                  className={`rounded-xl border p-2.5 text-left text-sm transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
+                >
+                  <span className="block font-semibold">{d.name}</span>
+                  <span className="block text-xs text-ink-muted">{d.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="label">Kleuren en sfeer</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {visibleStyles.map((s) => {
+              const on = s.id === data.styleId;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => set("styleId", s.id)}
+                  className={`flex flex-col items-start gap-2 rounded-xl border p-2.5 text-left text-xs font-medium transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
+                >
+                  <span className="flex w-full overflow-hidden rounded-md">
+                    {s.palette.map((c) => (
+                      <span key={c} className="h-5 flex-1" style={{ background: c }} />
+                    ))}
+                  </span>
+                  {s.name}
+                </button>
+              );
+            })}
+          </div>
+          {!showAllStyles && visibleStyles.length < STYLES.length && (
+            <button type="button" className="mt-2 text-sm font-medium text-accent hover:underline" onClick={() => setShowAllStyles(true)}>
+              Toon alle {STYLES.length} stijlen
+            </button>
+          )}
+        </fieldset>
+
+        <a href="#kaart" className="btn btn-primary w-full lg:hidden">
+          Bekijk en deel je {thanks ? "kaartje" : "uitnodiging"} ↓
+        </a>
       </form>
 
-      <div className="order-1 space-y-4 lg:sticky lg:top-24 lg:order-none">
+      <div id="kaart" className="scroll-mt-20 space-y-4 lg:sticky lg:top-24">
         <div className="overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-lift)]">
           <canvas
             ref={canvasRef}
