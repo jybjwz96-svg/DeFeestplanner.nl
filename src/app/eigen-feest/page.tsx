@@ -5,9 +5,10 @@ import { CustomParty } from "@/components/CustomParty";
 export const metadata: Metadata = { title: "Eigen feest maken", description: "Beschrijf je eigen feest en krijg direct een passende checklist en planning." };
 export const revalidate = 300;
 
-export default async function EigenFeestPage({ searchParams }: { searchParams: Promise<{ idee?: string | string[] }> }) {
-  const { idee } = await searchParams;
+export default async function EigenFeestPage({ searchParams }: { searchParams: Promise<{ idee?: string | string[]; stijl?: string | string[] }> }) {
+  const { idee, stijl } = await searchParams;
   const idea = typeof idee === "string" ? idee.slice(0, 500) : undefined;
+  const ideaStyle = typeof stijl === "string" ? stijl.slice(0, 60) : undefined;
   const [articles, categories, parties, links] = await Promise.all([listArticles(), listCategories(), listPartyTypesDetailed(), productLinksByArticle()]);
-  return <CustomParty articles={articles} categories={categories} parties={parties} links={links} idea={idea} />;
+  return <CustomParty articles={articles} categories={categories} parties={parties} links={links} idea={idea} ideaStyle={ideaStyle} />;
 }

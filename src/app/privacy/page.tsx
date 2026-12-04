@@ -71,7 +71,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "Gegevens verwijderen",
     body: (
       <p>
-        Een opgeslagen planning verwijder je zelf via je planning: open het tabblad &lsquo;Instellingen&rsquo; en kies onder kies &lsquo;Planning verwijderen&rsquo;lsquo;Planning verwijderenkies &lsquo;Planning verwijderen&rsquo;rsquo; voor kies &lsquo;Planning verwijderen&rsquo;lsquo;Definitief verwijderenkies &lsquo;Planning verwijderen&rsquo;rsquo;. Daarmee verdwijnen ook de artikelen, taken en
+        Een opgeslagen planning verwijder je zelf via je planning: open het tabblad &lsquo;Instellingen&rsquo; en kies onder &lsquo;Planning verwijderen&rsquo; voor &lsquo;Definitief verwijderen&rsquo;. Daarmee verdwijnen ook de artikelen, taken en
         deellinks. Gegevens die alleen in je browser staan, wis je door je browsergegevens voor deze site te verwijderen.
         {CONTACT && (
           <>

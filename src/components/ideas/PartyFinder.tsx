@@ -48,7 +48,7 @@ export function PartyFinder({ parties, styleNames, styleImages }: { parties: Fin
       return { title: i.name, tagline: i.tagline, href: r.href!, imageUrl: styleImages[r.style] ?? null, emoji: i.emoji, style: r.style, cta: "Maak hier een lijst voor" };
     }
     const p = parties.find((x) => x.slug === r.id)!;
-    return { title: p.name, tagline: p.tagline, href: `/feesten/${p.slug}`, imageUrl: p.imageUrl ? p.imageUrl.replace("w=1600", "w=1000") : (styleImages[r.style] ?? null), style: r.style, cta: "Plan dit feest" };
+    return { title: p.name, tagline: p.tagline, href: `/feesten/${p.slug}?stijl=${r.style}`, imageUrl: p.imageUrl ? p.imageUrl.replace("w=1600", "w=1000") : (styleImages[r.style] ?? null), style: r.style, cta: "Plan dit feest" };
   };
 
   if (done && results && results.length) {

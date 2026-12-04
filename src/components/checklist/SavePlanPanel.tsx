@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CloudUpload, Loader2 } from "lucide-react";
 import type { PlanInput } from "@/lib/types";
@@ -25,6 +25,8 @@ export function SavePlanPanel({
 }) {
   const router = useRouter();
   const [name, setName] = useState(input.name);
+  // Naam van het feest gewijzigd (bijv. een nieuwe naam van de assistent)? Dan hier ook bijwerken.
+  useEffect(() => setName(input.name), [input.name]);
   const [date, setDate] = useState(input.date ?? "");
   const [organizer, setOrganizer] = useState(input.organizer ?? "");
   const [saving, setSaving] = useState(false);

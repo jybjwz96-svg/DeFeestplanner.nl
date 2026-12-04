@@ -427,8 +427,13 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
             </div>
           )}
 
-          {article && (item.status === "kopen" || item.status === "regelen" || item.status === "huren") && !item.done && (
-            <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} mode={linkModeFor(item.status, article)} />
+          {(item.status === "kopen" || item.status === "regelen" || item.status === "huren") && !item.done && (
+            article ? (
+              <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} mode={linkModeFor(item.status, article)} />
+            ) : (
+              // Eigen of voorgesteld artikel zonder catalogusartikel: zoeklinks op de naam.
+              <ProductLinks article={{ category: item.category, searchQuery: item.name, canRent: false }} links={[]} styleWord={styleWord} mode="kopen" />
+            )
           )}
         </div>
       </div>
@@ -476,7 +481,7 @@ function AddPanel({ articles, categories, customCategories = [], items, onAddArt
       <div className="flex flex-wrap gap-2">
         {onAddArticle && (
           <button type="button" onClick={() => setMode("catalogus")} className={`btn btn-sm ${mode === "catalogus" ? "btn-primary" : "btn-secondary"}`}>
-            <Search className="h-3.5 w-3.5" /> Uit catalogus
+            <Search className="h-3.5 w-3.5" /> Zoek artikel
           </button>
         )}
         {onAddCustom && (

@@ -173,7 +173,7 @@ export function findParties(a: FinderAnswers, partyStyles: Record<string, string
       id: i.id,
       style: pickStyle(i.styles),
       score: scoreOf(i, a, month),
-      href: `/eigen-feest?idee=${encodeURIComponent(i.prompt.replace("{gasten}", String(GUESTS[a.size])))}`,
+      href: `/eigen-feest?idee=${encodeURIComponent(i.prompt.replace("{gasten}", String(GUESTS[a.size])))}&stijl=${pickStyle(i.styles)}`,
     },
     holiday: false,
     fits: true,

@@ -11,6 +11,7 @@ import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { AffiliateNotice } from "@/components/ProductLinks";
 import { ChecklistBoard, ProgressSummary } from "./ChecklistBoard";
 import { SavePlanPanel } from "./SavePlanPanel";
+import { STYLES } from "@/data/styles";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./useLocalPlan";
 
@@ -50,6 +51,9 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
     if (Number.isInteger(g) && g >= 1 && g <= 2000) patch.guests = g;
     const d = q.get("datum");
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) patch.date = d;
+    // Vanuit de keuzehulp ("Verras me"): de gekozen feeststijl staat al vast.
+    const st = q.get("stijl");
+    if (st && STYLES.some((x) => x.id === st)) patch.style = st;
     if (Object.keys(patch).length) setInput(patch);
   }, [setInput]);
 
