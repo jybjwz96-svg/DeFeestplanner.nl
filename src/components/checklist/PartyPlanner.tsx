@@ -208,8 +208,8 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
         </div>
       </aside>
 
-      {/* Mobiel: altijd binnen handbereik */}
-      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-sand-200 bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
+      {/* Mobiel: altijd binnen handbereik. Zwevend boven de hoek rechtsonder, waar Netlify een badge kan tonen. */}
+      <div className="no-print fixed inset-x-3 bottom-[4.5rem] z-30 rounded-2xl border border-sand-200 bg-white/95 px-4 py-2.5 shadow-[var(--shadow-lift)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <span className="min-w-0 flex-1 text-sm">
             <strong className="tabular-nums">
@@ -225,7 +225,7 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
           </a>
         </div>
       </div>
-      <div className="h-14 lg:hidden" aria-hidden />
+      <div className="h-28 lg:hidden" aria-hidden />
     </div>
   );
 }
