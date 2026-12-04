@@ -27,6 +27,7 @@ import {
   ShoppingBasket,
   Trash2,
   Users,
+  Mail,
 } from "lucide-react";
 import type { AccessLevel, Article, Category, PartyType, PlanDetail, PlanInput, ProductLink } from "@/lib/types";
 import { formatDate } from "@/lib/planner/tasks";
@@ -186,6 +187,20 @@ function Overview({ go }: { go: (t: TabId) => void }) {
           >
             <Share2 className="h-4 w-4" /> Deel via WhatsApp
           </a>
+        </section>
+      )}
+      {access === "eigenaar" && (
+        <section className="no-print flex flex-col gap-3 rounded-[var(--radius-card)] bg-accent-soft/50 p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-3">
+          <div>
+            <h2 className="font-sans text-lg font-semibold tracking-normal">Nodig je gasten uit</h2>
+            <p className="text-sm text-ink-soft">Maak een uitnodiging in de stijl van je feest en deel hem via WhatsApp.</p>
+          </div>
+          <Link
+            href={`/uitnodiging?${new URLSearchParams({ ...(plan.partyType ? { feest: plan.partyType } : {}), ...(plan.date ? { datum: plan.date } : {}) })}`}
+            className="btn btn-primary shrink-0"
+          >
+            <Mail className="h-4 w-4" /> Maak je uitnodiging
+          </Link>
         </section>
       )}
       <section className="card p-6 lg:col-span-2">

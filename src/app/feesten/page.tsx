@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Feest organiseren: kies je feest en 
 export default async function FeestenPage() {
   const parties = (await listPartyTypes());
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page pt-8 pb-12 sm:pt-12">
       <header className="max-w-2xl">
         <p className="eyebrow">Standaardfeesten</p>
         <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Kies je feest</h1>

@@ -250,8 +250,8 @@ describe("slimme hulpfuncties", () => {
     expect(count).toBe(items.filter((l, i) => i !== 0 && l.status !== "niet_nodig" && l.status !== "in_bezit").length);
   });
 
-  it("laat links ongemoeid zonder affiliate-instelling en voegt een partner-tag toe als die er is", () => {
-    expect(affiliateUrl("https://www.amazon.nl/s?k=test", "amazon")).toBe("https://www.amazon.nl/s?k=test");
+  it("gebruikt standaard de eigen partner-tag, en een ingestelde tag gaat voor", () => {
+    expect(affiliateUrl("https://www.amazon.nl/s?k=test", "amazon")).toBe("https://www.amazon.nl/s?k=test&tag=defeestplanne-21");
     process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG = "feest-21";
     expect(affiliateUrl("https://www.amazon.nl/s?k=test", "amazon")).toBe("https://www.amazon.nl/s?k=test&tag=feest-21");
     delete process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG;

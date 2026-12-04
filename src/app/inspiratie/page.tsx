@@ -23,7 +23,7 @@ export default async function InspiratiePage() {
   const themes = THEME_RULES.filter((t) => t.activities.length >= 2);
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page pt-8 pb-12 sm:pt-12">
       <header className="max-w-2xl">
         <p className="eyebrow">Inspiratie</p>
         <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Ideeën voor een onvergetelijk feest</h1>

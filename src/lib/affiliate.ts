@@ -22,6 +22,9 @@ export interface Provider {
 /** Bol partnerprogramma: site-code van DeFeestplanner. NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE mag dit overschrijven. */
 export const BOL_SITE_ID = "1567609";
 const BOL_DEFAULT_TEMPLATE = `https://partner.bol.com/click/click?p=2&t=url&s=${BOL_SITE_ID}&f=TXL&url={url}&name=DeFeestplanner`;
+/** Amazon Partner-ID van DeFeestplanner. NEXT_PUBLIC_AMAZON_PARTNER_TAG mag dit overschrijven. */
+export const AMAZON_PARTNER_TAG = "defeestplanne-21";
+const amazonTag = () => process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || AMAZON_PARTNER_TAG;
 const bolTemplate = () => process.env.NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE || BOL_DEFAULT_TEMPLATE;
 
 export const PROVIDERS: Provider[] = [
@@ -49,9 +52,9 @@ export function providerName(id: string): string {
 /** Voeg affiliate-tracking toe aan een (product- of zoek)link als dat is ingesteld. */
 export function affiliateUrl(url: string, providerId: string): string {
   try {
-    if (providerId === "amazon" && process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG) {
+    if (providerId === "amazon") {
       const u = new URL(url);
-      u.searchParams.set("tag", process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG);
+      u.searchParams.set("tag", amazonTag());
       return u.toString();
     }
     const template = bolTemplate();
@@ -66,7 +69,7 @@ export function affiliateUrl(url: string, providerId: string): string {
 
 /** Is er affiliate-tracking actief voor deze aanbieder? (bepaalt of we de disclaimer tonen) */
 export function hasAffiliate(providerId: string): boolean {
-  if (providerId === "amazon") return !!process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG;
+  if (providerId === "amazon") return !!amazonTag();
   if (providerId === "bol") return bolTemplate().includes("{url}");
   return false;
 }

@@ -1,26 +1,11 @@
 import Link from "next/link";
 import { PartyButton } from "@/components/PartyButton";
 import { QuickStart } from "@/components/QuickStart";
-import {
-  ArrowRight,
-  Calculator,
-  CalendarClock,
-  ClipboardCheck,
-  ExternalLink,
-  FileDown,
-  HandHelping,
-  ListChecks,
-  MessageSquareText,
-  Palette,
-  Sparkles,
-  SquareCheckBig,
-  Users,
-  Wand2,
-} from "lucide-react";
+import { ArrowRight, CalendarClock, Sparkles, SquareCheckBig, Wand2 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
 import { generateProposal } from "@/lib/planner/generate";
-import { HERO_PHOTO, PHOTO_STYLES, STYLES, unsplash, unsplashSrcSet } from "@/data/styles";
-import { PartyCard } from "@/components/PartyCard";
+import { HERO_PHOTO, unsplash, unsplashSrcSet } from "@/data/styles";
+import { PartyVisual } from "@/components/Visuals";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
 import { JsonLd, siteLd } from "@/components/JsonLd";
 
@@ -41,33 +26,31 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* HERO */}
+      {/* HERO: één duidelijke hoofdknop, de rest als kleine links */}
       <section className="relative isolate overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={unsplash(HERO_PHOTO.id, 2000)} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 2000))} sizes="100vw" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/55 to-[#1f1813]/10" />
-        <div className="container-page grid items-center gap-10 py-20 sm:py-28 lg:grid-cols-[1.1fr_0.9fr] lg:py-32">
-          <div className="animate-fade-up space-y-6 text-white">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F2B796]">Jouw persoonlijke feestassistent</p>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
+        <div className="container-page grid items-center gap-10 pt-12 pb-20 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
+          <div className="animate-fade-up space-y-5 text-white">
             <h1 className="text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
               Jouw feest.
               <br />
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
-            <p className="max-w-xl text-lg leading-relaxed text-white/85">Van een gezellig tuinfeest tot een compleet themafeest. Wij helpen je alles te regelen.</p>
+            <p className="max-w-xl text-lg leading-relaxed text-white/85">Een complete checklist, takenlijst en ideeën voor je feest. Gratis en zonder account.</p>
             <PartyButton />
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href="/feesten" className="btn btn-primary px-6 py-3 text-base">
-                Kies een standaardfeest <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/eigen-feest" className="btn border border-white/40 bg-white/10 px-6 py-3 text-base text-white backdrop-blur hover:bg-white/20">
-                <Wand2 className="h-4 w-4" /> Stel je eigen feest samen
-              </Link>
+            <div>
+              <a href="#snelstart" className="btn btn-primary px-7 py-3.5 text-base">
+                Begin met plannen <ArrowRight className="h-4 w-4" />
+              </a>
             </div>
-            <p className="text-sm text-white/70">
-              Gratis · zonder account · je voortgang wordt automatisch bewaard ·{" "}
-              <Link href="/welk-feest" className="font-semibold text-white underline underline-offset-2 hover:text-[#F2B796]">
-                Twijfel je? Doe de feestkeuzehulp
+            <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80">
+              <Link href="/eigen-feest" className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-[#F2B796]">
+                <Wand2 className="h-3.5 w-3.5" /> Eigen feest omschrijven
+              </Link>
+              <Link href="/welk-feest" className="font-semibold underline underline-offset-2 hover:text-[#F2B796]">
+                Twijfel je? Feestkeuzehulp
               </Link>
             </p>
           </div>
@@ -96,163 +79,88 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container-page relative z-10 -mt-10 sm:-mt-12">
+      <section id="snelstart" className="container-page relative z-10 -mt-10 scroll-mt-24 sm:-mt-12">
         <QuickStart parties={parties.map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
       </section>
 
       <JsonLd data={siteLd()} />
-      <UpcomingOccasions />
 
-      {/* POPULAIR */}
-      <section className="container-page py-16">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="eyebrow">Populaire feesten</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Begin met een compleet uitgewerkt feest</h2>
-          </div>
-          <Link href="/feesten" className="btn btn-secondary self-start sm:self-auto">
-            Alle {parties.length} feesten <ArrowRight className="h-4 w-4" />
+      {/* POPULAIR: compact, twee naast elkaar op de telefoon */}
+      <section className="container-page pt-12">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-2xl font-semibold sm:text-3xl">Populaire feesten</h2>
+          <Link href="/feesten" className="shrink-0 text-sm font-semibold text-accent hover:underline">
+            Alle {parties.length} <ArrowRight className="inline h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {popular.map((p) => (
-            <PartyCard key={p.slug} party={p} />
-          ))}
-        </div>
-      </section>
-
-      {/* HOE WERKT HET */}
-      <section id="hoe-werkt-het" className="scroll-mt-20 bg-sand-100/70 py-20">
-        <div className="container-page">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Hoe werkt DeFeestplanner?</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">In een paar minuten een complete planning</h2>
-          </div>
-          <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: Sparkles, t: "Kies je feest", d: "Start met één van de tien standaardfeesten of omschrijf je eigen idee in gewone woorden." },
-              { icon: Palette, t: "Kies gasten en stijl", d: "Aantal gasten, locatie en feeststijl. De lijst en de aantallen passen zich direct aan." },
-              { icon: SquareCheckBig, t: "Vink af en kies", d: "Per artikel: heb ik al, kopen, huren of niet nodig. Zelf iets toevoegen kan ook." },
-              { icon: CalendarClock, t: "Plan en deel", d: "Tijdlijn en takenlijst rond je feestdatum. Deel een link met helpers en download alles als PDF." },
-            ].map((s, i) => (
-              <li key={s.t} className="card relative p-6">
-                <span className="absolute right-5 top-4 font-display text-5xl font-semibold text-sand-200">{i + 1}</span>
-                <s.icon className="h-7 w-7 text-accent" strokeWidth={1.6} />
-                <h3 className="mt-4 text-lg font-semibold">{s.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* STIJLEN */}
-      <section className="container-page py-20">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="eyebrow">Inspiratie</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Kies een stijl die bij je past</h2>
-            <p className="mt-2 max-w-xl text-ink-soft">Je feeststijl bepaalt kleuren, decoratie-aanbevelingen en de inspiratie bij je planning.</p>
-          </div>
-          <Link href="/inspiratie" className="btn btn-secondary self-start sm:self-auto">
-            Alle {STYLES.length} stijlen <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {PHOTO_STYLES().slice(0, 7).map((s, i) => (
-            <Link
-              key={s.id}
-              href={`/inspiratie#${s.id}`}
-              className={`group relative overflow-hidden rounded-[var(--radius-card)] ${i === 0 ? "col-span-2 row-span-2" : ""}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={unsplash(s.photos[0].id, i === 0 ? 900 : 500, i === 0 ? 700 : 380)} alt={s.photos[0].alt} className={`w-full object-cover transition duration-700 group-hover:scale-105 ${i === 0 ? "h-full min-h-72" : "h-44"}`} loading="lazy" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-                <p className="font-display text-xl font-semibold">{s.name}</p>
-                <p className="text-sm text-white/80">{s.tagline}</p>
+            <Link key={p.slug} href={`/feesten/${p.slug}`} className="card group overflow-hidden transition hover:-translate-y-0.5">
+              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-24 sm:h-40" size="sm" sizes="(min-width: 1024px) 33vw, 50vw" />
+              <div className="p-3 sm:p-4">
+                <p className="font-display text-base font-semibold leading-tight sm:text-xl">{p.name}</p>
+                <p className="mt-0.5 hidden text-sm text-ink-soft sm:block">{p.tagline}</p>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* ALLES VOOR JE FEEST */}
-      <section className="container-page pb-20">
-        <p className="eyebrow">Handig voor je feest</p>
-        <h2 className="mt-2 mb-6 text-3xl font-semibold sm:text-4xl">Nog meer ideeën en hulp</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <UpcomingOccasions />
+
+      {/* HULPMIDDELEN: kleine tegels in plaats van grote kaarten */}
+      <section className="container-page pt-12">
+        <h2 className="text-2xl font-semibold sm:text-3xl">Handig voor je feest</h2>
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
           {[
-            { href: "/welk-feest", title: "Welk feest past bij mij?", text: "Drie korte vragen en je krijgt een feest en stijl die bij je passen." },
-            { href: "/lootjes", title: "Lootjes trekken", text: "Voor Sinterklaas of Kerst: iedereen krijgt een eigen WhatsApp-linkje." },
-            { href: "/spelletjes", title: "Spelletjes en activiteiten", text: "Van koekhappen tot pubquiz, met uitleg en wat je nodig hebt." },
-            { href: "/bingo", title: "Feestbingo om te printen", text: "Unieke bingokaarten voor Kerst, Sinterklaas, babyshower of bruiloft." },
-            { href: "/verkleden", title: "Verkleedideeën", text: "Jaren 80, Halloween, Oranje of Gatsby: outfits van wat je thuis hebt." },
-            { href: "/teksten", title: "Hulp bij teksten", text: "Een Sinterklaasgedicht, kaartversje of speech, in een paar tellen geschreven." },
-            { href: "/traktaties", title: "Traktatie-ideeën", text: "Makkelijke en gezonde traktaties voor op school of de opvang." },
-            { href: "/bedankkaartje", title: "Bedankkaartje maken", text: "Bedank je gasten na het feest met een mooi kaartje." },
-            { href: "/wenslijst", title: "Wenslijst maken", text: "Gasten strepen af wat ze kopen, zo komen er geen dubbele cadeaus." },
-            { href: "/aanbiedingen", title: "Shoppen per feest", text: "Decoratie, lichtjes en spelletjes die bij jouw feest passen, met één klik naar de webshop." },
-            { href: "/locatie-huren", title: "Locatie huren in de buurt", text: "Zaal, partycentrum, restaurant of boerderij: vind wat past in jouw woonplaats." },
-            { href: "/hapjes", title: "Hapjes per feest", text: "Van bladerdeeg-kerstboompjes tot een Hollandse borrelplank met bitterballen." },
-            { href: "/cocktails", title: "Cocktails en mocktails", text: "Drankjes per feest, voor een hele groep en ook alcoholvrij." },
-            { href: "/alles-voor-je-feest", title: "Alles voor je feest", text: "Per onderwerp de juiste winkels en diensten: van versiering tot verhuur." },
-          ].map((c) => (
-            <Link key={c.href} href={c.href} className="card group p-6 transition hover:-translate-y-0.5">
-              <p className="font-display text-xl font-semibold">{c.title}</p>
-              <p className="mt-1 text-sm text-ink-soft">{c.text}</p>
-              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
-                Bekijk <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            ["✉️", "/uitnodiging", "Uitnodiging maken"],
+            ["🙋", "/wie-neemt-wat-mee", "Wie neemt wat mee?"],
+            ["🎁", "/wenslijst", "Wenslijst"],
+            ["🎟️", "/lootjes", "Lootjes trekken"],
+            ["🎲", "/spelletjes", "Spelletjes"],
+            ["🍢", "/hapjes", "Hapjes"],
+            ["🍹", "/cocktails", "Cocktails"],
+            ["🎭", "/verkleden", "Verkleedideeën"],
+            ["✍️", "/teksten", "Hulp bij teksten"],
+            ["📍", "/locatie-huren", "Locatie huren"],
+            ["🎨", "/inspiratie", "Feeststijlen"],
+            ["📖", "/gidsen", "Gidsen"],
+          ].map(([emoji, href, label]) => (
+            <Link key={href} href={href} className="card flex items-center gap-2.5 px-3.5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:text-accent">
+              <span className="text-xl" aria-hidden>
+                {emoji}
               </span>
+              <span className="leading-tight">{label}</span>
             </Link>
           ))}
         </div>
+        <Link href="/alles-voor-je-feest" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
+          Alles voor je feest <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
       </section>
 
-      {/* VOORDELEN */}
-      <section className="bg-ink py-20 text-sand-50">
-        <div className="container-page">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F2B796]">Waarom DeFeestplanner</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Alles wat je nodig hebt, niets wat je vergeet</h2>
-          </div>
-          <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {/* HOE WERKT HET: kort */}
+      <section id="hoe-werkt-het" className="container-page scroll-mt-20 py-12">
+        <div className="rounded-[var(--radius-card)] bg-sand-100/70 p-5 sm:p-8">
+          <h2 className="text-2xl font-semibold sm:text-3xl">Zo werkt het</h2>
+          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
             {[
-              { icon: Calculator, t: "Aantallen automatisch berekend", d: "Hoeveel stoelen, glazen, tenten of vlees? Berekend op je gasten, met uitleg hoe." },
-              { icon: ListChecks, t: "Jij bepaalt wat nodig is", d: "Vink aan, zet uit, geef aan wat je al hebt en wat je koopt of huurt." },
-              { icon: ExternalLink, t: "Direct naar de webshop", d: "Bij elk artikel een link om het te vinden bij Bol.com of Amazon." },
-              { icon: HandHelping, t: "Samen regelen", d: "Deel een helperlink: vrienden vinken af en zetten taken op hun naam." },
-              { icon: FileDown, t: "PDF en printen", d: "Download je hele planning als PDF of print je checklist en boodschappenlijst." },
-              { icon: Users, t: "Zonder account", d: "Je voortgang wordt automatisch bewaard. Inloggen is niet nodig." },
-            ].map((b) => (
-              <li key={b.t} className="flex gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10">
-                  <b.icon className="h-5 w-5 text-[#F2B796]" strokeWidth={1.7} />
+              { icon: Sparkles, t: "Kies je feest", d: "Een standaardfeest of je eigen idee." },
+              { icon: SquareCheckBig, t: "Vink af", d: "Aantallen passen zich aan je gasten aan." },
+              { icon: CalendarClock, t: "Plan en deel", d: "Takenlijst, tijdlijn en een link voor helpers." },
+            ].map((x, i) => (
+              <li key={x.t} className="flex gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white font-semibold text-accent">{i + 1}</span>
+                <span>
+                  <span className="block font-semibold">{x.t}</span>
+                  <span className="block text-sm text-ink-soft">{x.d}</span>
                 </span>
-                <div>
-                  <h3 className="font-sans text-base font-semibold tracking-normal">{b.t}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-sand-300">{b.d}</p>
-                </div>
               </li>
             ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="container-page py-20">
-        <div className="card relative overflow-hidden bg-[linear-gradient(120deg,#f6e1d4,#fcfaf6_55%,#e3eadb)] px-6 py-14 text-center sm:px-12">
-          <ClipboardCheck className="mx-auto h-10 w-10 text-accent" strokeWidth={1.5} />
-          <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold sm:text-4xl">Klaar om je feest te plannen?</h2>
-          <p className="mx-auto mt-3 max-w-xl text-ink-soft">Binnen een paar minuten heb je een complete checklist, takenlijst en tijdlijn. Gratis en zonder account.</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/feesten" className="btn btn-primary px-6 py-3 text-base">
-              Start met plannen <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/eigen-feest" className="btn btn-secondary px-6 py-3 text-base">
-              <MessageSquareText className="h-4 w-4" /> Eigen feest omschrijven
-            </Link>
-          </div>
+          </ol>
+          <a href="#snelstart" className="btn btn-primary mt-5">
+            Begin met plannen <ArrowRight className="h-4 w-4" />
+          </a>
         </div>
       </section>
     </>
