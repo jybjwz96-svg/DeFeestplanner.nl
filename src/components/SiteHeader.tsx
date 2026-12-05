@@ -45,7 +45,7 @@ export function SiteHeader() {
         <Link
           href="/"
           scroll={false}
-          aria-label="DeFeestplanner.nl – home"
+          aria-label="DeFeestplanners.nl – home"
           className="shrink-0"
           onClick={() => {
             // Al op de homepage? Dan terug naar boven. Anders na het laden bovenaan beginnen.

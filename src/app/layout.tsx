@@ -19,12 +19,12 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "DeFeestplanner.nl – Jouw feest. Onze planning.", template: "%s · DeFeestplanner.nl" },
+  title: { default: "DeFeestplanners.nl – Jouw feest. Onze planning.", template: "%s · DeFeestplanners.nl" },
   description: SITE_DESCRIPTION,
   openGraph: {
-    title: "DeFeestplanner.nl – Jouw feest. Onze planning.",
+    title: "DeFeestplanners.nl – Jouw feest. Onze planning.",
     description: SITE_DESCRIPTION,
-    siteName: "DeFeestplanner.nl",
+    siteName: "DeFeestplanners.nl",
     locale: "nl_NL",
     type: "website",
   },
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="no-print mt-16 border-t border-sand-200 bg-sand-100/60 sm:mt-24">
           <div className="container-page grid gap-0 py-8 sm:grid-cols-2 sm:gap-10 sm:py-12 lg:grid-cols-4">
             <div className="space-y-3 pb-3 sm:pb-0">
-              <Link href="/" aria-label="DeFeestplanner.nl – home" className="inline-block">
+              <Link href="/" aria-label="DeFeestplanners.nl – home" className="inline-block">
                 <Logo />
               </Link>
               <p className="text-sm leading-relaxed text-ink-soft">Jouw persoonlijke digitale feestplanner. Van idee tot opruimen, alles op één plek.</p>
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <div className="border-t border-sand-200 py-5 text-center text-xs text-ink-muted">
-            © {new Date().getFullYear()} DeFeestplanner.nl ·{" "}
+            © {new Date().getFullYear()} DeFeestplanners.nl ·{" "}
             <Link href="/over-ons" className="underline hover:text-accent">
               Over ons
             </Link>{" "}

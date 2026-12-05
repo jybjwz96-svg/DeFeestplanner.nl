@@ -72,7 +72,7 @@ export function SavePlanPanel({
           Jouw naam <span className="font-normal text-ink-muted">(mag je leeg laten)</span>
         </label>
         <input id="sp-wie" className="input" value={organizer} onChange={(e) => setOrganizer(e.target.value)} maxLength={60} autoComplete="given-name" />
-        <p className="mt-1 text-xs text-ink-muted">Alleen zichtbaar voor de beheerder van DeFeestplanner, niet voor je gasten.</p>
+        <p className="mt-1 text-xs text-ink-muted">Alleen zichtbaar voor de beheerder van DeFeestplanners, niet voor je gasten.</p>
       </div>
       <div>
         <label htmlFor="sp-datum" className="label">

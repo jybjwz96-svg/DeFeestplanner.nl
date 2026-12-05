@@ -3,8 +3,8 @@
  * Het tekenen op canvas gebeurt in src/components/invitation/InvitationMaker.tsx.
  */
 
-export const SITE_URL = "https://defeestplanner.nl";
-export const SITE_NAME = "DeFeestplanner.nl";
+export const SITE_URL = "https://defeestplanners.nl";
+export const SITE_NAME = "DeFeestplanners.nl";
 
 export interface InvitationData {
   /** Grote kop, bijv. "Lisa wordt 30!" */
@@ -63,7 +63,7 @@ export function whenLine(data: Pick<InvitationData, "date" | "time" | "endTime">
   return [formatDateNl(data.date), formatTimeNl(data.time, data.endTime)].filter(Boolean).join(" · ");
 }
 
-/** Link naar DeFeestplanner, met bron-parameter zodat we kunnen zien dat bezoekers via een uitnodiging komen. */
+/** Link naar DeFeestplanners, met bron-parameter zodat we kunnen zien dat bezoekers via een uitnodiging komen. */
 export function referralUrl(partyType = "", kind: CardKind = "uitnodiging"): string {
   const path = partyType ? `/feesten/${encodeURIComponent(partyType)}` : "/";
   return `${SITE_URL}${path}?utm_source=${kind === "bedankt" ? "bedankkaartje" : "uitnodiging"}&utm_medium=delen`;

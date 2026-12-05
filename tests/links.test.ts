@@ -53,7 +53,7 @@ describe("foto's", () => {
 
 import { affiliateUrl, hasAffiliate } from "@/lib/affiliate";
 describe("bol partnerlinks", () => {
-  it("zet de site-code van DeFeestplanner in bol-links", () => {
+  it("zet de site-code van DeFeestplanners in bol-links", () => {
     const u = affiliateUrl("https://www.bol.com/nl/nl/s/?searchtext=ballonnen", "bol");
     expect(u.startsWith("https://partner.bol.com/click/click?p=2&t=url&s=1567609&f=TXL&url=https%3A%2F%2Fwww.bol.com")).toBe(true);
     expect(hasAffiliate("bol")).toBe(true);

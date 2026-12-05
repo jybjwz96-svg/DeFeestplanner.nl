@@ -24,7 +24,7 @@ function fold(line: string): string {
 function event(uid: string, date: string, summary: string, description: string, stamp: string): string[] {
   return [
     "BEGIN:VEVENT",
-    `UID:${uid}@defeestplanner.nl`,
+    `UID:${uid}@defeestplanners.nl`,
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${ymd(date)}`,
     `DTEND;VALUE=DATE:${ymd(addDays(date, 1))}`,
@@ -38,7 +38,7 @@ function event(uid: string, date: string, summary: string, description: string, 
 export function planToIcs(plan: Pick<Plan, "id" | "name" | "date">, tasks: PlanTask[], today: string, planUrl = ""): string | null {
   if (!plan.date) return null;
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DeFeestplanner.nl//Planning//NL", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(plan.name)}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DeFeestplanners.nl//Planning//NL", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(plan.name)}`];
   lines.push(...event(`${plan.id}-feest`, plan.date, `🎉 ${plan.name}`, planUrl ? `Je planning: ${planUrl}` : "", stamp));
   for (const t of tasks) {
     if (t.done) continue;

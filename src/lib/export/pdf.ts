@@ -51,7 +51,7 @@ export async function downloadPlanPdf(d: PlanDetail, catName: (s: string) => str
   doc.setFillColor(...ACCENT);
   doc.rect(0, 0, W, 4, "F");
   y = 18;
-  text("DeFeestplanner.nl", M, 9, ACCENT, "bold");
+  text("DeFeestplanners.nl", M, 9, ACCENT, "bold");
   y += 9;
   text(plan.name, M, 22, INK, "bold");
   y += 7;
@@ -129,7 +129,7 @@ export async function downloadPlanPdf(d: PlanDetail, catName: (s: string) => str
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...MUTED);
-    doc.text(`Gemaakt met DeFeestplanner.nl  ·  pagina ${p} van ${pages}`, M, 297 - 8);
+    doc.text(`Gemaakt met DeFeestplanners.nl  ·  pagina ${p} van ${pages}`, M, 297 - 8);
   }
 
   const base = plan.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "feestplanning";

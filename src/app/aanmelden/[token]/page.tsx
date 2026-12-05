@@ -27,7 +27,7 @@ export default async function AanmeldenPage({ params }: { params: Promise<{ toke
         <RsvpGuest token={token} initial={view} />
       </div>
       <div className="mt-10 rounded-3xl bg-sand-50 p-6 text-center">
-        <p className="text-sm text-ink-soft">Deze uitnodiging is gemaakt met DeFeestplanner.nl</p>
+        <p className="text-sm text-ink-soft">Deze uitnodiging is gemaakt met DeFeestplanners.nl</p>
         <Link href="/uitnodiging?utm_source=aanmelden&utm_medium=delen" className="btn btn-primary mt-3">
           <Sparkles className="h-4 w-4" /> Maak ook een uitnodiging
         </Link>

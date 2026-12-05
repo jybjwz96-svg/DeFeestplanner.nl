@@ -68,7 +68,7 @@ export async function runAssistant(
 
   const catalogText = catalog.articles.map((a) => `${a.slug} | ${a.name} | ${a.category}`).join("\n");
   const system = [
-    "Je bent de feestassistent van DeFeestplanner.nl. Je helpt Nederlandstalige gebruikers die een feest organiseren maar niet precies weten wat ze nodig hebben.",
+    "Je bent de feestassistent van DeFeestplanners.nl. Je helpt Nederlandstalige gebruikers die een feest organiseren maar niet precies weten wat ze nodig hebben.",
     "Lees de omschrijving en stel een praktische, complete lijst benodigdheden en activiteiten samen.",
     "Kies artikelen uitsluitend uit de catalogus hieronder (gebruik exact de slug). Neem basiszaken mee zoals servetten, vuilniszakken en drinken.",
     "Zet iets alleen in customItems als het echt niet in de catalogus staat. Noem geen prijzen, winkels of merken.",

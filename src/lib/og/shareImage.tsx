@@ -140,7 +140,7 @@ export async function renderShareImage(card: ShareCard) {
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
               <Mark size={56} />
               <div style={{ display: "flex", fontFamily: "Fraunces", fontWeight: 600, fontSize: 36 }}>
-                DeFeestplanner<span style={{ color: C.accent }}>.nl</span>
+                DeFeestplanners<span style={{ color: C.accent }}>.nl</span>
               </div>
             </div>
             <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: "#fff", background: C.accent, borderRadius: 9999, padding: "16px 34px" }}>{card.cta} →</div>

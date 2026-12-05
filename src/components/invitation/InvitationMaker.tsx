@@ -452,7 +452,7 @@ export function InvitationMaker({
         <p className="text-xs leading-relaxed text-ink-muted">
           Tip: download de afbeelding en stuur hem mee in je groepsapp. Via WhatsApp gaat alleen de tekst mee, met een link naar{" "}
           <a href={referralUrl(data.partyType, kind)} className="underline hover:text-accent">
-            DeFeestplanner.nl
+            DeFeestplanners.nl
           </a>
           .
         </p>

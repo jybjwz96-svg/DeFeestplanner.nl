@@ -24,7 +24,7 @@ describe("wenslijst: hulpfuncties", () => {
   });
 
   it("zet de wenslijst-link in de deeltekst van de uitnodiging", () => {
-    expect(wishlistLine("https://defeestplanner.nl/cadeaulijst/abc")).toBe("🎁 Wenslijst: https://defeestplanner.nl/cadeaulijst/abc");
+    expect(wishlistLine("https://defeestplanners.nl/cadeaulijst/abc")).toBe("🎁 Wenslijst: https://defeestplanners.nl/cadeaulijst/abc");
     expect(wishlistLine("javascript:x")).toBe("");
     const t = shareText({ title: "Sem wordt 6", intro: "Hoera", date: "", time: "", endTime: "", location: "", note: "", host: "", styleId: "modern", partyType: "kinderfeest", wishlistUrl: "https://x.nl/cadeaulijst/abc" });
     expect(t).toContain("🎁 Wenslijst: https://x.nl/cadeaulijst/abc");

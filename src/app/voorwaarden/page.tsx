@@ -3,12 +3,12 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Gebruiksvoorwaarden",
-  description: "De voorwaarden voor het gebruik van DeFeestplanner.nl, in gewone taal.",
+  description: "De voorwaarden voor het gebruik van DeFeestplanners.nl, in gewone taal.",
   alternates: { canonical: "/voorwaarden" },
 };
 
 const SECTIONS: { title: string; text: React.ReactNode }[] = [
-  { title: "Gratis te gebruiken", text: "DeFeestplanner.nl is gratis. Je hebt geen account nodig. Door de site te gebruiken ga je akkoord met deze voorwaarden." },
+  { title: "Gratis te gebruiken", text: "DeFeestplanners.nl is gratis. Je hebt geen account nodig. Door de site te gebruiken ga je akkoord met deze voorwaarden." },
   {
     title: "Tips en berekeningen",
     text: "De checklists, aantallen en tips zijn bedoeld als hulp en zijn met zorg gemaakt. Het blijven schattingen: controleer zelf of het past bij jouw feest. We zijn niet aansprakelijk als je ergens te veel of te weinig van hebt.",

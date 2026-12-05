@@ -337,7 +337,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, palette: [string, string, str
   ctx.textAlign = "center";
   ctx.font = `400 26px ${fonts.sans}`;
   ctx.globalAlpha = 0.8;
-  ctx.fillText(`${what} gemaakt met DeFeestplanner.nl · plan ook jouw feest`, cx, fy + 46);
+  ctx.fillText(`${what} gemaakt met DeFeestplanners.nl · plan ook jouw feest`, cx, fy + 46);
   ctx.globalAlpha = 1;
 }
 

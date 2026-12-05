@@ -25,7 +25,7 @@ export default async function CadeaulijstPage({ params }: { params: Promise<{ to
         <WishlistGuest token={token} initial={view} />
       </div>
       <div className="mt-10 rounded-3xl bg-sand-50 p-6 text-center">
-        <p className="text-sm text-ink-soft">Deze {bring ? "lijst" : "wenslijst"} is gemaakt met DeFeestplanner.nl</p>
+        <p className="text-sm text-ink-soft">Deze {bring ? "lijst" : "wenslijst"} is gemaakt met DeFeestplanners.nl</p>
         <Link href="/?utm_source=wenslijst&utm_medium=delen" className="btn btn-primary mt-3">
           <Sparkles className="h-4 w-4" /> Plan ook jouw feest
         </Link>
