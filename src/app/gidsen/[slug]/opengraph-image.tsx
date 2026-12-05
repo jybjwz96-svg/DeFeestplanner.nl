@@ -1,7 +1,7 @@
 import { GUIDES } from "@/data/guides";
 import { OG_CONTENT_TYPE, OG_SIZE, renderShareImage } from "@/lib/og/shareImage";
 
-export const alt = "Gids van DeFeestplanner.nl";
+export const alt = "Gids van DeFeestplanners.nl";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

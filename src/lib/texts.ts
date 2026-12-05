@@ -25,7 +25,7 @@ const KIND_TEXT: Record<TextKind, string> = {
 
 export function buildPrompt(req: TextRequest): { system: string; user: string } {
   const system = [
-    "Je bent de teksthulp van DeFeestplanner.nl en schrijft Nederlandse feestteksten.",
+    "Je bent de teksthulp van DeFeestplanners.nl en schrijft Nederlandse feestteksten.",
     KIND_TEXT[req.kind],
     `Toon: ${TONE_TEXT[req.tone]}.`,
     "Gebruik eenvoudige, natuurlijke Nederlandse taal. Verzin geen privégegevens die niet genoemd zijn. Geen kwetsende, seksuele of discriminerende grappen.",

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { getWishlistByToken } from "@/lib/db/wishlists";
-import { forNameOf, isBringList, publicView } from "@/lib/wishlist";
+import { RSVP_PATH, forNameOf, isBringList, isRsvpList, publicView } from "@/lib/wishlist";
 import { WishlistGuest } from "@/components/wishlist/WishlistGuest";
 
 export const metadata: Metadata = { title: "Wenslijst", robots: { index: false } };
@@ -13,6 +13,7 @@ export default async function CadeaulijstPage({ params }: { params: Promise<{ to
   const { token } = await params;
   const detail = await getWishlistByToken(token);
   if (!detail) notFound();
+  if (isRsvpList(detail.list)) redirect(RSVP_PATH(token));
   const view = publicView(detail);
   const bring = isBringList(view);
 
@@ -24,7 +25,7 @@ export default async function CadeaulijstPage({ params }: { params: Promise<{ to
         <WishlistGuest token={token} initial={view} />
       </div>
       <div className="mt-10 rounded-3xl bg-sand-50 p-6 text-center">
-        <p className="text-sm text-ink-soft">Deze {bring ? "lijst" : "wenslijst"} is gemaakt met DeFeestplanner.nl</p>
+        <p className="text-sm text-ink-soft">Deze {bring ? "lijst" : "wenslijst"} is gemaakt met DeFeestplanners.nl</p>
         <Link href="/?utm_source=wenslijst&utm_medium=delen" className="btn btn-primary mt-3">
           <Sparkles className="h-4 w-4" /> Plan ook jouw feest
         </Link>

@@ -2,7 +2,7 @@ import { getWishlistByToken } from "@/lib/db/wishlists";
 import { forNameOf, isBringList } from "@/lib/wishlist";
 import { OG_CONTENT_TYPE, OG_SIZE, renderShareImage } from "@/lib/og/shareImage";
 
-export const alt = "Lijst op DeFeestplanner.nl";
+export const alt = "Lijst op DeFeestplanners.nl";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

@@ -10,7 +10,7 @@ export function Logo({ className = "" }: { className?: string }) {
         <path d="M11 22.5h10" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".7" />
       </svg>
       <span className="font-display text-lg font-semibold tracking-tight text-ink">
-        DeFeestplanner<span className="text-accent">.nl</span>
+        DeFeestplanners<span className="text-accent">.nl</span>
       </span>
     </span>
   );

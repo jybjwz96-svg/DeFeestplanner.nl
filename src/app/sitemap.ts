@@ -16,6 +16,7 @@ const PAGES: [string, number][] = [
   ["/bedankkaartje", 0.6],
   ["/wenslijst", 0.7],
   ["/wie-neemt-wat-mee", 0.7],
+  ["/hoeveel-heb-ik-nodig", 0.7],
   ["/lootjes", 0.7],
   ["/spelletjes", 0.7],
   ["/bingo", 0.6],

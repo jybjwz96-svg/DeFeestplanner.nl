@@ -28,12 +28,14 @@ import {
   Trash2,
   Users,
   Mail,
+  Calculator,
 } from "lucide-react";
 import type { AccessLevel, Article, Category, PartyType, PlanDetail, PlanInput, ProductLink } from "@/lib/types";
-import { formatDate } from "@/lib/planner/tasks";
+import { dueLabel, formatDate, todayIso } from "@/lib/planner/tasks";
 import { styleById } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { Countdown } from "@/components/Countdown";
+import { InstallApp } from "@/components/InstallApp";
 import { ChoiceGroup, Field } from "@/components/configurator/fields";
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { ProgressSummary } from "@/components/checklist/ChecklistBoard";
@@ -165,14 +167,48 @@ function DashboardInner({ isNew }: { isNew?: boolean }) {
 function Overview({ go }: { go: (t: TabId) => void }) {
   const { detail, access } = useDashboard();
   const [origin, setOrigin] = useState("");
-  useEffect(() => setOrigin(window.location.origin), []);
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    setToday(todayIso());
+  }, []);
   const { plan, items, tasks } = detail;
   const tasksDone = tasks.filter((t) => t.done).length;
-  const nextTasks = tasks.filter((t) => !t.done).sort((a, c) => a.offsetDays - c.offsetDays).slice(0, 6);
+  const openTasks = tasks.filter((t) => !t.done).sort((a, c) => a.offsetDays - c.offsetDays);
+  const nextTasks = openTasks.slice(0, 3);
   const helpers = [...new Set(tasks.map((t) => t.assignee).filter(Boolean))];
 
   return (
     <div className="grid gap-5 lg:grid-cols-3">
+      <section className="card p-5 sm:p-6 lg:col-span-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-sans text-lg font-semibold tracking-normal">Nu belangrijk</h2>
+          <button type="button" onClick={() => go("taken")} className="btn btn-ghost btn-sm">
+            Alle taken ({openTasks.length})
+          </button>
+        </div>
+        {nextTasks.length ? (
+          <ul className="mt-3 space-y-2.5">
+            {nextTasks.map((t) => {
+              const due = today ? dueLabel(plan.date, t.offsetDays, today) : null;
+              return (
+                <li key={t.id} className="flex items-start gap-3 text-sm">
+                  <span className="mt-0.5">
+                    <TaskCheckbox task={t} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    {t.title}
+                    {t.assignee && <span className="ml-2 text-xs text-ink-muted">· {t.assignee}</span>}
+                  </span>
+                  {due && <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${due.urgent ? "bg-accent-soft text-accent-dark" : "bg-sand-100 text-ink-soft"}`}>{due.text}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-ink-soft">Alle taken zijn afgerond. Geniet van je feest!</p>
+        )}
+      </section>
       {access === "eigenaar" && plan.editToken && origin && (
         <section className="no-print flex flex-col gap-3 rounded-[var(--radius-card)] bg-[#e7f6ec] p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-3">
           <div>
@@ -225,44 +261,6 @@ function Overview({ go }: { go: (t: TabId) => void }) {
         {helpers.length > 0 && <p className="mt-4 text-sm text-ink-soft">Helpers: {helpers.join(", ")}</p>}
       </button>
 
-      <section className="card p-6 lg:col-span-2">
-        <div className="flex items-center justify-between">
-          <h2 className="font-sans text-lg font-semibold tracking-normal">Nog te regelen</h2>
-          <button type="button" onClick={() => go("tijdlijn")} className="btn btn-ghost btn-sm">
-            Tijdlijn
-          </button>
-        </div>
-        {nextTasks.length ? (
-          <ul className="mt-3 space-y-2">
-            {nextTasks.map((t) => (
-              <li key={t.id} className="flex items-start gap-3 text-sm">
-                <span className="mt-0.5">
-                  <TaskCheckbox task={t} />
-                </span>
-                <span>
-                  {t.title}
-                  {t.assignee && <span className="ml-2 text-xs text-ink-muted">· {t.assignee}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-sm text-ink-soft">Alle taken zijn afgerond. Geniet van je feest!</p>
-        )}
-      </section>
-
-      <section className="card space-y-2 p-6">
-        <h2 className="font-sans text-lg font-semibold tracking-normal">Snel naar</h2>
-        <button type="button" onClick={() => go("boodschappen")} className="btn btn-secondary w-full justify-start">
-          <ShoppingBasket className="h-4 w-4" /> Boodschappenlijst
-        </button>
-        <button type="button" onClick={() => go("delen")} className="btn btn-secondary w-full justify-start">
-          <FileDown className="h-4 w-4" /> PDF downloaden of printen
-        </button>
-        <button type="button" onClick={() => go("delen")} className="btn btn-secondary w-full justify-start">
-          <Share2 className="h-4 w-4" /> Delen met helpers
-        </button>
-      </section>
 
       {plan.style && styleById(plan.style) && (
         <section className="lg:col-span-3">
@@ -274,6 +272,22 @@ function Overview({ go }: { go: (t: TabId) => void }) {
           <BudgetCounter storageKey={`planning:${plan.id}`} suggestions={items.map((i) => i.name)} />
         </div>
       )}
+      <section className="card space-y-2 p-6">
+        <h2 className="font-sans text-lg font-semibold tracking-normal">Snel naar</h2>
+        <button type="button" onClick={() => go("boodschappen")} className="btn btn-secondary w-full justify-start">
+          <ShoppingBasket className="h-4 w-4" /> Boodschappenlijst
+        </button>
+        <Link href={`/hoeveel-heb-ik-nodig?gasten=${plan.guests}`} className="btn btn-secondary w-full justify-start">
+          <Calculator className="h-4 w-4" /> Hoeveel eten en drinken?
+        </Link>
+        <InstallApp className="pt-1" />
+        <button type="button" onClick={() => go("delen")} className="btn btn-secondary w-full justify-start">
+          <FileDown className="h-4 w-4" /> PDF downloaden of printen
+        </button>
+        <button type="button" onClick={() => go("delen")} className="btn btn-secondary w-full justify-start">
+          <Share2 className="h-4 w-4" /> Delen met helpers
+        </button>
+      </section>
     </div>
   );
 }

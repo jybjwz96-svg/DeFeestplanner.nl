@@ -9,7 +9,7 @@ export function sharedPlanMetadata(plan: Plan, access: "kijker" | "helper", titl
     title,
     description,
     robots: { index: false, follow: false },
-    openGraph: { title, description, type: "website", siteName: "DeFeestplanner.nl", locale: "nl_NL" },
+    openGraph: { title, description, type: "website", siteName: "DeFeestplanners.nl", locale: "nl_NL" },
     twitter: { card: "summary_large_image", title, description },
   };
 }

@@ -4,7 +4,7 @@ import { ArrowRight, Gift } from "lucide-react";
 import { getOwnerId, isOwner } from "@/lib/api";
 import { getPlan } from "@/lib/db/plans";
 import { listWishlists } from "@/lib/db/wishlists";
-import { isBringList } from "@/lib/wishlist";
+import { isBringList, isRsvpList } from "@/lib/wishlist";
 import { WishlistCreate } from "@/components/wishlist/WishlistCreate";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function WenslijstPage({ searchParams }: { searchParams: Promise<{ plan?: string | string[] }> }) {
   const { plan } = await searchParams;
   const owner = await getOwnerId();
-  const lists = owner ? (await listWishlists(owner)).filter((l) => !isBringList(l)) : [];
+  const lists = owner ? (await listWishlists(owner)).filter((l) => !isBringList(l) && !isRsvpList(l)) : [];
   const planId = typeof plan === "string" && /^[0-9a-f-]{36}$/i.test(plan) && (await isOwner(plan)) ? plan : null;
   const planName = planId ? (await getPlan(planId))?.plan.name : null;
 

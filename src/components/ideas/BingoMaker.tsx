@@ -87,7 +87,7 @@ export function BingoMaker() {
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-center text-[10px] text-ink-muted">Gemaakt met DeFeestplanner.nl</p>
+            <p className="mt-2 text-center text-[10px] text-ink-muted">Gemaakt met DeFeestplanners.nl</p>
           </section>
         ))}
         <section className="bingo-card card p-4 sm:p-5 md:col-span-2" aria-label="Lijst voor de spelleider">

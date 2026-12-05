@@ -1,4 +1,4 @@
--- DeFeestplanner.nl – databaseschema voor Supabase (Postgres)
+-- DeFeestplanners.nl – databaseschema voor Supabase (Postgres)
 --
 -- Uitvoeren: Supabase-dashboard > SQL Editor > New query > dit bestand plakken > Run.
 -- Het script is idempotent (kan veilig opnieuw worden uitgevoerd).

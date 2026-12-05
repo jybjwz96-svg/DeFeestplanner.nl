@@ -91,7 +91,7 @@ export const WISHLIST_PATH = (token: string) => `/cadeaulijst/${token}`;
 export const BRING_MARKER = "#meenemen";
 export const isBringList = (l: { forName: string }) => l.forName === BRING_MARKER;
 /** Voor wie de lijst is, zonder het merkteken. */
-export const forNameOf = (l: { forName: string }) => (isBringList(l) ? "" : l.forName);
+export const forNameOf = (l: { forName: string }) => (isBringList(l) || l.forName.startsWith("#aanmelden") ? "" : l.forName);
 
 export function listWords(bring: boolean) {
   return bring
@@ -101,3 +101,43 @@ export function listWords(bring: boolean) {
 
 /** Snelle suggesties voor een meeneemlijst (potluck). */
 export const BRING_SUGGESTIONS = ["Pastasalade", "Groene salade", "Stokbrood met kruidenboter", "Chips en nootjes", "Toetje", "Taart", "Fris en sap", "Bier", "Wijn", "IJs", "Extra stoelen", "Bluetooth-speaker", "Lichtsnoer", "Spelletje"];
+
+/**
+ * Aanmelden (RSVP) is ook een wenslijst, met merkteken "#aanmelden" (+ eventueel de feestdatum) in forName.
+ * Elke reactie van een gast is één regel: name = naam, qty = aantal personen, note = berichtje,
+ * claimed = altijd true, claimedName = "ja" (komt) of "nee" (kan niet). Zo is er geen databasewijziging nodig.
+ */
+export const RSVP_MARKER = "#aanmelden";
+export const isRsvpList = (l: { forName: string }) => l.forName.startsWith(RSVP_MARKER);
+export const rsvpForName = (date = "") => (/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${RSVP_MARKER} ${date}` : RSVP_MARKER);
+export const rsvpDate = (l: { forName: string }) => (isRsvpList(l) ? (/\d{4}-\d{2}-\d{2}/.exec(l.forName)?.[0] ?? "") : "");
+export const RSVP_PATH = (token: string) => `/aanmelden/${token}`;
+
+export interface RsvpEntry {
+  id: number;
+  name: string;
+  persons: number;
+  coming: boolean;
+  message: string;
+}
+
+export const rsvpEntries = (items: WishItem[]): RsvpEntry[] =>
+  items.filter((i) => i.claimed).map((i) => ({ id: i.id, name: i.name, persons: i.qty, coming: i.claimedName === "ja", message: i.note }));
+
+export function rsvpSummary(entries: RsvpEntry[]) {
+  const yes = entries.filter((e) => e.coming);
+  return { yes: yes.length, no: entries.length - yes.length, persons: yes.reduce((n, e) => n + e.persons, 0) };
+}
+
+/** Wat gasten zien: wie er komen (naam + aantal), zonder berichtjes en zonder wie er niet kan. */
+export interface PublicRsvp {
+  title: string;
+  date: string;
+  coming: { name: string; persons: number }[];
+  persons: number;
+}
+
+export function rsvpPublicView(d: WishlistDetail): PublicRsvp {
+  const entries = rsvpEntries(d.items).filter((e) => e.coming);
+  return { title: d.list.title, date: rsvpDate(d.list), coming: entries.map((e) => ({ name: e.name, persons: e.persons })), persons: entries.reduce((n, e) => n + e.persons, 0) };
+}

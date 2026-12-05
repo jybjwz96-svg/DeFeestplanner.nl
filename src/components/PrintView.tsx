@@ -156,7 +156,7 @@ export function PrintView({ detail, categories, part, backHref }: { detail: Plan
         </section>
       )}
 
-      <footer className="mt-10 border-t border-sand-200 pt-3 text-[11px] text-ink-muted">Gemaakt met DeFeestplanner.nl</footer>
+      <footer className="mt-10 border-t border-sand-200 pt-3 text-[11px] text-ink-muted">Gemaakt met DeFeestplanners.nl</footer>
     </div>
   );
 }

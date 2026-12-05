@@ -3,8 +3,8 @@
  * Het tekenen op canvas gebeurt in src/components/invitation/InvitationMaker.tsx.
  */
 
-export const SITE_URL = "https://defeestplanner.nl";
-export const SITE_NAME = "DeFeestplanner.nl";
+export const SITE_URL = "https://defeestplanners.nl";
+export const SITE_NAME = "DeFeestplanners.nl";
 
 export interface InvitationData {
   /** Grote kop, bijv. "Lisa wordt 30!" */
@@ -27,6 +27,10 @@ export interface InvitationData {
   partyType: string;
   /** Link naar de wenslijst (optioneel); gaat mee in de deeltekst. */
   wishlistUrl?: string;
+  /** Aanmeldlink (optioneel): gasten laten weten of ze komen. */
+  rsvpUrl?: string;
+  /** Id van de aanmeldlijst, zodat de maker kan zien wie er komen. */
+  rsvpId?: string;
   /** Ontwerp van de kaart: "feest" (standaard), "foto" of "chic". */
   design?: "feest" | "foto" | "chic";
   /** Soort kaart: uitnodiging (standaard) of bedankkaartje na het feest. */
@@ -59,7 +63,7 @@ export function whenLine(data: Pick<InvitationData, "date" | "time" | "endTime">
   return [formatDateNl(data.date), formatTimeNl(data.time, data.endTime)].filter(Boolean).join(" · ");
 }
 
-/** Link naar DeFeestplanner, met bron-parameter zodat we kunnen zien dat bezoekers via een uitnodiging komen. */
+/** Link naar DeFeestplanners, met bron-parameter zodat we kunnen zien dat bezoekers via een uitnodiging komen. */
 export function referralUrl(partyType = "", kind: CardKind = "uitnodiging"): string {
   const path = partyType ? `/feesten/${encodeURIComponent(partyType)}` : "/";
   return `${SITE_URL}${path}?utm_source=${kind === "bedankt" ? "bedankkaartje" : "uitnodiging"}&utm_medium=delen`;
@@ -69,6 +73,12 @@ export function referralUrl(partyType = "", kind: CardKind = "uitnodiging"): str
 export function wishlistLine(url: string | undefined): string {
   const v = (url ?? "").trim();
   return /^https?:\/\/\S+$/i.test(v) ? `🎁 Wenslijst: ${v}` : "";
+}
+
+/** "✅ Laat even weten of je komt: …" als er een aanmeldlink is. */
+export function rsvpLine(url: string | undefined): string {
+  const v = (url ?? "").trim();
+  return /^https?:\/\/\S+$/i.test(v) ? `✅ Laat even weten of je komt: ${v}` : "";
 }
 
 /** Tekst die meegaat bij delen via WhatsApp, e-mail of de deelknop van de telefoon. */
@@ -81,6 +91,7 @@ export function shareText(data: InvitationData): string {
     data.location.trim() && `📍 ${data.location.trim()}`,
     data.note.trim(),
     data.host.trim() && `Groetjes, ${data.host.trim()}`,
+    rsvpLine(data.rsvpUrl),
     wishlistLine(data.wishlistUrl),
     "",
     `${data.kind === "bedankt" ? "Kaartje" : "Uitnodiging"} gemaakt met ${SITE_NAME}: ${referralUrl(data.partyType, data.kind)}`,
