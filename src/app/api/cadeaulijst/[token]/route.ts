@@ -1,13 +1,14 @@
 import { ApiError, handle, json, parseBody } from "@/lib/api";
 import { claimWishItem, getWishlistByToken, unclaimWishItem } from "@/lib/db/wishlists";
-import { publicView } from "@/lib/wishlist";
+import { isRsvpList, publicView } from "@/lib/wishlist";
 import { wishClaimSchema } from "@/lib/validation";
 
 type Ctx = { params: Promise<{ token: string }> };
 
 async function load(token: string) {
   const d = await getWishlistByToken(token);
-  if (!d) throw new ApiError(404, "Deze wenslijst bestaat niet (meer).");
+  // Aanmeldlijsten hebben hun eigen link (/aanmelden/…); berichtjes van gasten blijven zo privé.
+  if (!d || isRsvpList(d.list)) throw new ApiError(404, "Deze wenslijst bestaat niet (meer).");
   return d;
 }
 

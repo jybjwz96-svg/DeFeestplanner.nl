@@ -115,6 +115,7 @@ export default async function HomePage() {
           {[
             ["✉️", "/uitnodiging", "Uitnodiging maken"],
             ["🙋", "/wie-neemt-wat-mee", "Wie neemt wat mee?"],
+            ["🧮", "/hoeveel-heb-ik-nodig", "Hoeveel heb ik nodig?"],
             ["🎁", "/wenslijst", "Wenslijst"],
             ["🎟️", "/lootjes", "Lootjes trekken"],
             ["🎲", "/spelletjes", "Spelletjes"],
@@ -123,7 +124,6 @@ export default async function HomePage() {
             ["🎭", "/verkleden", "Verkleedideeën"],
             ["✍️", "/teksten", "Hulp bij teksten"],
             ["📍", "/locatie-huren", "Locatie huren"],
-            ["🎨", "/inspiratie", "Feeststijlen"],
             ["📖", "/gidsen", "Gidsen"],
           ].map(([emoji, href, label]) => (
             <Link key={href} href={href} className="card flex items-center gap-2.5 px-3.5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:text-accent">

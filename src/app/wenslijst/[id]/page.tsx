@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getWishlist } from "@/lib/db/wishlists";
-import { forNameOf, isBringList, ownerView } from "@/lib/wishlist";
+import { forNameOf, isBringList, isRsvpList, ownerView } from "@/lib/wishlist";
 import { isWishlistOwner } from "@/lib/wishlistApi";
 import { WishlistEditor } from "@/components/wishlist/WishlistEditor";
+import { RsvpHost } from "@/components/rsvp/RsvpHost";
 
 export const metadata: Metadata = { title: "Wenslijst beheren", robots: { index: false } };
 
@@ -14,6 +15,21 @@ export default async function WenslijstBeheerPage({ params }: { params: Promise<
   if (!detail || !(await isWishlistOwner(id))) notFound();
   const view = ownerView(detail);
   const bring = isBringList(view.list);
+
+  if (isRsvpList(detail.list)) {
+    return (
+      <div className="container-page pt-8 pb-12 sm:pt-12">
+        <Link href="/uitnodiging" className="text-sm text-ink-muted hover:text-ink">
+          ← Uitnodiging
+        </Link>
+        <p className="eyebrow mt-4">Wie komen er?</p>
+        <h1 className="mt-2 text-4xl font-semibold">{detail.list.title}</h1>
+        <div className="mt-6">
+          <RsvpHost initial={detail} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container-page pt-8 pb-12 sm:pt-12">

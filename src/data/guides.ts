@@ -89,7 +89,7 @@ export const GUIDES: Guide[] = [
       { q: "Hoeveel bier heb je nodig per persoon?", a: "Bij een feest van vier uur drinken bierdrinkers gemiddeld vier tot zes glazen. Een fust van 20 liter is ongeveer 80 glazen." },
       { q: "Hoeveel flessen wijn voor 20 personen?", a: "Uit een fles gaan zo'n vijf glazen. Drinkt de helft van de gasten wijn, gemiddeld drie glazen, dan heb je zes flessen nodig plus een paar reserve." },
     ],
-    cta: { href: "/feesten", label: "Laat de planner het uitrekenen" },
+    cta: { href: "/hoeveel-heb-ik-nodig", label: "Reken het uit voor jouw feest" },
     related: [
       { href: "/hapjes", label: "Hapjes" },
       { href: "/cocktails", label: "Cocktails en mocktails" },

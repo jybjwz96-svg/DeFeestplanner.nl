@@ -203,6 +203,9 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
           </label>
           <input id="pp-datum" type="date" className="input" value={input.date ?? ""} onChange={(e) => plan.setInput({ date: e.target.value || null })} />
           {input.date ? <Countdown date={input.date} className="mt-3" /> : <p className="mt-2 text-xs text-ink-muted">Vul de datum in en zie hoeveel dagen je nog hebt.</p>}
+          <a href={`/hoeveel-heb-ik-nodig?gasten=${input.guests}`} className="mt-3 block text-sm font-medium text-accent hover:underline">
+            🧮 Hoeveel eten en drinken voor {input.guests} gasten? →
+          </a>
         </div>
         <div className="card p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Jouw voortgang</p>

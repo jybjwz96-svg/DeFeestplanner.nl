@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, MessageCircle, Printer, Share2 } from "lucide-react";
+import { Check, Copy, Download, Loader2, MessageCircle, Printer, Share2, UserCheck } from "lucide-react";
 import { STYLES, unsplash } from "@/data/styles";
 import { shopById, shopHomeUrl } from "@/lib/shops";
 
 const KAARTJE2GO = shopById("kaartje2go")!;
 import { defaultsFor, fileName, referralUrl, shareText, thankYouDefaults, type CardKind, type InvitationData } from "@/lib/invitation";
+import { RSVP_PATH, rsvpForName } from "@/lib/wishlist";
 import { CARD_H, CARD_W, DESIGNS, drawInvitation, siteFonts } from "./drawInvitation";
 
 export interface PartyOption {
@@ -55,6 +56,8 @@ export function InvitationMaker({
   const [canShareFiles, setCanShareFiles] = useState(false);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [rsvpBusy, setRsvpBusy] = useState(false);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
   const [fontsReady, setFontsReady] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loaded = useRef(false);
@@ -206,6 +209,45 @@ export function InvitationMaker({
     }
   };
 
+  // Titel en datum van de aanmeldlijst gelijk houden met de kaart (even wachten tot er niet meer getypt wordt).
+  const synced = useRef("");
+  useEffect(() => {
+    if (!data.rsvpId) return;
+    const title = (data.title.trim() || "Mijn feest").slice(0, 80);
+    const forName = rsvpForName(data.date);
+    const key = `${data.rsvpId}|${title}|${forName}`;
+    if (!synced.current) {
+      synced.current = key;
+      return;
+    }
+    if (synced.current === key) return;
+    const t = setTimeout(() => {
+      synced.current = key;
+      fetch(`/api/wenslijsten/${data.rsvpId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, forName }) }).catch(() => undefined);
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [data.rsvpId, data.title, data.date]);
+
+  // Aanmelden aanzetten: maakt een aanmeldlijst en zet de link in de deeltekst.
+  const startRsvp = async () => {
+    setRsvpBusy(true);
+    setRsvpError(null);
+    try {
+      const res = await fetch("/api/wenslijsten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: (data.title.trim() || "Mijn feest").slice(0, 80), forName: rsvpForName(data.date), surprise: false }),
+      });
+      const r = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(r.error ?? "Dat lukte niet. Probeer het opnieuw.");
+      synced.current = `${r.list.id}|${r.list.title}|${r.list.forName}`;
+      setData((d) => ({ ...d, rsvpId: r.list.id, rsvpUrl: `${window.location.origin}${RSVP_PATH(r.list.shareToken)}` }));
+    } catch (e) {
+      setRsvpError(e instanceof Error ? e.message : "Dat lukte niet.");
+    }
+    setRsvpBusy(false);
+  };
+
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(shareText(data))}`;
 
   return (
@@ -267,6 +309,38 @@ export function InvitationMaker({
           <Field id="inv-note" label="Extra regel" value={data.note} onChange={(v) => set("note", v)} placeholder="Dresscode: wit · Laat je even weten of je komt?" max={90} optional />
         )}
         <Field id="inv-host" label="Namens" value={data.host} onChange={(v) => set("host", v)} placeholder="Lisa en Mark" max={40} optional />
+        {!thanks && (
+          <div className="rounded-2xl border border-sand-200 bg-sand-50 p-3">
+            {data.rsvpUrl && data.rsvpId ? (
+              <>
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <UserCheck className="h-4 w-4 text-sage" /> Aanmelden staat aan
+                </p>
+                <p className="mt-1 text-xs text-ink-soft">De aanmeldlink gaat mee in de tekst bij WhatsApp en delen.</p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <Link href={`/wenslijst/${data.rsvpId}`} className="text-sm font-medium text-accent hover:underline">
+                    Bekijk wie er komen →
+                  </Link>
+                  <button type="button" className="text-xs text-ink-muted underline" onClick={() => setData((d) => ({ ...d, rsvpId: undefined, rsvpUrl: undefined }))}>
+                    Uitzetten
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <button type="button" className="btn btn-secondary w-full" onClick={startRsvp} disabled={rsvpBusy}>
+                  {rsvpBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />} Laat gasten aanmelden
+                </button>
+                <p className="mt-1.5 text-xs text-ink-muted">Gasten tikken op &ldquo;Ik kom&rdquo; of &ldquo;Ik kan niet&rdquo;. Jij ziet meteen hoeveel mensen er komen.</p>
+                {rsvpError && (
+                  <p role="alert" className="mt-1 text-xs text-red-700">
+                    {rsvpError}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        )}
         {!thanks && (
         <div>
           <Field id="inv-wish" label="Link naar wenslijst of meeneemlijst" value={data.wishlistUrl ?? ""} onChange={(v) => set("wishlistUrl", v)} placeholder="https://…/cadeaulijst/…" max={200} optional />

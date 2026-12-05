@@ -32,3 +32,31 @@ export const spotifyUrl = (q: string) => `https://open.spotify.com/search/${enco
 /** Directe link naar een playlist; opent op de telefoon in de Spotify-app. */
 export const spotifyPlaylistUrl = (id: string) => `https://open.spotify.com/playlist/${id}`;
 export const youtubeUrl = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${q} playlist`)}`;
+
+/** Muziek per thema/sfeer (ids uit src/data/styles.ts). Zoekt passende playlists op Spotify. */
+export const STYLE_MUSIC: Record<string, { label: string; query: string }> = {
+  ibiza: { label: "Ibiza-lounge en deep house", query: "ibiza chill lounge" },
+  bohemian: { label: "relaxte akoestische muziek", query: "boho acoustic chill" },
+  tropical: { label: "tropische zomerhits", query: "tropical summer party" },
+  modern: { label: "moderne hits", query: "top hits party" },
+  klassiek: { label: "jazz en klassieke sfeermuziek", query: "dinner jazz classics" },
+  industrieel: { label: "indie en electro", query: "indie electro party" },
+  landelijk: { label: "folk en country", query: "folk country feelgood" },
+  "goud-glamour": { label: "gala-jazz en swing", query: "gala swing jazz" },
+  pastel: { label: "zachte feelgoodmuziek", query: "soft pop feelgood" },
+  kleurrijk: { label: "vrolijke feesthits", query: "happy party hits" },
+  scandinavisch: { label: "rustige hygge-muziek", query: "hygge cozy acoustic" },
+  romantisch: { label: "romantische liedjes", query: "romantic love songs" },
+  vintage: { label: "hits uit de jaren 50 en 60", query: "50s 60s hits" },
+  botanisch: { label: "zomerse tuinmuziek", query: "garden party acoustic" },
+  mediterraan: { label: "Italiaanse en Spaanse zomermuziek", query: "italian summer dinner" },
+  disco: { label: "disco en 80s-hits", query: "disco 70s 80s party" },
+  neon: { label: "dance- en 90s-hits", query: "90s dance hits" },
+  "zwart-wit": { label: "chique lounge", query: "chic lounge cocktail" },
+  winterwonderland: { label: "winterse sfeermuziek", query: "winter cozy christmas" },
+  sprookje: { label: "Disney- en sprookjesliedjes", query: "disney songs" },
+  avontuur: { label: "stoere avonturenmuziek", query: "adventure movie soundtrack" },
+  oranje: { label: "Hollandse meezingers", query: "hollandse meezingers" },
+};
+
+export const styleMusic = (styleId: string) => STYLE_MUSIC[styleId] ?? null;

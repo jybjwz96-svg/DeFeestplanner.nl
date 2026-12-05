@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, Music, X } from "lucide-react";
+import { spotifyUrl, styleMusic } from "@/data/music";
 import { STYLES, styleById, unsplash, type PartyStyle } from "@/data/styles";
 import { StyleSwatch } from "./StyleSwatch";
 
@@ -63,6 +64,7 @@ export function StylePicker({ value, onChange, suggested = [] }: { value: string
 export function StyleInspiration({ styleId, onClear }: { styleId: string; onClear?: () => void }) {
   const s: PartyStyle | null = styleById(styleId);
   if (!s) return null;
+  const music = styleMusic(s.id);
   return (
     <div className="animate-fade-up overflow-hidden rounded-2xl border border-sand-200" style={{ background: s.palette[0] }}>
       {s.photos.length ? (
@@ -83,6 +85,16 @@ export function StyleInspiration({ styleId, onClear }: { styleId: string; onClea
           <p className="mt-1 text-sm leading-relaxed" style={{ color: s.palette[3] }}>
             {s.description}
           </p>
+          {music && (
+            <a
+              href={spotifyUrl(music.query)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-ink hover:bg-white"
+            >
+              <Music className="h-3.5 w-3.5" /> Muziek erbij: {music.label}
+            </a>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {s.palette.map((c) => (

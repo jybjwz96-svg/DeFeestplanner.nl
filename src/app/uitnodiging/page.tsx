@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { InvitationMaker } from "@/components/invitation/InvitationMaker";
+import { getOwnerId } from "@/lib/api";
+import { listWishlists } from "@/lib/db/wishlists";
+import { isRsvpList } from "@/lib/wishlist";
 
 export const metadata: Metadata = {
   title: "Uitnodiging maken: gratis online uitnodiging voor je feest",
@@ -12,6 +15,8 @@ export default async function UitnodigingPage({ searchParams }: { searchParams: 
   const { feest, wenslijst } = await searchParams;
   const parties = PARTY_TYPES.map((p) => ({ slug: p.slug, name: p.name, styles: p.styles, imageUrl: p.imageUrl }));
   const wishlistToken = typeof wenslijst === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(wenslijst) ? wenslijst : "";
+  const owner = await getOwnerId();
+  const rsvpLists = owner ? (await listWishlists(owner).catch(() => [])).filter(isRsvpList).slice(0, 3) : [];
   const initial = typeof feest === "string" && parties.some((p) => p.slug === feest) ? feest : "";
 
   return (
@@ -28,6 +33,20 @@ export default async function UitnodigingPage({ searchParams }: { searchParams: 
         </Link>
         .
       </p>
+      {rsvpLists.length > 0 && (
+        <p className="mt-2 text-sm text-ink-muted">
+          Wie komen er?{" "}
+          {rsvpLists.map((l, i) => (
+            <span key={l.id}>
+              {i > 0 && " · "}
+              <Link href={`/wenslijst/${l.id}`} className="text-accent underline">
+                {l.title}
+              </Link>{" "}
+              ({l.itemCount} {l.itemCount === 1 ? "reactie" : "reacties"})
+            </span>
+          ))}
+        </p>
+      )}
       <div className="mt-8">
         <InvitationMaker parties={parties} initialParty={initial} wishlistToken={wishlistToken} />
       </div>

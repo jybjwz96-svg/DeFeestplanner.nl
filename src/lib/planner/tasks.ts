@@ -120,3 +120,18 @@ export function buildTimeline(
   }
   return entries;
 }
+
+/**
+ * Wanneer moet een taak af, gezien vanaf vandaag? Voor het blok "Nu belangrijk".
+ * Zonder feestdatum is er geen deadline (null).
+ */
+export function dueLabel(partyDate: string | null, offsetDays: number, today: string): { text: string; urgent: boolean } | null {
+  if (!partyDate) return null;
+  const d = daysBetween(today, addDays(partyDate, offsetDays));
+  if (d < 0) return { text: "nu doen", urgent: true };
+  if (d === 0) return { text: "vandaag", urgent: true };
+  if (d === 1) return { text: "morgen", urgent: true };
+  if (d <= 7) return { text: `over ${d} dagen`, urgent: true };
+  if (d <= 31) return { text: `over ${Math.round(d / 7)} ${Math.round(d / 7) === 1 ? "week" : "weken"}`, urgent: false };
+  return { text: `over ${Math.round(d / 30)} ${Math.round(d / 30) === 1 ? "maand" : "maanden"}`, urgent: false };
+}

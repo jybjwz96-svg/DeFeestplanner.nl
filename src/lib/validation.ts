@@ -143,6 +143,14 @@ export const wishClaimSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("unclaim"), itemId: z.number().int().positive(), claimKey: z.string().min(10).max(64) }),
 ]);
 
+export const rsvpSchema = z.object({
+  name: shortText(60, "Je naam").min(1, "Vul je naam in."),
+  persons: z.coerce.number().int().min(1, "Minimaal 1.").max(20, "Maximaal 20.").default(1),
+  coming: z.boolean(),
+  message: shortText(200, "Je berichtje").default(""),
+  previous: z.object({ itemId: z.number().int().positive(), claimKey: z.string().min(10).max(64) }).optional(),
+});
+
 export const textHelpSchema = z.object({
   kind: z.enum(["sinterklaasgedicht", "kaartversje", "speech", "bedankje"], { error: "Kies wat voor tekst je wilt" }),
   forWhom: text(80).min(1, "Vul in voor wie de tekst is"),
