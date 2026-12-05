@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { CalendarPlus, Sparkles } from "lucide-react";
+import { googleCalendarUrl } from "@/lib/calendar";
+import { abs } from "@/lib/site";
 import { getWishlistByToken } from "@/lib/db/wishlists";
-import { isRsvpList, rsvpPublicView } from "@/lib/wishlist";
+import { RSVP_PATH, isRsvpList, rsvpPublicView } from "@/lib/wishlist";
+import { formatTimeNl } from "@/lib/invitation";
 import { formatDateNl } from "@/lib/invitation";
 import { Countdown } from "@/components/Countdown";
 import { RsvpGuest } from "@/components/rsvp/RsvpGuest";
@@ -21,8 +24,30 @@ export default async function AanmeldenPage({ params }: { params: Promise<{ toke
     <div className="container-page max-w-2xl pt-8 pb-12 sm:pt-12">
       <p className="eyebrow">Je bent uitgenodigd</p>
       <h1 className="mt-2 text-4xl font-semibold">{view.title}</h1>
-      {view.date && <p className="mt-2 text-lg text-ink-soft first-letter:uppercase">{formatDateNl(view.date)}</p>}
-      {view.date && <Countdown date={view.date} className="mt-4 inline-block" />}
+      {view.date && (
+        <p className="mt-2 text-lg text-ink-soft first-letter:uppercase">
+          {formatDateNl(view.date)}
+          {view.time && `, ${formatTimeNl(view.time, view.end)}`}
+        </p>
+      )}
+      {view.date && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Countdown date={view.date} className="inline-block" />
+          <div className="flex flex-col gap-1.5">
+            <a href={`/api/aanmelden/${token}/agenda`} className="btn btn-secondary btn-sm">
+              <CalendarPlus className="h-4 w-4" /> Zet in je agenda
+            </a>
+            <a
+              href={googleCalendarUrl({ title: view.title, date: view.date, time: view.time, end: view.end, url: abs(RSVP_PATH(token)) })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-center text-xs text-ink-muted underline"
+            >
+              of in Google Agenda
+            </a>
+          </div>
+        </div>
+      )}
       <div className="mt-6">
         <RsvpGuest token={token} initial={view} />
       </div>

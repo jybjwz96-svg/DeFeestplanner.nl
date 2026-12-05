@@ -109,7 +109,18 @@ export const BRING_SUGGESTIONS = ["Pastasalade", "Groene salade", "Stokbrood met
  */
 export const RSVP_MARKER = "#aanmelden";
 export const isRsvpList = (l: { forName: string }) => l.forName.startsWith(RSVP_MARKER);
-export const rsvpForName = (date = "") => (/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${RSVP_MARKER} ${date}` : RSVP_MARKER);
+const HHMM = /^\d{2}:\d{2}$/;
+/** Merkteken + feestdatum en (optioneel) begin- en eindtijd, bijv. "#aanmelden 2026-12-24 19:30-23:00". */
+export function rsvpForName(date = "", time = "", end = ""): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return RSVP_MARKER;
+  const t = HHMM.test(time) ? ` ${time}${HHMM.test(end) ? `-${end}` : ""}` : "";
+  return `${RSVP_MARKER} ${date}${t}`;
+}
+/** Datum en tijden uit het merkteken. */
+export function rsvpWhen(l: { forName: string }): { date: string; time: string; end: string } {
+  const m = /^#aanmelden (\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2})(?:-(\d{2}:\d{2}))?)?/.exec(l.forName);
+  return { date: m?.[1] ?? "", time: m?.[2] ?? "", end: m?.[3] ?? "" };
+}
 export const rsvpDate = (l: { forName: string }) => (isRsvpList(l) ? (/\d{4}-\d{2}-\d{2}/.exec(l.forName)?.[0] ?? "") : "");
 export const RSVP_PATH = (token: string) => `/aanmelden/${token}`;
 
@@ -133,11 +144,39 @@ export function rsvpSummary(entries: RsvpEntry[]) {
 export interface PublicRsvp {
   title: string;
   date: string;
+  time: string;
+  end: string;
   coming: { name: string; persons: number }[];
   persons: number;
 }
 
 export function rsvpPublicView(d: WishlistDetail): PublicRsvp {
   const entries = rsvpEntries(d.items).filter((e) => e.coming);
-  return { title: d.list.title, date: rsvpDate(d.list), coming: entries.map((e) => ({ name: e.name, persons: e.persons })), persons: entries.reduce((n, e) => n + e.persons, 0) };
+  const when = rsvpWhen(d.list);
+  return { title: d.list.title, date: when.date, time: when.time, end: when.end, coming: entries.map((e) => ({ name: e.name, persons: e.persons })), persons: entries.reduce((n, e) => n + e.persons, 0) };
+}
+
+/** Samenvatting van de lijsten bij één feest, voor het blok "Gasten en lijsten" op de feestpagina. */
+export interface PlanLists {
+  rsvp: { id: string; yes: number; no: number; persons: number } | null;
+  wish: { id: string; count: number; claimed: number } | null;
+  bring: { id: string; count: number; claimed: number } | null;
+}
+
+/**
+ * Kiest per soort de nieuwste lijst die bij dit feest hoort: gekoppeld aan de planning,
+ * of (alleen voor aanmeldlijsten uit de uitnodigingsmaker) met dezelfde feestdatum.
+ */
+export function planLists(details: WishlistDetail[], planId: string, planDate: string | null): PlanLists {
+  const sorted = [...details].sort((a, b) => b.list.updatedAt.localeCompare(a.list.updatedAt));
+  const linked = (d: WishlistDetail) => d.list.planId === planId;
+  const rsvp = sorted.find((d) => isRsvpList(d.list) && (linked(d) || (!!planDate && !d.list.planId && rsvpWhen(d.list).date === planDate)));
+  const wish = sorted.find((d) => linked(d) && !isRsvpList(d.list) && !isBringList(d.list));
+  const bring = sorted.find((d) => linked(d) && isBringList(d.list));
+  const counts = (d: WishlistDetail) => ({ id: d.list.id, count: d.items.length, claimed: d.items.filter((i) => i.claimed).length });
+  return {
+    rsvp: rsvp ? { id: rsvp.list.id, ...rsvpSummary(rsvpEntries(rsvp.items)) } : null,
+    wish: wish ? counts(wish) : null,
+    bring: bring ? counts(bring) : null,
+  };
 }
