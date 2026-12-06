@@ -5,6 +5,8 @@ import { SNACKS, SNACK_KINDS } from "@/data/snacks";
 import { EFFORT, SnackDetails } from "@/components/ideas/SnackCard";
 import { IdeaGroup, IdeaRow } from "@/components/ideas/IdeaGroup";
 import { OpenFromHash } from "@/components/ideas/OpenFromHash";
+import { GearBlock } from "@/components/ShopButtons";
+import { SNACK_PAGE_GEAR } from "@/lib/gear";
 
 export const metadata: Metadata = {
   title: "Hapjes voor een feest: 40 makkelijke ideeën",
@@ -50,6 +52,8 @@ export default async function HapjesPage({ searchParams }: { searchParams: Promi
           </IdeaGroup>
         ))}
       </div>
+
+      <GearBlock items={SNACK_PAGE_GEAR} title="Handig voor je hapjestafel" intro="Spullen die je bij elk feest weer gebruikt." />
 
       <p className="mt-10 max-w-2xl text-xs leading-relaxed text-ink-muted">
         Zoekknoppen openen een zoekopdracht binnen de website van de winkel, in een nieuw tabblad. Deze website kan affiliate-links bevatten; als je via zo&apos;n link iets koopt, ontvangen wij mogelijk een kleine commissie. Dit kost jou niets extra.

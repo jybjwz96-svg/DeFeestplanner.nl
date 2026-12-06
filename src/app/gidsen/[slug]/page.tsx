@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { GUIDES, GUIDES_UPDATED, guideBySlug } from "@/data/guides";
 import { JsonLd, articleLd, breadcrumbLd } from "@/components/JsonLd";
 import { Faq } from "@/components/Faq";
+import { GearBlock } from "@/components/ShopButtons";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -80,6 +81,8 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
           {g.cta.label} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
+
+      <GearBlock items={g.shop ?? []} title="Dit heb je nodig" intro="Handig om op tijd in huis te halen." />
 
       <Faq items={g.faq} className="mt-10" />
 

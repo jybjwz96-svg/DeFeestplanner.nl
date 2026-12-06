@@ -4,6 +4,8 @@ import { Info, Search } from "lucide-react";
 import { TREATS, TREAT_KINDS } from "@/data/treats";
 import { shopById, shopSearchUrl } from "@/lib/shops";
 import { unsplash } from "@/data/styles";
+import { TREAT_GEAR, isGear } from "@/lib/gear";
+import { GearBlock, ShopButtons } from "@/components/ShopButtons";
 
 export const metadata: Metadata = {
   title: "Traktatie-ideeën voor school",
@@ -55,10 +57,14 @@ export default function TraktatiesPage() {
                     {t.needs.map((n) => (
                       <li key={n.name} className="flex items-center justify-between gap-2 py-1.5">
                         <span>{n.name}</span>
-                        {ah && (
-                          <a href={shopSearchUrl(ah, n.search)} target="_blank" rel={REL} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink">
-                            <Search className="h-3 w-3" /> {ah.name}
-                          </a>
+                        {isGear(n.search) ? (
+                          <ShopButtons query={n.search} />
+                        ) : (
+                          ah && (
+                            <a href={shopSearchUrl(ah, n.search)} target="_blank" rel={REL} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink">
+                              <Search className="h-3 w-3" /> {ah.name}
+                            </a>
+                          )
                         )}
                       </li>
                     ))}
@@ -71,6 +77,8 @@ export default function TraktatiesPage() {
           </section>
         );
       })}
+
+      <GearBlock items={TREAT_GEAR} title="Handig om in huis te hebben" intro="Voor het inpakken en uitdelen van je traktatie." />
 
       <p className="mt-10 max-w-2xl text-xs leading-relaxed text-ink-muted">
         Zoekknoppen openen een zoekopdracht binnen de website van de winkel, in een nieuw tabblad. Deze website kan affiliate-links bevatten; als je via zo&apos;n link iets koopt, ontvangen wij mogelijk een kleine commissie. Dit kost jou niets extra.

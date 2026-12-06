@@ -14,6 +14,8 @@ export interface Guide {
   /** Extra uitleg onder het stappenplan (eigen kopjes), voor wie meer wil weten. */
   extra?: { title: string; text: string }[];
   faq: { q: string; a: string }[];
+  /** "Dit heb je nodig": zoekopdrachten bij bol en Amazon (partnerlinks), geen prijzen. */
+  shop?: { name: string; search: string }[];
   cta: { href: string; label: string };
   related: { href: string; label: string }[];
 }
@@ -46,6 +48,12 @@ export const GUIDES: Guide[] = [
       { q: "Hoeveel volwassenen heb je nodig?", a: "Reken op ongeveer één volwassene per vijf tot zes kinderen, bij jonge kinderen wat meer." },
       { q: "Wat geef je mee als bedankje?", a: "Een klein uitdeelcadeautje is leuk, zoals bellenblaas, een stuiterbal of iets wat ze zelf geknutseld hebben. Het hoeft niet duur te zijn." },
       { q: "Moet je broertjes en zusjes ook uitnodigen?", a: "Dat hoeft niet. Zet op de uitnodiging duidelijk wie er welkom is, dan voorkom je verwarring." },
+    ],
+    shop: [
+      { name: "Kinderfeest-versiering", search: "kinderfeest versiering" },
+      { name: "Uitdeelcadeautjes", search: "uitdeelcadeautjes" },
+      { name: "Uitdeelzakjes", search: "uitdeelzakjes" },
+      { name: "Feestbekers en bordjes voor kinderen", search: "kinderfeest servies" },
     ],
     cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
     related: [
@@ -81,6 +89,12 @@ export const GUIDES: Guide[] = [
       { q: "Hoe laat begint een verjaardagsfeest?", a: "Een middagfeest begint vaak rond 15.00 uur, een avondfeest rond 20.00 uur. Zet ook een eindtijd op de uitnodiging, dan weten gasten waar ze aan toe zijn." },
       { q: "Hoeveel hapjes heb je nodig?", a: "Zonder maaltijd ongeveer 8 tot 10 hapjes per persoon. Met een maaltijd erbij zijn 4 tot 5 hapjes vooraf genoeg." },
     ],
+    shop: [
+      { name: "Ballonnen", search: "ballonnen" },
+      { name: "Letterslinger Happy Birthday", search: "happy birthday slinger" },
+      { name: "Taartkaarsjes", search: "taartkaarsjes" },
+      { name: "Lichtsnoer", search: "lichtsnoer" },
+    ],
     cta: { href: "/feesten/verjaardagsfeest", label: "Maak je verjaardags-checklist" },
     related: [
       { href: "/hapjes", label: "Hapjes" },
@@ -115,6 +129,12 @@ export const GUIDES: Guide[] = [
       { q: "Hoeveel liter frisdrank voor 30 personen?", a: "Reken op ongeveer een halve tot een hele liter per persoon voor een middag of avond, dus 15 tot 30 liter. Drinken de gasten ook alcohol, dan zit je aan de onderkant." },
       { q: "Hoeveel taart heb je nodig?", a: "Reken op één punt per persoon. Een gewone ronde taart heeft 10 tot 12 punten, een grote 16 tot 20." },
     ],
+    shop: [
+      { name: "Koelbox", search: "koelbox" },
+      { name: "Drankdispenser met kraantje", search: "drankdispenser" },
+      { name: "Herbruikbare feestbekers", search: "herbruikbare feestbekers" },
+      { name: "Ijsemmer", search: "ijsemmer" },
+    ],
     cta: { href: "/hoeveel-heb-ik-nodig", label: "Reken het uit voor jouw feest" },
     related: [
       { href: "/hapjes", label: "Hapjes" },
@@ -138,6 +158,12 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       { q: "Hoe groot moet de partytent zijn?", a: "Reken op ongeveer 0,6 vierkante meter per persoon staand en 1 vierkante meter per persoon zittend aan tafels." },
+    ],
+    shop: [
+      { name: "Partytent", search: "partytent" },
+      { name: "Lichtsnoer voor buiten", search: "lichtsnoer buiten" },
+      { name: "Solar-lantaarns", search: "solar lantaarn" },
+      { name: "Anti-muggenkaarsen", search: "citronella kaars" },
     ],
     cta: { href: "/feesten/zomerfeest", label: "Maak je tuinfeest-checklist" },
     related: [
@@ -171,6 +197,12 @@ export const GUIDES: Guide[] = [
       { q: "Hoe lang duurt een babyshower?", a: "Meestal twee tot drie uur. Langer is vaak vermoeiend voor de aanstaande moeder." },
       { q: "Mogen mannen ook komen?", a: "Zeker. Een gemengde babyshower wordt steeds gewoner. Overleg met het stel wat zij fijn vinden." },
     ],
+    shop: [
+      { name: "Babyshower-versiering", search: "babyshower versiering" },
+      { name: "Babyshower-spellen", search: "babyshower spellen" },
+      { name: "Luiertaart", search: "luiertaart" },
+      { name: "Gastenboek voor de baby", search: "babyshower gastenboek" },
+    ],
     cta: { href: "/feesten/babyshower", label: "Maak je babyshower-checklist" },
     related: [
       { href: "/wenslijst", label: "Wenslijst maken" },
@@ -202,6 +234,12 @@ export const GUIDES: Guide[] = [
       { q: "Wanneer houd je een vrijgezellenfeest?", a: "Meestal twee tot acht weken voor de bruiloft. Het weekend direct ervoor is vaak te druk." },
       { q: "Wie betaalt het vrijgezellenfeest?", a: "Meestal delen de gasten de kosten, en betalen ze ook samen het deel van de bruid of bruidegom." },
       { q: "Hoeveel mensen nodig je uit?", a: "Vaak tussen de 6 en 15 vrienden of familieleden. Bij een grotere groep kun je beter een locatie met een arrangement kiezen." },
+    ],
+    shop: [
+      { name: "Vrijgezellenfeest-sjerp", search: "vrijgezellenfeest sjerp" },
+      { name: "Vrijgezellen-accessoires", search: "vrijgezellenfeest accessoires" },
+      { name: "Polaroidcamera", search: "instant camera" },
+      { name: "Drankspel voor groepen", search: "drankspel" },
     ],
     cta: { href: "/feesten/vrijgezellenfeest", label: "Maak je vrijgezellen-checklist" },
     related: [
@@ -236,6 +274,12 @@ export const GUIDES: Guide[] = [
       { q: "Wat vergeten mensen vaak?", a: "IJs, vuilniszakken, een flesopener, genoeg stoelen, verlengsnoeren en de buren op de hoogte brengen. In de checklist staan ze allemaal." },
       { q: "Hoe houd je het betaalbaar?", a: "Laat gasten iets meenemen, kies hapjes die je zelf maakt en huur alleen wat je echt nodig hebt. Bekijk ook de gids over je budget." },
     ],
+    shop: [
+      { name: "Slingers en ballonnen", search: "feest versiering" },
+      { name: "Wegwerp- of herbruikbaar feestservies", search: "feestservies" },
+      { name: "Bluetooth-speaker", search: "bluetooth speaker" },
+      { name: "Verlengsnoer", search: "verlengsnoer" },
+    ],
     cta: { href: "/feesten", label: "Kies je feest en maak je checklist" },
     related: [
       { href: "/uitnodiging", label: "Uitnodiging maken" },
@@ -261,6 +305,11 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Waar gaat het meeste geld naartoe bij een feest?", a: "Bij bijna elk feest zijn eten en drinken de grootste post, gevolgd door de locatie als je die huurt. Daar valt dus ook het meeste te besparen." },
       { q: "Hoe kun je goedkoop een feest geven?", a: "Vier het thuis of in de tuin, maak de hapjes zelf, laat gasten iets meenemen en leen spullen in plaats van ze te kopen. Een duidelijk thema maakt het feestelijk zonder dure versiering." },
+    ],
+    shop: [
+      { name: "Herbruikbare feestbekers", search: "herbruikbare feestbekers" },
+      { name: "Feestversiering voordeelset", search: "feest versiering set" },
+      { name: "Lichtsnoer (vaker te gebruiken)", search: "lichtsnoer" },
     ],
     cta: { href: "/feesten", label: "Maak je checklist met budgetteller" },
     related: [
@@ -288,6 +337,11 @@ export const GUIDES: Guide[] = [
       { q: "Hoe ver van tevoren stuur je een uitnodiging?", a: "Twee tot vier weken voor een verjaardag of kinderfeestje. Voor een bruiloft, jubileum of groot feest stuur je eerst een save the date, twee tot zes maanden vooraf." },
       { q: "Kun je een uitnodiging via WhatsApp sturen?", a: "Ja, dat is tegenwoordig heel gewoon. Maak een mooie digitale uitnodiging en deel hem met een link, dan kunnen gasten zich ook meteen aanmelden." },
     ],
+    shop: [
+      { name: "Blanco kaarten en enveloppen", search: "blanco kaarten enveloppen" },
+      { name: "Fotopapier", search: "fotopapier" },
+      { name: "Stickers voor enveloppen", search: "sluitzegels stickers" },
+    ],
     cta: { href: "/uitnodiging", label: "Maak gratis je uitnodiging" },
     related: [
       { href: "/teksten", label: "Hulp bij teksten" },
@@ -312,6 +366,12 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Wat is Abraham of Sarah zien?", a: "In Nederland zegt men dat iemand die 50 wordt Abraham (mannen) of Sarah (vrouwen) ziet. Vaak zetten familie en vrienden een grote pop in de voortuin als verrassing." },
       { q: "Hoe ver van tevoren nodig je mensen uit voor een 50e verjaardag?", a: "Zes weken is een goede termijn. Valt het feest in de zomer of rond de feestdagen, stuur dan nog eerder een save the date." },
+    ],
+    shop: [
+      { name: "Abraham- of Sarah-pop", search: "abraham pop" },
+      { name: "Cijferballonnen 50", search: "cijferballon 50" },
+      { name: "50 jaar versiering", search: "50 jaar versiering" },
+      { name: "Gastenboek", search: "gastenboek" },
     ],
     cta: { href: "/feesten/verjaardagsfeest", label: "Maak je checklist voor het 50 jaar feest" },
     related: [
@@ -339,6 +399,12 @@ export const GUIDES: Guide[] = [
       { q: "Hoeveel vrienden nodig je uit voor een tienerfeest?", a: "Dat hangt vooral van de ruimte af. Thuis is 15 tot 25 man vaak het maximum; voor meer mensen is een zaaltje of schuur handiger." },
       { q: "Mag er alcohol geschonken worden op een 18e verjaardag?", a: "Aan gasten van 18 jaar en ouder wel, aan jongere gasten niet. Zorg daarom altijd voor lekkere alcoholvrije drankjes en spreek af wie erop let." },
     ],
+    shop: [
+      { name: "18 jaar versiering", search: "18 jaar versiering" },
+      { name: "Cijferballonnen 18", search: "cijferballon 18" },
+      { name: "Discolamp", search: "discolamp" },
+      { name: "Photobooth-props", search: "photobooth props" },
+    ],
     cta: { href: "/feesten/tienerfeest", label: "Maak je tienerfeest-checklist" },
     related: [
       { href: "/cocktails", label: "Mocktails" },
@@ -363,6 +429,12 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Hoe lang duurt een feestje voor een eerste verjaardag?", a: "Twee uur is meestal genoeg. Plan het na het middagslaapje, dan is je kindje uitgerust." },
       { q: "Wat geef je gasten te eten op een eerste verjaardag?", a: "Taart, koffie en thee, een paar hartige hapjes en wat gezonde tussendoortjes voor andere kleine kinderen. Meer is niet nodig." },
+    ],
+    shop: [
+      { name: "1 jaar versiering", search: "1 jaar versiering" },
+      { name: "Smash cake-set", search: "smash cake" },
+      { name: "Kroontje 1 jaar", search: "kroon 1 jaar" },
+      { name: "Cijferballon 1", search: "cijferballon 1" },
     ],
     cta: { href: "/feesten/kinderfeest", label: "Maak je checklist voor het feestje" },
     related: [
@@ -389,6 +461,12 @@ export const GUIDES: Guide[] = [
       { q: "Wanneer geef je een housewarming?", a: "Meestal binnen een paar maanden na de verhuizing, als de meeste dozen uitgepakt zijn en je je thuis voelt." },
       { q: "Wat neem je mee naar een housewarming?", a: "Een plant, bloemen, een fles wijn of iets voor in huis. Heeft de gastheer of gastvrouw een wenslijst, kies dan iets daarvan." },
     ],
+    shop: [
+      { name: "Lichtsnoer", search: "lichtsnoer" },
+      { name: "Gastenboek", search: "gastenboek" },
+      { name: "Drankdispenser", search: "drankdispenser" },
+      { name: "Serveerplank", search: "serveerplank hout" },
+    ],
     cta: { href: "/feesten/housewarming", label: "Maak je housewarming-checklist" },
     related: [
       { href: "/wenslijst", label: "Wenslijst maken" },
@@ -413,6 +491,11 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Wanneer houd je een gender reveal?", a: "Meestal na de 20-wekenecho, als het geslacht bekend is. Sommige ouders weten het al eerder via een bloedtest." },
       { q: "Wat is een veilige manier om het geslacht te onthullen?", a: "Een taart met gekleurde binnenkant, een doos met ballonnen of een confettikanon. Vuurwerk en rookbommen raden we af." },
+    ],
+    shop: [
+      { name: "Gender reveal-ballon", search: "gender reveal ballon" },
+      { name: "Confettikanon roze of blauw", search: "gender reveal confetti kanon" },
+      { name: "Gender reveal-versiering", search: "gender reveal versiering" },
     ],
     cta: { href: "/feesten/genderreveal", label: "Maak je gender reveal-checklist" },
     related: [
@@ -439,6 +522,11 @@ export const GUIDES: Guide[] = [
       { q: "Hoe lang moet een afscheidsspeech zijn?", a: "Twee tot vier minuten is genoeg. Vertel een paar persoonlijke herinneringen, bedank de hoofdpersoon en eindig met een toost." },
       { q: "Wat is een leuk pensioencadeau?", a: "Iets voor de nieuwe vrije tijd, zoals een dagje uit, een workshop of spullen voor een hobby. Een boekje met berichten van collega's wordt ook altijd gewaardeerd." },
     ],
+    shop: [
+      { name: "Afscheid-versiering", search: "afscheid versiering" },
+      { name: "Gastenboek", search: "gastenboek" },
+      { name: "Pensioen-cadeau", search: "pensioen cadeau" },
+    ],
     cta: { href: "/feesten/afscheidsfeest", label: "Maak je afscheidsfeest-checklist" },
     related: [
       { href: "/teksten?soort=speech", label: "Hulp bij een speech" },
@@ -463,6 +551,12 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Hoe heten de huwelijksjubilea?", a: "Bekende zijn 12,5 jaar koper, 25 jaar zilver, 40 jaar robijn, 50 jaar goud en 60 jaar diamant." },
       { q: "Wie organiseert een jubileumfeest?", a: "Vaak de kinderen, soms als verrassing. Het stel kan het ook zelf organiseren en familie en vrienden uitnodigen." },
+    ],
+    shop: [
+      { name: "Jubileum-versiering", search: "jubileum versiering" },
+      { name: "Cijferballonnen", search: "cijferballon" },
+      { name: "Fotoalbum of fotoboek", search: "fotoalbum" },
+      { name: "Gastenboek", search: "gastenboek" },
     ],
     cta: { href: "/feesten/jubileumfeest", label: "Maak je jubileum-checklist" },
     related: [
@@ -489,6 +583,11 @@ export const GUIDES: Guide[] = [
       { q: "Wanneer is de eerste communie?", a: "Meestal in het voorjaar, rond april of mei, als kinderen ongeveer zeven of acht jaar zijn. De parochie bepaalt de datum." },
       { q: "Wat is een lentefeest?", a: "Een niet-religieus feest voor kinderen van dezelfde leeftijd als de communie, vooral in België. Het draait om opgroeien en de lente." },
     ],
+    shop: [
+      { name: "Communie-versiering", search: "communie versiering" },
+      { name: "Communiecadeau", search: "communie cadeau" },
+      { name: "Witte tafelaankleding", search: "wit tafelkleed" },
+    ],
     cta: { href: "/feesten/communie", label: "Maak je communie-checklist" },
     related: [
       { href: "/uitnodiging", label: "Uitnodiging maken" },
@@ -513,6 +612,12 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Wat zijn leuke thema's voor een feest?", a: "Jaren 70, 80 of 90, disco, Hawaii, Gatsby, foute party, Hollywood, een kleur als dresscode of een film of serie die iedereen kent." },
       { q: "Wat doe je met gasten die niet verkleed komen?", a: "Leg een mand met hoedjes, brillen, kettingen en boa's klaar. Dan doet iedereen toch een beetje mee." },
+    ],
+    shop: [
+      { name: "Verkleedkleding", search: "verkleedkleding volwassenen" },
+      { name: "Themaversiering", search: "themafeest versiering" },
+      { name: "Photobooth-props", search: "photobooth props" },
+      { name: "Discolamp", search: "discolamp" },
     ],
     cta: { href: "/feesten/themafeest", label: "Maak je themafeest-checklist" },
     related: [
@@ -539,6 +644,12 @@ export const GUIDES: Guide[] = [
       { q: "Hoe ver van tevoren begin je met een bruiloft organiseren?", a: "De meeste stellen beginnen negen tot twaalf maanden vooraf. Zo heb je de meeste keuze in locaties en leveranciers." },
       { q: "Wanneer meld je een huwelijk aan bij de gemeente?", a: "De melding voorgenomen huwelijk doe je bij je gemeente, uiterlijk twee weken en maximaal een jaar voor de trouwdatum. Kijk op de website van je gemeente hoe het daar werkt." },
     ],
+    shop: [
+      { name: "Bruiloft-tafeldecoratie", search: "bruiloft tafeldecoratie" },
+      { name: "Gastenboek bruiloft", search: "gastenboek bruiloft" },
+      { name: "Lichtsnoer", search: "lichtsnoer" },
+      { name: "Polaroidcamera", search: "instant camera" },
+    ],
     cta: { href: "/feesten/bruiloft", label: "Maak je bruiloft-checklist" },
     related: [
       { href: "/gidsen/vrijgezellenfeest-organiseren", label: "Vrijgezellenfeest" },
@@ -564,6 +675,12 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Heb je een vergunning nodig voor een buurtfeest?", a: "Als je de straat afsluit, versterkte muziek draait of iets op de openbare weg zet meestal wel. Elke gemeente heeft eigen regels; kijk op de website van je gemeente." },
       { q: "Hoe verdeel je de kosten van een buurtfeest?", a: "Vraag een vaste bijdrage per huishouden of laat iedereen een gerecht meenemen. Sommige gemeenten en woningcorporaties geven subsidie voor buurtactiviteiten." },
+    ],
+    shop: [
+      { name: "Vlaggenlijn", search: "vlaggenlijn" },
+      { name: "Partytent", search: "partytent" },
+      { name: "Buitenspellen", search: "buitenspellen" },
+      { name: "Biertafelset", search: "biertafelset" },
     ],
     cta: { href: "/feesten/buurtfeest", label: "Maak je buurtfeest-checklist" },
     related: [
@@ -594,6 +711,11 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Wat kost een kinderfeestje op locatie?", a: "Dat verschilt sterk per locatie en per arrangement. Vraag altijd naar de prijs per kind en wat daar wel en niet bij zit." },
       { q: "Hoeveel kinderen mogen er mee?", a: "Veel locaties hebben een minimum van zes tot acht kinderen. Een vuistregel voor het aantal is de leeftijd van de jarige plus één." },
+    ],
+    shop: [
+      { name: "Uitdeelcadeautjes", search: "uitdeelcadeautjes" },
+      { name: "Uitdeelzakjes", search: "uitdeelzakjes" },
+      { name: "Kinderfeest-uitnodigingen", search: "kinderfeest uitnodigingen" },
     ],
     cta: { href: "/locatie-huren?feest=kinderfeest", label: "Zoek een locatie in de buurt" },
     related: [
@@ -626,6 +748,12 @@ export const GUIDES: Guide[] = [
       { q: "Hoe lang duurt een kinderfeestje thuis?", a: "Voor kleuters is anderhalf uur genoeg, voor oudere kinderen twee tot drie uur." },
       { q: "Welke spelletjes kun je binnen doen?", a: "Stoelendans, ballonnen hooghouden, stopdans, spijkerpoepen, Simon zegt en een speurtocht door het huis zijn makkelijk en altijd leuk." },
     ],
+    shop: [
+      { name: "Kinderfeest-spellen", search: "kinderfeest spellen" },
+      { name: "Knutselpakket", search: "knutselpakket kinderen" },
+      { name: "Ballonnen", search: "ballonnen" },
+      { name: "Uitdeelcadeautjes", search: "uitdeelcadeautjes" },
+    ],
     cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
     related: [
       { href: "/spelletjes", label: "Spelletjes" },
@@ -657,6 +785,11 @@ export const GUIDES: Guide[] = [
       { q: "Wat is een leuk vrijgezellenfeest voor mannen?", a: "Populair zijn karten, paintball, lasergamen, bierproeven en daarna een avond in een kroeg of Irish pub." },
       { q: "Wat is een leuk vrijgezellenfeest voor vrouwen?", a: "Denk aan een workshop cocktails maken, high tea, wellness, karaoke, een sloep varen of een dansles. Maar het belangrijkste is wat de bruid zelf leuk vindt." },
     ],
+    shop: [
+      { name: "Vrijgezellenfeest-sjerp", search: "vrijgezellenfeest sjerp" },
+      { name: "Bijpassende feestshirts", search: "vrijgezellenfeest shirts" },
+      { name: "Polaroidcamera", search: "instant camera" },
+    ],
     cta: { href: "/locatie-huren?feest=vrijgezellenfeest", label: "Zoek een activiteit in de buurt" },
     related: [
       { href: "/feesten/vrijgezellenfeest", label: "Vrijgezellen-checklist" },
@@ -687,6 +820,12 @@ export const GUIDES: Guide[] = [
       { q: "Hoe vier je je 30e verjaardag?", a: "Met een feest thuis of in een café, een etentje met vrienden, een uitje zoals karaoke of bowlen, of een weekend weg. Kies wat bij jou past." },
       { q: "Wat is een leuk thema voor een 30 jaar feest?", a: "Jaren '90, disco, glitter en goud, casino, of een feest in de kleuren van je favoriete film of serie." },
     ],
+    shop: [
+      { name: "30 jaar versiering", search: "30 jaar versiering" },
+      { name: "Cijferballonnen 30", search: "cijferballon 30" },
+      { name: "Discolamp", search: "discolamp" },
+      { name: "Photobooth-props", search: "photobooth props" },
+    ],
     cta: { href: "/feesten/verjaardagsfeest", label: "Maak je verjaardag-checklist" },
     related: [
       { href: "/uitnodiging", label: "Uitnodiging maken" },
@@ -716,6 +855,12 @@ export const GUIDES: Guide[] = [
     faq: [
       { q: "Hoe vier je een 40ste verjaardag?", a: "Met een feest thuis, in een café of zaal, een diner met familie en vrienden, of een uitje of weekend weg. Een thema of verrassing maakt het extra bijzonder." },
       { q: "Wat is een leuk thema voor 40 jaar?", a: "Jaren '80 of '90, goud en zwart, Ibiza, of 'life begins at 40'." },
+    ],
+    shop: [
+      { name: "40 jaar versiering", search: "40 jaar versiering" },
+      { name: "Cijferballonnen 40", search: "cijferballon 40" },
+      { name: "Fotowand of foliegordijn", search: "foliegordijn" },
+      { name: "Gastenboek", search: "gastenboek" },
     ],
     cta: { href: "/feesten/verjaardagsfeest", label: "Maak je verjaardag-checklist" },
     related: [

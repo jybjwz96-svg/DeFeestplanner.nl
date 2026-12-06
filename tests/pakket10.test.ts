@@ -70,3 +70,31 @@ describe("hapjes, drankjes en gidsen", () => {
     }
   });
 });
+
+import { GAMES } from "@/data/games";
+import { GAME_GEAR, SNACK_GEAR, glassGear, isGear } from "@/lib/gear";
+import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
+
+describe("meer partnerlinks", () => {
+  it("koppelt spullen aan bestaande spelletjes en hapjes", () => {
+    const games = new Set(GAMES.map((g) => g.id));
+    for (const id of Object.keys(GAME_GEAR)) expect(games.has(id), id).toBe(true);
+    const snacks = new Set(SNACKS.map((s) => s.id));
+    for (const id of Object.keys(SNACK_GEAR)) expect(snacks.has(id), id).toBe(true);
+    expect(Object.keys(GAME_GEAR).length).toBeGreaterThanOrEqual(15);
+  });
+  it("stuurt spullen naar bol/Amazon en boodschappen naar de supermarkt", () => {
+    expect(isGear("sateprikkers")).toBe(true);
+    expect(isGear("bladerdeeg")).toBe(false);
+    for (const c of COCKTAILS) expect(glassGear(c.glass), c.id).not.toBeNull();
+  });
+  it("heeft onder elke gids een lijstje 'Dit heb je nodig'", () => {
+    for (const g of GUIDES) expect(g.shop?.length ?? 0, g.slug).toBeGreaterThanOrEqual(3);
+  });
+  it("gebruikt de partnercodes", () => {
+    const bol = affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search("ballonnen"), "bol");
+    const amazon = affiliateUrl(PROVIDERS.find((p) => p.id === "amazon")!.search("ballonnen"), "amazon");
+    expect(bol).toContain("partner.bol.com");
+    expect(amazon).toContain("tag=defeestplanne-21");
+  });
+});

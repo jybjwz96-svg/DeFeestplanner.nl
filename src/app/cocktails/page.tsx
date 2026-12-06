@@ -5,6 +5,8 @@ import { COCKTAILS, DRINK_GROUPS, type Cocktail, type Ingredient } from "@/data/
 import { IdeaGroup, IdeaRow } from "@/components/ideas/IdeaGroup";
 import { OpenFromHash } from "@/components/ideas/OpenFromHash";
 import { recipeUrl } from "@/lib/recipes";
+import { COCKTAIL_GEAR, glassGear } from "@/lib/gear";
+import { GearBlock, ShopButtons } from "@/components/ShopButtons";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { ADULT_NOTICE, shopById, shopSearchUrl } from "@/lib/shops";
 
@@ -48,7 +50,10 @@ function Details({ c }: { c: Cocktail }) {
         <Glass colors={c.colors} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-ink-muted">Glas: {c.glass} · recept voor 1 glas</p>
+        <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
+          Glas: {c.glass} · recept voor 1 glas
+          {glassGear(c.glass) && <ShopButtons query={glassGear(c.glass)!.search} />}
+        </p>
         <h4 className="mt-3 text-sm font-semibold">Ingrediënten</h4>
         <ul className="mt-1 divide-y divide-sand-100 text-sm">
           {c.ingredients.map((i) => (
@@ -141,6 +146,8 @@ export default async function CocktailsPage({ searchParams }: { searchParams: Pr
           </IdeaGroup>
         ))}
       </div>
+
+      <GearBlock items={COCKTAIL_GEAR} title="Handig voor je cocktailbar" intro="Eén keer kopen, bij elk feest weer gebruiken." />
 
       <p className="mt-10 max-w-2xl text-xs leading-relaxed text-ink-muted">
         Zoekknoppen openen een zoekopdracht binnen de website van de winkel, in een nieuw tabblad. Deze website kan affiliate-links bevatten; als je via zo&apos;n link iets koopt, ontvangen wij mogelijk een kleine commissie. Dit kost jou niets extra.

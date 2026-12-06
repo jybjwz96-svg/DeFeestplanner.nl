@@ -1,5 +1,7 @@
 import { Clock, Home, Trees, Users } from "lucide-react";
 import type { Game } from "@/data/games";
+import { GAME_GEAR } from "@/lib/gear";
+import { GearList } from "@/components/ShopButtons";
 
 const PLACE = { binnen: { label: "Binnen", icon: Home }, buiten: { label: "Buiten", icon: Trees }, allebei: { label: "Binnen of buiten", icon: Home } } as const;
 
@@ -35,6 +37,7 @@ export function GameCard({ g, compact = false }: { g: Game; compact?: boolean })
               <li key={n}>{n}</li>
             ))}
           </ul>
+          <GearList items={GAME_GEAR[g.id] ?? []} title="Kopen" className="mt-3" />
         </>
       )}
       {g.tip && !compact && <p className="mt-4 rounded-xl bg-sand-50 px-3 py-2 text-sm text-ink-soft">Tip: {g.tip}</p>}
