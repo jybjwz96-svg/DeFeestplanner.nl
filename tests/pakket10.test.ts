@@ -144,3 +144,10 @@ describe("foto's bij cadeau- en themapagina's", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+import { COSTUME_THEMES } from "@/data/costumes";
+describe("verkleedideeën", () => {
+  it("elke outfit heeft een foto met omschrijving", () => {
+    for (const t of COSTUME_THEMES) for (const o of t.outfits) expect(o.photo?.alt, `${t.id} ${o.name}`).toBeTruthy();
+  });
+});

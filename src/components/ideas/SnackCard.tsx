@@ -1,4 +1,4 @@
-import { BookOpen, Search } from "lucide-react";
+import { BookOpen, ChevronDown, Search, ShoppingBasket } from "lucide-react";
 import { recipeUrl } from "@/lib/recipes";
 import { SNACK_GEAR, isGear } from "@/lib/gear";
 import { GearList, ShopButtons } from "@/components/ShopButtons";
@@ -9,12 +9,12 @@ const REL = "noopener noreferrer nofollow sponsored";
 export const EFFORT = ["", "Supermakkelijk", "Beetje werk", "Wat meer werk"];
 
 /** Wat je nodig hebt, met zoekknop naar de supermarkt, en een link naar recepten. Voor op /hapjes. */
-export function SnackDetails({ s }: { s: Snack }) {
+export function SnackDetails({ s, showHow = true }: { s: Snack; showHow?: boolean }) {
   const ah = shopById("ah");
   return (
     <>
-      <p className="text-sm leading-relaxed text-ink-soft">{s.how}</p>
-      <h4 className="mt-4 text-sm font-semibold">Wat heb je nodig?</h4>
+      {showHow && <p className="text-sm leading-relaxed text-ink-soft">{s.how}</p>}
+      <h4 className={`${showHow ? "mt-4 " : ""}text-sm font-semibold`}>Wat heb je nodig?</h4>
       <ul className="mt-1 divide-y divide-sand-100 text-sm">
         {s.needs.map((n) => (
           <li key={n.name} className="flex items-center justify-between gap-2 py-1.5">
@@ -57,6 +57,17 @@ export function SnackCard({ s, compact = false }: { s: Snack; compact?: boolean 
         </div>
       </div>
       <p className="mt-4 text-sm leading-relaxed text-ink-soft">{s.how}</p>
+      {compact && (
+        <details className="group mt-3">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-accent">
+            <ShoppingBasket className="h-4 w-4" /> Boodschappen en recept
+            <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+          </summary>
+          <div className="mt-3">
+            <SnackDetails s={s} showHow={false} />
+          </div>
+        </details>
+      )}
       {!compact && (
         <>
           <h4 className="mt-4 text-sm font-semibold">Wat heb je nodig?</h4>

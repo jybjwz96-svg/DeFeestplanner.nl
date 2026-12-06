@@ -18,9 +18,23 @@ export function ExtrasTabs({ tabs }: { tabs: { id: string; label: string; conten
         ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     };
+    // Ook als de hash al klopt (tweede tik op dezelfde knop) het tabblad openen en erheen scrollen.
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href^='#']");
+      const id = a?.getAttribute("href")?.slice(1);
+      if (id && tabs.some((t) => t.id === id)) {
+        e.preventDefault();
+        history.replaceState(null, "", `#${id}`);
+        open();
+      }
+    };
     open();
     window.addEventListener("hashchange", open);
-    return () => window.removeEventListener("hashchange", open);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", open);
+      document.removeEventListener("click", onClick);
+    };
   }, [tabs]);
 
   return (
