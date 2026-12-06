@@ -24,6 +24,7 @@ export default function GidsenPage() {
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         <Link href="/kinderfeest-thema" className="card p-4 font-semibold transition hover:-translate-y-0.5">🦖 Kinderfeest-thema&apos;s: dino, eenhoorn, piraten en meer</Link>
         <Link href="/cadeau-ideeen" className="card p-4 font-semibold transition hover:-translate-y-0.5">🎀 Cadeau-ideeën: 30, 40, Abraham, kraamcadeau en meer</Link>
+        <Link href="/feestdagen-thuis" className="card p-4 font-semibold transition hover:-translate-y-0.5">🥂 Oud en nieuw, kerst en Valentijn thuis vieren</Link>
       </div>
     </div>
   );

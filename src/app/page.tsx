@@ -148,6 +148,7 @@ export default async function HomePage() {
             ["📍", "/locatie-huren", "Locatie en uitjes"],
             ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's"],
             ["🎀", "/cadeau-ideeen", "Cadeau-ideeën"],
+            ["🥂", "/feestdagen-thuis", "Feestdagen thuis"],
             ["📖", "/gidsen", "Gidsen"],
           ].map(([emoji, href, label]) => (
             <Link key={href} href={href} className="card flex items-center gap-2.5 px-3.5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:text-accent">

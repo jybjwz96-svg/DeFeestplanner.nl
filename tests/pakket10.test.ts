@@ -106,6 +106,7 @@ describe("cadeau- en themapagina's en seizoenswinkeltje", () => {
   it("heeft 22 cadeaugidsen en 18 thema's met genoeg ideeën", () => {
     expect(GIFT_GUIDES).toHaveLength(22);
     expect(THEME_GUIDES).toHaveLength(18);
+    expect(SHOP_GUIDES.filter((g) => g.kind === "feestdag")).toHaveLength(4);
     for (const t of THEME_GUIDES) {
       expect(t.sections.length, t.slug).toBeGreaterThanOrEqual(4);
       for (const s of t.sections) expect(s.emoji, `${t.slug} ${s.title}`).toBeTruthy();

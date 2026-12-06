@@ -10,7 +10,7 @@ export interface ShopIdea {
 
 export interface ShopGuide {
   slug: string;
-  kind: "cadeau" | "thema";
+  kind: "cadeau" | "thema" | "feestdag";
   title: string;
   /** Korte naam voor tegels en kruimelpad. */
   short: string;
@@ -969,7 +969,88 @@ export const THEME_GUIDES: ShopGuide[] = BASE_THEMES.map((g) => {
   return { ...g, sections: extra ? [...sections, extra] : sections };
 });
 
-export const SHOP_GUIDES = [...GIFT_GUIDES, ...THEME_GUIDES];
+
+/** Feestdagen thuis vieren: oud en nieuw, kerst, Valentijn, nieuwjaarsborrel. */
+export const HOLIDAY_GUIDES: ShopGuide[] = [
+  {
+    slug: "oud-en-nieuw-thuis-vieren",
+    kind: "feestdag",
+    title: "Oud en nieuw thuis vieren: versiering, hapjes, outfits en spelletjes",
+    short: "Oud en nieuw thuis",
+    emoji: "🥂",
+    description: "Oud en nieuw thuis vieren? Ideeën voor versiering in goud en zilver, een bubbelbar, feestoutfits, spelletjes en het aftellen naar middernacht.",
+    intro: "Thuis het nieuwe jaar in is gezellig en relaxed: geen dure kaartjes of drukte, wel je favoriete mensen. Met wat goud, een bubbelbar en een goed aftelmoment wordt het een avond om te onthouden.",
+    group: "Winter",
+    sections: [
+      { title: "Versiering", emoji: "✨", ideas: [i("Oud en nieuw versieringsset", "Slingers, ballonnen en een Happy New Year-banner.", "oud en nieuw versiering"), i("Cijferballonnen van het nieuwe jaar", "Groot effect op de foto.", "cijferballon goud"), i("Lichtgordijn", "Mooie achtergrond voor foto's.", "lichtgordijn"), i("Confetti en tafelconfetti", "Voor op tafel en om middernacht.", "confetti goud")] },
+      { title: "Om middernacht", emoji: "🎆", ideas: [i("Confettikanonnen", "Knallen zonder vuurwerk.", "confetti kanon"), i("Feesthoedjes en toeters", "Voor iedereen bij het aftellen.", "feesthoedjes oud en nieuw"), i("Sterretjes", "Mooi voor buiten op de stoep.", "sterretjes vuurwerk"), i("Fotoprops Happy New Year", "Grappige foto's om middernacht.", "photobooth props nieuwjaar")] },
+      { title: "Bubbelbar en hapjes", emoji: "🍾", ideas: [i("Champagneglazen", "Genoeg voor alle gasten.", "champagneglazen set"), i("Champagnekoeler", "Bubbels op temperatuur.", "champagnekoeler"), i("Alcoholvrije bubbels", "Voor kinderen en BOB.", "alcoholvrije champagne"), i("Gourmet- of steengrillset", "Gezellig samen tafelen.", "gourmetstel")] },
+      { title: "Outfits", emoji: "🪩", ideas: [i("Glitter-outfit", "Goud of zilver, past altijd.", "glitter jurk"), i("Pailletten-colbert", "Voor de heren.", "pailletten colbert"), i("Feestbrillen 2027", "Grappig en fotogeniek.", "feestbril nieuwjaar"), i("Glitterhaarband of strik", "Snel feestelijk.", "glitter haarband")] },
+      { title: "Spelletjes", emoji: "🎲", ideas: [i("Partyspel voor volwassenen", "Voor de uren voor middernacht.", "partyspel volwassenen"), i("Quiz over het afgelopen jaar", "Kaartjes of een quizboek.", "quiz spel volwassenen"), i("Karaokemicrofoon", "Zingen tot de klok slaat.", "karaoke microfoon bluetooth"), i("Goede voornemens-kaartjes", "Schrijf en lees ze volgend jaar.", "goede voornemens kaarten")] },
+    ],
+    tips: ["Zet een aftelklok op de tv en laat iedereen de laatste tien seconden hardop meetellen.", "Maak een fotohoek met het lichtgordijn en de props: de foto's van die avond deel je jaren later nog.", "Laat iedereen een goed voornemen opschrijven, in een pot doen en volgend jaar voorlezen.", "Oliebollen en appelflappen horen erbij: bak ze zelf of haal ze vers bij de kraam."],
+    faq: [{ q: "Wat eet je met oud en nieuw thuis?", a: "Gourmetten of steengrillen is populair, net als hapjes zoals bladerdeegrolletjes en een borrelplank. Om middernacht horen oliebollen en appelflappen erbij." }, { q: "Hoe maak je oud en nieuw thuis feestelijk?", a: "Met goud en zilveren versiering, een lichtgordijn, een bubbelbar en confettikanonnen voor het aftellen. Spelletjes houden de sfeer erin tot middernacht." }],
+    cta: { href: "/feesten/winterfeest", label: "Maak je checklist voor oud en nieuw" },
+    costume: "gatsby",
+  },
+  {
+    slug: "kerst-thuis-vieren",
+    kind: "feestdag",
+    title: "Kerst thuis vieren: kerstdiner, tafel en versiering",
+    short: "Kerst thuis",
+    emoji: "🎄",
+    description: "Kerst thuis vieren met familie of vrienden? Ideeën voor een sfeervolle kersttafel, makkelijk kerstdiner, versiering, spelletjes en cadeautjes.",
+    intro: "Een kerst thuis draait om een mooie tafel, lekker eten en samen zijn. Met een paar slimme spullen zet je zonder stress een warme kerstsfeer neer.",
+    group: "Winter",
+    sections: [
+      { title: "Kersttafel", emoji: "🕯️", ideas: [i("Kersttafelloper", "Rood, groen of goud.", "kersttafelloper"), i("Kerstservetten", "Vrolijk en makkelijk.", "kerst servetten"), i("Led-kaarsen", "Sfeer zonder brandgevaar.", "led kaarsen"), i("Naamkaartjes kerst", "Iedereen een vaste plek.", "naamkaartjes kerst")] },
+      { title: "Kerstdiner", emoji: "🍽️", ideas: [i("Gourmetstel", "Makkelijk en gezellig.", "gourmetstel 8 personen"), i("Grote ovenschaal", "Voor stoofvlees of lasagne.", "ovenschaal groot"), i("Glazen dessertschaaltjes", "Voor toetjes in een glaasje.", "dessertglaasjes"), i("Snijplank voor kaas en vlees", "Voor een kerstborrelplank.", "serveerplank hout")] },
+      { title: "Versiering", emoji: "⭐", ideas: [i("Kerstverlichting", "Voor boom en raam.", "kerstverlichting"), i("Kerstballen set", "In jouw kleur.", "kerstballen set"), i("Kerstkrans voor de deur", "Welkom voor je gasten.", "kerstkrans deur"), i("Raamstickers kerst", "Snel en vrolijk.", "raamstickers kerst")] },
+      { title: "Samen spelen", emoji: "🎁", ideas: [i("Kerstspel voor familie", "Voor na het diner.", "kerstspel familie"), i("Dobbelspel cadeautjes", "Elk cadeautje telt.", "dobbelspel kerst"), i("Kersttruien", "Iedereen in stijl.", "foute kersttrui"), i("Kerstcrackers", "Knal, hoedje en grapje.", "christmas crackers")] },
+    ],
+    tips: ["Bereid zoveel mogelijk een dag van tevoren voor: soep, stoofvlees en toetjes worden er alleen maar lekkerder van.", "Laat iedere gast één gang of hapje meenemen: dat scheelt jou werk. Maak er een meeneemlijst van.", "Speel na het eten het dobbelspel met kleine cadeautjes: altijd lachen.", "Leg een kerstplaylist klaar zodat de muziek vanzelf doorloopt."],
+    faq: [{ q: "Wat is een makkelijk kerstdiner?", a: "Gourmetten, een stoofpot die je een dag eerder maakt, of een buffet waarbij iedereen iets meeneemt. Dan sta je zelf niet de hele avond in de keuken." }, { q: "Hoe dek je een mooie kersttafel?", a: "Begin met een tafelloper, zet led-kaarsen en wat groen in het midden, gebruik mooie servetten en leg bij elk bord een naamkaartje of kerstcracker." }],
+    cta: { href: "/feesten/kerstfeest", label: "Maak je kerst-checklist" },
+  },
+  {
+    slug: "valentijnsdag-thuis",
+    kind: "feestdag",
+    title: "Valentijnsdag thuis: romantisch diner en verrassingen",
+    short: "Valentijn thuis",
+    emoji: "💘",
+    description: "Valentijnsdag thuis vieren? Ideeën voor een romantisch diner, sfeervolle versiering, cocktails en kleine verrassingen voor je partner.",
+    intro: "Een avond thuis kan net zo romantisch zijn als uit eten, en vaak persoonlijker. Met kaarsen, rozenblaadjes en een lekker diner maak je er iets bijzonders van.",
+    group: "Liefde",
+    sections: [
+      { title: "Sfeer", emoji: "🕯️", ideas: [i("Rozenblaadjes", "Over tafel of bed gestrooid.", "rozenblaadjes"), i("Waxinelichtjes in glas", "Zacht licht, veel sfeer.", "waxinelichthouders glas"), i("Hartjesballonnen", "Vrolijk en romantisch.", "hartjes ballonnen"), i("Lichtsnoer met foto's", "Hang jullie mooiste foto's op.", "lichtsnoer fotoclips")] },
+      { title: "Romantisch diner", emoji: "🍷", ideas: [i("Fondueset", "Kaas of chocolade, samen dippen.", "fondueset"), i("Hartvormige bakvorm", "Voor een taartje of brownie.", "hartvorm bakvorm"), i("Mooie wijnglazen", "Voor een feestelijke toost.", "wijnglazen set 2"), i("Cocktailset", "Samen cocktails maken.", "cocktailset")] },
+      { title: "Kleine verrassingen", emoji: "🎁", ideas: [i("Love-coupons", "Bonnen voor ontbijt op bed en meer.", "love coupons"), i("Spel voor stellen", "Leuke vragen voor samen.", "spel voor koppels"), i("Bonbons", "Altijd goed.", "bonbons valentijn"), i("Gepersonaliseerde kaart", "Met jullie foto erop.", "valentijnskaart")] },
+    ],
+    tips: ["Schrijf drie dingen op die je het leukst vond aan het afgelopen jaar samen, en lees ze voor bij het dessert.", "Doe een thuis-restaurant: menukaart op tafel, nette kleding en muziek op de achtergrond.", "Chocoladefondue is makkelijk en voelt toch heel speciaal."],
+    faq: [{ q: "Wat kun je thuis doen met Valentijn?", a: "Samen koken of fonduen, een thuis-restaurant met menukaart, een filmavond met fort van dekens of een spelletje voor stellen." }],
+    cta: { href: "/cadeau-ideeen/valentijnscadeau", label: "Bekijk Valentijnscadeaus" },
+  },
+  {
+    slug: "nieuwjaarsborrel-organiseren",
+    kind: "feestdag",
+    title: "Nieuwjaarsborrel organiseren: hapjes, drankjes en sfeer",
+    short: "Nieuwjaarsborrel",
+    emoji: "🥳",
+    description: "Een nieuwjaarsborrel organiseren met collega's, buren of familie? Tips voor hapjes, drankjes, versiering en een korte toost.",
+    intro: "Een nieuwjaarsborrel is de perfecte start van het jaar: kort, gezellig en laagdrempelig. Met een goede borreltafel en een korte toost is het zo geregeld.",
+    group: "Winter",
+    sections: [
+      { title: "Borreltafel", emoji: "🧀", ideas: [i("Serveerplanken", "Voor kaas, worst en hapjes.", "serveerplank hout groot"), i("Prikkers", "Voor blokjes en hapjes.", "cocktailprikkers"), i("Borrelservetten", "Feestelijk en praktisch.", "servetten goud"), i("Hapjesschaaltjes", "Voor nootjes en olijven.", "hapjesschaaltjes")] },
+      { title: "Drankjes", emoji: "🥂", ideas: [i("Huurglazen of plastic flutes", "Genoeg glazen voor iedereen.", "plastic champagneglazen"), i("Drankkoeler", "Alles koel zonder koelkast.", "drankkoeler emmer"), i("Alcoholvrije bubbels", "Voor wie niet drinkt.", "alcoholvrije bubbels")] },
+      { title: "Sfeer", emoji: "✨", ideas: [i("Gouden ballonnen", "Snel feestelijk.", "gouden ballonnen"), i("Happy New Year-slinger", "Boven de borreltafel.", "happy new year slinger"), i("Statafelrok", "Maakt een statafel chic.", "statafelrok")] },
+    ],
+    tips: ["Houd de toost kort: terugblik in één zin, één wens voor het nieuwe jaar en proosten.", "Plan de borrel in de tweede week van januari: dan is iedereen terug van vakantie.", "Reken op 6 tot 8 hapjes per persoon voor een borrel van twee uur."],
+    faq: [{ q: "Hoeveel hapjes heb je nodig voor een nieuwjaarsborrel?", a: "Reken op 6 tot 8 hapjes per persoon voor een borrel van ongeveer twee uur." }],
+    cta: { href: "/hapjes", label: "Bekijk borrelhapjes" },
+  },
+];
+
+export const SHOP_GUIDES = [...GIFT_GUIDES, ...THEME_GUIDES, ...HOLIDAY_GUIDES];
 export const shopGuideBySlug = (kind: ShopGuide["kind"], slug: string) => SHOP_GUIDES.find((g) => g.kind === kind && g.slug === slug) ?? null;
 /** Webadres van de pagina. */
-export const shopGuidePath = (g: Pick<ShopGuide, "kind" | "slug">) => (g.kind === "cadeau" ? `/cadeau-ideeen/${g.slug}` : `/kinderfeest-thema/${g.slug}`);
+export const shopGuidePath = (g: Pick<ShopGuide, "kind" | "slug">) => (g.kind === "cadeau" ? `/cadeau-ideeen/${g.slug}` : g.kind === "thema" ? `/kinderfeest-thema/${g.slug}` : `/feestdagen-thuis/${g.slug}`);
