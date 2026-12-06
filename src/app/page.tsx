@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const parties = await listPartyTypes();
   // Wat nu bij het seizoen past staat vooraan (in december dus kerst, niet het zomerfeest).
-  const popular = popularNow(parties);
+  const popular = popularNow(parties, new Date(), 9);
 
   // Live voorbeeld uit de planner, met het eerste feest dat nu populair is.
   const example = await getPartyType(popular[0]?.slug ?? "verjaardagsfeest");
@@ -51,17 +51,17 @@ export default async function HomePage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55"), [480, 800, 1200, 1600, 2000])} sizes="100vw" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
-        <div className="container-page grid items-center gap-10 pt-12 pb-20 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
-          <div className="animate-fade-up space-y-5 text-white">
-            <h1 className="text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
+        <div className="container-page grid items-center gap-10 pt-8 pb-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
+          <div className="animate-fade-up space-y-4 text-white sm:space-y-5">
+            <h1 className="text-3xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
               <span className="mb-3 block font-sans text-sm font-semibold uppercase tracking-wider text-white/75">Feest organiseren? Gratis feestplanner</span>
               Jouw feest.
               <br />
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
-            <p className="max-w-xl text-lg leading-relaxed text-white/85">Een complete checklist, takenlijst en ideeën voor je feest. Gratis en zonder account.</p>
+            <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">Een complete checklist, takenlijst en ideeën voor je feest. Gratis en zonder account.</p>
             <div>
-              <a href="#snelstart" className="btn btn-primary px-7 py-3.5 text-base">
+              <a href="#snelstart" className="btn btn-primary px-6 py-3 text-base sm:px-7 sm:py-3.5">
                 Begin met plannen <ArrowRight className="h-4 w-4" />
               </a>
             </div>
@@ -99,32 +99,38 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="snelstart" className="container-page relative z-10 -mt-10 scroll-mt-24 sm:-mt-12">
+      {/* FEESTEN: direct onder de kop, zodat je op de telefoon meteen ziet welke feesten er zijn */}
+      <section id="feesten-kiezen" className="container-page pt-6 sm:pt-12">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-xl font-semibold sm:text-3xl">Kies je feest</h2>
+          <Link href="/feesten" className="shrink-0 text-sm font-semibold text-accent hover:underline">
+            Alle {parties.length} <ArrowRight className="inline h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-4 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+          {popular.map((p, i) => (
+            <Link key={p.slug} href={`/feesten/${p.slug}`} className={`card group w-36 shrink-0 snap-start overflow-hidden transition hover:-translate-y-0.5 sm:w-auto ${i >= 6 ? "sm:hidden" : ""}`}>
+              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-20 sm:h-40" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 150px" />
+              <div className="p-2.5 sm:p-4">
+                <p className="font-display text-sm font-semibold leading-tight sm:text-xl">{p.name}</p>
+                <p className="mt-0.5 hidden text-sm text-ink-soft sm:block">{p.tagline}</p>
+              </div>
+            </Link>
+          ))}
+          <Link href="/feesten" className="card grid w-36 shrink-0 snap-start place-items-center p-3 text-center text-sm font-semibold text-accent sm:hidden">
+            <span>
+              Alle {parties.length} feesten <ArrowRight className="mx-auto mt-1 h-4 w-4" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section id="snelstart" className="container-page scroll-mt-24 pt-6 sm:pt-10">
         <QuickStart parties={seasonalOrder(parties).map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
       </section>
 
       <JsonLd data={siteLd()} />
 
-      {/* POPULAIR: compact, twee naast elkaar op de telefoon */}
-      <section className="container-page pt-12">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold sm:text-3xl">Populaire feesten</h2>
-          <Link href="/feesten" className="shrink-0 text-sm font-semibold text-accent hover:underline">
-            Alle {parties.length} <ArrowRight className="inline h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-          {popular.map((p) => (
-            <Link key={p.slug} href={`/feesten/${p.slug}`} className="card group overflow-hidden transition hover:-translate-y-0.5">
-              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-24 sm:h-40" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 180px" />
-              <div className="p-3 sm:p-4">
-                <p className="font-display text-base font-semibold leading-tight sm:text-xl">{p.name}</p>
-                <p className="mt-0.5 hidden text-sm text-ink-soft sm:block">{p.tagline}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       <UpcomingOccasions />
 

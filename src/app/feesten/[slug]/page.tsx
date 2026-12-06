@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Lightbulb, Mail } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Lightbulb, Mail } from "lucide-react";
 import { getPartyType, listArticles, listCategories, listPartyTypes, productLinksByArticle } from "@/lib/db/catalog";
 import { PartyVisual } from "@/components/Visuals";
 import { PartyPlanner } from "@/components/checklist/PartyPlanner";
@@ -152,14 +152,33 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         </div>
       </section>
 
-      <div className="container-page mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="container-page mt-5 grid gap-6 sm:mt-8 lg:grid-cols-[1.4fr_1fr]">
         <div className="min-w-0">
-          <p className="text-lg leading-relaxed text-ink-soft">{party.description}</p>
-          {guide && (
-            <Link href={`/gidsen/${guide.slug}`} className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
-              {guide.emoji} Lees het stappenplan: {guide.title}
-            </Link>
-          )}
+          <details className="group">
+            <summary className="cursor-pointer list-none text-base leading-relaxed text-ink-soft sm:text-lg [&::-webkit-details-marker]:hidden">
+              <span className="line-clamp-2 group-open:line-clamp-none">{party.description}</span>
+              <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                <span className="group-open:hidden">Lees meer en wat erin zit</span>
+                <span className="hidden group-open:inline">Minder tonen</span>
+                <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+              </span>
+            </summary>
+            <ul className="mt-3 grid grid-cols-2 gap-2 lg:hidden">
+              {party.highlights.map((h) => (
+                <li key={h} className="flex items-center gap-2 text-sm">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sage-soft text-sage">
+                    <Check className="h-3 w-3" strokeWidth={3} />
+                  </span>
+                  {h}
+                </li>
+              ))}
+            </ul>
+            {guide && (
+              <Link href={`/gidsen/${guide.slug}`} className="mt-3 inline-block text-sm font-semibold text-accent hover:underline">
+                {guide.emoji} Lees het stappenplan: {guide.title}
+              </Link>
+            )}
+          </details>
           {party.slug === "kinderfeest" && (
             <div className="mt-4">
               <p className="text-sm font-semibold">Kies een thema</p>
@@ -186,7 +205,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
             </div>
           )}
         </div>
-        <ul className="grid grid-cols-2 gap-2 self-start">
+        <ul className="hidden grid-cols-2 gap-2 self-start lg:grid">
           {party.highlights.map((h) => (
             <li key={h} className="flex items-center gap-2 text-sm">
               <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sage-soft text-sage">
@@ -198,7 +217,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         </ul>
       </div>
 
-      <div className="container-page mt-8">
+      <div className="container-page mt-5 sm:mt-8">
         <QuickNav items={nav} />
       </div>
 
