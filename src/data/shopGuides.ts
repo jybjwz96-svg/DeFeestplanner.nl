@@ -17,7 +17,9 @@ export interface ShopGuide {
   emoji: string;
   description: string;
   intro: string;
-  sections: { title: string; ideas: ShopIdea[] }[];
+  /** Groep op de overzichtspagina, bijv. "Verjaardagen". */
+  group: string;
+  sections: { title: string; emoji?: string; ideas: ShopIdea[] }[];
   /** Extra tips zonder winkel (bijv. spelletjes bij een thema). */
   tips?: string[];
   faq: { q: string; a: string }[];
@@ -37,6 +39,7 @@ export const GIFT_GUIDES: ShopGuide[] = [
     emoji: "🎁",
     description: "Op zoek naar een cadeau voor iemand die 30 wordt? 12 ideeën, van persoonlijk en grappig tot een mooie beleving. Voor vriend, vriendin, partner of collega.",
     intro: "Dertig worden is een mijlpaal. Een goed cadeau is persoonlijk, een beetje grappig of iets om samen te beleven. Hier vind je ideeën in drie soorten, zodat je snel iets kiest dat past.",
+    group: "Verjaardagen",
     sections: [
       {
         title: "Persoonlijk",
@@ -80,6 +83,7 @@ export const GIFT_GUIDES: ShopGuide[] = [
     emoji: "🥂",
     description: "Een cadeau voor een veertigste verjaardag? 12 ideeën, van luxe en persoonlijk tot ontspannen en grappig. Voor man, vrouw, partner, vriend of collega.",
     intro: "Bij een veertigste verjaardag mag het cadeau iets bijzonders zijn. Denk aan iets om te genieten, iets persoonlijks of een cadeau met een knipoog naar 'de 40'.",
+    group: "Verjaardagen",
     sections: [
       {
         title: "Genieten",
@@ -123,6 +127,7 @@ export const GIFT_GUIDES: ShopGuide[] = [
     emoji: "🎂",
     description: "Wat geef je iemand die Abraham of Sarah ziet? Ideeën voor een cadeau voor de 50e verjaardag: traditioneel, persoonlijk en om samen te beleven.",
     intro: "Wie 50 wordt 'ziet Abraham' of 'ziet Sarah'. Een mooie traditie, met de pop in de voortuin. Bij zo'n verjaardag past een cadeau met een verhaal.",
+    group: "Verjaardagen",
     sections: [
       {
         title: "Traditioneel",
@@ -164,6 +169,7 @@ export const GIFT_GUIDES: ShopGuide[] = [
     emoji: "🔑",
     description: "Cadeau-ideeën voor een 18e verjaardag: praktisch voor het eerste eigen leven, leuk voor op stap en persoonlijk om te bewaren.",
     intro: "Achttien worden betekent volwassen worden: rijbewijs, studie, misschien een eigen kamer. Een goed cadeau sluit daarop aan, of is gewoon leuk voor het feest.",
+    group: "Verjaardagen",
     sections: [
       {
         title: "Handig voor het eerste eigen leven",
@@ -203,6 +209,7 @@ export const GIFT_GUIDES: ShopGuide[] = [
     emoji: "🍼",
     description: "Een kraamcadeau of cadeau voor de babyshower? Handige ideeën die ouders echt gebruiken, plus leuke persoonlijke cadeaus en iets voor de nieuwe ouders zelf.",
     intro: "Kraamcadeaus zijn er in overvloed, maar veel ervan blijft in de kast liggen. Kies iets dat de ouders echt gebruiken, of verras de ouders zelf. Vraag ook of er een wenslijst is.",
+    group: "Baby en kinderen",
     sections: [
       {
         title: "Handig in de eerste maanden",
@@ -244,6 +251,7 @@ export const GIFT_GUIDES: ShopGuide[] = [
     emoji: "🌅",
     description: "Een cadeau voor een collega die met pensioen gaat of afscheid neemt? Ideeën voor een persoonlijk, grappig of ontspannen afscheidscadeau.",
     intro: "Met pensioen gaan is het begin van een nieuwe fase, met meer tijd voor hobby's, reizen en rust. Een afscheidscadeau van collega's mag daar mooi bij passen.",
+    group: "Afscheid, huis en geslaagd",
     sections: [
       {
         title: "Voor de vrije tijd",
@@ -284,6 +292,7 @@ export const GIFT_GUIDES: ShopGuide[] = [
     emoji: "🏡",
     description: "Wat neem je mee naar een housewarming? Ideeën voor een leuk en handig cadeau voor het nieuwe huis, van planten en serveerplanken tot iets persoonlijks.",
     intro: "Bij een housewarming neem je iets mee voor het nieuwe huis. Het hoeft niet groot te zijn: iets handigs, iets moois of iets lekkers is altijd welkom.",
+    group: "Afscheid, huis en geslaagd",
     sections: [
       {
         title: "Mooi voor in huis",
@@ -323,6 +332,7 @@ export const GIFT_GUIDES: ShopGuide[] = [
     emoji: "🧸",
     description: "Wat geef je op een kinderfeestje? Cadeau-ideeën per leeftijd, van peuter tot 10 jaar: speelgoed, knutselen, boeken en spellen die kinderen echt leuk vinden.",
     intro: "Je kind is uitgenodigd voor een feestje en je zoekt nog een cadeautje? Hier vind je ideeën die kinderen echt leuk vinden, per leeftijdsgroep.",
+    group: "Baby en kinderen",
     sections: [
       {
         title: "3 tot 5 jaar",
@@ -354,9 +364,251 @@ export const GIFT_GUIDES: ShopGuide[] = [
     ],
     cta: { href: "/feesten/kinderfeest", label: "Zelf een kinderfeest plannen" },
   },
+  {
+    slug: "cadeau-21-jaar",
+    kind: "cadeau",
+    title: "Cadeau voor iemand die 21 wordt: ideeën",
+    short: "Cadeau 21 jaar",
+    emoji: "🗝️",
+    description: "Een cadeau voor een 21e verjaardag? Ideeën voor studenten en starters: handig, feestelijk en persoonlijk, voor vriend, vriendin, zoon of dochter.",
+    intro: "Met 21 ben je officieel helemaal volwassen. Vaak studeert de jarige nog of begint net met werken. Een goed cadeau is handig voor dat nieuwe leven, of gewoon leuk om te vieren.",
+    group: "Verjaardagen",
+    sections: [
+      { title: "Handig", emoji: "🎒", ideas: [i("Goede rugzak of laptoptas", "Voor studie of werk.", "laptop rugzak"), i("Powerbank", "Nooit meer een lege telefoon.", "powerbank"), i("Kookboek voor studenten", "Snel, makkelijk en goedkoop koken.", "studentenkookboek"), i("Waterfles die koud houdt", "Voor college, sport en werk.", "thermosfles")] },
+      { title: "Feestelijk", emoji: "🎉", ideas: [i("Drankspel voor vrienden", "Voor de volgende huisfeestjes.", "drankspel"), i("Bluetooth-speaker", "Muziek overal mee naartoe.", "bluetooth speaker"), i("21 jaar versiering", "Voor het feest.", "21 jaar versiering"), i("Cocktailset", "Zelf cocktails maken voor vrienden.", "cocktailset")] },
+      { title: "Persoonlijk", emoji: "💝", ideas: [i("Sieraad met initialen", "Om altijd te dragen.", "armband initialen"), i("Fotoboek van de vriendengroep", "Vol herinneringen.", "fotoboek maken"), i("Gegraveerde aansteker of zakmes", "Met naam erop.", "gegraveerd zakmes"), i("Polaroidcamera", "Voor foto's om op te hangen.", "instant camera")] },
+    ],
+    faq: [{ q: "Wat geef je iemand die 21 wordt?", a: "Iets handigs voor studie of werk, iets voor feestjes met vrienden, of iets persoonlijks zoals een sieraad of fotoboek." }],
+    cta: { href: "/feesten/verjaardagsfeest", label: "Plan het verjaardagsfeest" },
+  },
+  {
+    slug: "cadeau-60-jaar",
+    kind: "cadeau",
+    title: "Cadeau voor iemand die 60 wordt: ideeën",
+    short: "Cadeau 60 jaar",
+    emoji: "🌷",
+    description: "Wat geef je iemand die 60 wordt? Ideeën voor een cadeau voor de 60e verjaardag: genieten, hobby's, samen op pad en persoonlijke herinneringen.",
+    intro: "Zestig worden is een mooi moment om stil te staan bij alles wat er is gebeurd, en vooruit te kijken naar wat nog komt. Een cadeau om van te genieten past er goed bij.",
+    group: "Verjaardagen",
+    sections: [
+      { title: "Genieten", emoji: "🍷", ideas: [i("Wijn- of portpakket", "Voor rustige avonden.", "wijnpakket cadeau"), i("Luxe theepakket", "Voor de theeliefhebber.", "thee cadeau"), i("Massageapparaat", "Ontspannen na een lange dag.", "massage apparaat nek"), i("Bonbons of chocolade", "Een klassieker die altijd goed is.", "luxe bonbons")] },
+      { title: "Hobby's en vrije tijd", emoji: "🌿", ideas: [i("Tuingereedschap", "Voor wie graag in de tuin is.", "tuingereedschap set"), i("Puzzel van 1000 stukjes", "Voor gezellige middagen.", "puzzel 1000 stukjes"), i("Wandelgids of fietsroutes", "Ontdek de omgeving.", "wandelgids nederland"), i("Vogelhuisje of voederplank", "Leven in de tuin.", "vogelhuisje")] },
+      { title: "Persoonlijk", emoji: "📸", ideas: [i("Fotoboek '60 jaar'", "Met foto's van vroeger tot nu.", "fotoboek maken"), i("Krant van de geboortedag", "Wat gebeurde er die dag?", "krant geboortedag"), i("Familieboom-poster", "Met de hele familie erop.", "stamboom poster"), i("60 jaar versiering", "Voor het feest.", "60 jaar versiering")] },
+    ],
+    faq: [{ q: "Wat is een leuk cadeau voor iemand die 60 wordt?", a: "Iets om te genieten zoals wijn of chocolade, iets voor een hobby zoals tuinieren of puzzelen, of een persoonlijk fotoboek." }],
+    cta: { href: "/feesten/verjaardagsfeest", label: "Plan het verjaardagsfeest" },
+  },
+  {
+    slug: "cadeau-eerste-verjaardag",
+    kind: "cadeau",
+    title: "Cadeau voor de eerste verjaardag: ideeën",
+    short: "Cadeau 1 jaar",
+    emoji: "🎈",
+    description: "Een cadeau voor een kindje dat 1 jaar wordt? Veilig speelgoed, mooie herinneringen en handige cadeaus voor de ouders. Ideeën voor de eerste verjaardag.",
+    intro: "De eerste verjaardag is vooral een feest voor de ouders. Het kindje zelf vindt het papier vaak leuker dan het cadeau. Kies iets veiligs om mee te spelen, of iets om te bewaren.",
+    group: "Baby en kinderen",
+    sections: [
+      { title: "Speelgoed", emoji: "🧸", ideas: [i("Loopwagen", "Helpt bij de eerste stapjes.", "loopwagen baby"), i("Stapelbekers of stapeltoren", "Simpel en eindeloos leuk.", "stapelbekers baby"), i("Houten vormenstoof", "Leert vormen herkennen.", "vormenstoof hout"), i("Badspeelgoed", "Voor plezier in bad.", "badspeelgoed baby")] },
+      { title: "Om te bewaren", emoji: "📖", ideas: [i("Babyboek of jaarboek", "Voor het eerste jaar in woord en beeld.", "babyboek eerste jaar"), i("Fotolijst voor 12 maanden", "Een foto van elke maand.", "fotolijst 12 maanden"), i("Gipsafdruk van handje en voetje", "Een blijvende herinnering.", "gipsafdruk baby")] },
+      { title: "Voor het feest", emoji: "🎂", ideas: [i("Kroon '1 jaar'", "Voor de jarige van de dag.", "kroon 1 jaar"), i("Smash cake-set", "Taart om lekker in te graaien.", "smash cake"), i("1 jaar versiering", "Ballonnen en een slinger.", "1 jaar versiering"), i("Eerste verjaardagsbord", "Om elk jaar te gebruiken.", "verjaardagsbord kind")] },
+    ],
+    faq: [{ q: "Wat geef je een kindje van 1 jaar?", a: "Veilig speelgoed zoals een loopwagen of stapelbekers, of iets om te bewaren zoals een babyboek. Let op dat er geen kleine onderdelen aan zitten." }],
+    cta: { href: "/gidsen/eerste-verjaardag-vieren", label: "Eerste verjaardag vieren" },
+  },
+  {
+    slug: "cadeau-tiener",
+    kind: "cadeau",
+    title: "Cadeau voor een tiener (12 tot 16 jaar): ideeën",
+    short: "Cadeau tiener",
+    emoji: "🎧",
+    description: "Wat geef je een tiener van 12 tot 16 jaar? Ideeën die ze echt leuk vinden: tech, creatief, sport en iets voor op de kamer.",
+    intro: "Tieners zijn lastig om voor te kopen: speelgoed is te kinderachtig en ze weten precies wat ze willen. Deze ideeën scoren vaak goed, of je vraagt om een wenslijst.",
+    group: "Baby en kinderen",
+    sections: [
+      { title: "Tech", emoji: "📱", ideas: [i("Draadloze oordopjes", "Voor muziek onderweg.", "draadloze oordopjes"), i("LED-strip voor de kamer", "Sfeer in elke kleur.", "led strip slaapkamer"), i("Telefoonstatief met ringlamp", "Voor video's en foto's.", "ringlamp statief"), i("Powerbank", "Altijd een volle telefoon.", "powerbank")] },
+      { title: "Creatief en spel", emoji: "🎨", ideas: [i("Teken- of schetsset", "Voor creatieve tieners.", "tekenset tieners"), i("Partyspel voor vrienden", "Voor logeerpartijen.", "partyspel tieners"), i("Knutselset sieraden maken", "Zelf armbandjes maken.", "armbandjes maken set"), i("Spannend boek", "Voor de lezers.", "young adult boek")] },
+      { title: "Sport en buiten", emoji: "⚽", ideas: [i("Stepbal of voetbal", "Altijd buiten spelen.", "voetbal"), i("Skateboard of longboard", "Voor de durfals.", "skateboard"), i("Sporttas", "Voor training en zwemmen.", "sporttas"), i("Badmintonset", "Lekker samen buiten.", "badminton set")] },
+    ],
+    faq: [{ q: "Wat geef je een tiener?", a: "Iets technisch zoals oordopjes of een LED-strip, een creatief cadeau, of iets voor sport en buiten. Bij twijfel: vraag om een wenslijst of geef een cadeaubon." }],
+    cta: { href: "/feesten/tienerfeest", label: "Plan een tienerfeest" },
+  },
+  {
+    slug: "cadeau-communie",
+    kind: "cadeau",
+    title: "Cadeau voor de communie of het lentefeest",
+    short: "Cadeau communie",
+    emoji: "🕊️",
+    description: "Wat geef je bij een eerste communie of lentefeest? Ideeën voor een cadeau om te bewaren, iets leuks om mee te spelen en een persoonlijke herinnering.",
+    intro: "Bij de eerste communie of het lentefeest staat het kind centraal. Een cadeau om te bewaren is traditioneel, maar iets leuks om mee te spelen mag natuurlijk ook.",
+    group: "Baby en kinderen",
+    sections: [
+      { title: "Om te bewaren", emoji: "✨", ideas: [i("Sieraad met naam of kruisje", "Een blijvende herinnering.", "ketting kind naam"), i("Herinneringsdoos", "Voor kaartjes en foto's van de dag.", "herinneringsdoos kind"), i("Fotolijst met datum", "Voor de mooiste foto van de dag.", "fotolijst communie")] },
+      { title: "Leuk om mee te spelen", emoji: "🎲", ideas: [i("Gezelschapsspel voor het gezin", "Samen spelen.", "gezelschapsspel kinderen 8 jaar"), i("Knutsel- of sieradenset", "Creatief bezig zijn.", "knutselset kinderen"), i("Boek", "Een mooi boek met een persoonlijke tekst erin.", "kinderboek 8 jaar"), i("Buitenspeelgoed", "Voor de lente en zomer.", "buitenspeelgoed")] },
+      { title: "Voor het feest", emoji: "🌸", ideas: [i("Communie-versiering", "Wit en zacht.", "communie versiering"), i("Taarttopper communie", "Voor de taart.", "communie taarttopper"), i("Kaarsje met naam", "Traditioneel aandenken.", "communiekaars")] },
+    ],
+    faq: [{ q: "Wat geef je bij een communie?", a: "Vaak iets om te bewaren, zoals een sieraad of herinneringsdoos, of iets leuks om mee te spelen. Geld in een mooie kaart is ook gebruikelijk." }],
+    cta: { href: "/feesten/communie", label: "Plan het communiefeest" },
+  },
+  {
+    slug: "huwelijkscadeau",
+    kind: "cadeau",
+    title: "Huwelijkscadeau: originele ideeën voor het bruidspaar",
+    short: "Huwelijkscadeau",
+    emoji: "💍",
+    description: "Op zoek naar een huwelijkscadeau? Ideeën voor het bruidspaar: persoonlijk, voor in huis, om samen te beleven en een leuke manier om geld te geven.",
+    intro: "Veel stellen hebben al een huis vol spullen en vragen om een bijdrage. Wil je toch iets geven, kies dan iets persoonlijks of iets om samen te beleven. Kijk eerst of er een wenslijst is.",
+    group: "Liefde en trouwen",
+    sections: [
+      { title: "Persoonlijk", emoji: "💝", ideas: [i("Gepersonaliseerde poster met trouwdatum", "Met namen en datum.", "trouwposter namen"), i("Gegraveerde champagneglazen", "Om elk jaar mee te proosten.", "gegraveerde champagneglazen"), i("Gastenboek of fotoalbum", "Voor de herinneringen van de dag.", "fotoalbum bruiloft"), i("Sterrenkaart van de trouwdag", "Hoe de sterren stonden.", "sterrenkaart poster")] },
+      { title: "Voor in huis", emoji: "🏡", ideas: [i("Mooie serveerschalen", "Voor etentjes met vrienden.", "serveerschaal"), i("Luxe dekbedovertrek", "Voor in het nieuwe bed.", "luxe dekbedovertrek"), i("Fondue- of gourmetset", "Voor gezellige avonden.", "fondueset")] },
+      { title: "Geld geven en beleven", emoji: "✈️", ideas: [i("Geldboom of geldkistje", "Een leuke manier om geld te geven.", "geldkist bruiloft"), i("Reisgids voor de huwelijksreis", "Met een bijdrage erin.", "reisgids"), i("Cadeaubon voor een diner", "Een avondje samen uit.", "cadeaubon restaurant"), i("Kaart voor een bijdrage", "Met een mooie wens.", "felicitatiekaart huwelijk")] },
+    ],
+    faq: [
+      { q: "Wat geef je als huwelijkscadeau?", a: "Iets van de wenslijst, een bijdrage voor de huwelijksreis, of iets persoonlijks zoals gegraveerde glazen of een poster met de trouwdatum." },
+      { q: "Hoe geef je geld op een leuke manier?", a: "In een geldkistje, als geldboom, of in een reisgids met een briefje over de huwelijksreis." },
+    ],
+    cta: { href: "/gidsen/bruiloft-organiseren", label: "Bruiloft organiseren" },
+  },
+  {
+    slug: "cadeau-huwelijksjubileum",
+    kind: "cadeau",
+    title: "Cadeau voor een huwelijksjubileum (12,5, 25, 40, 50 jaar)",
+    short: "Cadeau huwelijksjubileum",
+    emoji: "💐",
+    description: "Een cadeau voor een huwelijksjubileum? Ideeën voor 12,5, 25, 40 en 50 jaar getrouwd: koperen, zilveren, robijnen en gouden bruiloft.",
+    intro: "Een huwelijksjubileum vier je samen met familie en vrienden. Bij elk jubileum hoort een materiaal: koper bij 12,5 jaar, zilver bij 25 jaar, robijn bij 40 jaar en goud bij 50 jaar.",
+    group: "Liefde en trouwen",
+    sections: [
+      { title: "Passend bij het jubileum", emoji: "🥇", ideas: [i("Koperen cadeau (12,5 jaar)", "Bijvoorbeeld een koperen kandelaar of pan.", "koperen kandelaar"), i("Zilveren cadeau (25 jaar)", "Zilveren fotolijst of bestek.", "zilveren fotolijst"), i("Robijnrood cadeau (40 jaar)", "Rode glazen of een sieraad.", "robijn rood cadeau"), i("Gouden cadeau (50 jaar)", "Gouden versiering of een gegraveerd aandenken.", "gouden bruiloft cadeau")] },
+      { title: "Herinneringen", emoji: "📸", ideas: [i("Fotoboek van alle jaren", "Van trouwdag tot nu.", "fotoboek maken"), i("Krant van de trouwdag", "Wat gebeurde er die dag?", "krant trouwdag"), i("Poster met de trouwdatum", "Mooi om op te hangen.", "trouwposter namen")] },
+      { title: "Samen genieten", emoji: "🍾", ideas: [i("Cadeaubon voor een diner of hotel", "Samen een avondje weg.", "cadeaubon hotel overnachting"), i("Wijn of bubbels", "Om op te proosten.", "champagne cadeau"), i("Jubileum-versiering", "Voor het feest.", "jubileum versiering")] },
+    ],
+    faq: [{ q: "Welk cadeau hoort bij welk jubileum?", a: "Bij 12,5 jaar koper, bij 25 jaar zilver, bij 40 jaar robijn en bij 50 jaar goud. Het hoeft niet, maar het is een leuke traditie." }],
+    cta: { href: "/gidsen/jubileumfeest-organiseren", label: "Jubileumfeest organiseren" },
+  },
+  {
+    slug: "cadeau-vrijgezellenfeest",
+    kind: "cadeau",
+    title: "Cadeau voor de bruid of bruidegom op het vrijgezellenfeest",
+    short: "Cadeau vrijgezellenfeest",
+    emoji: "👰",
+    description: "Leuke cadeaus en accessoires voor het vrijgezellenfeest: voor de bruid of bruidegom, voor de groep en als herinnering aan de dag.",
+    intro: "Op een vrijgezellenfeest krijgt de bruid of bruidegom vaak een klein cadeau of een setje accessoires. Ook leuk: iets waar de hele groep mee aan de slag kan.",
+    group: "Liefde en trouwen",
+    sections: [
+      { title: "Voor de bruid of bruidegom", emoji: "💝", ideas: [i("Sjerp en sluier of hoed", "Zodat iedereen ziet wie er gaat trouwen.", "vrijgezellenfeest sjerp"), i("Badjas met 'Bride' of 'Groom'", "Voor de voorbereiding op de grote dag.", "badjas bride"), i("Sieraad of manchetknopen", "Om op de trouwdag te dragen.", "manchetknopen")] },
+      { title: "Voor de groep", emoji: "🎉", ideas: [i("Bijpassende shirts", "Herkenbaar op de foto's.", "vrijgezellenfeest shirts"), i("Drankspel of quiz over het stel", "Voor de avond.", "vrijgezellenfeest spel"), i("Accessoirepakket", "Brillen, buttons en meer.", "vrijgezellenfeest accessoires")] },
+      { title: "Herinnering", emoji: "📸", ideas: [i("Polaroidcamera", "Foto's die je meteen in handen hebt.", "instant camera"), i("Invulboek met tips voor het huwelijk", "Iedereen schrijft iets.", "invulboek bruiloft"), i("Fotoalbum", "Voor de foto's van het feest.", "fotoalbum")] },
+    ],
+    faq: [{ q: "Geef je een cadeau op een vrijgezellenfeest?", a: "Het hoeft niet, de dag zelf is het cadeau. Vaak krijgt de bruid of bruidegom wel een setje accessoires of een kleine herinnering van de groep." }],
+    cta: { href: "/gidsen/vrijgezellenfeest-ideeen", label: "Ideeën voor het vrijgezellenfeest" },
+  },
+  {
+    slug: "valentijnscadeau",
+    kind: "cadeau",
+    title: "Valentijnscadeau: romantische ideeën voor hem en haar",
+    short: "Valentijnscadeau",
+    emoji: "💌",
+    description: "Op zoek naar een valentijnscadeau? Romantische en persoonlijke ideeën voor hem en haar, plus tips voor een gezellige avond samen.",
+    intro: "Op 14 februari laat je je liefde zien. Het hoeft niet groot te zijn: een persoonlijk cadeau of een gezellige avond samen zegt vaak meer dan iets duurs.",
+    group: "Liefde en trouwen",
+    sections: [
+      { title: "Persoonlijk", emoji: "💝", ideas: [i("Sieraad met initialen", "Om altijd bij je te dragen.", "ketting initialen"), i("Fotoboek van jullie samen", "Vol mooie herinneringen.", "fotoboek maken"), i("Boekje '52 redenen waarom ik van je hou'", "Een kaartje voor elke week.", "52 redenen waarom ik van je hou")] },
+      { title: "Samen genieten", emoji: "🕯️", ideas: [i("Fondueset voor twee", "Een avondje thuis uit eten.", "fondueset"), i("Massageolie en kaarsen", "Ontspannen samen.", "massageolie set"), i("Spel voor koppels", "Leer elkaar nog beter kennen.", "spel voor koppels")] },
+      { title: "Sfeer", emoji: "🌹", ideas: [i("Rozenblaadjes", "Voor een romantische verrassing.", "rozenblaadjes"), i("LED-kaarsjes", "Sfeer zonder brandgevaar.", "led kaarsjes"), i("Valentijn-decoratie", "Hartjes en slingers.", "valentijn decoratie")] },
+    ],
+    faq: [{ q: "Wat geef je voor Valentijn?", a: "Iets persoonlijks, zoals een sieraad of fotoboek, of iets om samen te doen, zoals een fondue-avond of een spel voor koppels." }],
+    cta: { href: "/inspiratie#romantisch", label: "Inspiratie voor een romantische avond" },
+  },
+  {
+    slug: "schoencadeautjes-sinterklaas",
+    kind: "cadeau",
+    title: "Schoencadeautjes en Sinterklaascadeaus: ideeën",
+    short: "Sinterklaascadeaus",
+    emoji: "👞",
+    description: "Ideeën voor schoencadeautjes en Sinterklaascadeaus: kleine verrassingen voor in de schoen, cadeaus voor pakjesavond en spullen voor surprises.",
+    intro: "Van kleine schoencadeautjes in november tot de grote pakjesavond op 5 december. Hier vind je ideeën voor kinderen en volwassenen, en alles om een surprise te maken.",
+    group: "Feestdagen",
+    sections: [
+      { title: "Schoencadeautjes", emoji: "👞", ideas: [i("Kleine knutselsetjes", "Passen precies in de schoen.", "schoencadeautjes knutselen"), i("Stuiterballen en kleine spelletjes", "Klein maar leuk.", "schoencadeautjes"), i("Chocoladeletter", "De klassieker.", "chocoladeletter"), i("Stickers en kleurpotloden", "Voor de tekenaars.", "stickerboek")] },
+      { title: "Pakjesavond", emoji: "🎁", ideas: [i("Gezelschapsspel", "Meteen samen spelen.", "gezelschapsspel familie"), i("Boek", "Voor de lezers in de familie.", "kinderboek"), i("Bouwset", "Voor kleine en grote bouwers.", "bouwset kinderen")] },
+      { title: "Surprises maken", emoji: "✂️", ideas: [i("Knutselspullen voor surprises", "Karton, verf en lijm.", "surprise maken knutselen"), i("Cadeaupapier Sinterklaas", "Voor het inpakken.", "sinterklaas inpakpapier"), i("Rijmboek of gedichtenhulp", "Voor het gedicht.", "sinterklaasgedichten boek")] },
+    ],
+    tips: ["Hulp nodig bij het gedicht? Gebruik de teksthulp op deze site.", "Lootjes trekken kan online, ook als niet iedereen bij elkaar is."],
+    faq: [{ q: "Wat stop je in de schoen?", a: "Kleine dingen zoals een chocoladeletter, pepernoten, een stuiterbal, stickers of een klein knutselsetje." }],
+    cta: { href: "/lootjes", label: "Lootjes trekken" },
+  },
+  {
+    slug: "kerstcadeau",
+    kind: "cadeau",
+    title: "Kerstcadeau: ideeën voor familie, vrienden en collega's",
+    short: "Kerstcadeau",
+    emoji: "🎄",
+    description: "Op zoek naar een kerstcadeau? Ideeën voor familie, vrienden, collega's en kinderen, plus kleine cadeautjes voor onder de boom en voor een kerstspel.",
+    intro: "Met kerst geef je iets aan de mensen om wie je geeft. Of je nu cadeaus onder de boom legt of een cadeauspel speelt: met deze ideeën ben je snel klaar.",
+    group: "Feestdagen",
+    sections: [
+      { title: "Gezellig voor thuis", emoji: "🕯️", ideas: [i("Plaid of fleecedeken", "Lekker warm op de bank.", "plaid"), i("Geurkaars met kerstgeur", "Kerstsfeer in huis.", "kerst geurkaars"), i("Warme sokken of pantoffels", "Altijd raak in de winter.", "pantoffels")] },
+      { title: "Voor de hele familie", emoji: "🎲", ideas: [i("Gezelschapsspel", "Voor de kerstdagen samen.", "gezelschapsspel familie"), i("Puzzel", "Voor rustige middagen.", "puzzel 1000 stukjes"), i("Kerstboek voor kinderen", "Om voor te lezen.", "kerstboek kinderen")] },
+      { title: "Kleine cadeautjes", emoji: "🎁", ideas: [i("Chocolade of bonbons", "Voor collega's en buren.", "kerst chocolade cadeau"), i("Kerstmok met warme chocolademelk", "Leuk ingepakt.", "kerstmok"), i("Cadeautjes voor een cadeauspel", "Voor het dobbel- of stopspel.", "kleine cadeautjes cadeauspel")] },
+    ],
+    faq: [{ q: "Wat geef je met kerst?", a: "Iets gezelligs voor thuis, zoals een plaid of geurkaars, een spel voor de hele familie, of kleine cadeautjes voor een cadeauspel." }],
+    cta: { href: "/feesten/kerstfeest", label: "Plan het kerstfeest" },
+  },
+  {
+    slug: "moederdag-cadeau",
+    kind: "cadeau",
+    title: "Moederdagcadeau: ideeën om mama te verwennen",
+    short: "Moederdagcadeau",
+    emoji: "💐",
+    description: "Op zoek naar een moederdagcadeau? Ideeën om mama te verwennen: ontbijt op bed, iets persoonlijks, ontspanning en zelfgemaakte cadeaus met kinderen.",
+    intro: "Moederdag is op de tweede zondag van mei. Met een ontbijt op bed, een persoonlijk cadeau of iets om te ontspannen laat je zien hoe blij je met haar bent.",
+    group: "Feestdagen",
+    sections: [
+      { title: "Verwennen", emoji: "🛁", ideas: [i("Verwenpakket", "Badschuim, crème en kaarsjes.", "verwenpakket vrouw"), i("Ontbijt-op-bed-dienblad", "Voor een ontbijt in bed.", "ontbijt op bed dienblad"), i("Bloemen of een plant", "Altijd een goed idee.", "kamerplant met pot")] },
+      { title: "Persoonlijk", emoji: "💝", ideas: [i("Sieraad met de namen van de kinderen", "Een cadeau om altijd te dragen.", "ketting namen kinderen"), i("Fotoboek of fotolijst", "Met mooie gezinsfoto's.", "fotoboek maken"), i("Invulboek 'Mama vertel eens'", "Haar verhaal, voor later.", "mama vertel eens")] },
+      { title: "Zelf maken met kinderen", emoji: "🎨", ideas: [i("Knutselset bloempot beschilderen", "Een cadeau van eigen hand.", "bloempot beschilderen kinderen"), i("Sieraden maken", "Een kettinkje voor mama.", "sieraden maken kind"), i("Kaart om te versieren", "Met een lief briefje.", "kaarten maken kinderen")] },
+    ],
+    faq: [{ q: "Wanneer is het Moederdag?", a: "In Nederland en België (behalve Antwerpen) op de tweede zondag van mei." }],
+    cta: { href: "/feesten", label: "Plan een feestje voor mama" },
+  },
+  {
+    slug: "vaderdag-cadeau",
+    kind: "cadeau",
+    title: "Vaderdagcadeau: ideeën voor papa",
+    short: "Vaderdagcadeau",
+    emoji: "👔",
+    description: "Op zoek naar een vaderdagcadeau? Ideeën voor papa: voor de barbecue, klussen, genieten en iets persoonlijks of zelfgemaakts met de kinderen.",
+    intro: "Vaderdag is op de derde zondag van juni. Of papa nu graag barbecuet, klust of gewoon op de bank geniet: hier vind je een cadeau dat past.",
+    group: "Feestdagen",
+    sections: [
+      { title: "Barbecue en buiten", emoji: "🔥", ideas: [i("Barbecue-accessoires", "Tang, spatel en borstel.", "bbq accessoires set"), i("Vleesthermometer", "Altijd precies goed.", "vleesthermometer"), i("Kruidenmix of saus voor de bbq", "Voor de smaak.", "bbq rub cadeau")] },
+      { title: "Genieten", emoji: "🍺", ideas: [i("Speciaalbierpakket", "Proeven op een zonnige middag.", "speciaalbier pakket"), i("Whisky- of wijnpakket", "Voor de liefhebber.", "whisky cadeau"), i("Sokken met een grappige print", "Klein en vrolijk.", "grappige sokken heren")] },
+      { title: "Klussen en persoonlijk", emoji: "🔧", ideas: [i("Multitool", "Altijd het juiste gereedschap bij de hand.", "multitool"), i("Gegraveerde sleutelhanger", "Met de namen van de kinderen.", "sleutelhanger gegraveerd"), i("Invulboek 'Papa vertel eens'", "Zijn verhaal, voor later.", "papa vertel eens")] },
+    ],
+    faq: [{ q: "Wanneer is het Vaderdag?", a: "In Nederland op de derde zondag van juni." }],
+    cta: { href: "/feesten/zomerfeest", label: "Plan een barbecue voor papa" },
+  },
+  {
+    slug: "cadeau-geslaagd",
+    kind: "cadeau",
+    title: "Cadeau voor geslaagd: diploma, rijbewijs of afstuderen",
+    short: "Cadeau geslaagd",
+    emoji: "🎓",
+    description: "Iemand is geslaagd voor het diploma, rijbewijs of afstuderen? Cadeau-ideeën en versiering om het te vieren, voor middelbare school, mbo, hbo en universiteit.",
+    intro: "Geslaagd! Dat moet gevierd worden. Hang de vlag met tas uit en geef een cadeau dat past bij de volgende stap: studie, werk of de eerste eigen auto.",
+    group: "Afscheid, huis en geslaagd",
+    sections: [
+      { title: "Om te vieren", emoji: "🎉", ideas: [i("Vlag met tas", "De traditie bij geslaagd voor de middelbare school.", "geslaagd vlag"), i("Geslaagd-versiering", "Ballonnen en een slinger.", "geslaagd versiering"), i("Taarttopper geslaagd", "Voor de taart.", "geslaagd taarttopper")] },
+      { title: "Voor de volgende stap", emoji: "🎒", ideas: [i("Laptoptas of rugzak", "Voor studie of werk.", "laptop rugzak"), i("Sleutelhanger voor de eerste autosleutel", "Na het rijbewijs.", "sleutelhanger auto"), i("Kookboek voor op kamers", "Voor de beginnende student.", "studentenkookboek")] },
+      { title: "Persoonlijk", emoji: "💝", ideas: [i("Gegraveerde pen", "Een klassieker bij een diploma.", "gegraveerde pen"), i("Fotolijst voor het diploma", "Om trots op te hangen.", "diploma lijst"), i("Sieraad met datum", "Om het moment te onthouden.", "armband gegraveerd")] },
+    ],
+    faq: [{ q: "Waarom hang je een tas aan de vlag?", a: "Als je geslaagd bent voor de middelbare school hang je de Nederlandse vlag uit met je schooltas eraan. Zo ziet de hele straat dat je geslaagd bent." }],
+    cta: { href: "/feesten", label: "Plan een geslaagd-feest" },
+  },
 ];
 
-export const THEME_GUIDES: ShopGuide[] = [
+const BASE_THEMES: ShopGuide[] = [
   {
     slug: "dino-feestje",
     kind: "thema",
@@ -365,6 +617,7 @@ export const THEME_GUIDES: ShopGuide[] = [
     emoji: "🦖",
     description: "Een dino-kinderfeestje organiseren? Ideeën voor dinoversiering, een dinotaart, spelletjes zoals fossielen zoeken en leuke uitdeelcadeautjes.",
     intro: "Dino's zijn een van de populairste thema's voor kinderfeestjes, van peuters tot een jaar of acht. Met groene versiering, een dino-speurtocht en een dinotaart wordt het een brullend succes.",
+    group: "Dieren en natuur",
     sections: [
       { title: "Versiering", ideas: [i("Dino-versieringsset", "Slingers, ballonnen en een banner in één keer.", "dino versiering kinderfeest"), i("Folieballon in dinovorm", "Groot effect boven de tafel.", "dino folieballon"), i("Groene ballonnen", "Voor een jungle-gevoel.", "groene ballonnen")] },
       { title: "Tafel", ideas: [i("Dino-bordjes en bekers", "Past meteen bij het thema.", "dino bordjes bekers"), i("Dino-taarttopper", "Maak van elke taart een dinotaart.", "dino taarttopper"), i("Dino-cakevormpjes", "Voor cupcakes in het thema.", "dino cakevorm")] },
@@ -382,6 +635,7 @@ export const THEME_GUIDES: ShopGuide[] = [
     emoji: "🦄",
     description: "Een eenhoorn-kinderfeestje? Ideeën voor regenboogversiering, een eenhoorntaart, spelletjes en uitdeelcadeautjes vol glitter.",
     intro: "Pastelkleuren, regenbogen en glitter: een eenhoornfeestje is magisch. Met een paar slimme spullen toveren je de kamer om tot een sprookjesland.",
+    group: "Sprookjes en fantasie",
     sections: [
       { title: "Versiering", ideas: [i("Eenhoorn-versieringsset", "Slingers, ballonnen en een banner.", "eenhoorn versiering"), i("Pastel ballonnenboog", "Voor een mooie fotohoek.", "pastel ballonnenboog"), i("Eenhoorn-folieballon", "Een blikvanger in de kamer.", "eenhoorn folieballon")] },
       { title: "Tafel", ideas: [i("Eenhoorn-bordjes en servetten", "In zachte kleuren.", "eenhoorn bordjes"), i("Eenhoorn-taarttopper met hoorn", "Maak zelf een eenhoorntaart.", "eenhoorn taart topper"), i("Eetbare glitter", "Voor taart, cupcakes en drankjes.", "eetbare glitter")] },
@@ -399,6 +653,7 @@ export const THEME_GUIDES: ShopGuide[] = [
     emoji: "🏴‍☠️",
     description: "Een piraten-kinderfeestje organiseren? Ideeën voor piratenversiering, een schattenjacht, verkleedspullen en uitdeelcadeautjes.",
     intro: "Ahoy! Een piratenfeest draait om avontuur: verkleden, een schatkaart en natuurlijk de schat vinden. Perfect voor kinderen van 4 tot 10 jaar.",
+    group: "Avontuur",
     sections: [
       { title: "Versiering", ideas: [i("Piratenversieringsset", "Vlaggen, slingers en ballonnen.", "piraten versiering"), i("Piratenvlag", "Voor in de tuin of aan de deur.", "piratenvlag"), i("Visnet als decoratie", "Hang er schelpen en munten in.", "visnet decoratie")] },
       { title: "Verkleden", ideas: [i("Piratenhoeden en ooglappen", "Voor alle kleine piraten.", "piratenhoed ooglap kind"), i("Piratenkostuum kind", "Voor de jarige kapitein.", "piratenpak kind"), i("Zwaarden van schuim", "Veilig vechten.", "foam zwaard")] },
@@ -417,6 +672,7 @@ export const THEME_GUIDES: ShopGuide[] = [
     emoji: "👑",
     description: "Een prinsessen-kinderfeestje? Ideeën voor kasteelversiering, kroontjes, een prinsessentaart, spelletjes en uitdeelcadeautjes.",
     intro: "Kroontjes, jurken en een kasteel: een prinsessenfeest is een droom voor veel kinderen. Ook prinsen zijn natuurlijk welkom.",
+    group: "Sprookjes en fantasie",
     sections: [
       { title: "Versiering", ideas: [i("Prinsessenversiering", "Roze en goud, met een banner.", "prinsessen versiering"), i("Kasteel-achtergrond", "Voor een fotohoek als in een sprookje.", "kasteel achtergrond feest"), i("Lichtgordijn", "Voor een magische glans.", "lichtgordijn")] },
       { title: "Verkleden", ideas: [i("Kroontjes en tiara's", "Iedereen een kroon.", "tiara kinderen"), i("Prinsessenjurk", "Voor de jarige.", "prinsessenjurk kind"), i("Toverstafjes", "Om alles mooier te toveren.", "toverstaf kind")] },
@@ -434,6 +690,7 @@ export const THEME_GUIDES: ShopGuide[] = [
     emoji: "🦸",
     description: "Een superhelden-kinderfeestje organiseren? Ideeën voor versiering, capes en maskers, een superheldentraining en uitdeelcadeautjes.",
     intro: "Elk kind is wel eens een superheld. Met capes, maskers en een echte superheldentraining wordt het feest een avontuur vol actie.",
+    group: "Avontuur",
     sections: [
       { title: "Versiering", ideas: [i("Superhelden-versieringsset", "Met POW! en BOEM! tekstballonnen.", "superhelden versiering"), i("Stadsachtergrond voor de fotohoek", "Vlieg boven de stad.", "superhelden achtergrond"), i("Rode, blauwe en gele ballonnen", "Superheldenkleuren.", "ballonnen rood blauw geel")] },
       { title: "Verkleden", ideas: [i("Capes en maskers voor kinderen", "Een set voor alle gasten.", "superhelden cape masker kinderen"), i("Superheldenpak kind", "Voor de jarige held.", "superheldenpak kind"), i("Polsbandjes", "Voor extra superkrachten.", "superhelden armbandjes")] },
@@ -452,6 +709,7 @@ export const THEME_GUIDES: ShopGuide[] = [
     emoji: "🚀",
     description: "Een ruimte- of astronautenfeestje? Ideeën voor sterrenversiering, raketten, glow-in-the-dark en spelletjes voor kleine astronauten.",
     intro: "Drie, twee, één... lancering! Een ruimtefeest met planeten, sterren en raketten is spannend en leerzaam tegelijk.",
+    group: "Avontuur",
     sections: [
       { title: "Versiering", ideas: [i("Ruimte-versieringsset", "Planeten, raketten en sterren.", "ruimte versiering kinderfeest"), i("Glow-in-the-dark sterren", "Voor een sterrenhemel binnen.", "glow in the dark sterren"), i("Sterrenprojector", "Tover de kamer om tot het heelal.", "sterrenprojector")] },
       { title: "Tafel", ideas: [i("Ruimte-bordjes en bekers", "Past bij het thema.", "ruimte bordjes"), i("Raket-taarttopper", "Voor een rakettaart.", "raket taarttopper"), i("Zwarte en zilveren ballonnen", "Als planeten aan het plafond.", "zwarte zilveren ballonnen")] },
@@ -469,6 +727,7 @@ export const THEME_GUIDES: ShopGuide[] = [
     emoji: "🧜",
     description: "Een zeemeermin-kinderfeestje? Ideeën voor oceaanversiering, schelpen, een zeemeermintaart, spelletjes en uitdeelcadeautjes.",
     intro: "Glinsterende staarten, schelpen en de kleuren van de zee: een zeemeerminfeest is perfect voor een zomerse dag, of om de zee naar binnen te halen.",
+    group: "Sprookjes en fantasie",
     sections: [
       { title: "Versiering", ideas: [i("Zeemeermin-versieringsset", "In zeegroen, blauw en paars.", "zeemeermin versiering"), i("Ballonnen in oceaankleuren", "Voor een ballonnenboog.", "ballonnen blauw groen paars"), i("Visnet met schelpen", "Hang ze aan het plafond.", "visnet schelpen decoratie")] },
       { title: "Tafel", ideas: [i("Zeemeermin-bordjes", "Glinsterend en vrolijk.", "zeemeermin bordjes"), i("Zeemeerminstaart-taarttopper", "Voor de taart.", "zeemeermin taarttopper"), i("Schelpvormpjes voor chocolade", "Maak zelf chocoladeschelpen.", "schelp chocoladevorm")] },
@@ -486,6 +745,7 @@ export const THEME_GUIDES: ShopGuide[] = [
     emoji: "⚽",
     description: "Een voetbal-kinderfeestje organiseren? Ideeën voor versiering, een minitoernooi in de tuin of op het veld, medailles en uitdeelcadeautjes.",
     intro: "Voor kinderen die altijd met een bal bezig zijn: een voetbalfeest met een echt toernooi, een prijsuitreiking en een taart in de vorm van een bal.",
+    group: "Sport en creatief",
     sections: [
       { title: "Versiering", ideas: [i("Voetbalversiering", "Slingers, ballonnen en een banner.", "voetbal versiering kinderfeest"), i("Voetbal-folieballon", "Boven de tafel.", "voetbal folieballon"), i("Groen tafelkleed als veld", "Met witte lijnen erop.", "groen tafelkleed")] },
       { title: "Het toernooi", ideas: [i("Pop-up voetbaldoeltjes", "Snel opgezet in de tuin of het park.", "pop up voetbaldoeltjes"), i("Hesjes in twee kleuren", "Zo zie je wie bij welk team hoort.", "trainingshesjes kinderen"), i("Fluitje", "Voor de scheidsrechter.", "scheidsrechter fluitje")] },
@@ -495,7 +755,219 @@ export const THEME_GUIDES: ShopGuide[] = [
     faq: [{ q: "Waar houd je een voetbalfeestje?", a: "In de tuin, een park of op een sportveld. Veel voetbalclubs verhuren hun veld of kantine voor een kinderfeest." }],
     cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
   },
+  {
+    slug: "jungle-safari-feestje",
+    kind: "thema",
+    title: "Jungle- en safarifeestje: versiering, spelletjes en traktaties",
+    short: "Jungle-safari",
+    emoji: "🦁",
+    description: "Een jungle- of safarifeestje voor kinderen? Ideeën voor junglebladeren en dierenballonnen, een safari-speurtocht, verkleden en uitdeelcadeautjes.",
+    intro: "Leeuwen, apen en olifanten: met een jungle- of safarithema ga je samen op expeditie. Groen, dierenprints en een speurtocht door de tuin of de kamer maken het compleet.",
+    group: "Dieren en natuur",
+    sections: [
+      { title: "Versiering", emoji: "🌿", ideas: [i("Jungle-versieringsset", "Bladeren, slingers en dierenballonnen.", "jungle versiering kinderfeest"), i("Dierenballonnen", "Leeuw, aap en giraf boven de tafel.", "dieren folieballonnen safari"), i("Kunstbladeren en lianen", "Hang ze aan het plafond voor echt junglegevoel.", "kunst lianen decoratie")] },
+      { title: "Tafel en taart", emoji: "🍰", ideas: [i("Safari-bordjes en bekers", "Met dierenprint.", "safari bordjes bekers"), i("Jungle-taarttopper", "Dieren op de taart.", "jungle taarttopper"), i("Dierenprint servetten", "Zebra en luipaard.", "dierenprint servetten")] },
+      { title: "Verkleden en spelen", emoji: "🔭", ideas: [i("Safarihoedjes", "Voor alle ontdekkingsreizigers.", "safari hoed kind"), i("Verrekijkers voor kinderen", "Speur de dieren op.", "verrekijker kind"), i("Dierenmaskers", "Iedereen een ander dier.", "dierenmaskers kinderen")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Speelfiguren wilde dieren", "Klein en altijd raak.", "wilde dieren speelfiguren"), i("Dierenstickers", "Voor in het uitdeelzakje.", "jungle stickers kinderen"), i("Kompasje", "Voor de volgende expeditie.", "kompas kinderen")] },
+    ],
+    tips: ["Safari-speurtocht: verstop knuffeldieren of plaatjes en laat de kinderen ze zoeken met een verrekijker.", "Dierengeluiden raden: één kind doet een dier na, de rest raadt welk dier het is.", "Apenkooi: zet een parcours uit met kussens en stoelen waar je niet de grond mag raken.", "Laat de kinderen bij binnenkomst een dierenmasker versieren."],
+    faq: [{ q: "Voor welke leeftijd is een junglefeestje?", a: "Vooral voor kinderen van 2 tot 7 jaar. Peuters vinden de dieren en geluiden leuk, oudere kinderen de speurtocht." }, { q: "Wat eet je op een safarifeestje?", a: "Apenbrood (bananen), fruitspiesjes als slangen, dierenkoekjes en een taart met jungledieren." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
+  {
+    slug: "boerderij-feestje",
+    kind: "thema",
+    title: "Boerderijfeestje: versiering, spelletjes en uitdeelcadeautjes",
+    short: "Boerderijfeestje",
+    emoji: "🐮",
+    description: "Een boerderijfeestje voor peuters en kleuters? Ideeën voor koeien- en tractorversiering, boerderijspelletjes, een taart en uitdeelcadeautjes.",
+    intro: "Koeien, varkens en een grote tractor: een boerderijfeest is ideaal voor peuters en kleuters. Combineer het met een bezoek aan de kinderboerderij en het feest is compleet.",
+    group: "Dieren en natuur",
+    sections: [
+      { title: "Versiering", emoji: "🚜", ideas: [i("Boerderij-versieringsset", "Slingers en ballonnen met boerderijdieren.", "boerderij versiering kinderfeest"), i("Koeienprint ballonnen", "Zwart-wit en vrolijk.", "koeien ballonnen"), i("Tractor-folieballon", "Voor de echte boerenfan.", "tractor folieballon")] },
+      { title: "Tafel en taart", emoji: "🍰", ideas: [i("Boerderij-bordjes en bekers", "Met koe, varken en kip.", "boerderij bordjes"), i("Boerderij-taarttopper", "Dieren en een hek op de taart.", "boerderij taarttopper"), i("Geruit tafelkleed", "Rood-wit voor de boerensfeer.", "rood wit geruit tafelkleed")] },
+      { title: "Spelen", emoji: "🧺", ideas: [i("Speelgoedtractor", "Voor de jarige.", "speelgoed tractor"), i("Boerderijdieren speelset", "Om samen mee te spelen.", "boerderijdieren speelset"), i("Strohoedjes", "Iedereen een echte boer.", "strohoed kind")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Mini boerderijdieren", "Leuk in elk zakje.", "mini boerderijdieren"), i("Boerderijstickers", "Om mee te plakken.", "boerderij stickers"), i("Kleurboekje boerderij", "Voor thuis.", "kleurboek boerderij")] },
+    ],
+    tips: ["Eieren rapen: verstop plastic eieren in de tuin of kamer en laat de kinderen ze in een mandje verzamelen.", "Koe melken: vul een latex handschoen met water, prik kleine gaatjes in de vingers en laat de kinderen 'melken'.", "Dierengeluiden-memory: wie hoort welk dier?", "Ga samen naar de kinderboerderij en eet daarna taart."],
+    faq: [{ q: "Voor welke leeftijd is een boerderijfeestje?", a: "Vooral voor kinderen van 1 tot 5 jaar. Het is ook een leuk thema voor een eerste verjaardag." }, { q: "Kan een boerderijfeest op locatie?", a: "Ja, veel kinderboerderijen hebben een feestarrangement. Kijk bij Locaties en uitjes op de kinderfeestpagina." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
+  {
+    slug: "brandweer-feestje",
+    kind: "thema",
+    title: "Brandweerfeestje: versiering, spelletjes en verkleden",
+    short: "Brandweerfeestje",
+    emoji: "🚒",
+    description: "Een brandweerfeestje voor kinderen? Ideeën voor rode versiering, brandweerhelmen, spelletjes met water en leuke uitdeelcadeautjes.",
+    intro: "Toeters, sirenes en blussen maar: een brandweerfeest is stoer en lekker actief. Met helmen, een waterspel en een rode taart zijn alle kleine brandweermannen en -vrouwen blij.",
+    group: "Avontuur",
+    sections: [
+      { title: "Versiering", emoji: "🎈", ideas: [i("Brandweer-versieringsset", "Slingers, ballonnen en een banner.", "brandweer versiering kinderfeest"), i("Brandweerauto-folieballon", "Een grote rode blikvanger.", "brandweerauto folieballon"), i("Afzetlint 'brandweer'", "Voor de echte sfeer.", "afzetlint brandweer")] },
+      { title: "Verkleden", emoji: "⛑️", ideas: [i("Brandweerhelmen", "Voor alle kinderen.", "brandweerhelm kind"), i("Brandweerpak kind", "Voor de jarige.", "brandweerpak kind"), i("Brandweer-hesjes", "Snel aan en uit.", "brandweer hesje kind")] },
+      { title: "Spelen", emoji: "💦", ideas: [i("Waterpistolen", "Om de 'brand' te blussen.", "waterpistool"), i("Speelgoed brandweerauto", "Met licht en sirene.", "speelgoed brandweerauto"), i("Pionnen", "Voor een parcours.", "pionnen sport")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Brandweer-stickers", "Voor in het zakje.", "brandweer stickers"), i("Mini brandweerauto", "Klein speelgoedje.", "mini brandweerauto"), i("Fluitjes", "Toet toet!", "fluitjes kinderen")] },
+    ],
+    tips: ["Blussen maar: zet bekers met 'vlammen' (rood papier) op een rij en schiet ze om met een waterpistool.", "Brandweer-parcours: kruipen onder een tafel, over een bank klimmen en een emmer water dragen.", "Red de knuffel: verstop knuffels en laat het brandweerteam ze redden.", "Vraag bij de brandweerkazerne in de buurt of een bezoek mogelijk is."],
+    faq: [{ q: "Voor welke leeftijd is een brandweerfeestje?", a: "Vooral voor kinderen van 3 tot 7 jaar." }, { q: "Kun je de brandweerkazerne bezoeken?", a: "Soms wel. Vraag het ruim van tevoren aan bij de kazerne in je gemeente; het hangt af van hun planning." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
+  {
+    slug: "ridders-en-draken-feestje",
+    kind: "thema",
+    title: "Ridders- en drakenfeestje: kasteel, verkleden en spelletjes",
+    short: "Ridders en draken",
+    emoji: "🐉",
+    description: "Een ridder- of drakenfeestje voor kinderen? Ideeën voor kasteelversiering, zwaarden en schilden, ridderspelletjes en uitdeelcadeautjes.",
+    intro: "Een kasteel, dappere ridders en een draak die verslagen moet worden: een ridderfeest is pure fantasie. Met schilden knutselen en een riddertoernooi heb je zo een middag vol.",
+    group: "Sprookjes en fantasie",
+    sections: [
+      { title: "Versiering", emoji: "🏰", ideas: [i("Ridder-versieringsset", "Vlaggen, slingers en ballonnen.", "ridder versiering kinderfeest"), i("Kasteel van karton", "Om in te spelen.", "kartonnen kasteel kind"), i("Draak-folieballon", "De draak hangt al klaar.", "draak folieballon")] },
+      { title: "Verkleden", emoji: "🛡️", ideas: [i("Schuimzwaarden en schilden", "Veilig vechten.", "foam zwaard schild kind"), i("Ridderhelm", "Voor de jarige ridder.", "ridderhelm kind"), i("Ridderkostuum kind", "Compleet met cape.", "ridderpak kind")] },
+      { title: "Tafel en taart", emoji: "🍰", ideas: [i("Ridder-bordjes en bekers", "Met schild en kasteel.", "ridder bordjes"), i("Kasteeltaart-topper", "Een kasteel op de taart.", "kasteel taarttopper"), i("Drakeneieren (chocolade)", "Een verrassing op tafel.", "chocolade eieren")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Mini draakjes", "Om mee naar huis te nemen.", "draak speelfiguur"), i("Ridderstickers", "Voor in het zakje.", "ridder stickers"), i("Gouden medailles", "Voor elke dappere ridder.", "medailles kinderen goud")] },
+    ],
+    tips: ["Riddertoernooi: steek met een zwembadnoedel een ballon van een stok of gooi ringen over een paal.", "Schilden knutselen: laat iedereen een eigen wapen op een kartonnen schild tekenen.", "Versla de draak: gooi zachte ballen naar een getekende draak op een groot vel papier.", "Sluit af met een ridderslag met het zwaard en een medaille."],
+    faq: [{ q: "Voor welke leeftijd is een ridderfeestje?", a: "Vooral voor kinderen van 4 tot 9 jaar." }, { q: "Kan een ridderfeest op locatie?", a: "Ja, sommige kastelen en musea hebben kinderfeestjes met ridderthema. Zoek in je eigen regio." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
+  {
+    slug: "circus-feestje",
+    kind: "thema",
+    title: "Circusfeestje: versiering, acts en spelletjes",
+    short: "Circusfeestje",
+    emoji: "🎪",
+    description: "Een circusfeestje voor kinderen? Ideeën voor rood-witte versiering, jongleren en goochelen, een clownsact, popcorn en uitdeelcadeautjes.",
+    intro: "Hooggeëerd publiek: een circusfeest zit vol kleur en kunstjes. Kinderen worden zelf clown, acrobaat of goochelaar en sluiten af met een voorstelling voor de ouders.",
+    group: "Sport en creatief",
+    sections: [
+      { title: "Versiering", emoji: "🎈", ideas: [i("Circus-versieringsset", "Rood-wit met slingers en ballonnen.", "circus versiering kinderfeest"), i("Rood-witte vlaggenlijn", "Voor een echte piste.", "vlaggenlijn rood wit"), i("Popcornbakjes", "Gestreept, zoals in het circus.", "popcorn bakjes")] },
+      { title: "Acts en spullen", emoji: "🤹", ideas: [i("Jongleerballen", "Makkelijk om mee te beginnen.", "jongleerballen"), i("Goocheldoos voor kinderen", "Leer samen een truc.", "goocheldoos kinderen"), i("Clownsneuzen", "Iedereen een clown.", "clownsneuzen")] },
+      { title: "Schmink en verkleden", emoji: "🤡", ideas: [i("Schminkset", "Voor clowns en tijgers.", "schminkset kinderen"), i("Hoge hoed", "Voor de circusdirecteur.", "hoge hoed kind"), i("Strikjes en bretels", "Snel een clownspak.", "clown verkleedset kind")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Mini jongleerballetjes", "Om thuis te oefenen.", "mini jongleerballen"), i("Bellenblaas", "Altijd raak.", "bellenblaas uitdeel"), i("Circus-stickers", "Voor in het zakje.", "circus stickers")] },
+    ],
+    tips: ["Oefen in groepjes een act (jongleren, goochelen, clown) en geef aan het eind een voorstelling voor de ouders.", "Koorddansen: leg een touw op de grond en loop eroverheen met een paraplu.", "Ringwerpen en blikken gooien als kermisspelletjes.", "Popcorn maken en een kaartje 'toegang circus' bij de deur."],
+    faq: [{ q: "Voor welke leeftijd is een circusfeestje?", a: "Vanaf ongeveer 4 jaar. Oudere kinderen (7 tot 11) vinden het leuk om echt een act te oefenen." }, { q: "Kan je een circusworkshop boeken?", a: "Ja, veel circusscholen geven kinderfeestjes. Kijk bij Locaties en uitjes (workshop) op de kinderfeestpagina." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
+  {
+    slug: "tovenaars-feestje",
+    kind: "thema",
+    title: "Tovenaarsfeestje: toverstafjes, drankjes en spelletjes",
+    short: "Tovenaarsfeestje",
+    emoji: "🧙",
+    description: "Een tovenaars- of heksenfeestje voor kinderen? Ideeën voor magische versiering, toverstafjes, toverdrankjes, spelletjes en uitdeelcadeautjes.",
+    intro: "Een toverschool voor één middag: kinderen maken toverdrankjes, krijgen een eigen toverstaf en leren spreuken. Werkt het hele jaar, en rond Halloween extra goed.",
+    group: "Sprookjes en fantasie",
+    sections: [
+      { title: "Versiering", emoji: "✨", ideas: [i("Sterren-slingers", "Goud en zwart, heel magisch.", "sterren slinger goud"), i("Zwevende kaarsen (LED)", "Een toverachtige sfeer.", "led kaarsen zwevend"), i("Toverboek-decoratie", "Oude boeken en flesjes.", "magie decoratie feest")] },
+      { title: "Verkleden", emoji: "🎩", ideas: [i("Tovenaarscape", "Voor alle leerlingen.", "tovenaar cape kind"), i("Tovenaarshoed", "Punthoed met sterren.", "tovenaarshoed kind"), i("Toverstafjes", "Iedereen een eigen staf.", "toverstaf kinderen")] },
+      { title: "Toverlab", emoji: "🧪", ideas: [i("Proefbuisjes", "Voor toverdrankjes.", "proefbuisjes plastic"), i("Kleurstof voor drankjes", "Laat het drankje van kleur wisselen.", "voedingskleurstof"), i("Bruistabletten of bruispoeder", "Bubbelende drankjes.", "bruispoeder kinderen")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Mini toverstafjes", "Om mee naar huis te nemen.", "mini toverstafjes"), i("Glow-in-the-dark sterren", "Toveren op de kamer.", "glow in the dark sterren"), i("Toverstickers", "Voor in het zakje.", "magie stickers")] },
+    ],
+    tips: ["Toverdrankjes: meng limonade met kleurstof en een schepje bruispoeder; laat de kinderen een naam voor hun drankje verzinnen.", "Spreukenles: bedenk samen grappige spreuken en 'betover' de ouders.", "Zoek het toverboek: een speurtocht met raadsels als aanwijzing.", "Versier je eigen toverstaf met lint, glitter en kraaltjes."],
+    faq: [{ q: "Voor welke leeftijd is een tovenaarsfeestje?", a: "Vooral voor kinderen van 6 tot 11 jaar." }, { q: "Wat eet je op een tovenaarsfeest?", a: "Toverdrankjes in proefbuisjes, heksenvingers (worstjes in deeg), ster-koekjes en een donkere taart met gouden sterren." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+    costume: "halloween",
+  },
+  {
+    slug: "disco-kinderfeestje",
+    kind: "thema",
+    title: "Disco-kinderfeestje: lichtjes, muziek en dansspelletjes",
+    short: "Disco-feestje",
+    emoji: "🪩",
+    description: "Een disco-kinderfeestje thuis? Ideeën voor discolampen en glitter, een danslijst, dansspelletjes, verkleden en leuke uitdeelcadeautjes.",
+    intro: "Lichten uit, discolamp aan: een discofeest maakt van elke woonkamer een dansvloer. Met glitter, een goede afspeellijst en een paar dansspelletjes gaat iedereen los.",
+    group: "Sport en creatief",
+    sections: [
+      { title: "Licht en geluid", emoji: "💡", ideas: [i("Discolamp", "Draaiende kleuren op de muren.", "discolamp kinderen"), i("Discobal", "Een echte klassieker.", "discobal"), i("Karaokemicrofoon", "Meezingen met je favoriete liedjes.", "karaoke microfoon kinderen")] },
+      { title: "Versiering", emoji: "🎈", ideas: [i("Folie gordijn", "Glitterende achtergrond voor foto's.", "folie gordijn glitter"), i("Metallic ballonnen", "Zilver, goud en roze.", "metallic ballonnen"), i("Disco-versieringsset", "Alles in één keer.", "disco versiering")] },
+      { title: "Verkleden", emoji: "🕶️", ideas: [i("Glitterbrillen", "Voor de coolste dansers.", "feestbril glitter kind"), i("Glitter-haarspray", "Glinsteren op de dansvloer.", "glitter haarspray kinderen"), i("Pruiken in kleur", "Gek en vrolijk.", "gekleurde pruik kind")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Glowsticks", "Lichtgevende armbandjes.", "glowsticks armbandjes"), i("Mini discobal-sleutelhanger", "Klein feestje mee naar huis.", "discobal sleutelhanger"), i("Glitter-tattoos", "Voor in het zakje.", "glitter tattoos kinderen")] },
+    ],
+    tips: ["Stopdans: als de muziek stopt, moet iedereen bevriezen. Wie beweegt, is af.", "Dansbattle of dans-na-de-leider: om de beurt bedenkt iemand een move.", "Maak een fotohoek met het foliegordijn en een paar gekke brillen.", "Kijk bij Muziek op de feestpagina voor een kant-en-klare afspeellijst."],
+    faq: [{ q: "Voor welke leeftijd is een disco-kinderfeestje?", a: "Van 4 tot 12 jaar. Jongere kinderen houden van de lichtjes, oudere van dansen en karaoke." }, { q: "Hoe maak je de kamer donker genoeg?", a: "Doe de gordijnen dicht en geef het feest liefst aan het eind van de middag. Een discolamp werkt dan het mooist." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+    costume: "disco",
+  },
+  {
+    slug: "wetenschap-feestje",
+    kind: "thema",
+    title: "Wetenschapsfeestje: proefjes, lab en uitdeelcadeautjes",
+    short: "Wetenschapsfeestje",
+    emoji: "🔬",
+    description: "Een wetenschaps- of proefjesfeestje voor kinderen? Ideeën voor veilige proefjes, labjassen, slijm maken en uitdeelcadeautjes voor kleine onderzoekers.",
+    intro: "Bubbelen, ontploffen en slijm maken: een proefjesfeest is spannend en leerzaam tegelijk. Met labjassen en een veiligheidsbril voelt elk kind zich een echte wetenschapper.",
+    group: "Sport en creatief",
+    sections: [
+      { title: "Het lab", emoji: "🧪", ideas: [i("Proefjesdoos voor kinderen", "Veilige experimenten met uitleg.", "proefjesdoos kinderen"), i("Slijm-maakset", "Altijd een hit.", "slijm maken set"), i("Vulkaan-bouwset", "Laat hem samen uitbarsten.", "vulkaan experiment kind")] },
+      { title: "Verkleden", emoji: "🥼", ideas: [i("Labjasjes voor kinderen", "Iedereen een echte onderzoeker.", "labjas kind"), i("Veiligheidsbrilletjes", "Stoer en veilig.", "veiligheidsbril kind"), i("Naambadges", "Professor ... aan het werk.", "naambadges")] },
+      { title: "Versiering en tafel", emoji: "⚗️", ideas: [i("Wetenschap-versiering", "Atomen en proefbuizen.", "wetenschap versiering feest"), i("Proefbuisjes voor snoep", "Leuke manier om te trakteren.", "proefbuisjes plastic"), i("Bekerglazen van plastic", "Drinken uit een bekerglas.", "maatbeker plastic")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Vergrootglas", "Voor kleine onderzoekers.", "vergrootglas kinderen"), i("Kristallen kweken", "Een proefje voor thuis.", "kristallen kweken set"), i("Glow-in-the-dark slijm", "Iets om mee naar huis te nemen.", "glow in the dark slijm")] },
+    ],
+    tips: ["Mentos in cola: doe het buiten, met een veilige afstand. Spectaculair en onschuldig.", "Vulkaan: zuiveringszout met azijn en een druppel kleurstof in een flesje omringd door zand of klei.", "Slijm maken: ieder kind maakt zijn eigen kleur en neemt het mee naar huis.", "Geef iedereen aan het eind een 'diploma jonge onderzoeker'."],
+    faq: [{ q: "Voor welke leeftijd is een proefjesfeest?", a: "Vooral voor kinderen van 6 tot 12 jaar." }, { q: "Zijn de proefjes veilig?", a: "Kies proefjes met huishoudelijke middelen zoals azijn, zuiveringszout en kleurstof, laat kinderen een bril dragen en blijf er altijd bij." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
+  {
+    slug: "bakfeestje",
+    kind: "thema",
+    title: "Bakfeestje voor kinderen: cupcakes versieren en meer",
+    short: "Bakfeestje",
+    emoji: "🧁",
+    description: "Een bakfeestje voor kinderen? Ideeën voor cupcakes en koekjes versieren, schortjes en koksmutsen, spelletjes en uitdeelcadeautjes om mee te nemen.",
+    intro: "Bakken, versieren en natuurlijk proeven: een bakfeest is gezellig en iedereen gaat naar huis met iets lekkers. Zet de cupcakes van tevoren klaar, dan gaat het vooral om het versieren.",
+    group: "Sport en creatief",
+    sections: [
+      { title: "Bakspullen", emoji: "🥣", ideas: [i("Kinderbakset", "Kleine kommen, garde en spatels.", "bakset kinderen"), i("Siliconen cupcakevormpjes", "Makkelijk en herbruikbaar.", "siliconen cupcake vormpjes"), i("Koekjesvormpjes", "In leuke vormen.", "koekjes uitsteekvormen kinderen")] },
+      { title: "Versieren", emoji: "🍭", ideas: [i("Spuitzakjes en spuitmondjes", "Voor botercrème.", "spuitzak set"), i("Sprinkles en hagelslag", "Veel kleuren.", "sprinkles taartdecoratie"), i("Eetbare stiften", "Tekenen op koekjes.", "eetbare stiften")] },
+      { title: "Verkleden", emoji: "👩‍🍳", ideas: [i("Kinderschortjes", "Voor alle kleine bakkers.", "schort kinderen"), i("Koksmutsen", "Een echte bakker.", "koksmuts kind"), i("Naamstickers voor de schortjes", "Wie is wie.", "naamstickers")] },
+      { title: "Om mee te nemen", emoji: "🎁", ideas: [i("Gebaksdoosjes", "Om de creaties mee te nemen.", "gebaksdoosjes cupcake"), i("Mini garde of spatel", "Een klein cadeautje.", "mini garde"), i("Kinderbakboek", "Voor thuis verder bakken.", "bakboek kinderen")] },
+    ],
+    tips: ["Bak de cupcakes van tevoren; tijdens het feest gaat het om versieren en proeven.", "Houd een 'Heel Holland Bakt'-moment: iedereen presenteert zijn creatie aan een jury (de ouders).", "Leg per kind een bakje met sprinkles klaar, dat scheelt geknoei.", "Vraag vooraf naar allergieën."],
+    faq: [{ q: "Voor welke leeftijd is een bakfeestje?", a: "Vanaf ongeveer 5 jaar. Met 6 tot 8 kinderen blijft het overzichtelijk." }, { q: "Hoe voorkom je rommel?", a: "Dek de tafel af met een plastic tafelkleed, gebruik bakjes per kind en laat het echte bakken (oven) aan een volwassene." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
+  {
+    slug: "sportdag-feestje",
+    kind: "thema",
+    title: "Sportfeestje: een eigen sportdag met medailles",
+    short: "Sportfeestje",
+    emoji: "🏅",
+    description: "Een sportfeestje of eigen sportdag voor kinderen? Ideeën voor spelletjes, materiaal, medailles en uitdeelcadeautjes. Leuk in de tuin of het park.",
+    intro: "Rennen, springen en juichen: met een eigen sportdag in de tuin of het park is iedereen een winnaar. Werk met teams, een scorebord en natuurlijk een medaille voor iedereen.",
+    group: "Sport en creatief",
+    sections: [
+      { title: "Materiaal", emoji: "⚽", ideas: [i("Pionnen en hoepels", "Voor een parcours.", "pionnen hoepels set"), i("Zaklopen-zakken", "Een klassieker.", "zaklopen zakken"), i("Touwtrektouw", "Team tegen team.", "touwtrek touw")] },
+      { title: "Prijsuitreiking", emoji: "🏆", ideas: [i("Medailles", "Iedereen een medaille.", "medailles kinderen"), i("Bekertje voor de jarige", "Kampioen van de dag.", "trofee beker kind"), i("Podium-banner", "Voor de foto.", "podium decoratie")] },
+      { title: "Teams", emoji: "🎽", ideas: [i("Gekleurde hesjes", "Snel teams maken.", "sporthesjes kinderen"), i("Fluitje en stopwatch", "Voor de scheidsrechter.", "fluitje stopwatch"), i("Zweetbandjes", "Sportief aangekleed.", "zweetbandjes kinderen")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Springtouwen", "Thuis verder sporten.", "springtouw kind"), i("Stuiterballen", "Klein en leuk.", "stuiterballen"), i("Drinkbekers", "Met naam erop.", "drinkfles kinderen")] },
+    ],
+    tips: ["Maak 6 onderdelen (zaklopen, eierlopen, blikgooien, touwtrekken, hindernisbaan, estafette) en houd scores bij.", "Werk in gemengde teams zodat het eerlijk blijft.", "Sluit af met een prijsuitreiking met medailles voor iedereen.", "Leg genoeg water en fruit klaar."],
+    faq: [{ q: "Voor welke leeftijd is een sportfeestje?", a: "Vanaf ongeveer 5 jaar. Pas de onderdelen aan op de leeftijd." }, { q: "Wat als het regent?", a: "Kies een plan B binnen, zoals een gymzaal, trampolinepark of binnenspeeltuin. Zie Locaties en uitjes op de kinderfeestpagina." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
 ];
+
+/** Extra blok "Spelletjes en knutselen" voor de eerste acht thema's, zodat elk thema 4 blokken heeft. */
+const EXTRA_THEME_SECTIONS: Record<string, ShopGuide["sections"][number]> = {
+  "dino-feestje": { title: "Spelen en knutselen", emoji: "🦴", ideas: [i("Dino-opgraafblokken", "Samen fossielen uithakken.", "dino opgraaf blok"), i("Dinomaskers om te kleuren", "Knutselen bij binnenkomst.", "dino maskers knutselen"), i("Dino-tattoos", "Stoer voor iedereen.", "dino tattoos kinderen")] },
+  "eenhoorn-feestje": { title: "Spelen en knutselen", emoji: "🌈", ideas: [i("Opblaasbare eenhoorn-ringwerpspel", "Ringen om de hoorn gooien.", "eenhoorn ringwerpspel"), i("Knutselset haarbandjes", "Zelf een hoorn maken.", "eenhoorn haarband knutselen"), i("Glittertattoos", "Magisch voor iedereen.", "glitter tattoos kinderen")] },
+  "piratenfeestje": { title: "Spelen en knutselen", emoji: "🗺️", ideas: [i("Schatkaart-speurtocht set", "Kant-en-klare opdrachten.", "speurtocht piraten kinderen"), i("Piratenverrekijkers", "Land in zicht!", "piraten verrekijker kind"), i("Piraten-tattoos", "Stoere piraten.", "piraten tattoos kinderen")] },
+  "prinsessenfeestje": { title: "Spelen en knutselen", emoji: "💎", ideas: [i("Kroontjes om te versieren", "Iedereen een eigen kroon.", "kroontjes knutselen"), i("Sieraden-maakset", "Kettingen rijgen.", "kralen set kinderen"), i("Glittertattoos", "Prinsessenglans.", "glitter tattoos kinderen")] },
+  "superheldenfeestje": { title: "Spelen en knutselen", emoji: "💥", ideas: [i("Superhelden-maskers om te kleuren", "Ontwerp je eigen held.", "superhelden maskers knutselen"), i("Capes om te versieren", "Met je eigen logo.", "cape kinderen versieren"), i("Superhelden-tattoos", "Krachtig cadeautje.", "superhelden tattoos")] },
+  "ruimte-feestje": { title: "Spelen en knutselen", emoji: "🛸", ideas: [i("Raketten om te bouwen", "Van karton of foam.", "raket knutselen kinderen"), i("Glow-in-the-dark sterren", "Sterrenhemel in de kamer.", "glow in the dark sterren"), i("Ruimte-tattoos", "Voor kleine astronauten.", "ruimte tattoos kinderen")] },
+  "zeemeermin-feestje": { title: "Spelen en knutselen", emoji: "🐚", ideas: [i("Schelpen om te versieren", "Knutselen met glitter.", "schelpen knutselen"), i("Zeemeerminstaart (deken)", "Voor de jarige.", "zeemeermin deken"), i("Zeemeermin-tattoos", "Glinsterende schubben.", "zeemeermin tattoos")] },
+  "voetbal-kinderfeestje": { title: "Spelen", emoji: "🥅", ideas: [i("Pop-up voetbaldoeltjes", "Snel een veld in de tuin.", "pop up voetbaldoel"), i("Penaltybord of doelwand", "Wie scoort het vaakst?", "voetbal doelwand"), i("Scheidsrechterset", "Fluitje en kaarten.", "scheidsrechter set kind")] },
+};
+
+const SECTION_EMOJI: Record<string, string> = { Versiering: "🎈", Tafel: "🍰", Uitdeelcadeautjes: "🎁", Uitdelen: "🎁", Verkleden: "👑", "De schat": "💰", "Het toernooi": "🏆", "Prijzen en uitdelen": "🏅", "Tafel en uitdelen": "🍰" };
+
+export const THEME_GUIDES: ShopGuide[] = BASE_THEMES.map((g) => {
+  const extra = EXTRA_THEME_SECTIONS[g.slug];
+  const sections = g.sections.map((s) => ({ ...s, emoji: s.emoji ?? SECTION_EMOJI[s.title] }));
+  return { ...g, sections: extra ? [...sections, extra] : sections };
+});
 
 export const SHOP_GUIDES = [...GIFT_GUIDES, ...THEME_GUIDES];
 export const shopGuideBySlug = (kind: ShopGuide["kind"], slug: string) => SHOP_GUIDES.find((g) => g.kind === kind && g.slug === slug) ?? null;

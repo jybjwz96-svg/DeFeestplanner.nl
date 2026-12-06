@@ -103,9 +103,14 @@ import { GIFT_GUIDES, THEME_GUIDES, SHOP_GUIDES, shopGuidePath } from "@/data/sh
 import { SEASON_SHOPS, seasonShopFor } from "@/data/seasonShop";
 
 describe("cadeau- en themapagina's en seizoenswinkeltje", () => {
-  it("heeft 8 cadeaugidsen en 8 thema's met genoeg ideeën", () => {
-    expect(GIFT_GUIDES).toHaveLength(8);
-    expect(THEME_GUIDES).toHaveLength(8);
+  it("heeft 22 cadeaugidsen en 18 thema's met genoeg ideeën", () => {
+    expect(GIFT_GUIDES).toHaveLength(22);
+    expect(THEME_GUIDES).toHaveLength(18);
+    for (const t of THEME_GUIDES) {
+      expect(t.sections.length, t.slug).toBeGreaterThanOrEqual(4);
+      for (const s of t.sections) expect(s.emoji, `${t.slug} ${s.title}`).toBeTruthy();
+    }
+    for (const g of SHOP_GUIDES) expect(g.group, g.slug).toBeTruthy();
     expect(new Set(SHOP_GUIDES.map(shopGuidePath)).size).toBe(SHOP_GUIDES.length);
     for (const g of SHOP_GUIDES) {
       const ideas = g.sections.flatMap((s) => s.ideas);
@@ -113,6 +118,13 @@ describe("cadeau- en themapagina's en seizoenswinkeltje", () => {
       expect(g.description.length, g.slug).toBeLessThanOrEqual(170);
       for (const x of ideas) expect(`${x.name} ${x.why}`).not.toMatch(/€|euro/i);
     }
+  });
+  it("elk cadeau-linkje op een feestpagina bestaat", async () => {
+    const src = (await import("node:fs")).readFileSync("src/app/feesten/[slug]/page.tsx", "utf8");
+    const block = src.slice(src.indexOf("const GIFTS_FOR"), src.indexOf("};", src.indexOf("const GIFTS_FOR")));
+    const slugs = [...block.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+    expect(slugs.length).toBeGreaterThan(15);
+    for (const s of slugs) expect(GIFT_GUIDES.some((g) => g.slug === s), s).toBe(true);
   });
   it("heeft voor elke dag van het jaar een seizoenswinkeltje", () => {
     for (let d = new Date(2027, 0, 1); d.getFullYear() === 2027; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {

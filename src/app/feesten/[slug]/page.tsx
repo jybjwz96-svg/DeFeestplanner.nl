@@ -23,16 +23,26 @@ import { GIFT_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/shopGuides";
 
 /** Feesten waar een wenslijst voor de hand ligt: daar staat een knop bovenaan. */
 const WISHLIST_PARTIES = ["verjaardagsfeest", "kinderfeest", "babyshower", "bruiloft", "housewarming", "communie", "jubileumfeest", "tienerfeest", "genderreveal"];
+/** Kortere namen voor de themaknopjes op de kinderfeestpagina. */
+const CHIP_LABEL: Record<string, string> = { bakfeestje: "Bakken", "wetenschap-feestje": "Proefjes", "tovenaars-feestje": "Tovenaars", "sportdag-feestje": "Sportdag" };
 /** Passende cadeau-pagina's per feest. */
 const GIFTS_FOR: Record<string, string[]> = {
-  verjaardagsfeest: ["cadeau-30-jaar", "cadeau-40-jaar", "cadeau-abraham-sarah", "cadeau-18-jaar"],
-  kinderfeest: ["cadeau-kinderfeestje"],
+  verjaardagsfeest: ["cadeau-21-jaar", "cadeau-30-jaar", "cadeau-40-jaar", "cadeau-abraham-sarah", "cadeau-60-jaar"],
+  kinderfeest: ["cadeau-kinderfeestje", "cadeau-eerste-verjaardag"],
+  tienerfeest: ["cadeau-tiener", "cadeau-18-jaar"],
   babyshower: ["kraamcadeau"],
   genderreveal: ["kraamcadeau"],
-  afscheidsfeest: ["cadeau-pensioen"],
+  bruiloft: ["huwelijkscadeau"],
+  jubileumfeest: ["cadeau-huwelijksjubileum", "cadeau-abraham-sarah", "cadeau-pensioen"],
+  vrijgezellenfeest: ["cadeau-vrijgezellenfeest"],
+  communie: ["cadeau-communie"],
+  afscheidsfeest: ["cadeau-pensioen", "cadeau-geslaagd"],
   housewarming: ["housewarming-cadeau"],
-  tienerfeest: ["cadeau-18-jaar"],
-  jubileumfeest: ["cadeau-abraham-sarah"],
+  sinterklaas: ["schoencadeautjes-sinterklaas"],
+  kerstfeest: ["kerstcadeau"],
+  winterfeest: ["kerstcadeau"],
+  themafeest: ["cadeau-30-jaar", "cadeau-40-jaar"],
+  zomerfeest: ["cadeau-geslaagd"],
 };
 
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
@@ -149,10 +159,10 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           {party.slug === "kinderfeest" && (
             <div className="mt-4">
               <p className="text-sm font-semibold">Kies een thema</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
                 {THEME_GUIDES.map((t) => (
-                  <Link key={t.slug} href={shopGuidePath(t)} className="rounded-full border border-sand-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-soft transition hover:border-accent hover:text-accent">
-                    {t.emoji} {t.short.replace(/-?feestje$/i, "").replace(/-kinder$/i, "")}
+                  <Link key={t.slug} href={shopGuidePath(t)} className="shrink-0 whitespace-nowrap rounded-full border border-sand-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-soft transition hover:border-accent hover:text-accent">
+                    {t.emoji} {CHIP_LABEL[t.slug] ?? t.short.replace(/-?feestje$/i, "").replace(/-kinder$/i, "")}
                   </Link>
                 ))}
               </div>
