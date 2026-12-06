@@ -1,16 +1,17 @@
 "use client";
 
-import { ClipboardList, Printer, ShoppingBag, Truck } from "lucide-react";
+import { ClipboardList, Printer, ShoppingBag, ShoppingCart, Truck } from "lucide-react";
 import type { PlanItem } from "@/lib/types";
 import { unitLabel } from "@/lib/types";
-import { shoppingList } from "@/lib/planner/insights";
+import { smartShoppingList } from "@/lib/planner/insights";
+import { ShareShopping } from "@/components/checklist/ShareShopping";
 import { styleById } from "@/data/styles";
 import { ProductLinks } from "@/components/ProductLinks";
 import { useDashboard } from "./context";
 
 export function ShoppingPanel({ exportBase }: { exportBase: string }) {
   const { detail, setDetail, readOnly, call, catName, bySlug, links } = useDashboard();
-  const list = shoppingList(detail.items);
+  const list = smartShoppingList(detail.items);
   const styleWord = styleById(detail.plan.style)?.searchWord;
 
   const check = async (item: PlanItem) => {
@@ -20,7 +21,8 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
   };
 
   const sections = [
-    { key: "kopen", title: "Kopen", icon: ShoppingBag, groups: list.kopen },
+    { key: "supermarkt", title: "Supermarkt (eten en drinken)", icon: ShoppingCart, groups: list.supermarkt },
+    { key: "kopen", title: "Winkel of online", icon: ShoppingBag, groups: list.winkel },
     { key: "huren", title: "Huren of reserveren", icon: Truck, groups: list.huren },
     { key: "regelen", title: "Nog beslissen of regelen", icon: ClipboardList, groups: list.regelen },
   ];
@@ -33,9 +35,12 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
           <h2 className="text-2xl font-semibold">Boodschappenlijst</h2>
           <p className="text-sm text-ink-soft">Alles wat nog gekocht, gehuurd of geregeld moet worden. Vink af zodra het binnen is.</p>
         </div>
-        <a href={`${exportBase}/print?deel=boodschappen`} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm no-print">
-          <Printer className="h-3.5 w-3.5" /> Print lijst
-        </a>
+        <div className="no-print flex flex-wrap gap-2">
+          <ShareShopping items={detail.items} title={detail.plan.name} />
+          <a href={`${exportBase}/print?deel=boodschappen`} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
+            <Printer className="h-3.5 w-3.5" /> Print lijst
+          </a>
+        </div>
       </div>
       {empty && <div className="card p-10 text-center text-ink-soft">Alles is geregeld. Tijd om te feesten! 🎉</div>}
       {sections.map(

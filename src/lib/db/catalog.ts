@@ -55,3 +55,13 @@ export async function productLinksByArticle(): Promise<Record<string, ProductLin
   for (const l of await listProductLinks()) (out[l.articleSlug] ??= []).push(l);
   return out;
 }
+
+/** Productlink toevoegen (alleen vanaf /beheer). */
+export async function addProductLink(l: { articleSlug: string; provider: string; label: string; url: string; imageUrl: string | null }): Promise<void> {
+  await (await repo()).addProductLink(l);
+}
+
+/** Productlink verbergen; de gegevens blijven in de database staan. */
+export async function hideProductLink(id: number): Promise<void> {
+  await (await repo()).hideProductLink(id);
+}

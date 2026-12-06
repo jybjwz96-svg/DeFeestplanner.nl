@@ -35,6 +35,7 @@ import { dueLabel, formatDate, todayIso } from "@/lib/planner/tasks";
 import { styleById } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { Countdown } from "@/components/Countdown";
+import { planStats } from "@/lib/planner/insights";
 import { InstallApp } from "@/components/InstallApp";
 import { ChoiceGroup, Field } from "@/components/configurator/fields";
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
@@ -138,6 +139,7 @@ function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }
           </div>
           <Countdown date={plan.date} />
         </div>
+        <TotalProgress />
         <nav className="no-print flex gap-1 overflow-x-auto border-t border-sand-100 px-3 py-2" aria-label="Onderdelen van de planning">
           {tabs.map((t) => (
             <button
@@ -161,6 +163,32 @@ function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }
         {tab === "boodschappen" && <ShoppingPanel exportBase={exportBase} />}
         {tab === "delen" && <SharePanel exportBase={exportBase} />}
         {tab === "instellingen" && access === "eigenaar" && <SettingsPanel />}
+      </div>
+    </div>
+  );
+}
+
+/** Eén voortgangsbalk voor alles (spullen + taken), op elk tabblad zichtbaar. */
+function TotalProgress() {
+  const { detail } = useDashboard();
+  const items = planStats(detail.items);
+  const tasksDone = detail.tasks.filter((t) => t.done).length;
+  const total = items.needed + detail.tasks.length;
+  const done = items.settled + tasksDone;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const msg = pct >= 100 ? "Alles geregeld. Tijd om te feesten! 🎉" : pct >= 75 ? "Bijna klaar, nog even doorzetten!" : pct >= 40 ? "Je bent goed op weg." : pct > 0 ? "Mooi begin gemaakt." : "Vink af wat je al geregeld hebt.";
+  return (
+    <div className="border-t border-sand-100 px-5 py-3 sm:px-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
+        <p>
+          <strong className="font-display text-xl tabular-nums">{pct}%</strong> <span className="text-ink-soft">{msg}</span>
+        </p>
+        <p className="shrink-0 text-xs text-ink-muted tabular-nums">
+          {items.settled}/{items.needed} spullen · {tasksDone}/{detail.tasks.length} taken
+        </p>
+      </div>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-sand-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Totale voortgang van je feest">
+        <div className="h-full rounded-full bg-gradient-to-r from-sage to-[#93a67f] transition-all duration-500" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

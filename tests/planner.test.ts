@@ -5,7 +5,7 @@ import { ARTICLES } from "@/data/articles";
 import { CATEGORIES } from "@/data/categories";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { STYLES } from "@/data/styles";
-import { THEME_RULES, BASE_ARTICLES } from "@/data/themes";
+import { THEME_RULES, BASE_ARTICLES, ITEM_KEYWORDS } from "@/data/themes";
 import { analyzeText } from "@/lib/planner/analyze";
 import { applyAcquirePref, defaultStatus, explainFor, generateProposal, recalcLines } from "@/lib/planner/generate";
 import { buildTimeline, generateTasks, milestoneFor } from "@/lib/planner/tasks";
@@ -185,6 +185,37 @@ describe("tekstanalyse eigen feest", () => {
     expect(a.location).toBe("binnen");
     expect(a.style).toBe("bohemian");
   });
+
+  it("zet letterlijk genoemde spullen op de lijst (tuinfeest met bbq en partytent)", () => {
+    const a = analyzeText("Ik organiseer een tuinfeest voor 50 personen met een barbecue en een partytent.");
+    expect(a.guests).toBe(50);
+    expect(a.location).toBe("buiten");
+    expect(a.articles.map((x) => x.slug)).toEqual(expect.arrayContaining(["barbecue", "houtskool", "partytent-3x6"]));
+  });
+
+  it("herkent gasten in gewone woorden en losse spullen", () => {
+    expect(analyzeText("Pensioenfeest op kantoor voor 30 collega's").guests).toBe(30);
+    expect(analyzeText("Pensioenfeest op kantoor voor 30 collega's").location).toBe("binnen");
+    expect(analyzeText("verjaardag met 10 kindjes").guests).toBe(10);
+    expect(analyzeText("feestje met 20 vrienden").guests).toBe(20);
+    const s = analyzeText("Strandfeest met een springkussen en een foodtruck").articles.map((x) => x.slug);
+    expect(s).toEqual(expect.arrayContaining(["springkussen", "foodtruck"]));
+  });
+
+  it("oud en nieuw thuis: geen winterspullen voor buiten door het woord vuurwerk", () => {
+    const a = analyzeText("Oud en nieuw thuis met 8 mensen, gourmetten en vuurwerk");
+    const slugs = a.articles.map((x) => x.slug);
+    expect(a.themes.map((t) => t.id)).toContain("oudnieuw");
+    expect(slugs).toEqual(expect.arrayContaining(["gourmetset", "bubbels"]));
+    expect(slugs).not.toContain("terrasverwarmer");
+    expect(slugs).not.toContain("vuurkorf");
+  });
+
+  it("alle trefwoord-artikelen bestaan in de catalogus", () => {
+    const known = new Set(ARTICLES.map((x) => x.slug));
+    for (const i of ITEM_KEYWORDS) expect(known.has(i.slug), i.slug).toBe(true);
+    for (const r of THEME_RULES) for (const x of r.articles) expect(known.has(x.slug), x.slug).toBe(true);
+  });
 });
 
 describe("tijdlijn", () => {
@@ -313,5 +344,21 @@ describe("nieuwe thema's", () => {
       expect(p.items.some((i) => i.priority === "essentieel"), p.slug).toBe(true);
       expect(p.tasks.length, p.slug).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("slimme boodschappenlijst", () => {
+  it("zet eten en drinken bij de supermarkt, huur apart, en verliest geen artikelen", async () => {
+    const { smartShoppingList, shoppingText, shoppingList: oud } = await import("@/lib/planner/insights");
+    const party = PARTY_TYPES.find((p) => p.slug === "buurtfeest")!;
+    const p = generateProposal({ partyType: party.slug, name: "Buurtfeest", description: "", date: null, guests: 60, location: "buiten", areaM2: null, style: "", wishes: "" }, party, ARTICLES);
+    const s = smartShoppingList(p.lines);
+    const count = (g: { items: unknown[] }[]) => g.reduce((n, x) => n + x.items.length, 0);
+    const o = oud(p.lines);
+    expect(count(s.supermarkt) + count(s.winkel) + count(s.huren) + count(s.regelen)).toBe(count(o.kopen) + count(o.huren) + count(o.regelen));
+    expect(s.supermarkt.flatMap((g) => g.items).some((i) => i.articleSlug === "frisdrank")).toBe(true);
+    const text = shoppingText(p.lines, { title: "Lijst", unit: () => "x" });
+    expect(text).toContain("🛒 Supermarkt");
+    expect(text.split("\n")[0]).toBe("Lijst");
   });
 });

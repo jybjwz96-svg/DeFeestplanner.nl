@@ -142,3 +142,13 @@ export async function listProductLinks(): Promise<ProductLink[]> {
   const rows = check(await supabase().from("product_links").select("*").eq("active", true).order("article_slug").order("sort").order("id"), "productlinks") as Row[];
   return rows.map(toProductLink);
 }
+
+/** Nieuwe productlink (vanaf /beheer). */
+export async function addProductLink(l: { articleSlug: string; provider: string; label: string; url: string; imageUrl: string | null }): Promise<void> {
+  check(await supabase().from("product_links").insert({ article_slug: l.articleSlug, provider: l.provider, label: l.label, url: l.url, image_url: l.imageUrl, affiliate: true, active: true, sort: 0 }), "productlink toevoegen");
+}
+
+/** Productlink verbergen (niet wissen: de regel blijft bewaard en kan weer aan). */
+export async function hideProductLink(id: number): Promise<void> {
+  check(await supabase().from("product_links").update({ active: false }).eq("id", id), "productlink verbergen");
+}

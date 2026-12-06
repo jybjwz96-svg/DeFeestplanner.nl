@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, ExternalLink, Info, Search, Star, Truck } from 
 import { BolTopPicks, bolTopEnabled } from "./BolTopPicks";
 import { shopSearchUrl, shopsForCategory } from "@/lib/shops";
 import type { Article, ProductLink } from "@/lib/types";
-import { AFFILIATE_DISCLAIMER, PROVIDERS, RENTAL_PROVIDERS, affiliateUrl, hasAffiliate, isRentalProvider, providerName } from "@/lib/affiliate";
+import { AFFILIATE_DISCLAIMER, PROVIDER_COLORS, PROVIDERS, RENTAL_PROVIDERS, affiliateUrl, hasAffiliate, isRentalProvider, providerName } from "@/lib/affiliate";
 
 const REL = "noopener noreferrer nofollow sponsored";
 
@@ -33,7 +33,38 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
   const klik = custom ? "eigen artikel" : article.searchQuery;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {links.map((l) => (
+      {/* Uitgelichte producten (met foto of omschrijving) als kaartje met duidelijke knop */}
+      {links
+        .filter((l) => l.imageUrl || l.label)
+        .map((l) => (
+          <a
+            key={`kaart-${l.id}`}
+            href={affiliateUrl(l.url, l.provider)}
+            data-klik={klik}
+            target="_blank"
+            rel={REL}
+            className="group flex w-full items-center gap-3 rounded-2xl border border-sand-200 bg-white p-2 pr-3 transition hover:border-accent sm:w-auto sm:min-w-72"
+          >
+            {l.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={l.imageUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-sand-50 object-contain" loading="lazy" />
+            ) : (
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-sand-100 text-ink-muted">
+                <ExternalLink className="h-4 w-4" />
+              </span>
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink">{l.label || `Aanrader bij ${providerName(l.provider)}`}</span>
+              <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
+                <ProviderDot id={l.provider} /> {providerName(l.provider)} · onze tip
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white transition group-hover:bg-accent-dark">
+              Bekijk <ExternalLink className="h-3 w-3" />
+            </span>
+          </a>
+        ))}
+      {links.filter((l) => !l.imageUrl && !l.label).map((l) => (
         <a
           key={l.id}
           href={affiliateUrl(l.url, l.provider)}
@@ -90,7 +121,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink ${compact ? "" : "border border-transparent"}`}
           title={`Zoek "${query}" bij ${p.name} (opent in nieuw tabblad)`}
         >
-          <Search className="h-3 w-3" /> {links.length ? "Alternatieven bij" : <span className="hidden sm:inline">Zoek bij</span>} {p.name}
+          <ProviderDot id={p.id} /> {links.length ? "Alternatieven bij" : <span className="hidden sm:inline">Zoek bij</span>} {p.name}
         </a>
         ),
       )}
@@ -98,6 +129,12 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
       {buy && bolOpen && <BolTopPicks query={query} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
     </div>
   );
+}
+
+/** Klein gekleurd stipje in de huiskleur van de winkel, zodat je in één oogopslag ziet waar je heen gaat. */
+export function ProviderDot({ id }: { id: string }) {
+  const c = PROVIDER_COLORS[id];
+  return c ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c }} aria-hidden /> : <Search className="h-3 w-3" />;
 }
 
 /** Overige winkels uit de centrale lijst (src/lib/shops.ts), achter een knop "Meer winkels". */

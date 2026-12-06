@@ -102,3 +102,55 @@ export function shoppingList<T extends PlanLine>(items: T[]) {
   };
   return { kopen: group("kopen"), huren: group("huren"), regelen: group("regelen") };
 }
+
+/** Categorieën die je gewoon in de supermarkt haalt (voor eigen artikelen zonder catalogus). */
+export const SUPERMARKET_CATEGORIES = ["catering", "dranken"];
+
+/** Catalogusartikelen die je in de supermarkt haalt (eten, drinken en wegwerpspullen). */
+export const SUPERMARKET_ARTICLES = new Set([
+  "bbq-vlees", "bbq-vega", "houtskool", "salades-brood", "hapjes", "bittergarnituur", "zelf-koken", "gebak", "snoep", "traktaties",
+  "kerstdiner", "soep", "ijs", "frisdrank", "bier", "wijn", "bubbels", "mocktails", "warme-dranken", "gluhwein",
+  "pepernoten", "chocoladeletters", "paaseieren", "paasbrunch", "servetten", "keukenrol", "vuilniszakken", "borden-bio", "bestek-bio", "waxinelichtjes",
+]);
+
+const isSupermarket = (l: Pick<PlanLine, "articleSlug" | "category">) =>
+  l.articleSlug ? SUPERMARKET_ARTICLES.has(l.articleSlug) : SUPERMARKET_CATEGORIES.includes(l.category);
+
+/**
+ * Boodschappenlijst in vier delen: supermarkt, winkel of online, huren en nog regelen.
+ * Eten en drinken dat nog "geregeld" moet worden, haal je meestal gewoon in de supermarkt; dat staat daarom ook bij de supermarkt.
+ * Bouwt voort op shoppingList, zodat de oude indeling (kopen/huren/regelen) gewoon blijft werken.
+ */
+export function smartShoppingList<T extends PlanLine>(items: T[]) {
+  const l = shoppingList(items);
+  const pick = (groups: { category: string; items: T[] }[], keep: (i: T) => boolean) =>
+    groups.map((g) => ({ category: g.category, items: g.items.filter(keep) })).filter((g) => g.items.length);
+  const supermarkt = new Map<string, T[]>();
+  for (const g of [...l.kopen, ...l.regelen]) for (const i of g.items) if (isSupermarket(i)) supermarkt.set(g.category, [...(supermarkt.get(g.category) ?? []), i]);
+  return {
+    supermarkt: [...supermarkt.entries()].map(([category, items]) => ({ category, items })),
+    winkel: pick(l.kopen, (i) => !isSupermarket(i)),
+    huren: l.huren,
+    regelen: pick(l.regelen, (i) => !isSupermarket(i)),
+  };
+}
+
+/** Platte tekst om te delen via WhatsApp of te kopiëren. */
+export function shoppingText<T extends PlanLine>(items: T[], opts: { title: string; unit: (line: T) => string }): string {
+  const s = smartShoppingList(items);
+  const parts: [string, { items: T[] }[]][] = [
+    ["🛒 Supermarkt", s.supermarkt],
+    ["🛍️ Winkel of online", s.winkel],
+    ["🚚 Huren of reserveren", s.huren],
+    ["📝 Nog regelen", s.regelen],
+  ];
+  const out = [opts.title];
+  for (const [head, groups] of parts) {
+    const lines = groups.flatMap((g) => g.items);
+    if (!lines.length) continue;
+    out.push("", head);
+    for (const i of lines) out.push(`☐ ${i.qty} ${opts.unit(i)} ${i.name}`);
+  }
+  if (out.length === 1) out.push("", "Alles is geregeld! 🎉");
+  return out.join("\n");
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, ChevronDown, Lightbulb, Mail } from "lucide-react";
+import { ArrowDown, ArrowLeft, Check, ChevronDown, Lightbulb, Mail } from "lucide-react";
 import { getPartyType, listArticles, listCategories, listPartyTypes, productLinksByArticle } from "@/lib/db/catalog";
 import { PartyVisual } from "@/components/Visuals";
 import { PartyPlanner } from "@/components/checklist/PartyPlanner";
@@ -129,7 +129,17 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           </Link>
           <h1 className="mt-2 text-3xl font-semibold leading-tight drop-shadow sm:text-6xl">{partyHeading(party)}</h1>
           <p className="mt-2 max-w-2xl text-base text-white/90 sm:text-lg">{party.tagline}</p>
+          <p className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold sm:text-sm">
+            {[`👥 Voor ${party.defaultGuests} gasten (aan te passen)`, "✅ Complete checklist", "📅 Takenlijst"].map((t) => (
+              <span key={t} className="rounded-full bg-white/15 px-2.5 py-1 ring-1 ring-white/25 backdrop-blur-sm">
+                {t}
+              </span>
+            ))}
+          </p>
           <div className="mt-4 flex flex-wrap gap-2">
+            <a href="#checklist" className="btn btn-primary btn-sm">
+              Start je checklist <ArrowDown className="h-4 w-4" />
+            </a>
             <Link href={`/uitnodiging?feest=${party.slug}`} className="btn btn-sm bg-white/95 text-ink hover:bg-white">
               <Mail className="h-4 w-4" /> Maak een uitnodiging
             </Link>
