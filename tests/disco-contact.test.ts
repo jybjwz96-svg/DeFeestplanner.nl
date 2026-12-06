@@ -19,3 +19,9 @@ describe("discolamp en contactpagina", () => {
     expect(typeof SOCIAL.instagram).toBe("string");
   });
 });
+
+describe("TikTok-account", () => {
+  it("staat ingevuld zonder @", () => {
+    expect(SOCIAL.tiktok).toBe("defeestplanners.nl");
+  });
+});

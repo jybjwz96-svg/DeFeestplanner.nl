@@ -6,7 +6,7 @@ import { CONTACT_EMAIL, SITE_NAME, SOCIAL, abs } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact en social media",
-  description: "Volg DeFeestplanners.nl op Instagram en TikTok, of mail ons op info@defeestplanners.nl met je vraag, tip of idee.",
+  description: "Volg De Feestplanners op Instagram en TikTok, of mail ons op info@defeestplanners.nl met je vraag, tip of idee.",
   alternates: { canonical: "/contact" },
 };
 

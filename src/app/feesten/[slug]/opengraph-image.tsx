@@ -1,7 +1,7 @@
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { OG_CONTENT_TYPE, OG_SIZE, renderShareImage } from "@/lib/og/shareImage";
 
-export const alt = "Feest plannen met DeFeestplanners.nl";
+export const alt = "Feest plannen met De Feestplanners";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

@@ -6,11 +6,25 @@ import { generateProposal } from "@/lib/planner/generate";
 import { HERO_PHOTO, unsplash, unsplashSrcSet } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
+import { SeasonShopBlock } from "@/components/home/SeasonShopBlock";
 import type { Metadata } from "next";
 import { JsonLd, siteLd } from "@/components/JsonLd";
+import { Faq } from "@/components/Faq";
+import { popularNow, seasonalOrder } from "@/lib/seasonal";
+
+/** Twee keer per dag opnieuw opbouwen, zodat de feesten bij het seizoen blijven passen. */
+export const revalidate = 43200;
+
+const HOME_FAQ = [
+  { q: "Hoe organiseer je een feest?", a: "Begin met de datum, het aantal gasten en de plek. Daarna volgen de uitnodigingen, eten en drinken, versiering en muziek. Kies hierboven je feest: je krijgt meteen een checklist en een takenlijst met wat je wanneer moet doen." },
+  { q: "Is De Feestplanners echt gratis?", a: "Ja. Alle checklists, de uitnodigingsmaker, de wenslijst en de aanmeldlijst zijn gratis. Klik je door naar een webwinkel en koop je iets, dan krijgen wij soms een kleine vergoeding. Jij betaalt niets extra." },
+  { q: "Heb ik een account nodig?", a: "Nee. Je planning wordt bewaard met een eigen link. Die link kun je ook delen met helpers, zodat zij kunnen meekijken of afvinken." },
+  { q: "Hoeveel eten en drinken heb ik nodig?", a: "Dat hangt af van het aantal gasten en hoe lang het feest duurt. De rekenhulp 'Hoeveel heb ik nodig?' rekent het voor je uit, en de checklist past alle aantallen aan op jouw aantal gasten." },
+  { q: "Voor welke feesten kan ik het gebruiken?", a: "Voor ruim twintig feesten, van kinderfeestje en verjaardag tot babyshower, bruiloft, kerst en buurtfeest. Staat jouw feest er niet bij? Omschrijf het zelf, dan maken wij er een passende planning bij." },
+];
 
 export const metadata: Metadata = {
-  title: { absolute: "Feest organiseren? Gratis feestplanner met checklist · DeFeestplanners.nl" },
+  title: { absolute: "Feest organiseren? Gratis feestplanner met checklist · De Feestplanners" },
   description:
     "Organiseer je feest zonder stress: kies je feest en krijg direct een gratis checklist, takenlijst en planning. Met uitnodiging, wenslijst en aanmeldlijst. Zonder account.",
   alternates: { canonical: "/" },
@@ -18,15 +32,14 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const parties = await listPartyTypes();
-  const popular = ["zomerfeest", "verjaardagsfeest", "kinderfeest", "bruiloft", "buurtfeest", "kerstfeest"]
-    .map((s) => parties.find((p) => p.slug === s))
-    .filter((p): p is NonNullable<typeof p> => !!p);
+  // Wat nu bij het seizoen past staat vooraan (in december dus kerst, niet het zomerfeest).
+  const popular = popularNow(parties);
 
-  // Live voorbeeld uit de planner: zomerfeest voor 50 gasten in de tuin
-  const zomer = await getPartyType("zomerfeest");
+  // Live voorbeeld uit de planner, met het eerste feest dat nu populair is.
+  const example = await getPartyType(popular[0]?.slug ?? "verjaardagsfeest");
   const voorbeeld = generateProposal(
-    { partyType: "zomerfeest", name: "Zomerfeest", description: "", date: null, guests: 50, location: "buiten", areaM2: null, style: "ibiza", wishes: "" },
-    zomer,
+    { partyType: example?.slug ?? "verjaardagsfeest", name: example?.name ?? "Feest", description: "", date: null, guests: 40, location: example?.defaultLocation ?? "binnen", areaM2: null, style: example?.styles[0] ?? "modern", wishes: "" },
+    example,
     await listArticles(),
   );
   const needed = voorbeeld.lines.filter((l) => l.status !== "niet_nodig").length;
@@ -41,7 +54,7 @@ export default async function HomePage() {
         <div className="container-page grid items-center gap-10 pt-12 pb-20 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
           <div className="animate-fade-up space-y-5 text-white">
             <h1 className="text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
-              <span className="mb-3 block font-sans text-sm font-semibold uppercase tracking-wider text-white/75">Gratis feestplanner</span>
+              <span className="mb-3 block font-sans text-sm font-semibold uppercase tracking-wider text-white/75">Feest organiseren? Gratis feestplanner</span>
               Jouw feest.
               <br />
               <span className="italic text-[#F2B796]">Onze planning.</span>
@@ -63,7 +76,7 @@ export default async function HomePage() {
           </div>
           <div className="animate-fade-up hidden justify-self-end [animation-delay:150ms] lg:block">
             <div className="card w-80 p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Voorbeeld · zomerfeest · 50 gasten</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Voorbeeld · {example?.name.toLowerCase() ?? "feest"} · 40 gasten</p>
               <ul className="mt-3 space-y-2 text-sm">
                 {voorbeeld.lines
                   .filter((l) => l.priority === "essentieel")
@@ -87,7 +100,7 @@ export default async function HomePage() {
       </section>
 
       <section id="snelstart" className="container-page relative z-10 -mt-10 scroll-mt-24 sm:-mt-12">
-        <QuickStart parties={parties.map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
+        <QuickStart parties={seasonalOrder(parties).map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
       </section>
 
       <JsonLd data={siteLd()} />
@@ -115,6 +128,8 @@ export default async function HomePage() {
 
       <UpcomingOccasions />
 
+      <SeasonShopBlock />
+
       {/* HULPMIDDELEN: kleine tegels in plaats van grote kaarten */}
       <section className="container-page pt-12">
         <h2 className="text-2xl font-semibold sm:text-3xl">Handig voor je feest</h2>
@@ -130,7 +145,9 @@ export default async function HomePage() {
             ["🍹", "/cocktails", "Cocktails"],
             ["🎭", "/verkleden", "Verkleedideeën"],
             ["✍️", "/teksten", "Hulp bij teksten"],
-            ["📍", "/locatie-huren", "Locatie huren"],
+            ["📍", "/locatie-huren", "Locatie en uitjes"],
+            ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's"],
+            ["🎀", "/cadeau-ideeen", "Cadeau-ideeën"],
             ["📖", "/gidsen", "Gidsen"],
           ].map(([emoji, href, label]) => (
             <Link key={href} href={href} className="card flex items-center gap-2.5 px-3.5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:text-accent">
@@ -169,6 +186,7 @@ export default async function HomePage() {
             Begin met plannen <ArrowRight className="h-4 w-4" />
           </a>
         </div>
+        <Faq items={HOME_FAQ} className="mt-12" />
       </section>
     </>
   );

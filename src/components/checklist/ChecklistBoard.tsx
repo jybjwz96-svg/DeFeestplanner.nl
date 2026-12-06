@@ -285,6 +285,8 @@ function GroupRow({
 
 function ItemCard({ item, article, styleWord, perms, links, input, partyType, onPatch, onRemove }: ChecklistBoardProps & { item: BoardItem; article?: Article; styleWord?: string }) {
   const [showCalc, setShowCalc] = useState(false);
+  // Op de telefoon is een regel compact (naam, aantal, status); tik erop om aantal en status aan te passen.
+  const [open, setOpen] = useState(false);
   const off = item.status === "niet_nodig";
   const isSettled = settled(item);
   const calcQty = article ? computeQty(ruleFor(article, partyType), effectiveGuests(article, input).count) : null;
@@ -309,7 +311,7 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
   }
 
   return (
-    <li className={`relative px-4 py-4 transition sm:px-5 ${isSettled ? "bg-sage-soft/40" : "bg-white"}`}>
+    <li className={`relative px-4 py-3 transition sm:px-5 sm:py-4 ${isSettled ? "bg-sage-soft/40" : "bg-white"}`}>
       {isSettled && <span className="absolute inset-y-0 left-0 w-1 bg-sage" aria-hidden />}
       <div className="flex gap-3 sm:gap-4">
         <button
@@ -338,8 +340,20 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
         <div className="min-w-0 flex-1 space-y-2.5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className={`font-medium leading-snug ${isSettled ? "text-ink-soft" : "text-ink"}`}>{item.name}</p>
-              <p className="mt-0.5 flex flex-wrap gap-1.5 text-xs">
+              <p className={`hidden font-medium leading-snug sm:block ${isSettled ? "text-ink-soft" : "text-ink"}`}>{item.name}</p>
+              <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="block w-full text-left sm:hidden">
+                <span className={`block font-medium leading-snug ${isSettled ? "text-ink-soft" : "text-ink"}`}>{item.name}</span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
+                  <span className="font-semibold tabular-nums text-ink-soft">
+                    {item.qty} {unitLabel(item.unit, item.qty)}
+                  </span>
+                  · {ITEM_STATUSES.find((st) => st.id === item.status)?.short}
+                  {item.priority === "essentieel" && <span className="text-accent-dark">· essentieel</span>}
+                  <ChevronDown className={`ml-auto h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`} aria-hidden />
+                  <span className="sr-only">{open ? "Inklappen" : "Aantal en status aanpassen"}</span>
+                </span>
+              </button>
+              <p className={`mt-0.5 flex-wrap gap-1.5 text-xs ${open ? "flex" : "hidden sm:flex"}`}>
                 <span className={`chip ${item.priority === "essentieel" ? "border-accent/30 bg-accent-soft text-accent-dark" : ""}`}>{item.priority}</span>
                 {item.source === "stijl" && <span className="chip">stijl</span>}
                 {item.source === "handmatig" && !item.articleSlug && <span className="chip">eigen artikel</span>}
@@ -352,9 +366,9 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
               </button>
             )}
           </div>
-          {item.note && <p className="text-sm leading-relaxed text-ink-muted">{item.note}</p>}
+          {item.note && <p className={`text-sm leading-relaxed text-ink-muted ${open ? "" : "hidden sm:block"}`}>{item.note}</p>}
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className={`flex-wrap items-center gap-x-4 gap-y-2 ${open ? "flex" : "hidden sm:flex"}`}>
             {/* Aantal */}
             <div className="flex items-center gap-2">
               {perms.edit ? (

@@ -90,7 +90,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink ${compact ? "" : "border border-transparent"}`}
           title={`Zoek "${query}" bij ${p.name} (opent in nieuw tabblad)`}
         >
-          <Search className="h-3 w-3" /> {links.length ? "Alternatieven bij" : "Zoek bij"} {p.name}
+          <Search className="h-3 w-3" /> {links.length ? "Alternatieven bij" : <span className="hidden sm:inline">Zoek bij</span>} {p.name}
         </a>
         ),
       )}
@@ -108,7 +108,7 @@ function MoreShops({ category, query }: { category: string; query: string }) {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-sand-100 hover:text-ink" aria-expanded={false}>
-        <ChevronDown className="h-3 w-3" /> Meer winkels
+        <ChevronDown className="h-3 w-3" /> Meer<span className="hidden sm:inline"> winkels</span>
       </button>
     );
   }

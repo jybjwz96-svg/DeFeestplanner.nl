@@ -1,0 +1,9 @@
+# Alleen doorverwijzingen; de bouwinstellingen staan in het Netlify-dashboard.
+
+# Het oude adres defeestplanner.netlify.app stuurt door naar het hoofdadres,
+# zodat Google maar één versie van de site ziet. Testversies (deploy-preview-…) blijven gewoon werken.
+[[redirects]]
+  from = "https://defeestplanner.netlify.app/*"
+  to = "https://www.defeestplanners.nl/:splat"
+  status = 301
+  force = true

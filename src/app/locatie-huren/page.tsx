@@ -6,8 +6,8 @@ import { VenueFinder } from "@/components/ideas/VenueFinder";
 import { VENUE_QUESTIONS } from "@/lib/venues";
 
 export const metadata: Metadata = {
-  title: "Feestlocatie huren in de buurt",
-  description: "Vind een zaal, partycentrum, restaurant of boerderij voor je feest in je eigen woonplaats. Met tips wat je moet vragen voordat je boekt.",
+  title: "Feestlocatie huren of uitje in de buurt: van zaal tot kartbaan",
+  description: "Vind een zaal, restaurant of uitje voor je feest in je eigen woonplaats: van pannenkoekenhuis en binnenspeeltuin tot kartbaan en karaokebar. Met tips voor het boeken.",
   alternates: { canonical: "/locatie-huren" },
 };
 
@@ -18,7 +18,7 @@ export default async function LocatieHurenPage({ searchParams }: { searchParams:
   return (
     <div className="container-page pt-8 pb-12 sm:pt-12">
       <p className="eyebrow">Locatie</p>
-      <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Feestlocatie huren in de buurt</h1>
+      <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Feestlocatie of uitje in de buurt</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">
         Te klein thuis, of wil je zelf niets hoeven opruimen? Vul je woonplaats en soort feest in en we laten zien welke locaties passen, met één klik naar de mogelijkheden bij jou in de buurt.
       </p>

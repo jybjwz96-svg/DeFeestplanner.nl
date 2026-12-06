@@ -1,6 +1,6 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderShareImage } from "@/lib/og/shareImage";
 
-export const alt = "DeFeestplanners.nl – Jouw feest. Onze planning.";
+export const alt = "De Feestplanners – Jouw feest. Onze planning.";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

@@ -1,7 +1,7 @@
 import { getPlanByEditToken } from "@/lib/db/plans";
 import { OG_CONTENT_TYPE, OG_SIZE, planShareCard, renderShareImage } from "@/lib/og/shareImage";
 
-export const alt = "Voorbeeld van de feestplanning op DeFeestplanners.nl";
+export const alt = "Voorbeeld van de feestplanning op De Feestplanners";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

@@ -3,6 +3,7 @@ import { PARTY_TYPES } from "@/data/partyTypes";
 import { GUIDES, GUIDES_UPDATED } from "@/data/guides";
 import { HOLIDAY_GUIDES } from "@/data/holidayGuides";
 import { abs } from "@/lib/site";
+import { SHOP_GUIDES, shopGuidePath } from "@/data/shopGuides";
 
 const SITE_UPDATED = "2026-12-06";
 
@@ -32,6 +33,8 @@ const PAGES: [string, number][] = [
   ["/alles-voor-je-feest", 0.6],
   ["/aanbiedingen", 0.5],
   ["/locatie-huren", 0.6],
+  ["/cadeau-ideeen", 0.7],
+  ["/kinderfeest-thema", 0.7],
   ["/over-ons", 0.3],
   ["/contact", 0.3],
   ["/privacy", 0.2],
@@ -47,6 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PAGES.map(([path, priority]) => ({ url: abs(path), lastModified: now, priority })),
     ...PARTY_TYPES.map((p) => ({ url: abs(`/feesten/${p.slug}`), lastModified: now, priority: 0.8 })),
     ...GUIDES.map((g) => ({ url: abs(`/gidsen/${g.slug}`), lastModified: guides, priority: 0.7 })),
+    ...SHOP_GUIDES.map((g) => ({ url: abs(shopGuidePath(g)), lastModified: now, priority: 0.7 })),
     ...HOLIDAY_GUIDES.map((g) => ({ url: abs(`/feestkalender/${g.id}`), lastModified: now, priority: 0.7 })),
   ];
 }

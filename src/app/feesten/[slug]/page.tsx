@@ -15,7 +15,35 @@ import { guideForParty } from "@/data/guides";
 import { snacksForParty } from "@/data/snacks";
 import { drinksForParty } from "@/data/cocktails";
 import { SnackCard } from "@/components/ideas/SnackCard";
-import { CostumeStrip, QuickNav, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
+import { CostumeStrip, QuickNav, SWIPE_ITEM, SWIPE_ROW, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
+import { VenueQuick } from "@/components/ideas/VenueFinder";
+import { Faq } from "@/components/Faq";
+import { partyFaq, partyHeading } from "@/lib/partySeo";
+import { GIFT_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/shopGuides";
+
+/** Feesten waar een wenslijst voor de hand ligt: daar staat een knop bovenaan. */
+const WISHLIST_PARTIES = ["verjaardagsfeest", "kinderfeest", "babyshower", "bruiloft", "housewarming", "communie", "jubileumfeest", "tienerfeest", "genderreveal"];
+/** Kortere namen voor de themaknopjes op de kinderfeestpagina. */
+const CHIP_LABEL: Record<string, string> = { bakfeestje: "Bakken", "wetenschap-feestje": "Proefjes", "tovenaars-feestje": "Tovenaars", "sportdag-feestje": "Sportdag" };
+/** Passende cadeau-pagina's per feest. */
+const GIFTS_FOR: Record<string, string[]> = {
+  verjaardagsfeest: ["cadeau-21-jaar", "cadeau-30-jaar", "cadeau-40-jaar", "cadeau-abraham-sarah", "cadeau-60-jaar"],
+  kinderfeest: ["cadeau-kinderfeestje", "cadeau-eerste-verjaardag"],
+  tienerfeest: ["cadeau-tiener", "cadeau-18-jaar"],
+  babyshower: ["kraamcadeau"],
+  genderreveal: ["kraamcadeau"],
+  bruiloft: ["huwelijkscadeau"],
+  jubileumfeest: ["cadeau-huwelijksjubileum", "cadeau-abraham-sarah", "cadeau-pensioen"],
+  vrijgezellenfeest: ["cadeau-vrijgezellenfeest"],
+  communie: ["cadeau-communie"],
+  afscheidsfeest: ["cadeau-pensioen", "cadeau-geslaagd"],
+  housewarming: ["housewarming-cadeau"],
+  sinterklaas: ["schoencadeautjes-sinterklaas"],
+  kerstfeest: ["kerstcadeau"],
+  winterfeest: ["kerstcadeau"],
+  themafeest: ["cadeau-30-jaar", "cadeau-40-jaar"],
+  zomerfeest: ["cadeau-geslaagd"],
+};
 
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
 export const revalidate = 300;
@@ -28,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = await getPartyType((await params).slug);
   return p
     ? {
-        title: `${p.name}: gratis checklist en planning`,
+        title: `${partyHeading(p)}: gratis checklist en planning`,
         description: `${p.tagline.replace(/[.!?]?$/, ".")} Met een gratis checklist, takenlijst en tijdsplanning, afgestemd op jouw aantal gasten.`.slice(0, 300),
         alternates: { canonical: `/feesten/${p.slug}` },
       }
@@ -56,7 +84,9 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
     games.length > 0 && { href: gamesFirst ? "#spelletjes-boven" : "#spelletjes", label: "🎲 Spelletjes" },
     { href: "#checklist", label: "✅ Checklist" },
     (snacks.length > 0 || drinkList.length > 0) && { href: "#hapjes", label: "🍢 Hapjes en drankjes" },
+    { href: "#locaties", label: "📍 Locaties" },
     { href: "#muziek", label: "🎵 Muziek" },
+    { href: "#vragen", label: "❓ Vragen" },
   ].filter((x): x is { href: string; label: string } => !!x);
 
   const gamesBlock = gamesFirst && games.length > 0 && (
@@ -64,15 +94,17 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <p className="eyebrow">Spelletjes</p>
-          <h2 className="mt-2 text-3xl font-semibold">Leuk om te doen</h2>
+          <h2 className="mt-1 text-2xl font-semibold sm:mt-2 sm:text-3xl">Leuk om te doen</h2>
         </div>
-        <Link href="/spelletjes" className="btn btn-secondary self-start sm:self-auto">
+        <Link href="/spelletjes" className="btn btn-secondary btn-sm self-start sm:self-auto">
           Meer spelletjes
         </Link>
       </div>
-      <div className="mt-6 grid gap-5 md:grid-cols-3">
+      <div className={`${SWIPE_ROW} md:grid-cols-3`}>
         {games.map((g) => (
-          <GameCard key={g.id} g={g} compact />
+          <div key={g.id} className={SWIPE_ITEM}>
+            <GameCard g={g} compact />
+          </div>
         ))}
       </div>
     </section>
@@ -93,11 +125,16 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           <Link href="/feesten" className="inline-flex items-center gap-1 text-sm text-white/80 hover:text-white">
             <ArrowLeft className="h-4 w-4" /> Alle feesten
           </Link>
-          <h1 className="mt-2 text-4xl font-semibold drop-shadow sm:text-6xl">{party.name}</h1>
+          <h1 className="mt-2 text-4xl font-semibold drop-shadow sm:text-6xl">{partyHeading(party)}</h1>
           <p className="mt-2 max-w-2xl text-lg text-white/90">{party.tagline}</p>
           <Link href={`/uitnodiging?feest=${party.slug}`} className="btn mt-4 bg-white/90 text-ink hover:bg-white">
             <Mail className="h-4 w-4" /> Maak een uitnodiging
           </Link>
+          {WISHLIST_PARTIES.includes(party.slug) && (
+            <Link href="/wenslijst" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
+              🎁 Wenslijst maken
+            </Link>
+          )}
           {party.slug === "sinterklaas" && (
             <Link href="/teksten?soort=sinterklaasgedicht" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
               ✍️ Hulp bij je gedicht
@@ -118,6 +155,31 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
             <Link href={`/gidsen/${guide.slug}`} className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
               {guide.emoji} Lees het stappenplan: {guide.title}
             </Link>
+          )}
+          {party.slug === "kinderfeest" && (
+            <div className="mt-4">
+              <p className="text-sm font-semibold">Kies een thema</p>
+              <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+                {THEME_GUIDES.map((t) => (
+                  <Link key={t.slug} href={shopGuidePath(t)} className="shrink-0 whitespace-nowrap rounded-full border border-sand-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-soft transition hover:border-accent hover:text-accent">
+                    {t.emoji} {CHIP_LABEL[t.slug] ?? t.short.replace(/-?feestje$/i, "").replace(/-kinder$/i, "")}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+          {(GIFTS_FOR[party.slug] ?? []).length > 0 && (
+            <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+              <span className="text-ink-muted">Cadeau nodig?</span>
+              {GIFTS_FOR[party.slug].map((slug) => {
+                const g = GIFT_GUIDES.find((x) => x.slug === slug);
+                return g ? (
+                  <Link key={slug} href={shopGuidePath(g)} className="font-semibold text-accent hover:underline">
+                    {g.emoji} {g.short}
+                  </Link>
+                ) : null;
+              })}
+            </p>
           )}
         </div>
         <ul className="grid grid-cols-2 gap-2 self-start">
@@ -152,6 +214,17 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         <ExtrasTabs
           tabs={[
             { id: "muziek", label: "🎵 Muziek", content: <MusicLinks slug={party.slug} name={party.name} /> },
+            {
+              id: "locaties",
+              label: "📍 Locaties en uitjes",
+              content: (
+                <div className="card p-5 sm:p-6">
+                  <h2 className="text-xl font-semibold">Liever ergens heen?</h2>
+                  <p className="mt-1 text-sm text-ink-soft">Vul je woonplaats in en zoek met één tik wat er bij jou in de buurt is.</p>
+                  <VenueQuick party={party.slug} guests={party.defaultGuests} startOpen />
+                </div>
+              ),
+            },
             {
               id: "budget",
               label: "💰 Budget",
@@ -276,6 +349,10 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           ]}
         />
       </section>
+
+      <div id="vragen" className="container-page mt-12 max-w-3xl scroll-mt-24">
+        <Faq items={partyFaq(party, articles)} />
+      </div>
     </div>
   );
 }

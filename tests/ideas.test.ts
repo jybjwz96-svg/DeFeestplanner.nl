@@ -213,7 +213,8 @@ import { mapsSearchUrl, venueKindsFor } from "@/lib/venues";
 describe("locatie huren", () => {
   it("geeft voor elk feest passende soorten locaties", () => {
     for (const p of PARTY_TYPES) expect(venueKindsFor(p.slug).length, p.slug).toBeGreaterThan(1);
-    expect(venueKindsFor("kinderfeest")[0].id).toBe("kinderfeest");
+    expect(venueKindsFor("kinderfeest")[0].id).toBe("pannenkoekenhuis");
+    expect(venueKindsFor("vrijgezellenfeest").map((k) => k.id)).toEqual(expect.arrayContaining(["kartbaan", "karaoke", "irishpub"]));
     expect(venueKindsFor("onbekend").length).toBeGreaterThan(0);
     expect(venueKindsFor("babyshower", 120).map((k) => k.id)).toContain("partycentrum");
   });

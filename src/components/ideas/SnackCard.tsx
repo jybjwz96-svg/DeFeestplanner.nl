@@ -1,9 +1,44 @@
-import { Search } from "lucide-react";
+import { BookOpen, Search } from "lucide-react";
+import { recipeUrl } from "@/lib/recipes";
+import { SNACK_GEAR, isGear } from "@/lib/gear";
+import { GearList, ShopButtons } from "@/components/ShopButtons";
 import type { Snack } from "@/data/snacks";
 import { shopById, shopSearchUrl } from "@/lib/shops";
 
 const REL = "noopener noreferrer nofollow sponsored";
-const EFFORT = ["", "Supermakkelijk", "Beetje werk", "Wat meer werk"];
+export const EFFORT = ["", "Supermakkelijk", "Beetje werk", "Wat meer werk"];
+
+/** Wat je nodig hebt, met zoekknop naar de supermarkt, en een link naar recepten. Voor op /hapjes. */
+export function SnackDetails({ s }: { s: Snack }) {
+  const ah = shopById("ah");
+  return (
+    <>
+      <p className="text-sm leading-relaxed text-ink-soft">{s.how}</p>
+      <h4 className="mt-4 text-sm font-semibold">Wat heb je nodig?</h4>
+      <ul className="mt-1 divide-y divide-sand-100 text-sm">
+        {s.needs.map((n) => (
+          <li key={n.name} className="flex items-center justify-between gap-2 py-1.5">
+            <span>{n.name}</span>
+            {isGear(n.search) ? (
+              <ShopButtons query={n.search} />
+            ) : (
+              ah && (
+                <a href={shopSearchUrl(ah, n.search)} target="_blank" rel={REL} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink">
+                  <Search className="h-3 w-3" /> {ah.name}
+                </a>
+              )
+            )}
+          </li>
+        ))}
+      </ul>
+      <GearList items={SNACK_GEAR[s.id] ?? []} className="mt-3" />
+      {s.tip && <p className="mt-4 rounded-xl bg-sand-50 px-3 py-2 text-sm text-ink-soft">Tip: {s.tip}</p>}
+      <a href={recipeUrl(s.recipe ?? s.name)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-4">
+        <BookOpen className="h-4 w-4" /> Recepten bij Allerhande
+      </a>
+    </>
+  );
+}
 
 export function SnackCard({ s, compact = false }: { s: Snack; compact?: boolean }) {
   const ah = shopById("ah");
