@@ -18,6 +18,7 @@ import { SnackCard } from "@/components/ideas/SnackCard";
 import { CostumeStrip, QuickNav, SWIPE_ITEM, SWIPE_ROW, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
 import { Faq } from "@/components/Faq";
+import { Draaiboek } from "@/components/draaiboek/Draaiboek";
 import { partyFaq, partyHeading } from "@/lib/partySeo";
 import { GIFT_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/shopGuides";
 
@@ -247,6 +248,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         <ExtrasTabs
           tabs={[
             { id: "muziek", label: "🎵 Muziek", content: <MusicLinks slug={party.slug} name={party.name} /> },
+            { id: "draaiboek", label: "🕒 Draaiboek", content: <Draaiboek storageKey={`feest:${party.slug}`} partySlug={party.slug} title={party.name} /> },
             {
               id: "locaties",
               label: "📍 Locaties en uitjes",
