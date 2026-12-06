@@ -6,6 +6,7 @@ import { generateProposal } from "@/lib/planner/generate";
 import { HERO_PHOTO, unsplash, unsplashSrcSet } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
+import { SeasonShopBlock } from "@/components/home/SeasonShopBlock";
 import type { Metadata } from "next";
 import { JsonLd, siteLd } from "@/components/JsonLd";
 import { Faq } from "@/components/Faq";
@@ -127,6 +128,8 @@ export default async function HomePage() {
 
       <UpcomingOccasions />
 
+      <SeasonShopBlock />
+
       {/* HULPMIDDELEN: kleine tegels in plaats van grote kaarten */}
       <section className="container-page pt-12">
         <h2 className="text-2xl font-semibold sm:text-3xl">Handig voor je feest</h2>
@@ -142,7 +145,9 @@ export default async function HomePage() {
             ["🍹", "/cocktails", "Cocktails"],
             ["🎭", "/verkleden", "Verkleedideeën"],
             ["✍️", "/teksten", "Hulp bij teksten"],
-            ["📍", "/locatie-huren", "Locatie huren"],
+            ["📍", "/locatie-huren", "Locatie en uitjes"],
+            ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's"],
+            ["🎀", "/cadeau-ideeen", "Cadeau-ideeën"],
             ["📖", "/gidsen", "Gidsen"],
           ].map(([emoji, href, label]) => (
             <Link key={href} href={href} className="card flex items-center gap-2.5 px-3.5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:text-accent">

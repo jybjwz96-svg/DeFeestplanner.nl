@@ -98,3 +98,28 @@ describe("meer partnerlinks", () => {
     expect(amazon).toContain("tag=defeestplanne-21");
   });
 });
+
+import { GIFT_GUIDES, THEME_GUIDES, SHOP_GUIDES, shopGuidePath } from "@/data/shopGuides";
+import { SEASON_SHOPS, seasonShopFor } from "@/data/seasonShop";
+
+describe("cadeau- en themapagina's en seizoenswinkeltje", () => {
+  it("heeft 8 cadeaugidsen en 8 thema's met genoeg ideeën", () => {
+    expect(GIFT_GUIDES).toHaveLength(8);
+    expect(THEME_GUIDES).toHaveLength(8);
+    expect(new Set(SHOP_GUIDES.map(shopGuidePath)).size).toBe(SHOP_GUIDES.length);
+    for (const g of SHOP_GUIDES) {
+      const ideas = g.sections.flatMap((s) => s.ideas);
+      expect(ideas.length, g.slug).toBeGreaterThanOrEqual(9);
+      expect(g.description.length, g.slug).toBeLessThanOrEqual(170);
+      for (const x of ideas) expect(`${x.name} ${x.why}`).not.toMatch(/€|euro/i);
+    }
+  });
+  it("heeft voor elke dag van het jaar een seizoenswinkeltje", () => {
+    for (let d = new Date(2027, 0, 1); d.getFullYear() === 2027; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+      expect(seasonShopFor(d)).toBeDefined();
+    }
+    expect(seasonShopFor(new Date(2026, 11, 6)).id).toBe("kerst");
+    expect(seasonShopFor(new Date(2026, 6, 1)).id).toBe("zomer");
+    for (const s of SEASON_SHOPS) expect(s.items).toHaveLength(4);
+  });
+});

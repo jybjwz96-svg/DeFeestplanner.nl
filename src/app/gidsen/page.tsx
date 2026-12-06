@@ -21,6 +21,10 @@ export default function GidsenPage() {
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">Korte stappenplannen. Klaar met lezen? Maak er met één klik je eigen checklist van.</p>
       <GuideGroup title="Handig om te weten" guides={handig} />
       <GuideGroup title="Per feest" guides={perFeest} />
+      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        <Link href="/kinderfeest-thema" className="card p-4 font-semibold transition hover:-translate-y-0.5">🦖 Kinderfeest-thema&apos;s: dino, eenhoorn, piraten en meer</Link>
+        <Link href="/cadeau-ideeen" className="card p-4 font-semibold transition hover:-translate-y-0.5">🎀 Cadeau-ideeën: 30, 40, Abraham, kraamcadeau en meer</Link>
+      </div>
     </div>
   );
 }

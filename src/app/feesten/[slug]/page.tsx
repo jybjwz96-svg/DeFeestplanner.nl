@@ -19,6 +19,21 @@ import { CostumeStrip, QuickNav, SWIPE_ITEM, SWIPE_ROW, TreatStrip, costumesFor,
 import { VenueQuick } from "@/components/ideas/VenueFinder";
 import { Faq } from "@/components/Faq";
 import { partyFaq, partyHeading } from "@/lib/partySeo";
+import { GIFT_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/shopGuides";
+
+/** Feesten waar een wenslijst voor de hand ligt: daar staat een knop bovenaan. */
+const WISHLIST_PARTIES = ["verjaardagsfeest", "kinderfeest", "babyshower", "bruiloft", "housewarming", "communie", "jubileumfeest", "tienerfeest", "genderreveal"];
+/** Passende cadeau-pagina's per feest. */
+const GIFTS_FOR: Record<string, string[]> = {
+  verjaardagsfeest: ["cadeau-30-jaar", "cadeau-40-jaar", "cadeau-abraham-sarah", "cadeau-18-jaar"],
+  kinderfeest: ["cadeau-kinderfeestje"],
+  babyshower: ["kraamcadeau"],
+  genderreveal: ["kraamcadeau"],
+  afscheidsfeest: ["cadeau-pensioen"],
+  housewarming: ["housewarming-cadeau"],
+  tienerfeest: ["cadeau-18-jaar"],
+  jubileumfeest: ["cadeau-abraham-sarah"],
+};
 
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
 export const revalidate = 300;
@@ -105,6 +120,11 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           <Link href={`/uitnodiging?feest=${party.slug}`} className="btn mt-4 bg-white/90 text-ink hover:bg-white">
             <Mail className="h-4 w-4" /> Maak een uitnodiging
           </Link>
+          {WISHLIST_PARTIES.includes(party.slug) && (
+            <Link href="/wenslijst" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
+              🎁 Wenslijst maken
+            </Link>
+          )}
           {party.slug === "sinterklaas" && (
             <Link href="/teksten?soort=sinterklaasgedicht" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
               ✍️ Hulp bij je gedicht
@@ -125,6 +145,31 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
             <Link href={`/gidsen/${guide.slug}`} className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
               {guide.emoji} Lees het stappenplan: {guide.title}
             </Link>
+          )}
+          {party.slug === "kinderfeest" && (
+            <div className="mt-4">
+              <p className="text-sm font-semibold">Kies een thema</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {THEME_GUIDES.map((t) => (
+                  <Link key={t.slug} href={shopGuidePath(t)} className="rounded-full border border-sand-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-soft transition hover:border-accent hover:text-accent">
+                    {t.emoji} {t.short.replace(/-?feestje$/i, "").replace(/-kinder$/i, "")}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+          {(GIFTS_FOR[party.slug] ?? []).length > 0 && (
+            <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+              <span className="text-ink-muted">Cadeau nodig?</span>
+              {GIFTS_FOR[party.slug].map((slug) => {
+                const g = GIFT_GUIDES.find((x) => x.slug === slug);
+                return g ? (
+                  <Link key={slug} href={shopGuidePath(g)} className="font-semibold text-accent hover:underline">
+                    {g.emoji} {g.short}
+                  </Link>
+                ) : null;
+              })}
+            </p>
           )}
         </div>
         <ul className="grid grid-cols-2 gap-2 self-start">
