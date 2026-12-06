@@ -80,7 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>{" "}
             ·{" "}
             <Link href="/contact" className="underline hover:text-accent">
-              Contact
+              Contact &amp; social media
             </Link>{" "}
             · Sfeerfoto&apos;s:{" "}
             <a href="https://unsplash.com/license" className="underline hover:text-accent" target="_blank" rel="noopener noreferrer">
