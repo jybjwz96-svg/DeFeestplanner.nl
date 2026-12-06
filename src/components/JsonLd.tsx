@@ -22,14 +22,14 @@ function socialLinks() {
 }
 
 export function siteLd() {
-  const org = { "@type": "Organization", "@id": abs("/#organisatie"), name: SITE_NAME, alternateName: "De Feestplanners", url: abs("/"), logo: abs("/app-icoon/512.png"), sameAs: socialLinks() };
+  const org = { "@type": "Organization", "@id": abs("/#organisatie"), name: SITE_NAME, alternateName: ["DeFeestplanners.nl", "defeestplanners.nl"], url: abs("/"), logo: abs("/app-icoon/512.png"), sameAs: socialLinks() };
   return [
-    { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/#website"), name: SITE_NAME, alternateName: "De Feestplanners", url: abs("/"), inLanguage: "nl-NL", publisher: { "@id": org["@id"] } },
+    { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/#website"), name: SITE_NAME, alternateName: ["DeFeestplanners.nl", "defeestplanners.nl"], url: abs("/"), inLanguage: "nl-NL", publisher: { "@id": org["@id"] } },
     { "@context": "https://schema.org", ...org },
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      name: "Feestplanner van DeFeestplanners.nl",
+      name: "Feestplanner van De Feestplanners",
       url: abs("/"),
       applicationCategory: "LifestyleApplication",
       operatingSystem: "Alle (werkt in je browser)",

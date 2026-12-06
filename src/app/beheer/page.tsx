@@ -34,7 +34,7 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
       <div className="container-page max-w-md py-14">
         <p className="eyebrow">Beheer</p>
         <h1 className="mt-2 text-3xl font-semibold">Inloggen</h1>
-        <p className="mt-2 text-ink-soft">Alleen voor de beheerder van DeFeestplanners.</p>
+        <p className="mt-2 text-ink-soft">Alleen voor de beheerder van De Feestplanners.</p>
         <form action="/api/beheer/inloggen" method="post" className="card mt-6 space-y-3 p-6">
           <label htmlFor="b-ww" className="label">
             Wachtwoord

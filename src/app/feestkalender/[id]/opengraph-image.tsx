@@ -1,7 +1,7 @@
 import { OCCASIONS } from "@/data/seasons";
 import { OG_CONTENT_TYPE, OG_SIZE, renderShareImage } from "@/lib/og/shareImage";
 
-export const alt = "Feestkalender van DeFeestplanners.nl";
+export const alt = "Feestkalender van De Feestplanners";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

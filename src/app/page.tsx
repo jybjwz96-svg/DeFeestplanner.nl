@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 import { JsonLd, siteLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
-  title: { absolute: "Feest organiseren? Gratis feestplanner met checklist · DeFeestplanners.nl" },
+  title: { absolute: "Feest organiseren? Gratis feestplanner met checklist · De Feestplanners" },
   description:
     "Organiseer je feest zonder stress: kies je feest en krijg direct een gratis checklist, takenlijst en planning. Met uitnodiging, wenslijst en aanmeldlijst. Zonder account.",
   alternates: { canonical: "/" },

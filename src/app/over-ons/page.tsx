@@ -4,7 +4,7 @@ import { ArrowRight, Heart, ShieldCheck, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Over ons",
-  description: "DeFeestplanners.nl is een gratis Nederlandse feestplanner: checklists, takenlijsten en ideeën voor elk feest, zonder account en zonder gedoe.",
+  description: "De Feestplanners is een gratis Nederlandse feestplanner: checklists, takenlijsten en ideeën voor elk feest, zonder account en zonder gedoe.",
   alternates: { canonical: "/over-ons" },
 };
 
@@ -21,7 +21,7 @@ export default function OverOnsPage() {
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Feesten geven zonder stress</h1>
       <div className="mt-6 space-y-4 text-lg leading-relaxed text-ink-soft">
         <p>
-          Een feest organiseren is leuk, maar er komt veel bij kijken. Hoeveel drinken heb je nodig? Wanneer stuur je de uitnodigingen? Wie neemt wat mee? DeFeestplanners.nl helpt je daarbij, van het
+          Een feest organiseren is leuk, maar er komt veel bij kijken. Hoeveel drinken heb je nodig? Wanneer stuur je de uitnodigingen? Wie neemt wat mee? De Feestplanners helpt je daarbij, van het
           eerste idee tot het opruimen.
         </p>
         <p>

@@ -56,7 +56,7 @@ export function InstallApp({ className = "" }: { className?: string }) {
             <X className="h-4 w-4" />
           </button>
           <p>
-            Tik onderin Safari op <Share className="inline h-4 w-4 align-text-bottom" aria-label="Delen" /> en kies <strong>Zet op beginscherm</strong>. Dan staat DeFeestplanners als app op je telefoon.
+            Tik onderin Safari op <Share className="inline h-4 w-4 align-text-bottom" aria-label="Delen" /> en kies <strong>Zet op beginscherm</strong>. Dan staat De Feestplanners als app op je telefoon.
           </p>
         </div>
       )}
