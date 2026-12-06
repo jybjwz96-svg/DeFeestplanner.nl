@@ -4,6 +4,7 @@ import { GUIDES, GUIDES_UPDATED } from "@/data/guides";
 import { HOLIDAY_GUIDES } from "@/data/holidayGuides";
 import { abs } from "@/lib/site";
 import { SHOP_GUIDES, shopGuidePath } from "@/data/shopGuides";
+import { STYLES } from "@/data/styles";
 
 const SITE_UPDATED = "2026-12-06";
 
@@ -51,6 +52,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PARTY_TYPES.map((p) => ({ url: abs(`/feesten/${p.slug}`), lastModified: now, priority: 0.8 })),
     ...GUIDES.map((g) => ({ url: abs(`/gidsen/${g.slug}`), lastModified: guides, priority: 0.7 })),
     ...SHOP_GUIDES.map((g) => ({ url: abs(shopGuidePath(g)), lastModified: now, priority: 0.7 })),
+    ...STYLES.map((s) => ({ url: abs(`/inspiratie/${s.id}`), lastModified: now, priority: 0.6 })),
     ...HOLIDAY_GUIDES.map((g) => ({ url: abs(`/feestkalender/${g.id}`), lastModified: now, priority: 0.7 })),
   ];
 }

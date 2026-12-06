@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
-import { ArrowRight, Lightbulb, PartyPopper } from "lucide-react";
+import { ArrowRight, ChevronDown, Lightbulb, PartyPopper } from "lucide-react";
 import { listPartyTypesDetailed } from "@/lib/db/catalog";
 import { THEME_RULES } from "@/data/themes";
 import { STYLES, unsplash } from "@/data/styles";
@@ -32,44 +32,44 @@ export default async function InspiratiePage() {
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold">Feeststijlen</h2>
-        <p className="mt-2 max-w-2xl text-ink-soft">Kies je stijl op een feestpagina of bij &lsquo;Eigen feest maken&rsquo;: we passen dan de decoratie-aanbevelingen, kleuren en zoekopdrachten voor producten daarop aan.</p>
-        <div className="mt-6 space-y-8">
-          {STYLES.map((s) => (
-            <article key={s.id} id={s.id} className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] border border-sand-200" style={{ background: s.palette[0] }}>
-              {s.photos.length ? (
-                <div className="grid grid-cols-3 gap-1">
-                  {s.photos.map((p) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={p.id} src={unsplash(p.id, 700, 480)} alt={p.alt} className="h-36 w-full object-cover sm:h-56" loading="lazy" />
-                  ))}
-                </div>
-              ) : (
-                <StyleSwatch style={s} className="h-28 w-full sm:h-40" />
-              )}
-              <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-                <div className="max-w-2xl">
-                  <h3 className="text-2xl font-semibold" style={{ color: s.palette[3] }}>
-                    {s.name} <span className="font-sans text-base font-normal opacity-70">· {s.tagline}</span>
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed" style={{ color: s.palette[3] }}>
-                    {s.description}
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  {s.palette.map((c) => (
-                    <span key={c} className="h-9 w-9 rounded-full ring-2 ring-white" style={{ background: c }} title={c} />
-                  ))}
-                </div>
-              </div>
-            </article>
+        <p className="mt-2 max-w-2xl text-ink-soft">Tik op een stijl voor sfeerbeelden, versiering, hapjes, cocktails en kleding die erbij passen.</p>
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {STYLES.map((s, n) => (
+            <li key={s.id} id={s.id} className="scroll-mt-24">
+              <Link href={`/inspiratie/${s.id}`} className="group block h-full overflow-hidden rounded-[var(--radius-card)] border border-sand-200 transition hover:-translate-y-0.5" style={{ background: s.palette[0] }}>
+                {s.photos[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={unsplash(s.photos[0].id, 500, 340)} alt={s.photos[0].alt} className="h-28 w-full object-cover sm:h-36" loading={n < 4 ? "eager" : "lazy"} />
+                ) : (
+                  <StyleSwatch style={s} className="h-28 w-full sm:h-36" />
+                )}
+                <span className="block p-3">
+                  <span className="flex items-center justify-between gap-2 font-semibold" style={{ color: s.palette[3] }}>
+                    {s.name} <ArrowRight className="h-4 w-4 shrink-0 opacity-60 transition group-hover:translate-x-0.5" />
+                  </span>
+                  <span className="mt-0.5 line-clamp-2 block text-xs" style={{ color: s.palette[3], opacity: 0.75 }}>
+                    {s.tagline}
+                  </span>
+                  <span className="mt-2 flex gap-1" aria-hidden>
+                    {s.palette.map((c) => (
+                      <span key={c} className="h-3.5 w-3.5 rounded-full ring-1 ring-white" style={{ background: c }} />
+                    ))}
+                  </span>
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
         <p className="mt-3 text-xs text-ink-muted">Foto&apos;s: Unsplash</p>
       </section>
 
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold">Gouden regels van een goede organisator</h2>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <details className="group/s card mt-10 overflow-hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-sand-50 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <h2 className="flex items-center gap-3 text-xl font-semibold sm:text-2xl"><span aria-hidden>💡</span> Gouden regels van een goede organisator</h2>
+          <ChevronDown className="h-5 w-5 shrink-0 text-ink-muted transition group-open/s:rotate-180" />
+        </summary>
+        <div className="p-4 sm:p-6">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {GENERAL_TIPS.map((t) => (
             <article key={t.t} className="card p-6">
               <Lightbulb className="h-6 w-6 text-gold" strokeWidth={1.6} />
@@ -78,10 +78,15 @@ export default async function InspiratiePage() {
             </article>
           ))}
         </div>
-      </section>
+        </div>
+      </details>
 
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold">Thema&apos;s en activiteiten</h2>
+      <details className="group/s card mt-4 overflow-hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-sand-50 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <h2 className="flex items-center gap-3 text-xl font-semibold sm:text-2xl"><span aria-hidden>🎉</span> Thema&apos;s en activiteiten</h2>
+          <ChevronDown className="h-5 w-5 shrink-0 text-ink-muted transition group-open/s:rotate-180" />
+        </summary>
+        <div className="p-4 sm:p-6">
         <p className="mt-2 text-ink-soft">Noem een van deze thema&apos;s bij &lsquo;Eigen feest maken&rsquo; en de assistent zoekt er de juiste benodigdheden bij.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {themes.map((t) => (
@@ -100,10 +105,15 @@ export default async function InspiratiePage() {
         <Link href="/eigen-feest" className="btn btn-primary mt-6">
           Eigen feest beschrijven <ArrowRight className="h-4 w-4" />
         </Link>
-      </section>
+        </div>
+      </details>
 
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold">Per feesttype</h2>
+      <details className="group/s card mt-4 overflow-hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-sand-50 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <h2 className="flex items-center gap-3 text-xl font-semibold sm:text-2xl"><span aria-hidden>🎈</span> Ideeën per feest</h2>
+          <ChevronDown className="h-5 w-5 shrink-0 text-ink-muted transition group-open/s:rotate-180" />
+        </summary>
+        <div className="p-4 sm:p-6">
         <div className="mt-6 space-y-5">
           {parties.map((p) => (
             <article key={p.slug} className="card grid overflow-hidden md:grid-cols-[220px_1fr]">
@@ -127,7 +137,8 @@ export default async function InspiratiePage() {
             </article>
           ))}
         </div>
-      </section>
+        </div>
+      </details>
     </div>
   );
 }

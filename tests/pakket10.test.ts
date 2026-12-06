@@ -151,3 +151,18 @@ describe("verkleedideeën", () => {
     for (const t of COSTUME_THEMES) for (const o of t.outfits) expect(o.photo?.alt, `${t.id} ${o.name}`).toBeTruthy();
   });
 });
+
+import { STYLES } from "@/data/styles";
+import { STYLE_EXTRAS } from "@/data/styleExtras";
+describe("stijlpagina's op inspiratie", () => {
+  it("elke stijl heeft hapjes, drankjes en tips die bestaan", () => {
+    for (const s of STYLES) {
+      const x = STYLE_EXTRAS[s.id];
+      expect(x, s.id).toBeDefined();
+      expect(x.snacks.length).toBeGreaterThanOrEqual(3);
+      for (const id of x.snacks) expect(SNACKS.some((n) => n.id === id), id).toBe(true);
+      for (const id of x.drinks) expect(COCKTAILS.some((c) => c.id === id), id).toBe(true);
+      if (x.costume) expect(COSTUME_THEMES.some((c) => c.id === x.costume), x.costume).toBe(true);
+    }
+  });
+});
