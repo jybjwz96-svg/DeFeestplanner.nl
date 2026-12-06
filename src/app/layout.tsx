@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InstallApp } from "@/components/InstallApp";
 import { Analytics } from "@/components/Analytics";
+import { PartyButton } from "@/components/PartyButton";
 import { Logo } from "@/components/Logo";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 import "./globals.css";
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </a>
           </div>
         </footer>
+        <PartyButton />
         <Analytics />
       </body>
     </html>

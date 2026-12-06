@@ -102,85 +102,74 @@ h1, h2, h3, .font-display {
   .bingo-card .grid > div { font-size: 15px !important; }
 }
 
-/* ---------- "Klik hier voor feest" ---------- */
-.party-rainbow {
-  background: linear-gradient(90deg, #ff4d4d, #ffb020, #ffe14d, #3ddc84, #3db8ff, #7a5cff, #ff5cc8, #ff4d4d);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: party-rainbow 3s linear infinite;
-  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
+/* ---------- Discolamp-grapje (feestmodus, 3 seconden) ---------- */
+.disco-lamp {
+  transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
 }
-@keyframes party-rainbow {
-  to { background-position: 200% center; }
+.disco-lamp:hover,
+.disco-lamp:focus-visible {
+  transform: rotate(20deg) scale(1.1);
+  box-shadow: 0 0 14px rgb(52 255 120 / 0.55);
 }
-.party-confetti {
-  animation-name: party-fall;
-  animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
-  animation-fill-mode: both;
+/* Donkere zaal die in- en uitfadet */
+.disco-dim {
+  background: radial-gradient(ellipse at 50% 0%, rgb(8 18 12 / 0.6), rgb(0 0 0 / 0.75));
+  animation: disco-fade 3s ease-in-out both;
 }
-@keyframes party-fall {
-  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); opacity: 1; }
-  85% { opacity: 1; }
-  100% { transform: translate3d(var(--drift, 0), 105vh, 0) rotate(720deg); opacity: 0; }
-}
-.party-ball {
-  transform: translateX(-50%);
-  animation: party-drop 5s ease-out both;
-}
-@keyframes party-drop {
-  0% { transform: translate(-50%, -110%); }
-  15%, 85% { transform: translate(-50%, 0); }
-  100% { transform: translate(-50%, -110%); }
-}
-.party-ball-spin {
-  display: inline-block;
-  animation: party-spin 1.2s linear infinite;
-  filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.9));
-}
-@keyframes party-spin {
-  0% { transform: rotate(-12deg) scale(1); }
-  50% { transform: rotate(12deg) scale(1.06); }
-  100% { transform: rotate(-12deg) scale(1); }
-}
-.party-lights {
-  background:
-    radial-gradient(circle at 15% 25%, rgb(255 77 77 / 0.35), transparent 30%),
-    radial-gradient(circle at 80% 30%, rgb(61 184 255 / 0.35), transparent 30%),
-    radial-gradient(circle at 50% 70%, rgb(122 92 255 / 0.3), transparent 35%),
-    radial-gradient(circle at 25% 80%, rgb(61 220 132 / 0.3), transparent 30%);
-  mix-blend-mode: screen;
-  animation: party-flash 0.8s steps(2) infinite, party-fade 5s ease-out both;
-}
-@keyframes party-flash {
-  50% { filter: hue-rotate(140deg); }
-}
-@keyframes party-fade {
-  0%, 85% { opacity: 1; }
+@keyframes disco-fade {
+  0% { opacity: 0; }
+  12%, 85% { opacity: 1; }
   100% { opacity: 0; }
 }
+/* Discobol die aan een draadje zakt en draait (spiegeltjes schuiven opzij) */
+.disco-hang {
+  transform: translateX(-50%);
+  animation: disco-drop 3s ease-in-out both;
+}
+@keyframes disco-drop {
+  0% { transform: translate(-50%, -110%); }
+  18%, 82% { transform: translate(-50%, 0); }
+  100% { transform: translate(-50%, -110%); }
+}
+.disco-ball {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.95) 0 6%, transparent 22%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(90deg, #f4f6f8 0 9px, #9aa3ad 9px 18px, #dfe4e8 18px 27px, #6d7680 27px 36px),
+    radial-gradient(circle at 40% 35%, #ffffff, #8a939c 70%);
+  background-blend-mode: normal, normal, normal, multiply, normal;
+  box-shadow: inset -8px -10px 18px rgb(0 0 0 / 0.45), 0 0 26px rgb(255 255 255 / 0.55), 0 0 60px rgb(52 255 120 / 0.25);
+  animation: disco-turn 0.9s linear infinite;
+}
+@keyframes disco-turn {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, 9px 0, 0 0, 36px 0, 0 0; }
+}
+/* Groene lasers die heen en weer zwaaien */
+.disco-laser {
+  transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgb(120 255 160 / 0.95), rgb(52 255 120 / 0.55) 55%, transparent);
+  box-shadow: 0 0 6px rgb(52 255 120 / 0.9), 0 0 16px rgb(52 255 120 / 0.6);
+  animation: disco-sweep 1.5s ease-in-out infinite alternate, disco-fade 3s ease-in-out both;
+}
+@keyframes disco-sweep {
+  from { transform: rotate(var(--from, -35deg)); }
+  to { transform: rotate(var(--to, 35deg)); }
+}
+/* Lichtspikkels van de discobol over de muur */
+.disco-spots {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.8) 0 2px, transparent 3px),
+    radial-gradient(circle, rgb(150 255 190 / 0.7) 0 2px, transparent 3px);
+  background-size: 90px 70px, 130px 110px;
+  background-position: 0 0, 40px 30px;
+  animation: disco-spots 3s linear both, disco-fade 3s ease-in-out both;
+}
+@keyframes disco-spots {
+  to { background-position: 180px 40px, -90px 60px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .party-rainbow, .party-lights, .party-ball-spin { animation: none; }
-  .party-lights { opacity: 0.6; }
-}
-.party-pulse {
-  animation: party-rainbow 3s linear infinite, party-pulse 1.4s ease-in-out infinite;
-}
-@keyframes party-pulse {
-  0%, 100% { transform: rotate(-2deg) scale(1); filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35)); }
-  50% { transform: rotate(-2deg) scale(1.08); filter: drop-shadow(0 0 14px rgb(255 225 77 / 0.9)) drop-shadow(0 0 28px rgb(255 92 200 / 0.6)); }
-}
-.party-beams {
-  transform: translate(-50%, -50%);
-  background: repeating-conic-gradient(from 0deg, rgb(255 77 77 / 0.28) 0deg 8deg, transparent 8deg 22deg, rgb(61 184 255 / 0.28) 22deg 30deg, transparent 30deg 44deg, rgb(255 225 77 / 0.28) 44deg 52deg, transparent 52deg 66deg, rgb(122 92 255 / 0.28) 66deg 74deg, transparent 74deg 90deg);
-  mix-blend-mode: screen;
-  animation: party-beams 4s linear infinite, party-fade 5s ease-out both;
-}
-@keyframes party-beams {
-  to { transform: translate(-50%, -50%) rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .party-pulse { animation: none; }
-  .party-beams { animation: party-fade 5s ease-out both; }
+  .disco-ball, .disco-laser, .disco-spots { animation: disco-fade 3s ease-in-out both; }
 }

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { PartyButton } from "@/components/PartyButton";
 import { QuickStart } from "@/components/QuickStart";
 import { ArrowRight, CalendarClock, Sparkles, SquareCheckBig, Wand2 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
@@ -48,7 +47,6 @@ export default async function HomePage() {
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-white/85">Een complete checklist, takenlijst en ideeën voor je feest. Gratis en zonder account.</p>
-            <PartyButton />
             <div>
               <a href="#snelstart" className="btn btn-primary px-7 py-3.5 text-base">
                 Begin met plannen <ArrowRight className="h-4 w-4" />
