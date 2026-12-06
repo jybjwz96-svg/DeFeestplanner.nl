@@ -8,6 +8,7 @@ import { PARTY_IDEAS } from "@/lib/partyFinder";
 export const metadata: Metadata = {
   title: "Feestsuggesties met foto's",
   description: "Kijk rond voor ideeën: per feest en thema een paar sfeerfoto's, met één klik naar de planner.",
+  alternates: { canonical: "/suggesties" },
 };
 
 type Photo = { src: string; alt: string; caption: string; href: string };

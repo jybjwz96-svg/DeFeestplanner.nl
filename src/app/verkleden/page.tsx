@@ -6,8 +6,9 @@ import { unsplash } from "@/data/styles";
 import { affiliateUrl, providerById } from "@/lib/affiliate";
 
 export const metadata: Metadata = {
-  title: "Verkleedideeën per thema",
+  title: "Verkleedideeën en outfits voor een themafeest",
   description: "Makkelijke verkleedideeën voor jaren 80, disco, Halloween, Oranje, carnaval, Hawaii, Gatsby en meer. Met wat je thuis al hebt en wat je nog mist.",
+  alternates: { canonical: "/verkleden" },
 };
 
 const REL = "noopener noreferrer nofollow sponsored";

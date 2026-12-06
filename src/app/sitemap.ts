@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 import { PARTY_TYPES } from "@/data/partyTypes";
-import { GUIDES } from "@/data/guides";
+import { GUIDES, GUIDES_UPDATED } from "@/data/guides";
 import { HOLIDAY_GUIDES } from "@/data/holidayGuides";
 import { abs } from "@/lib/site";
+
+const SITE_UPDATED = "2026-12-06";
 
 /** Openbare pagina's voor Google. Persoonlijke links (planning, wenslijst, helperlink) staan er bewust niet in. */
 const PAGES: [string, number][] = [
@@ -31,16 +33,20 @@ const PAGES: [string, number][] = [
   ["/aanbiedingen", 0.5],
   ["/locatie-huren", 0.6],
   ["/over-ons", 0.3],
+  ["/contact", 0.3],
   ["/privacy", 0.2],
   ["/voorwaarden", 0.2],
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  // Vaste datum i.p.v. "nu": Google vertrouwt de datum alleen als die echt verandert wanneer de inhoud verandert.
+  // Pas SITE_UPDATED aan bij grote wijzigingen.
+  const now = new Date(SITE_UPDATED);
+  const guides = new Date(GUIDES_UPDATED);
   return [
     ...PAGES.map(([path, priority]) => ({ url: abs(path), lastModified: now, priority })),
     ...PARTY_TYPES.map((p) => ({ url: abs(`/feesten/${p.slug}`), lastModified: now, priority: 0.8 })),
-    ...GUIDES.map((g) => ({ url: abs(`/gidsen/${g.slug}`), lastModified: now, priority: 0.7 })),
+    ...GUIDES.map((g) => ({ url: abs(`/gidsen/${g.slug}`), lastModified: guides, priority: 0.7 })),
     ...HOLIDAY_GUIDES.map((g) => ({ url: abs(`/feestkalender/${g.id}`), lastModified: now, priority: 0.7 })),
   ];
 }

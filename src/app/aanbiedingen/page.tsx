@@ -8,8 +8,9 @@ import { AffiliateNotice, ProductLinks } from "@/components/ProductLinks";
 import { upcomingOccasions } from "@/data/seasons";
 
 export const metadata: Metadata = {
-  title: "Shoppen per feest",
+  title: "Feestartikelen shoppen per feest",
   description: "Kies je feest en zie meteen de spullen die erbij passen: decoratie, verlichting, servies en spelletjes, met één klik naar de webshop.",
+  alternates: { canonical: "/aanbiedingen" },
 };
 
 export default async function AanbiedingenPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[] }> }) {

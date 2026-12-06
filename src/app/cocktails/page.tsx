@@ -8,6 +8,7 @@ import { ADULT_NOTICE, shopById, shopSearchUrl } from "@/lib/shops";
 export const metadata: Metadata = {
   title: "Cocktails en mocktails voor je feest",
   description: "Eenvoudige recepten voor cocktails en alcoholvrije mocktails, met tips om ze voor een hele groep te maken en waar je de ingrediënten haalt.",
+  alternates: { canonical: "/cocktails" },
 };
 
 const REL = "noopener noreferrer nofollow sponsored";

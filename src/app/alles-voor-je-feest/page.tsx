@@ -6,8 +6,9 @@ import { ADULT_NOTICE, SERVICE_SEARCHES, type Shop, type ShopTopic, serviceSearc
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 
 export const metadata: Metadata = {
-  title: "Alles voor je feest",
+  title: "Alles voor je feest: versiering, huren en catering",
   description: "Uitnodigen, versieren, eten en drinken, huren, entertainment en cadeaus: per onderwerp tips en de juiste winkels en diensten op één plek.",
+  alternates: { canonical: "/alles-voor-je-feest" },
 };
 
 const REL = "noopener noreferrer nofollow sponsored";

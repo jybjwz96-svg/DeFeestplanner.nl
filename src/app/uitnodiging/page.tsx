@@ -9,6 +9,7 @@ import { isRsvpList } from "@/lib/wishlist";
 export const metadata: Metadata = {
   title: "Uitnodiging maken: gratis online uitnodiging voor je feest",
   description: "Maak in een paar klikken een feestelijke uitnodiging met thema, datum en plaats. Download hem of deel hem direct via WhatsApp.",
+  alternates: { canonical: "/uitnodiging" },
 };
 
 export default async function UitnodigingPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[]; wenslijst?: string | string[]; plan?: string | string[] }> }) {

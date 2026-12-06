@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { LootjesMaker } from "@/components/ideas/LootjesMaker";
 
 export const metadata: Metadata = {
-  title: "Lootjes trekken voor Sinterklaas of Kerst",
+  title: "Lootjes trekken online voor Sinterklaas of Kerst",
   description: "Trek gratis en zonder account lootjes. Iedereen krijgt een eigen WhatsApp-linkje en ziet alleen wie hij zelf heeft getrokken.",
+  alternates: { canonical: "/lootjes" },
 };
 
 export default function LootjesPage() {

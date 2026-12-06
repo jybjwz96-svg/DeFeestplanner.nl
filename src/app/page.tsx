@@ -7,7 +7,15 @@ import { generateProposal } from "@/lib/planner/generate";
 import { HERO_PHOTO, unsplash, unsplashSrcSet } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
+import type { Metadata } from "next";
 import { JsonLd, siteLd } from "@/components/JsonLd";
+
+export const metadata: Metadata = {
+  title: { absolute: "Feest organiseren? Gratis feestplanner met checklist · DeFeestplanners.nl" },
+  description:
+    "Organiseer je feest zonder stress: kies je feest en krijg direct een gratis checklist, takenlijst en planning. Met uitnodiging, wenslijst en aanmeldlijst. Zonder account.",
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   const parties = await listPartyTypes();
@@ -34,6 +42,7 @@ export default async function HomePage() {
         <div className="container-page grid items-center gap-10 pt-12 pb-20 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
           <div className="animate-fade-up space-y-5 text-white">
             <h1 className="text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
+              <span className="mb-3 block font-sans text-sm font-semibold uppercase tracking-wider text-white/75">Gratis feestplanner</span>
               Jouw feest.
               <br />
               <span className="italic text-[#F2B796]">Onze planning.</span>

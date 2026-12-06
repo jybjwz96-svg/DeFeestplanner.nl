@@ -3,8 +3,9 @@ import Link from "next/link";
 import { GameBrowser } from "@/components/ideas/GameBrowser";
 
 export const metadata: Metadata = {
-  title: "Spelletjes en activiteiten voor je feest",
+  title: "Feestspelletjes voor kinderen en volwassenen",
   description: "Leuke spelletjes voor kinderfeestjes, verjaardagen, Koningsdag, Sinterklaas en meer. Met uitleg en wat je nodig hebt.",
+  alternates: { canonical: "/spelletjes" },
 };
 
 export default function SpelletjesPage() {

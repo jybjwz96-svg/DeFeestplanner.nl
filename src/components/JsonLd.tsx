@@ -17,8 +17,43 @@ export function breadcrumbLd(items: [string, string][]) {
 }
 
 export function siteLd() {
+  const org = { "@type": "Organization", "@id": abs("/#organisatie"), name: SITE_NAME, alternateName: "De Feestplanners", url: abs("/"), logo: abs("/app-icoon/512.png") };
   return [
-    { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: abs("/"), inLanguage: "nl-NL" },
-    { "@context": "https://schema.org", "@type": "Organization", name: SITE_NAME, url: abs("/"), logo: abs("/icon.svg") },
+    { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/#website"), name: SITE_NAME, alternateName: "De Feestplanners", url: abs("/"), inLanguage: "nl-NL", publisher: { "@id": org["@id"] } },
+    { "@context": "https://schema.org", ...org },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: "Feestplanner van DeFeestplanners.nl",
+      url: abs("/"),
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "Alle (werkt in je browser)",
+      inLanguage: "nl-NL",
+      description: "Gratis online feestplanner: kies je feest en krijg direct een checklist, takenlijst, tijdsplanning, uitnodiging en wenslijst. Zonder account.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+      publisher: { "@id": org["@id"] },
+    },
   ];
+}
+
+/** Artikel (gids) voor Google: titel, datum en uitgever. */
+export function articleLd(a: { title: string; description: string; path: string; published: string; modified?: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    description: a.description,
+    inLanguage: "nl-NL",
+    mainEntityOfPage: abs(a.path),
+    url: abs(a.path),
+    datePublished: a.published,
+    dateModified: a.modified ?? a.published,
+    author: { "@type": "Organization", name: SITE_NAME, url: abs("/") },
+    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: abs("/app-icoon/512.png") } },
+  };
+}
+
+/** Veelgestelde vragen als FAQPage. */
+export function faqLd(faq: { q: string; a: string }[]) {
+  return { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
 }
