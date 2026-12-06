@@ -23,18 +23,21 @@ export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "c
   return article.canBuy && article.canRent ? "beide" : article.canRent ? "huren" : "kopen";
 }
 
-export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen" }: { article: Pick<Article, "category" | "searchQuery" | "canRent">; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode }) {
+export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent">; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean }) {
   const query = article.category === "decoratie" && styleWord ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
   const buy = mode !== "huren";
   const rent = mode !== "kopen" && article.canRent;
   const links = allLinks.filter((l) => (isRentalProvider(l.provider) ? rent : buy));
   const [bolOpen, setBolOpen] = useState(false);
+  // Naam voor de klikteller (GoatCounter). Eigen artikelen van bezoekers tellen we zonder naam.
+  const klik = custom ? "eigen artikel" : article.searchQuery;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {links.map((l) => (
         <a
           key={l.id}
           href={affiliateUrl(l.url, l.provider)}
+          data-klik={klik}
           target="_blank"
           rel={REL}
           className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent"
@@ -81,6 +84,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
         <a
           key={p.id}
           href={affiliateUrl(p.search(query), p.id)}
+          data-klik={klik}
           target="_blank"
           rel={REL}
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink ${compact ? "" : "border border-transparent"}`}
@@ -91,7 +95,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
         ),
       )}
       {buy && <MoreShops category={article.category} query={query} />}
-      {buy && bolOpen && <BolTopPicks query={query} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
+      {buy && bolOpen && <BolTopPicks query={query} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
     </div>
   );
 }

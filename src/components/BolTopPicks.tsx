@@ -33,7 +33,7 @@ function load(q: string): Promise<Product[]> {
  * Uitklapblok met de beste bol-producten voor een zoekterm: foto, titel en sterren.
  * Lukt het niet (of zijn er geen goede producten), dan alleen de gewone zoeklink.
  */
-export function BolTopPicks({ query, searchUrl }: { query: string; searchUrl: string }) {
+export function BolTopPicks({ query, searchUrl, klik }: { query: string; searchUrl: string; klik?: string }) {
   const [products, setProducts] = useState<Product[] | null>(null);
   useEffect(() => {
     let alive = true;
@@ -55,7 +55,7 @@ export function BolTopPicks({ query, searchUrl }: { query: string; searchUrl: st
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {products.map((p) => (
             <li key={p.url}>
-              <a href={affiliateUrl(p.url, "bol")} target="_blank" rel={REL} className="flex h-full gap-2 rounded-xl p-1.5 transition hover:bg-sand-100" title={p.title}>
+              <a href={affiliateUrl(p.url, "bol")} target="_blank" rel={REL} className="flex h-full gap-2 rounded-xl p-1.5 transition hover:bg-sand-100" title={p.title} data-klik={p.title}>
                 {p.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg bg-white object-contain" />
@@ -79,7 +79,7 @@ export function BolTopPicks({ query, searchUrl }: { query: string; searchUrl: st
       ) : (
         <p className="px-1.5 py-1 text-xs text-ink-muted">Geen toppers gevonden, bekijk alle resultaten bij bol.</p>
       )}
-      <a href={searchUrl} target="_blank" rel={REL} className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-accent hover:underline">
+      <a href={searchUrl} data-klik={klik ?? query} target="_blank" rel={REL} className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-accent hover:underline">
         Alles bekijken bij bol <ExternalLink className="h-3 w-3" />
       </a>
     </div>

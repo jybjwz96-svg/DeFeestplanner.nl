@@ -18,3 +18,25 @@ describe("bezoekers tellen", () => {
     expect(startOfTodayNL(new Date("2026-12-04T16:30:00Z")).toISOString()).toBe("2026-12-03T23:00:00.000Z");
   });
 });
+
+describe("klikken naar winkels tellen", () => {
+  it("herkent bol-zoeklinks, ook via de partnerlink", async () => {
+    const { shopClick } = await import("@/components/Analytics");
+    const bol = "https://partner.bol.com/click/click?p=2&t=url&s=1567929&f=TXL&url=" + encodeURIComponent("https://www.bol.com/nl/nl/s/?searchtext=gouden%20ballonnen") + "&name=DeFeestplanner";
+    expect(shopClick(bol)).toEqual({ path: "klik-bol/gouden-ballonnen", title: "Bol: gouden ballonnen" });
+    expect(shopClick("https://www.amazon.nl/s?k=slingers&tag=defeestplanne-21")?.title).toBe("Amazon: slingers");
+    expect(shopClick("https://www.bol.com/nl/nl/p/feestpakket-goud/9300000123/")?.title).toBe("Bol: feestpakket goud");
+    expect(shopClick("https://www.google.com/search?q=x")).toBeNull();
+  });
+  it("gebruikt de vaste naam van de knop en lekt nooit zoekwoorden van geheime pagina's", async () => {
+    const { shopClick } = await import("@/components/Analytics");
+    expect(shopClick("https://www.amazon.nl/s?k=Cadeau+voor+Sanne", "Ballonnen")?.title).toBe("Amazon: ballonnen");
+    expect(shopClick("https://www.amazon.nl/s?k=Cadeau+voor+Sanne", undefined, true)?.title).toBe("Amazon: wenslijst of planning");
+  });
+  it("splitst pagina's en klikken voor de beheerpagina", async () => {
+    const { splitHits } = await import("@/lib/goatcounter");
+    const r = splitHits([{ path: "/", count: 5 }, { path: "klik-bol/ballonnen", title: "Bol: ballonnen", count: 2, event: true }]);
+    expect(r.topPages).toHaveLength(1);
+    expect(r.topClicks[0].title).toBe("Bol: ballonnen");
+  });
+});

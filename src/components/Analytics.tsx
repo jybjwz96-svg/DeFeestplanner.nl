@@ -11,7 +11,49 @@ import { useEffect } from "react";
  */
 const ENDPOINT = "https://defeestplanner.goatcounter.com/count";
 
-type GoatCounter = { count?: (o: { path: string; title?: string; referrer?: string }) => void };
+type GoatCounter = { count?: (o: { path: string; title?: string; referrer?: string; event?: boolean }) => void };
+
+/** Webshops waarvan we klikken tellen (bol en Amazon, ook via de partnerlink van bol). */
+const SHOPS: { id: string; name: string; hosts: RegExp }[] = [
+  { id: "bol", name: "Bol", hosts: /(^|\.)bol\.com$/ },
+  { id: "amazon", name: "Amazon", hosts: /(^|\.)amazon\.(nl|com|de)$/ },
+];
+
+/**
+ * Klik op een winkelknop omzetten naar een GoatCounter-gebeurtenis, bijv.
+ * { path: "klik-bol/ballonnen", title: "Bol: ballonnen" }. null = geen winkellink.
+ * label: vaste naam (data-klik) van de knop, uit onze eigen catalogus; secret: klik op een
+ * pagina met geheime link: zonder label tellen we dan alleen de winkel, nooit wat er gezocht werd.
+ */
+export function shopClick(href: string, label?: string, secret = false): { path: string; title: string } | null {
+  let u: URL;
+  try {
+    u = new URL(href);
+  } catch {
+    return null;
+  }
+  // Partnerlink van bol: de echte bol-link zit in ?url=
+  if (u.hostname === "partner.bol.com" && u.searchParams.get("url")) {
+    try {
+      u = new URL(u.searchParams.get("url")!);
+    } catch {
+      return null;
+    }
+  }
+  const shop = SHOPS.find((s) => s.hosts.test(u.hostname));
+  if (!shop) return null;
+  let term = label?.trim() || u.searchParams.get("searchtext") || u.searchParams.get("k") || "";
+  if (!term) {
+    // Productpagina: bol.com/nl/nl/p/<naam>/<id>/ of amazon.nl/<naam>/dp/<id>
+    const parts = u.pathname.split("/").filter(Boolean);
+    const i = parts.indexOf(shop.id === "bol" ? "p" : "dp");
+    const slug = shop.id === "bol" ? parts[i + 1] : parts[i - 1];
+    term = i >= 0 && slug ? decodeURIComponent(slug).replace(/-/g, " ") : "overig";
+  }
+  if (secret && !label?.trim()) term = "wenslijst of planning";
+  term = term.toLowerCase().replace(/\s+/g, " ").slice(0, 80);
+  return { path: `klik-${shop.id}/${term.replace(/ /g, "-")}`, title: `${shop.name}: ${term}` };
+}
 
 /** Pad zoals we het tellen; null = niet tellen. */
 export function countPath(pathname: string): string | null {
@@ -37,6 +79,21 @@ export function Analytics() {
       } else if (++tries > 40) window.clearInterval(t);
     }, 250);
     return () => window.clearInterval(t);
+  }, [pathname]);
+
+  // Klikken op bol- en Amazon-knoppen tellen (zonder cookies, net als bezoeken).
+  useEffect(() => {
+    const path = countPath(pathname);
+    if (!path) return;
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a) return;
+      const click = shopClick(a.href, a.dataset.klik, path !== pathname);
+      const gc = (window as unknown as { goatcounter?: GoatCounter }).goatcounter;
+      if (click && gc?.count) gc.count({ ...click, event: true });
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, [pathname]);
 
   if (pathname.startsWith("/beheer")) return null;

@@ -63,7 +63,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         We tellen hoeveel mensen de site bezoeken en welke pagina&apos;s populair zijn, met GoatCounter. Dat werkt zonder cookies en zonder je te volgen over andere websites. We zien geen
-        namen of IP-adressen, alleen totalen, zoals het aantal bezoeken per pagina, het soort apparaat en het land. Zo weten we wat we kunnen verbeteren.
+        namen of IP-adressen, alleen totalen, zoals het aantal bezoeken per pagina, het soort apparaat en het land. We tellen ook hoe vaak er op een knop naar een webshop wordt geklikt (bijvoorbeeld &quot;ballonnen bij bol&quot;), zonder te weten wie dat was. Wat je zelf typt op je wenslijst of in je planning tellen we nooit. Zo weten we wat we kunnen verbeteren.
       </p>
     ),
   },
