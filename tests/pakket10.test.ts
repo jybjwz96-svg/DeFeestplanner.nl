@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { PARTY_TYPES } from "@/data/partyTypes";
+import { ARTICLES } from "@/data/articles";
+import { popularNow, seasonOf, seasonalOrder } from "@/lib/seasonal";
+import { partyFaq, partyHeading } from "@/lib/partySeo";
+import { recipeUrl } from "@/lib/recipes";
+import { SNACKS, SNACK_KINDS } from "@/data/snacks";
+import { COCKTAILS, DRINK_GROUPS } from "@/data/cocktails";
+import { GUIDES } from "@/data/guides";
+import { SITE_NAME } from "@/lib/site";
+
+const dec = new Date(2026, 11, 6);
+const jul = new Date(2026, 6, 10);
+
+describe("seizoen", () => {
+  it("zet in december kerst bovenaan en het zomerfeest onderaan", () => {
+    const order = seasonalOrder(PARTY_TYPES, dec).map((p) => p.slug);
+    expect(order.slice(0, 2)).toEqual(["kerstfeest", "winterfeest"]);
+    expect(order.indexOf("zomerfeest")).toBeGreaterThan(order.indexOf("bruiloft"));
+    expect(seasonOf("sinterklaas", dec)).toBe("buiten"); // na 5 december
+    expect(seasonOf("winterfeest", new Date(2027, 0, 10))).toBe("nu"); // over de jaarwisseling
+    expect(order).toHaveLength(PARTY_TYPES.length);
+  });
+  it("zet in de zomer het zomerfeest bovenaan", () => {
+    expect(seasonalOrder(PARTY_TYPES, jul)[0].slug).toBe("zomerfeest");
+    expect(popularNow(PARTY_TYPES, jul).map((p) => p.slug)).not.toContain("kerstfeest");
+    expect(popularNow(PARTY_TYPES, dec).map((p) => p.slug)).not.toContain("zomerfeest");
+    expect(popularNow(PARTY_TYPES, dec)).toHaveLength(6);
+  });
+});
+
+describe("feestpagina's voor Google", () => {
+  it("heeft een kop met zoekwoord en vragen voor elk feest", () => {
+    for (const p of PARTY_TYPES) {
+      expect(partyHeading(p), p.slug).toMatch(/(organiseren|vieren)$/);
+      const faq = partyFaq(p, ARTICLES);
+      expect(faq.length, p.slug).toBeGreaterThanOrEqual(4);
+      for (const f of faq) {
+        expect(f.a).not.toMatch(/€|euro/i); // geen prijzen
+        expect(f.q).not.toMatch(/een [A-Z]/); // "een Sinterklaas" klopt niet
+      }
+    }
+    expect(partyHeading({ slug: "kinderfeest", name: "Kinderfeest" })).toBe("Kinderfeestje organiseren");
+  });
+  it("gebruikt overal de naam De Feestplanners", () => {
+    expect(SITE_NAME).toBe("De Feestplanners");
+  });
+});
+
+describe("hapjes, drankjes en gidsen", () => {
+  it("heeft genoeg hapjes en drankjes, allemaal in een groep", () => {
+    expect(SNACKS.length).toBeGreaterThanOrEqual(40);
+    expect(COCKTAILS.length).toBeGreaterThanOrEqual(30);
+    const kinds = new Set(SNACK_KINDS.map((k) => k.id));
+    for (const s of SNACKS) expect(kinds.has(s.kind), s.id).toBe(true);
+    const groups = new Set(DRINK_GROUPS.map((g) => g.id));
+    for (const c of COCKTAILS) expect(groups.has(c.group), c.id).toBe(true);
+    expect(new Set(SNACKS.map((s) => s.id)).size).toBe(SNACKS.length);
+  });
+  it("maakt een zoeklink naar recepten bij Allerhande", () => {
+    expect(recipeUrl("Mini-quiches")).toBe("https://www.ah.nl/allerhande/recepten-zoeken?query=mini-quiches");
+  });
+  it("heeft 25 gidsen met unieke adressen, en uitgebreide populaire gidsen", () => {
+    expect(GUIDES.length).toBe(25);
+    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(GUIDES.length);
+    for (const slug of ["kinderfeestje-organiseren", "feest-organiseren-checklist", "kinderfeestje-locatie-ideeen", "vrijgezellenfeest-ideeen"]) {
+      const g = GUIDES.find((x) => x.slug === slug)!;
+      const words = [g.intro, ...g.steps.map((s) => s.text), ...(g.extra ?? []).map((s) => s.text), ...g.faq.map((f) => f.a)].join(" ").split(/\s+/).length;
+      expect(words, slug).toBeGreaterThan(300);
+    }
+  });
+});

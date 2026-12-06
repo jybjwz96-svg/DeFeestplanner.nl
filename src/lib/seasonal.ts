@@ -16,7 +16,6 @@ export const SEASONS: Record<string, Window> = {
   communie: [[4, 1], [6, 15]],
   zomerfeest: [[5, 1], [8, 31]],
   buurtfeest: [[5, 1], [9, 15]],
-  voetbalfeest: [[6, 1], [7, 20]],
   themafeest: [[10, 1], [10, 31]],
 };
 
@@ -39,15 +38,28 @@ export function seasonOf(slug: string, today: Date): "nu" | "buiten" | "altijd" 
 export function seasonalOrder<T extends { slug: string }>(parties: T[], today = new Date()): T[] {
   const rank = { nu: 0, altijd: 1, buiten: 2 } as const;
   return parties
-    .map((p, i) => ({ p, i, r: rank[seasonOf(p.slug, today)] }))
-    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map((p, i) => {
+      const r = rank[seasonOf(p.slug, today)];
+      // Binnen het seizoen eerst wat het eerst voorbij is (kerst vóór het winterfeest).
+      return { p, i, r, left: r === 0 ? daysLeft(p.slug, today) : 0 };
+    })
+    .sort((a, b) => a.r - b.r || a.left - b.left || a.i - b.i)
     .map((x) => x.p);
+}
+
+/** Dagen tot het einde van het seizoen van een feest. */
+function daysLeft(slug: string, today: Date): number {
+  const [, [m, d]] = SEASONS[slug];
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let end = new Date(today.getFullYear(), m - 1, d);
+  if (end < start) end = new Date(today.getFullYear() + 1, m - 1, d);
+  return Math.round((end.getTime() - start.getTime()) / 86_400_000);
 }
 
 /** Populaire feesten voor de homepage: wat nu past, aangevuld met vaste favorieten. */
 export function popularNow<T extends { slug: string }>(parties: T[], today = new Date(), count = 6): T[] {
   const favourites = ["verjaardagsfeest", "kinderfeest", "bruiloft", "babyshower", "vrijgezellenfeest", "housewarming", "jubileumfeest"];
-  const now = parties.filter((p) => seasonOf(p.slug, today) === "nu").slice(0, 3);
+  const now = seasonalOrder(parties, today).filter((p) => seasonOf(p.slug, today) === "nu").slice(0, 3);
   const rest = favourites.map((s) => parties.find((p) => p.slug === s)).filter((p): p is T => !!p && !now.includes(p));
   return [...now, ...rest].slice(0, count);
 }

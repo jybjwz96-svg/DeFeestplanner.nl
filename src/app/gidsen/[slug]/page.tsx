@@ -3,7 +3,8 @@ import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { GUIDES, GUIDES_UPDATED, guideBySlug } from "@/data/guides";
-import { JsonLd, articleLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
+import { JsonLd, articleLd, breadcrumbLd } from "@/components/JsonLd";
+import { Faq } from "@/components/Faq";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -38,7 +39,6 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
             step: g.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.text })),
           },
           articleLd({ title: g.title, description: g.description, path: `/gidsen/${g.slug}`, published: "2026-12-04", modified: GUIDES_UPDATED }),
-          ...(g.faq.length ? [faqLd(g.faq)] : []),
         ]}
       />
       <Link href="/gidsen" className="text-sm text-ink-muted hover:text-ink">
@@ -62,6 +62,17 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
         ))}
       </ol>
 
+      {g.extra && g.extra.length > 0 && (
+        <div className="mt-10 space-y-6">
+          {g.extra.map((x) => (
+            <section key={x.title}>
+              <h2 className="text-2xl font-semibold">{x.title}</h2>
+              <p className="mt-2 leading-relaxed text-ink-soft">{x.text}</p>
+            </section>
+          ))}
+        </div>
+      )}
+
       <div className="mt-10 rounded-3xl bg-accent-soft/60 p-6">
         <p className="font-display text-xl font-semibold">Alles op een rij in je eigen checklist</p>
         <p className="mt-1 text-sm text-ink-soft">Gratis en zonder account. De planner rekent uit hoeveel je nodig hebt voor jouw aantal gasten.</p>
@@ -70,19 +81,7 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
         </Link>
       </div>
 
-      {g.faq.length > 0 && (
-        <section className="mt-10">
-          <h2 className="text-2xl font-semibold">Veelgestelde vragen</h2>
-          <dl className="mt-4 space-y-4">
-            {g.faq.map((f) => (
-              <div key={f.q}>
-                <dt className="font-semibold">{f.q}</dt>
-                <dd className="mt-1 text-ink-soft">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+      <Faq items={g.faq} className="mt-10" />
 
       <section className="mt-10">
         <h2 className="text-xl font-semibold">Handig voor je feest</h2>
