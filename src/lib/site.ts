@@ -6,6 +6,6 @@ export const abs = (path: string) => `${SITE_URL}${path.startsWith("/") ? path :
 export const CONTACT_EMAIL = "info@defeestplanners.nl";
 /** Sociale media. Leeg = nog niet bekend: de contactpagina toont dan "Coming soon". Vul alleen de gebruikersnaam in (zonder @). */
 export const SOCIAL = {
-  instagram: "",
+  instagram: "defeestplanners.nl",
   tiktok: "defeestplanners.nl",
 };
