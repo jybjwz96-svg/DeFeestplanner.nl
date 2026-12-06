@@ -40,6 +40,10 @@ export const SHOP_GUIDE_PHOTOS: Record<string, { id: string; alt: string }> = {
   "cadeau-geslaagd": { id: "1636231945376-3d40fdcbc462", alt: "Geslaagdenhoed met kwast" },
   "cadeau-pensioen": { id: "1473186578172-c141e6798cf4", alt: "Twee strandstoelen aan het water" },
   "housewarming-cadeau": { id: "1729838809728-48566c1ef0e9", alt: "Hand met een klein huisje" },
+  "oud-en-nieuw-thuis-vieren": { id: "1608416026650-66b4e0c0c301", alt: "Champagnefles met een brandend sterretje" },
+  "kerst-thuis-vieren": { id: "1640101128550-cfb12d3d1f43", alt: "Versierde kerstboom bij de open haard" },
+  "valentijnsdag-thuis": { id: "1613308478033-e62a2921e3d4", alt: "Rode rozen in een rode doos op tafel" },
+  "nieuwjaarsborrel-organiseren": { id: "1776530899794-aaaa3b9dd1a1", alt: "Champagne wordt in glazen geschonken" },
 };
 
 /** Unsplash-adres van de foto in de gevraagde breedte. */

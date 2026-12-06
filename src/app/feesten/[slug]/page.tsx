@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Lightbulb, Mail } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Lightbulb, Mail } from "lucide-react";
 import { getPartyType, listArticles, listCategories, listPartyTypes, productLinksByArticle } from "@/lib/db/catalog";
 import { PartyVisual } from "@/components/Visuals";
 import { PartyPlanner } from "@/components/checklist/PartyPlanner";
@@ -118,44 +118,67 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           [party.name, `/feesten/${party.slug}`],
         ])}
       />
-      <section className="relative">
-        <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl} name={party.name} className="h-64 sm:h-96" size="lg" iconAlign="end" priority sizes="100vw" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-        <div className="container-page absolute inset-x-0 bottom-0 pb-8 text-white">
-          <Link href="/feesten" className="inline-flex items-center gap-1 text-sm text-white/80 hover:text-white">
+      <section className="relative isolate overflow-hidden">
+        <div className="absolute inset-0 -z-10">
+          <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl} name={party.name} className="h-full w-full" size="lg" iconAlign="end" priority sizes="100vw" />
+        </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
+        <div className="container-page flex min-h-64 flex-col justify-end pt-12 pb-6 text-white sm:min-h-96 sm:pb-10">
+          <Link href="/feesten" className="inline-flex items-center gap-1 self-start text-sm text-white/85 hover:text-white">
             <ArrowLeft className="h-4 w-4" /> Alle feesten
           </Link>
-          <h1 className="mt-2 text-4xl font-semibold drop-shadow sm:text-6xl">{partyHeading(party)}</h1>
-          <p className="mt-2 max-w-2xl text-lg text-white/90">{party.tagline}</p>
-          <Link href={`/uitnodiging?feest=${party.slug}`} className="btn mt-4 bg-white/90 text-ink hover:bg-white">
-            <Mail className="h-4 w-4" /> Maak een uitnodiging
-          </Link>
-          {WISHLIST_PARTIES.includes(party.slug) && (
-            <Link href="/wenslijst" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
-              🎁 Wenslijst maken
+          <h1 className="mt-2 text-3xl font-semibold leading-tight drop-shadow sm:text-6xl">{partyHeading(party)}</h1>
+          <p className="mt-2 max-w-2xl text-base text-white/90 sm:text-lg">{party.tagline}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href={`/uitnodiging?feest=${party.slug}`} className="btn btn-sm bg-white/95 text-ink hover:bg-white">
+              <Mail className="h-4 w-4" /> Maak een uitnodiging
             </Link>
-          )}
-          {party.slug === "sinterklaas" && (
-            <Link href="/teksten?soort=sinterklaasgedicht" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
-              ✍️ Hulp bij je gedicht
-            </Link>
-          )}
-          {(party.slug === "sinterklaas" || party.slug === "kerstfeest") && (
-            <Link href="/lootjes" className="btn mt-4 ml-2 bg-white/90 text-ink hover:bg-white">
-              🎁 Lootjes trekken
-            </Link>
-          )}
+            {WISHLIST_PARTIES.includes(party.slug) && (
+              <Link href="/wenslijst" className="btn btn-sm bg-white/95 text-ink hover:bg-white">
+                🎁 Wenslijst maken
+              </Link>
+            )}
+            {party.slug === "sinterklaas" && (
+              <Link href="/teksten?soort=sinterklaasgedicht" className="btn btn-sm bg-white/95 text-ink hover:bg-white">
+                ✍️ Hulp bij je gedicht
+              </Link>
+            )}
+            {(party.slug === "sinterklaas" || party.slug === "kerstfeest") && (
+              <Link href="/lootjes" className="btn btn-sm bg-white/95 text-ink hover:bg-white">
+                🎁 Lootjes trekken
+              </Link>
+            )}
+          </div>
         </div>
       </section>
 
-      <div className="container-page mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div>
-          <p className="text-lg leading-relaxed text-ink-soft">{party.description}</p>
-          {guide && (
-            <Link href={`/gidsen/${guide.slug}`} className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
-              {guide.emoji} Lees het stappenplan: {guide.title}
-            </Link>
-          )}
+      <div className="container-page mt-5 grid gap-6 sm:mt-8 lg:grid-cols-[1.4fr_1fr]">
+        <div className="min-w-0">
+          <details className="group">
+            <summary className="cursor-pointer list-none text-base leading-relaxed text-ink-soft sm:text-lg [&::-webkit-details-marker]:hidden">
+              <span className="line-clamp-2 group-open:line-clamp-none">{party.description}</span>
+              <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                <span className="group-open:hidden">Lees meer en wat erin zit</span>
+                <span className="hidden group-open:inline">Minder tonen</span>
+                <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+              </span>
+            </summary>
+            <ul className="mt-3 grid grid-cols-2 gap-2 lg:hidden">
+              {party.highlights.map((h) => (
+                <li key={h} className="flex items-center gap-2 text-sm">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sage-soft text-sage">
+                    <Check className="h-3 w-3" strokeWidth={3} />
+                  </span>
+                  {h}
+                </li>
+              ))}
+            </ul>
+            {guide && (
+              <Link href={`/gidsen/${guide.slug}`} className="mt-3 inline-block text-sm font-semibold text-accent hover:underline">
+                {guide.emoji} Lees het stappenplan: {guide.title}
+              </Link>
+            )}
+          </details>
           {party.slug === "kinderfeest" && (
             <div className="mt-4">
               <p className="text-sm font-semibold">Kies een thema</p>
@@ -169,20 +192,20 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
             </div>
           )}
           {(GIFTS_FOR[party.slug] ?? []).length > 0 && (
-            <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-              <span className="text-ink-muted">Cadeau nodig?</span>
+            <div className="-mx-1 mt-3 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-sm sm:flex-wrap sm:overflow-visible">
+              <span className="shrink-0 text-ink-muted">Cadeau nodig?</span>
               {GIFTS_FOR[party.slug].map((slug) => {
                 const g = GIFT_GUIDES.find((x) => x.slug === slug);
                 return g ? (
-                  <Link key={slug} href={shopGuidePath(g)} className="font-semibold text-accent hover:underline">
+                  <Link key={slug} href={shopGuidePath(g)} className="shrink-0 whitespace-nowrap rounded-full bg-accent-soft/60 px-3 py-1 font-semibold text-accent hover:bg-accent-soft">
                     {g.emoji} {g.short}
                   </Link>
                 ) : null;
               })}
-            </p>
+            </div>
           )}
         </div>
-        <ul className="grid grid-cols-2 gap-2 self-start">
+        <ul className="hidden grid-cols-2 gap-2 self-start lg:grid">
           {party.highlights.map((h) => (
             <li key={h} className="flex items-center gap-2 text-sm">
               <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sage-soft text-sage">
@@ -194,7 +217,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         </ul>
       </div>
 
-      <div className="container-page mt-8">
+      <div className="container-page mt-5 sm:mt-8">
         <QuickNav items={nav} />
       </div>
 

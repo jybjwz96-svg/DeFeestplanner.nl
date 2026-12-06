@@ -16,7 +16,7 @@ function Thumb({ slug, className, sizes, eager = false }: { slug: string; classN
   return <img src={ph.src} srcSet={unsplashSrcSet(ph.src, [320, 640, 1000, 1400])} sizes={sizes} alt={ph.alt} className={className} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} />;
 }
 
-const SECTION = { cadeau: ["Cadeau-ideeën", "/cadeau-ideeen"], thema: ["Kinderfeest-thema's", "/kinderfeest-thema"] } as const;
+const SECTION = { cadeau: ["Cadeau-ideeën", "/cadeau-ideeen"], thema: ["Kinderfeest-thema's", "/kinderfeest-thema"], feestdag: ["Feestdagen thuis vieren", "/feestdagen-thuis"] } as const;
 
 /** Pagina met ideeën en knoppen naar bol en Amazon (partnerlinks). */
 export function ShopGuideView({ g }: { g: ShopGuide }) {
@@ -45,13 +45,26 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
         ← Alle {sectionName.toLowerCase()}
       </Link>
       <p className="eyebrow mt-4">
-        {g.emoji} {g.kind === "cadeau" ? "Cadeau-ideeën" : "Kinderfeest-thema"}
+        {g.emoji} {g.kind === "cadeau" ? "Cadeau-ideeën" : g.kind === "thema" ? "Kinderfeest-thema" : "Feestdagen thuis"}
       </p>
       <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">{g.title}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-soft">{g.intro}</p>
       <Thumb slug={g.slug} eager sizes="(min-width: 768px) 768px, 100vw" className="mt-6 h-44 w-full rounded-3xl object-cover sm:h-72" />
 
       <div className="mt-8 space-y-3">
+        <IdeaGroup id="alles" title="Alles in één lijst" emoji="🛒" count={ideas.length}>
+          <ul className="px-5 py-2">
+            {ideas.map((x) => (
+              <li key={x.name} className="flex items-center justify-between gap-3 border-b border-sand-100 py-2 last:border-0">
+                <label className="flex min-w-0 items-center gap-2 text-sm">
+                  <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--color-accent)]" />
+                  <span className="leading-tight">{x.name}</span>
+                </label>
+                <ShopButtons query={x.search} />
+              </li>
+            ))}
+          </ul>
+        </IdeaGroup>
         {g.sections.map((sec, n) => (
           <IdeaGroup key={sec.title} id={`deel-${n + 1}`} title={sec.title} emoji={sec.emoji ?? g.emoji} count={sec.ideas.length} open={n === 0}>
             {sec.ideas.map((x) => (
@@ -66,7 +79,7 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
           </IdeaGroup>
         ))}
         {g.tips && g.tips.length > 0 && (
-          <IdeaGroup id="spelletjes" title="Spelletjes en ideeën" emoji="💡" count={g.tips.length}>
+          <IdeaGroup id="spelletjes" title={g.kind === "thema" ? "Spelletjes en ideeën" : "Tips"} emoji="💡" count={g.tips.length}>
             <ul className="space-y-2 px-5 py-4">
               {g.tips.map((t) => (
                 <li key={t} className="flex gap-2 text-sm text-ink-soft">
@@ -92,7 +105,7 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
         </Link>
         <Link href="/wenslijst" className="card flex items-center justify-between gap-3 p-5 font-semibold transition hover:-translate-y-0.5">
           <span className="flex items-center gap-2">
-            <Gift className="h-5 w-5 text-accent" /> {g.kind === "cadeau" ? "Zelf jarig? Maak een wenslijst" : "Maak een wenslijst voor de jarige"}
+            <Gift className="h-5 w-5 text-accent" /> {g.kind === "thema" ? "Maak een wenslijst voor de jarige" : "Zelf iets vieren? Maak een wenslijst"}
           </span>
           <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>

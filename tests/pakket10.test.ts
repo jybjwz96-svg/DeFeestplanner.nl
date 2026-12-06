@@ -106,6 +106,7 @@ describe("cadeau- en themapagina's en seizoenswinkeltje", () => {
   it("heeft 22 cadeaugidsen en 18 thema's met genoeg ideeën", () => {
     expect(GIFT_GUIDES).toHaveLength(22);
     expect(THEME_GUIDES).toHaveLength(18);
+    expect(SHOP_GUIDES.filter((g) => g.kind === "feestdag")).toHaveLength(4);
     for (const t of THEME_GUIDES) {
       expect(t.sections.length, t.slug).toBeGreaterThanOrEqual(4);
       for (const s of t.sections) expect(s.emoji, `${t.slug} ${s.title}`).toBeTruthy();
@@ -142,5 +143,27 @@ describe("foto's bij cadeau- en themapagina's", () => {
     for (const g of SHOP_GUIDES) expect(SHOP_GUIDE_PHOTOS[g.slug]?.alt, g.slug).toBeTruthy();
     const ids = Object.values(SHOP_GUIDE_PHOTOS).map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+import { COSTUME_THEMES } from "@/data/costumes";
+describe("verkleedideeën", () => {
+  it("elke outfit heeft een foto met omschrijving", () => {
+    for (const t of COSTUME_THEMES) for (const o of t.outfits) expect(o.photo?.alt, `${t.id} ${o.name}`).toBeTruthy();
+  });
+});
+
+import { STYLES } from "@/data/styles";
+import { STYLE_EXTRAS } from "@/data/styleExtras";
+describe("stijlpagina's op inspiratie", () => {
+  it("elke stijl heeft hapjes, drankjes en tips die bestaan", () => {
+    for (const s of STYLES) {
+      const x = STYLE_EXTRAS[s.id];
+      expect(x, s.id).toBeDefined();
+      expect(x.snacks.length).toBeGreaterThanOrEqual(3);
+      for (const id of x.snacks) expect(SNACKS.some((n) => n.id === id), id).toBe(true);
+      for (const id of x.drinks) expect(COCKTAILS.some((c) => c.id === id), id).toBe(true);
+      if (x.costume) expect(COSTUME_THEMES.some((c) => c.id === x.costume), x.costume).toBe(true);
+    }
   });
 });

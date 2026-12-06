@@ -4,6 +4,8 @@ export interface Outfit {
   fromHome: string[];
   buy: { name: string; search: string }[];
   tip?: string;
+  /** Voorbeeldfoto (Unsplash-id), zie OUTFIT_PHOTOS. */
+  photo?: { id: string; alt: string };
 }
 
 export interface CostumeTheme {
@@ -18,7 +20,7 @@ export interface CostumeTheme {
   outfits: Outfit[];
 }
 
-export const COSTUME_THEMES: CostumeTheme[] = [
+const BASE_THEMES: CostumeTheme[] = [
   {
     id: "jaren-80",
     photo: { id: "photo-1790015527670-375a105c6cea", alt: "Feestgangers in kleurrijke jaren-80-outfits" },
@@ -150,3 +152,39 @@ export const COSTUME_THEMES: CostumeTheme[] = [
     ],
   },
 ];
+
+/** Foto per outfit (Unsplash, gratis licentie), op naam van de outfit. */
+const OUTFIT_PHOTOS: Record<string, { id: string; alt: string }> = {
+  "Aerobics-look": { id: "photo-1524594152303-9fd13543fe6e", alt: "Vrouwen dansen in een spiegelzaal" },
+  "Trainingspak": { id: "photo-1760736534441-4d14bf11103e", alt: "Drie mensen in dezelfde trainingspakken" },
+  "Popster": { id: "photo-1786910422101-7a6445b6ce0c", alt: "Vrouw in spijkerjasje bij neonlicht" },
+  "Disco-queen": { id: "photo-1795589524532-2ee5731d4159", alt: "Vrouw in een glimmend gouden pak" },
+  "Disco-king": { id: "photo-1774543465185-9bfaebc2e11b", alt: "Retro-outfit op de dansvloer" },
+  "Hippie": { id: "photo-1759719441226-349c747c9bc6", alt: "Kleurrijke bloemenkransen en linten" },
+  "Spook": { id: "photo-1633380170808-9404cd630e82", alt: "Iemand verkleed als wit spook" },
+  "Zombie": { id: "photo-1759800916443-bb77e51208d0", alt: "Man verkleed als zombie" },
+  "Heks of tovenaar": { id: "photo-1571785031504-5b6dd0cae599", alt: "Vrouw met heksenhoed" },
+  "Supporter": { id: "photo-1651510351723-0f33da2eda38", alt: "Oranje vlaggetjes in de straat" },
+  "Koning of koningin": { id: "photo-1768333376287-b0cec5e92e16", alt: "Man met kroon en koninklijke mantel" },
+  "Oranje-gekkie": { id: "photo-1732633963365-3b52afce2ab1", alt: "Feestende menigte op straat" },
+  "Boer of boerin": { id: "photo-1767980049650-6fdeda9c7597", alt: "Twee mensen met strohoeden" },
+  "Clown": { id: "photo-1646279681311-a19573ca6501", alt: "Clown met een vlieger" },
+  "Groepsthema": { id: "photo-1699730185428-d11054059c7f", alt: "Groep viert feest met confetti en ballonnen" },
+  "Hawaii": { id: "photo-1589493693598-191812bfb14d", alt: "Vrouw in bloemetjesshirt op het strand" },
+  "Strandganger": { id: "photo-1554742065-4cc8ee20f65a", alt: "Vrouw met zonnehoed en zonnebril op het strand" },
+  "Ananas": { id: "photo-1496637721836-f46d116e6d34", alt: "Ananas met zonnebril" },
+  "Flapper": { id: "photo-1764165067572-74737b37eaa2", alt: "Drie vrouwen in jaren-20-jurken" },
+  "Gentleman": { id: "photo-1771956649334-17d62f173152", alt: "Man met vlinderdas en bretels" },
+  "Gangster": { id: "photo-1533055640609-24b498dfd74c", alt: "Rij hoeden" },
+  "Foute kersttrui": { id: "photo-1765934984482-f04f0b1d4098", alt: "Hond in een foute kersttrui" },
+  "Toerist": { id: "photo-1452587925148-ce544e77e70d", alt: "Camera op een landkaart met foto's" },
+  "Fout pak": { id: "photo-1678872844677-d650b788709b", alt: "Man in een shirt met wild patroon" },
+  "Zelfbedachte held": { id: "photo-1758599543115-0c22959de50e", alt: "Man in superheldenpak op de fiets" },
+  "Kinderheld": { id: "photo-1542000551557-3fd0ad0eb15f", alt: "Jongen met een groen masker" },
+  "Superheld met kostuum": { id: "photo-1758599543129-f12d83d5dbae", alt: "Man in superheldenkostuum" },
+  "Piraat": { id: "photo-1735720519574-b8f3ae156532", alt: "Man in piratenkostuum" },
+  "Kapitein": { id: "photo-1779854141989-a1995446c828", alt: "Piratenbeeld met driesteek" },
+  "Schatzoeker": { id: "photo-1489702932289-406b7782113c", alt: "Kind kijkt op een landkaart" },
+};
+
+export const COSTUME_THEMES: CostumeTheme[] = BASE_THEMES.map((t) => ({ ...t, outfits: t.outfits.map((o) => ({ ...o, photo: o.photo ?? OUTFIT_PHOTOS[o.name] })) }));
