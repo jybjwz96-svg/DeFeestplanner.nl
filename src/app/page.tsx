@@ -67,7 +67,7 @@ export default async function HomePage() {
       {/* HERO: één duidelijke hoofdknop, de rest als kleine links */}
       <section className="relative isolate overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55"), [480, 800, 1200, 1600, 2000])} sizes="100vw" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
+        <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55"), [480, 800, 1200, 1600, 2000])} sizes="(min-width: 640px) 100vw, 300px" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
         <div className="container-page grid items-center gap-10 pt-8 pb-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
           <div className="animate-fade-up space-y-4 text-white sm:space-y-5">
@@ -195,7 +195,7 @@ export default async function HomePage() {
           {PHOTO_STYLES().slice(0, 10).map((st) => (
             <Link key={st.id} href={`/inspiratie/${st.id}`} className="card group relative h-40 w-32 shrink-0 snap-start overflow-hidden sm:h-56 sm:w-44">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={unsplash(st.photos[0].id, 400, 560)} alt={st.photos[0].alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+              <img src={unsplash(st.photos[0].id, 320, 448).replace("q=70", "q=60")} alt={st.photos[0].alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f1813]/85 to-transparent p-2.5 pt-10 text-white">
                 <p className="font-display text-base font-semibold leading-tight">{st.name}</p>
                 <span className="mt-1.5 flex gap-1" aria-hidden>
