@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ExternalLink, Info, Search, Truck } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, Info, Search, Star, Truck } from "lucide-react";
+import { BolTopPicks, bolTopEnabled } from "./BolTopPicks";
 import { shopSearchUrl, shopsForCategory } from "@/lib/shops";
 import type { Article, ProductLink } from "@/lib/types";
 import { AFFILIATE_DISCLAIMER, PROVIDERS, RENTAL_PROVIDERS, affiliateUrl, hasAffiliate, isRentalProvider, providerName } from "@/lib/affiliate";
@@ -22,17 +23,21 @@ export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "c
   return article.canBuy && article.canRent ? "beide" : article.canRent ? "huren" : "kopen";
 }
 
-export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen" }: { article: Pick<Article, "category" | "searchQuery" | "canRent">; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode }) {
+export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent">; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean }) {
   const query = article.category === "decoratie" && styleWord ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
   const buy = mode !== "huren";
   const rent = mode !== "kopen" && article.canRent;
   const links = allLinks.filter((l) => (isRentalProvider(l.provider) ? rent : buy));
+  const [bolOpen, setBolOpen] = useState(false);
+  // Naam voor de klikteller (GoatCounter). Eigen artikelen van bezoekers tellen we zonder naam.
+  const klik = custom ? "eigen artikel" : article.searchQuery;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {links.map((l) => (
         <a
           key={l.id}
           href={affiliateUrl(l.url, l.provider)}
+          data-klik={klik}
           target="_blank"
           rel={REL}
           className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent"
@@ -62,10 +67,24 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
             <Truck className="h-3 w-3" /> Zoek {p.name} in de buurt
           </a>
         ))}
-      {buy && PROVIDERS.filter((p) => !links.some((l) => l.provider === p.id)).map((p) => (
+      {buy && PROVIDERS.filter((p) => !links.some((l) => l.provider === p.id)).map((p) =>
+        p.id === "bol" && bolTopEnabled() ? (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setBolOpen((v) => !v)}
+            aria-expanded={bolOpen}
+            className="inline-flex items-center gap-1 rounded-full bg-sand-100 px-2.5 py-1 text-xs font-semibold text-ink transition hover:bg-sand-200"
+            title={`De best beoordeelde en populairste producten voor "${query}" bij bol`}
+          >
+            <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {links.length ? "Alternatieven bij bol" : "Beste bij bol"}
+            {bolOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          </button>
+        ) : (
         <a
           key={p.id}
           href={affiliateUrl(p.search(query), p.id)}
+          data-klik={klik}
           target="_blank"
           rel={REL}
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink ${compact ? "" : "border border-transparent"}`}
@@ -73,8 +92,10 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
         >
           <Search className="h-3 w-3" /> {links.length ? "Alternatieven bij" : "Zoek bij"} {p.name}
         </a>
-      ))}
+        ),
+      )}
       {buy && <MoreShops category={article.category} query={query} />}
+      {buy && bolOpen && <BolTopPicks query={query} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
     </div>
   );
 }

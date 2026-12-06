@@ -24,6 +24,7 @@ export function WishShopLinks({ name, url }: { name: string; url: string | null 
         <a
           key={p.id}
           href={affiliateUrl(p.search(name), p.id)}
+          data-klik="wenslijst"
           target="_blank"
           rel={REL_SHOP}
           className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink"

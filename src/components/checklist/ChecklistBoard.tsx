@@ -432,7 +432,7 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
               <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} mode={linkModeFor(item.status, article)} />
             ) : (
               // Eigen of voorgesteld artikel zonder catalogusartikel: zoeklinks op de naam.
-              <ProductLinks article={{ category: item.category, searchQuery: item.name, canRent: false }} links={[]} styleWord={styleWord} mode="kopen" />
+              <ProductLinks article={{ category: item.category, searchQuery: item.name, canRent: false }} links={[]} styleWord={styleWord} mode="kopen" custom />
             )
           )}
         </div>

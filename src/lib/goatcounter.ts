@@ -9,6 +9,20 @@ export interface VisitorStats {
   week: number;
   month: number;
   topPages: { path: string; title: string; count: number }[];
+  /** Klikken op bol- en Amazon-knoppen (GoatCounter-gebeurtenissen "klik-bol/..."). */
+  topClicks: { path: string; title: string; count: number }[];
+}
+
+type Hit = { path: string; title?: string; count?: number; event?: boolean };
+
+/** Splits GoatCounter-hits in pagina's en winkelklikken (top 10 van elk). */
+export function splitHits(hits: Hit[]): Pick<VisitorStats, "topPages" | "topClicks"> {
+  const row = (h: Hit) => ({ path: h.path, title: h.title ?? "", count: h.count ?? 0 });
+  const isClick = (h: Hit) => !!h.event || /^\/?klik-/.test(h.path);
+  return {
+    topPages: hits.filter((h) => !isClick(h)).slice(0, 10).map(row),
+    topClicks: hits.filter(isClick).slice(0, 10).map(row),
+  };
 }
 
 export type VisitorResult = { ok: true; stats: VisitorStats } | { ok: false; reason: "geen_token" | "fout"; message?: string };
@@ -45,8 +59,8 @@ export async function visitorStats(now = new Date()): Promise<VisitorResult> {
     const today = await total(hourIso(startOfTodayNL(now)));
     const week = await total(ago(7));
     const month = await total(ago(30));
-    const hits = await get<{ hits?: { path: string; title?: string; count?: number }[] }>(token, "/stats/hits", { start: ago(30), end, limit: "10" });
-    return { ok: true, stats: { today, week, month, topPages: (hits.hits ?? []).map((h) => ({ path: h.path, title: h.title ?? "", count: h.count ?? 0 })) } };
+    const hits = await get<{ hits?: Hit[] }>(token, "/stats/hits", { start: ago(30), end, limit: "100" });
+    return { ok: true, stats: { today, week, month, ...splitHits(hits.hits ?? []) } };
   } catch (e) {
     return { ok: false, reason: "fout", message: e instanceof Error ? e.message : undefined };
   }

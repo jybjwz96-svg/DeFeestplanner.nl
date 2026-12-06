@@ -148,15 +148,53 @@ h1, h2, h3, .font-display {
   to { background-position: 0 0, 9px 0, 0 0, 36px 0, 0 0; }
 }
 /* Groene lasers die heen en weer zwaaien */
+/* Laserkleur per stijl via --laser (r g b); standaard groen */
 .disco-laser {
   transform-origin: 50% 0;
-  background: linear-gradient(180deg, rgb(120 255 160 / 0.95), rgb(52 255 120 / 0.55) 55%, transparent);
-  box-shadow: 0 0 6px rgb(52 255 120 / 0.9), 0 0 16px rgb(52 255 120 / 0.6);
+  background: linear-gradient(180deg, rgb(var(--laser, 52 255 120) / 0.95), rgb(var(--laser, 52 255 120) / 0.55) 55%, transparent);
+  box-shadow: 0 0 6px rgb(var(--laser, 52 255 120) / 0.9), 0 0 16px rgb(var(--laser, 52 255 120) / 0.6);
   animation: disco-sweep 1.5s ease-in-out infinite alternate, disco-fade 3s ease-in-out both;
 }
 @keyframes disco-sweep {
   from { transform: rotate(var(--from, -35deg)); }
   to { transform: rotate(var(--to, 35deg)); }
+}
+/* Lasers vanaf de vloer (waaier) */
+.disco-laser-up {
+  transform-origin: 50% 100%;
+  background: linear-gradient(0deg, rgb(var(--laser) / 0.95), rgb(var(--laser) / 0.5) 55%, transparent);
+}
+/* Lichtbundels (kegels) van spots aan het plafond */
+.disco-cone {
+  transform-origin: 50% 0;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgb(var(--beam) / 0.75), rgb(var(--beam) / 0.18) 70%, transparent);
+  mix-blend-mode: screen;
+  animation: disco-sweep 1.8s ease-in-out infinite alternate, disco-fade 3s ease-in-out both;
+}
+/* Gekleurde lichtvlekken die over de muur bewegen */
+.disco-spot {
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(var(--spot) / 0.75), rgb(var(--spot) / 0.25) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: disco-roam 1.5s ease-in-out infinite alternate, disco-fade 3s ease-in-out both;
+}
+@keyframes disco-roam {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--dx, 30vw), var(--dy, 20vh)); }
+}
+/* Stroboscoop: korte witte flitsen */
+.disco-strobe {
+  background: rgb(255 255 255 / 0.55);
+  animation: disco-flash 0.25s steps(1) infinite, disco-fade 3s ease-in-out both;
+}
+@keyframes disco-flash {
+  0% { opacity: 1; }
+  30%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disco-cone, .disco-spot { animation: disco-fade 3s ease-in-out both; }
+  .disco-strobe { display: none; }
 }
 /* Lichtspikkels van de discobol over de muur */
 .disco-spots {

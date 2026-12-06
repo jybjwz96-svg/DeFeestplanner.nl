@@ -106,6 +106,19 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
                 </ol>
               </>
             )}
+            <h3 className="mt-6 text-sm font-semibold">Klikken naar bol en Amazon (30 dagen)</h3>
+            {visitors.stats.topClicks.length > 0 ? (
+              <ol className="mt-2 divide-y divide-sand-100 text-sm">
+                {visitors.stats.topClicks.map((p) => (
+                  <li key={p.path} className="flex justify-between gap-3 py-1.5">
+                    <span className="min-w-0 truncate">{p.title || p.path}</span>
+                    <span className="shrink-0 tabular-nums text-ink-muted">{p.count.toLocaleString("nl-NL")}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-1 text-sm text-ink-muted">Nog geen klikken. Ze verschijnen hier zodra iemand op een bol- of Amazon-knop tikt.</p>
+            )}
             <a href="https://defeestplanner.goatcounter.com" target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-4">
               Alle cijfers bij GoatCounter
             </a>
