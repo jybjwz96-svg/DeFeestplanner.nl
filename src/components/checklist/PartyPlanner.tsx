@@ -10,6 +10,7 @@ import { AcquireChoice, ChoiceGroup, NumberStepper } from "@/components/configur
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { AffiliateNotice } from "@/components/ProductLinks";
 import { ChecklistBoard, ProgressSummary } from "./ChecklistBoard";
+import { ShareShopping } from "./ShareShopping";
 import { SavePlanPanel } from "./SavePlanPanel";
 import { STYLES } from "@/data/styles";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
@@ -192,6 +193,11 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
             <a href="#extras" className="btn btn-secondary">
               Meer handigs
             </a>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">🛒 Boodschappenlijst</p>
+            <p className="text-xs text-ink-soft">Alles wat nog gekocht, gehuurd of geregeld moet worden, ingedeeld in supermarkt, winkel en huren.</p>
+            <ShareShopping items={lines} title={input.name || party.name} className="mt-2" />
           </div>
         </section>
       </div>

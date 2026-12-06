@@ -124,7 +124,7 @@ export const THEME_RULES: ThemeRule[] = [
     activities: [],
   },
   {
-    id: "winter", label: "Winter / kou", keywords: ["winter", "koud", "kou", "vuur", "vuurkorf", "warm", "glühwein", "gluhwein", "après-ski", "apres ski", "ski"],
+    id: "winter", label: "Winter / kou", keywords: ["winter", "koud", "kou", "kampvuur", "open vuur", "vuurtje", "vuurkorf", "warm aankleden", "glühwein", "gluhwein", "après-ski", "apres ski", "ski"],
     articles: [a("terrasverwarmer", "essentieel"), a("vuurkorf"), a("dekens", "essentieel"), a("gluhwein"), a("warme-dranken"), a("soep"), a("winterdecoratie")],
     activities: ["Marshmallows roosteren bij de vuurkorf", "Glühwein-proeverij"], baseParty: "winterfeest",
   },
@@ -178,6 +178,21 @@ export const THEME_RULES: ThemeRule[] = [
     articles: [a("buffet"), a("tafelkleed"), a("klaptafel", "essentieel"), a("klapstoel", "essentieel"), a("borden-herbruikbaar"), a("bestek-huur")], activities: [],
   },
   {
+    id: "oudnieuw", label: "Oud en nieuw", keywords: ["oud en nieuw", "oud & nieuw", "oudjaar", "oudejaar", "jaarwisseling", "nieuwjaar", "nye"],
+    articles: [a("bubbels", "essentieel"), a("hapjes", "essentieel"), a("confetti"), a("lichtsnoer"), a("bittergarnituur")],
+    activities: ["Aftellen naar middernacht met bubbels", "Terugblik-quiz over het afgelopen jaar"],
+  },
+  {
+    id: "geslaagd", label: "Geslaagd / afstuderen", keywords: ["geslaagd", "diploma", "afstuderen", "afstudeer", "examenfeest", "slagen"],
+    articles: [a("persoonlijke-banner", "essentieel"), a("ballonnen-mix"), a("bubbels"), a("fotowand"), a("gastenboek")],
+    activities: ["Toost op de geslaagde", "Foto's van de schooltijd in een collage"],
+  },
+  {
+    id: "hightea", label: "High tea", keywords: ["high tea", "hightea", "theekransje", "tea party"],
+    articles: [a("gebak", "essentieel"), a("warme-dranken", "essentieel"), a("koffieservies", "essentieel"), a("tafelkleed"), a("tafeldecoratie-set")],
+    activities: [],
+  },
+  {
     id: "duurzaam", label: "Duurzaam", keywords: ["duurzaam", "groen", "zero waste", "milieu", "plasticvrij"],
     articles: [a("bekers-herbruikbaar", "essentieel"), a("borden-bio"), a("bestek-bio"), a("droogbloemen")], activities: [],
     styleHint: "Duurzaam",
@@ -196,4 +211,33 @@ export const BASE_ARTICLES: { slug: string; priority: Priority }[] = [
   a("vuilniszakken", "essentieel"),
   a("ehbo", "aanbevolen"),
   a("keukenrol", "aanbevolen"),
+];
+
+/**
+ * Losse spullen die mensen vaak letterlijk noemen ("met een springkussen", "we gaan gourmetten").
+ * Die zetten we direct op de lijst, zonder er een heel thema van te maken.
+ */
+export const ITEM_KEYWORDS: { keywords: string[]; slug: string; priority?: Priority; /** Niet toevoegen als dit artikel er al staat. */ unless?: string }[] = [
+  { keywords: ["gourmet"], slug: "gourmetset", priority: "essentieel" },
+  { keywords: ["foodtruck", "food truck"], slug: "foodtruck", priority: "essentieel" },
+  { keywords: ["springkussen", "luchtkussen"], slug: "springkussen", priority: "essentieel" },
+  { keywords: ["speech", "toespraak", "microfoon"], slug: "microfoon" },
+  { keywords: ["taart"], slug: "taart", unless: "bruidstaart" },
+  { keywords: ["biertap", "tapinstallatie"], slug: "biertap", priority: "essentieel" },
+  { keywords: ["bier", "biertje"], slug: "bier" },
+  { keywords: ["wijn"], slug: "wijn" },
+  { keywords: ["cocktail", "mocktail", "limonadebar"], slug: "mocktails" },
+  { keywords: ["pinata"], slug: "pinata" },
+  { keywords: ["goochelaar", "goochel"], slug: "goochelaar" },
+  { keywords: ["schminken", "schmink"], slug: "schminken" },
+  { keywords: ["speurtocht", "vossenjacht"], slug: "speurtocht" },
+  { keywords: ["silent disco"], slug: "silent-disco", priority: "essentieel" },
+  { keywords: ["frituur", "patat", "friet"], slug: "frituurpan" },
+  { keywords: ["bitterbal", "bittergarnituur"], slug: "bittergarnituur" },
+  { keywords: ["toilet", "dixi", "wc"], slug: "dixi" },
+  { keywords: ["vergunning", "gemeente"], slug: "vergunning" },
+  { keywords: ["lounge", "loungeset"], slug: "loungeset" },
+  { keywords: ["statafel"], slug: "statafel" },
+  { keywords: ["kaarsen", "kaarslicht"], slug: "waxinelichtjes" },
+  { keywords: ["ijsblokjes", "warm weer", "hittegolf"], slug: "ijs" },
 ];

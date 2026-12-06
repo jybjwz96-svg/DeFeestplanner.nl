@@ -1,4 +1,4 @@
-import { BASE_ARTICLES, THEME_RULES } from "@/data/themes";
+import { BASE_ARTICLES, ITEM_KEYWORDS, THEME_RULES } from "@/data/themes";
 import { styleFromText } from "@/data/styles";
 import type { LocationKind, Priority } from "@/lib/types";
 
@@ -35,13 +35,15 @@ function hasKeyword(text: string, kw: string): boolean {
 export function analyzeText(input: string): TextAnalysis {
   const text = norm(input);
 
-  const guestMatch = text.match(/(\d{1,4})\s*(personen|persoon|gasten|mensen|man|kinderen|kids|volwassenen|pers\.?)/);
+  const guestMatch = text.match(
+    /(\d{1,4})\s*(?:(?:kleine|jonge|goede|lieve|oude|volwassen|extra)\s+)?(personen|persoon|gasten|mensen|man|kinderen|kindjes|kinders|kids|volwassenen|vrienden|vriendinnen|collegas|familieleden|genodigden|deelnemers|vrouwen|mannen|meiden|jongens|buren|bezoekers|pers\.?)/,
+  );
   const guests = guestMatch ? Math.min(2000, parseInt(guestMatch[1], 10)) : null;
 
 
   let location: LocationKind | null = null;
   const outside = /(tuin|buiten|partytent|tent|strand|park|straat|veld|terras|camping)/.test(text);
-  const inside = /(binnen|huiskamer|woonkamer|zaal|kantine|restaurant|cafe|thuis|keuken|loods|schuur)/.test(text);
+  const inside = /(binnen|huiskamer|woonkamer|zaal|kantine|restaurant|cafe|thuis|keuken|loods|schuur|kantoor|sporthal|clubhuis|kelder|zolder)/.test(text);
   if (outside && inside) location = "beide";
   else if (outside) location = "buiten";
   else if (inside) location = "binnen";
@@ -65,6 +67,23 @@ export function analyzeText(input: string): TextAnalysis {
     activities.push(...rule.activities);
     if (!baseParty && rule.baseParty) baseParty = rule.baseParty;
     if (!style && rule.styleHint) style = rule.styleHint;
+  }
+
+  // Letterlijk genoemde spullen ("met een springkussen") direct op de lijst
+  for (const item of ITEM_KEYWORDS) {
+    const hit = item.keywords.find((k) => hasKeyword(text, k));
+    if (!hit || (item.unless && articleMap.has(item.unless))) continue;
+    const priority = item.priority ?? "aanbevolen";
+    const prev = articleMap.get(item.slug);
+    if (!prev || rank[priority] > rank[prev.priority]) articleMap.set(item.slug, { slug: item.slug, priority, reason: `Je noemde: ${hit}` });
+  }
+
+  // Alleen binnen? Dan geen spullen die alleen buiten nut hebben
+  if (location === "binnen") {
+    for (const slug of ["terrasverwarmer", "vuurkorf", "partytent-3x6", "partytent-6x12", "tentzijwanden", "regencapes", "schaduwdoek"]) {
+      if (articleMap.get(slug)?.reason.startsWith("Je noemde")) continue;
+      articleMap.delete(slug);
+    }
   }
 
   for (const art of BASE_ARTICLES) {
