@@ -60,6 +60,38 @@ export function safeUrl(raw: string | null | undefined): string | null {
   }
 }
 
+/** Woorden in een webadres die nooit de productnaam zijn. */
+const URL_NOISE = new Set(["nl", "be", "en", "p", "dp", "s", "product", "producten", "products", "artikel", "item", "shop", "c", "gp", "detail", "index", "html", "www"]);
+
+/**
+ * Een productnaam raden uit een webadres, zodat je alleen een link hoeft te plakken.
+ * "https://www.intertoys.nl/lego-city-brandweerauto-60321" -> "Lego city brandweerauto".
+ * Lukt het niet, dan null (dan vult de bezoeker zelf een naam in).
+ */
+export function nameFromUrl(raw: string): string | null {
+  const url = safeUrl(raw);
+  if (!url) return null;
+  let best = "";
+  for (const seg of new URL(url).pathname.split("/")) {
+    let word = seg;
+    try {
+      word = decodeURIComponent(seg);
+    } catch {
+      /* ongeldige codering: laten staan */
+    }
+    word = word
+      .replace(/\.(html?|aspx?|php)$/i, "")
+      .replace(/[-_+]+/g, " ")
+      .replace(/(\s[a-z]{0,2}\d[\w]*)+$/i, "") // artikelnummers achteraan
+      .trim();
+    if (URL_NOISE.has(word.toLowerCase()) || !/[a-z]{3}/i.test(word) || (!word.includes(" ") && /\d/.test(word))) continue;
+    if (word.split(" ").length > best.split(" ").length || (word.split(" ").length === best.split(" ").length && word.length > best.length)) best = word;
+  }
+  if (!best || best.length < 3) return null;
+  const name = best.slice(0, 120);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 /** Korte weergave van een link: alleen de domeinnaam, bijv. "bol.com". */
 export function linkLabel(url: string): string {
   try {
