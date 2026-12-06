@@ -7,5 +7,5 @@ export const CONTACT_EMAIL = "info@defeestplanners.nl";
 /** Sociale media. Leeg = nog niet bekend: de contactpagina toont dan "Coming soon". Vul alleen de gebruikersnaam in (zonder @). */
 export const SOCIAL = {
   instagram: "",
-  tiktok: "",
+  tiktok: "defeestplanners.nl",
 };

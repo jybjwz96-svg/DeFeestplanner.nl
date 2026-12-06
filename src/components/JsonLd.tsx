@@ -1,4 +1,4 @@
-import { SITE_NAME, abs } from "@/lib/site";
+import { SITE_NAME, SOCIAL, abs } from "@/lib/site";
 
 /** Gestructureerde gegevens voor Google (schema.org), als JSON-LD in de pagina. */
 export function JsonLd({ data }: { data: object | object[] }) {
@@ -16,8 +16,13 @@ export function breadcrumbLd(items: [string, string][]) {
   };
 }
 
+/** Links naar de sociale-media-accounts, zodat Google ze aan de site koppelt. */
+function socialLinks() {
+  return [SOCIAL.instagram && `https://www.instagram.com/${SOCIAL.instagram}/`, SOCIAL.tiktok && `https://www.tiktok.com/@${SOCIAL.tiktok}`].filter(Boolean) as string[];
+}
+
 export function siteLd() {
-  const org = { "@type": "Organization", "@id": abs("/#organisatie"), name: SITE_NAME, alternateName: "De Feestplanners", url: abs("/"), logo: abs("/app-icoon/512.png") };
+  const org = { "@type": "Organization", "@id": abs("/#organisatie"), name: SITE_NAME, alternateName: "De Feestplanners", url: abs("/"), logo: abs("/app-icoon/512.png"), sameAs: socialLinks() };
   return [
     { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/#website"), name: SITE_NAME, alternateName: "De Feestplanners", url: abs("/"), inLanguage: "nl-NL", publisher: { "@id": org["@id"] } },
     { "@context": "https://schema.org", ...org },
