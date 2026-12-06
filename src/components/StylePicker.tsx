@@ -15,7 +15,7 @@ export function StylePicker({ value, onChange, suggested = [] }: { value: string
   const visible = all ? ordered : ordered.filter((s, i) => i < first || s.id === value);
   return (
     <div>
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="radiogroup" aria-label="Feeststijl">
+    <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-4" role="radiogroup" aria-label="Feeststijl">
       {visible.map((s) => {
         const active = value === s.id;
         return (
@@ -25,7 +25,7 @@ export function StylePicker({ value, onChange, suggested = [] }: { value: string
             role="radio"
             aria-checked={active}
             onClick={() => onChange(active ? "" : s.id)}
-            className={`group relative overflow-hidden rounded-2xl border text-left transition ${
+            className={`group relative w-36 shrink-0 snap-start overflow-hidden rounded-2xl border text-left transition sm:w-auto ${
               active ? "border-accent ring-4 ring-accent/15" : "border-sand-200 hover:border-sand-400"
             }`}
           >
@@ -95,6 +95,9 @@ export function StyleInspiration({ styleId, onClear }: { styleId: string; onClea
               <Music className="h-3.5 w-3.5" /> Muziek erbij: {music.label}
             </a>
           )}
+          <a href={`/inspiratie/${s.id}`} className="mt-2 ml-2 inline-flex items-center gap-1 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-ink hover:bg-white">
+            Versiering, hapjes en outfits in deze stijl →
+          </a>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {s.palette.map((c) => (

@@ -16,6 +16,12 @@ const NAV = [
   { href: "/mijn-planning", label: "Mijn planning" },
 ];
 
+/** Mobiel menu: twee groepen tegels, zodat alles in één scherm past. */
+const MENU: { title: string; items: [string, string, string][] }[] = [
+  { title: "Plannen", items: [["🎉", "/feesten", "Feest kiezen"], ["✨", "/eigen-feest", "Eigen feest"], ["💌", "/uitnodiging", "Uitnodiging"], ["📋", "/mijn-planning", "Mijn planning"]] },
+  { title: "Ideeën", items: [["🎨", "/inspiratie", "Inspiratie"], ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's"], ["🎀", "/cadeau-ideeen", "Cadeau-ideeën"], ["🥂", "/feestdagen-thuis", "Feestdagen thuis"], ["🍢", "/hapjes", "Hapjes"], ["🍹", "/cocktails", "Cocktails"], ["🎭", "/verkleden", "Verkleden"], ["📖", "/gidsen", "Gidsen"]] },
+];
+
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -84,15 +90,25 @@ export function SiteHeader() {
       </div>
       {open && (
         <nav id="mobiel-menu" aria-label="Mobiele navigatie" className="container-page animate-fade-up pb-5 xl:hidden">
-          <ul className="grid gap-1">
-            {NAV.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className={`block rounded-xl px-4 py-3 text-base font-medium ${active(n.href) ? "bg-white shadow-sm" : "text-ink-soft"}`}>
-                  {n.label}
-                </Link>
-              </li>
+          <div className="max-h-[calc(100dvh-9rem)] space-y-4 overflow-y-auto">
+            {MENU.map((g) => (
+              <div key={g.title}>
+                <p className="px-1 text-xs font-semibold uppercase tracking-wider text-ink-muted">{g.title}</p>
+                <ul className="mt-2 grid grid-cols-2 gap-2">
+                  {g.items.map(([emoji, href, label]) => (
+                    <li key={href}>
+                      <Link href={href} className={`flex h-full items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition ${active(href) ? "border-accent bg-accent-soft/60 text-accent" : "border-sand-200 bg-white text-ink hover:border-sand-400"}`}>
+                        <span className="text-lg" aria-hidden>
+                          {emoji}
+                        </span>
+                        <span className="leading-tight">{label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
           <Link href="/feesten" className="btn btn-primary mt-3 w-full">
             Start met plannen
           </Link>
