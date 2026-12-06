@@ -18,6 +18,7 @@ import { SnackCard } from "@/components/ideas/SnackCard";
 import { CostumeStrip, QuickNav, SWIPE_ITEM, SWIPE_ROW, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
 import { Faq } from "@/components/Faq";
+import { Draaiboek } from "@/components/draaiboek/Draaiboek";
 import { partyFaq, partyHeading } from "@/lib/partySeo";
 import { GIFT_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/shopGuides";
 
@@ -120,7 +121,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       />
       <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10">
-          <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl} name={party.name} className="h-full w-full" size="lg" iconAlign="end" priority sizes="100vw" />
+          <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl?.replace("q=70", "q=55")} name={party.name} className="h-full w-full" size="lg" iconAlign="end" priority sizes="(min-width: 640px) 100vw, 300px" />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
         <div className="container-page flex min-h-64 flex-col justify-end pt-12 pb-6 text-white sm:min-h-96 sm:pb-10">
@@ -247,6 +248,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         <ExtrasTabs
           tabs={[
             { id: "muziek", label: "🎵 Muziek", content: <MusicLinks slug={party.slug} name={party.name} /> },
+            { id: "draaiboek", label: "🕒 Draaiboek", content: <Draaiboek storageKey={`feest:${party.slug}`} partySlug={party.slug} title={party.name} /> },
             {
               id: "locaties",
               label: "📍 Locaties en uitjes",

@@ -8,6 +8,7 @@ import { BudgetCounter } from "@/components/budget/BudgetCounter";
 import {
   Gift,
   CalendarClock,
+  Clock,
   CalendarDays,
   Copy,
   Download,
@@ -36,6 +37,7 @@ import { styleById } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { Countdown } from "@/components/Countdown";
 import { planStats } from "@/lib/planner/insights";
+import { Draaiboek } from "@/components/draaiboek/Draaiboek";
 import { InstallApp } from "@/components/InstallApp";
 import { ChoiceGroup, Field } from "@/components/configurator/fields";
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
@@ -50,6 +52,7 @@ const TABS = [
   { id: "artikelen", label: "Artikelen", icon: Package },
   { id: "taken", label: "Taken", icon: ListChecks },
   { id: "tijdlijn", label: "Tijdlijn", icon: CalendarClock },
+  { id: "draaiboek", label: "Draaiboek", icon: Clock },
   { id: "boodschappen", label: "Boodschappen", icon: ShoppingBasket },
   { id: "delen", label: "Delen & PDF", icon: Share2 },
   { id: "instellingen", label: "Instellingen", icon: Settings },
@@ -77,7 +80,7 @@ export function Dashboard(props: {
 
 function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }) {
   const { detail, access, party, toast, linkToken } = useDashboard();
-  const tabs = access === "eigenaar" ? TABS : TABS.filter((t) => t.id !== "instellingen");
+  const tabs = access === "eigenaar" ? TABS : TABS.filter((t) => t.id !== "instellingen" && t.id !== "draaiboek");
   const [tab, setTab] = useState<TabId>("overzicht");
   const welcomed = useRef(false);
   const exportBase = access === "eigenaar" ? `/planning/${detail.plan.id}` : access === "helper" ? `/samen/${linkToken}` : `/gedeeld/${linkToken}`;
@@ -160,6 +163,7 @@ function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }
         {tab === "artikelen" && <ItemsPanel />}
         {tab === "taken" && <ChecklistPanel exportBase={exportBase} />}
         {tab === "tijdlijn" && <TimelinePanel />}
+        {tab === "draaiboek" && access === "eigenaar" && <Draaiboek storageKey={`planning:${plan.id}`} partySlug={plan.partyType} title={plan.name} />}
         {tab === "boodschappen" && <ShoppingPanel exportBase={exportBase} />}
         {tab === "delen" && <SharePanel exportBase={exportBase} />}
         {tab === "instellingen" && access === "eigenaar" && <SettingsPanel />}
