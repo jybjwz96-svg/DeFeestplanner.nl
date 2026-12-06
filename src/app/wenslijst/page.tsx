@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight, Gift } from "lucide-react";
 import { getOwnerId, isOwner } from "@/lib/api";
 import { getPlan } from "@/lib/db/plans";

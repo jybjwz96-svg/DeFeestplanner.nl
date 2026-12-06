@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { SNACKS, SNACK_KINDS } from "@/data/snacks";
 import { SnackCard } from "@/components/ideas/SnackCard";

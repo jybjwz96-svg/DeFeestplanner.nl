@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { Mail } from "lucide-react";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { CONTACT_EMAIL, SITE_NAME, abs } from "@/lib/site";

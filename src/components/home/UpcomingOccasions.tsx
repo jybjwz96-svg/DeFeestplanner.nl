@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { daysAwayLabel, upcomingOccasions, type UpcomingOccasion } from "@/data/seasons";

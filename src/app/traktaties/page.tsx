@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { Info, Search } from "lucide-react";
 import { TREATS, TREAT_KINDS } from "@/data/treats";
 import { shopById, shopSearchUrl } from "@/lib/shops";

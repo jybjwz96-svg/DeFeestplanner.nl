@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { findParties, PARTY_IDEAS, QUESTIONS, type FinderAnswers, type FinderResult } from "@/lib/partyFinder";

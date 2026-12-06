@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight } from "lucide-react";
 import type { PartyType } from "@/lib/types";
 import { PartyVisual } from "./Visuals";

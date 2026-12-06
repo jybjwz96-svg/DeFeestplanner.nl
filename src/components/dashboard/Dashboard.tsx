@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { WISHLIST_PARTIES, type PlanLists } from "@/lib/wishlist";
 import { BudgetCounter } from "@/components/budget/BudgetCounter";
 import {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight, Lightbulb, PartyPopper } from "lucide-react";
 import { listPartyTypesDetailed } from "@/lib/db/catalog";
 import { THEME_RULES } from "@/data/themes";

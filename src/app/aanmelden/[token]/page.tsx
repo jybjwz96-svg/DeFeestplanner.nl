@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
 import { CalendarPlus, Sparkles } from "lucide-react";
 import { googleCalendarUrl } from "@/lib/calendar";

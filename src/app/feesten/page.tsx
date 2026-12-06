@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { Wand2 } from "lucide-react";
 import { listPartyTypes } from "@/lib/db/catalog";
 import { PartyCard } from "@/components/PartyCard";

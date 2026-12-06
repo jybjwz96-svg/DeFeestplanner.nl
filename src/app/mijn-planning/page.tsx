@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight, CalendarDays, Plus, Users, Wand2 } from "lucide-react";
 import { getOwnerId } from "@/lib/api";
 import { listPlansForOwner } from "@/lib/db/plans";

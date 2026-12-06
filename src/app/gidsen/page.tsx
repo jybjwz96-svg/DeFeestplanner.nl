@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { GUIDES, type Guide } from "@/data/guides";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { InvitationMaker } from "@/components/invitation/InvitationMaker";
 import { getOwnerId } from "@/lib/api";

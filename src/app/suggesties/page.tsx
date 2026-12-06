@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight } from "lucide-react";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { STYLES, unsplash } from "@/data/styles";

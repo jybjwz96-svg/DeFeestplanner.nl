@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { Home, Search } from "lucide-react";
 import { COSTUME_THEMES } from "@/data/costumes";
 import { unsplash } from "@/data/styles";

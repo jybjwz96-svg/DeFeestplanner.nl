@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { useEffect, useState } from "react";
 import { Gift } from "lucide-react";
 import { decodeTicket, type Ticket } from "@/lib/lootjes";

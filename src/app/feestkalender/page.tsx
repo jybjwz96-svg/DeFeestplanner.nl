@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { OCCASIONS, daysAwayLabel, upcomingOccasions } from "@/data/seasons";
 import { longDate, todayInNL } from "@/lib/today";

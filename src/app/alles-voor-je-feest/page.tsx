@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight, ExternalLink, Gift, Info, Mail, PartyPopper, Search, Sparkles, Truck, UtensilsCrossed } from "lucide-react";
 import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
 import { ADULT_NOTICE, SERVICE_SEARCHES, type Shop, type ShopTopic, serviceSearchUrl, shopHomeUrl, shopsForTopic } from "@/lib/shops";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { QuickStart } from "@/components/QuickStart";
 import { ArrowRight, CalendarClock, Sparkles, SquareCheckBig, Wand2 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
@@ -36,7 +36,7 @@ export default async function HomePage() {
       {/* HERO: één duidelijke hoofdknop, de rest als kleine links */}
       <section className="relative isolate overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={unsplash(HERO_PHOTO.id, 2000)} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 2000))} sizes="100vw" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
+        <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55"), [480, 800, 1200, 1600, 2000])} sizes="100vw" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
         <div className="container-page grid items-center gap-10 pt-12 pb-20 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
           <div className="animate-fade-up space-y-5 text-white">
@@ -103,7 +103,7 @@ export default async function HomePage() {
         <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {popular.map((p) => (
             <Link key={p.slug} href={`/feesten/${p.slug}`} className="card group overflow-hidden transition hover:-translate-y-0.5">
-              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-24 sm:h-40" size="sm" sizes="(min-width: 1024px) 33vw, 50vw" />
+              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-24 sm:h-40" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 180px" />
               <div className="p-3 sm:p-4">
                 <p className="font-display text-base font-semibold leading-tight sm:text-xl">{p.name}</p>
                 <p className="mt-0.5 hidden text-sm text-ink-soft sm:block">{p.tagline}</p>

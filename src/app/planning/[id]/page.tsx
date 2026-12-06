@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
 import { getOwnerId, isOwner } from "@/lib/api";

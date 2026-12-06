@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { notFound, redirect } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { getWishlistByToken } from "@/lib/db/wishlists";

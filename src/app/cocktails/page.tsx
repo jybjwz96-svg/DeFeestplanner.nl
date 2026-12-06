@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { GlassWater, Info, Search, Wine } from "lucide-react";
 import { COCKTAILS, type Cocktail, type Ingredient } from "@/data/cocktails";
 import { PARTY_TYPES } from "@/data/partyTypes";

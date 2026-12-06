@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes, productLinksByArticle } from "@/lib/db/catalog";
 import { shopArticlesFor } from "@/lib/shopping";

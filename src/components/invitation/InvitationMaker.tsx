@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Loader2, MessageCircle, Printer, Share2, UserCheck } from "lucide-react";
 import { STYLES, unsplash } from "@/data/styles";
