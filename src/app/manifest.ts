@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 /** Zodat de site als app op het beginscherm van een telefoon kan, met eigen naam en icoon. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "DeFeestplanners.nl",
+    name: "De Feestplanners",
     short_name: "Feestplanners",
     description: "Plan elk feest van begin tot eind: checklist, takenlijst en ideeën.",
     id: "/",

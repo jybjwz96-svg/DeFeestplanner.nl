@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { formatDate } from "@/lib/planner/tasks";
 import type { Plan } from "@/lib/types";
+import { LOGO_ROUND_SVG } from "@/lib/logoArt";
 
 /** Voorbeeldplaatjes (Open Graph) voor links die in WhatsApp en sociale media worden gedeeld. */
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -78,16 +79,8 @@ export function planShareDescription(plan: Plan, access: "kijker" | "helper"): s
 }
 
 function Mark({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32">
-      <circle cx="16" cy="16" r="16" fill={C.accent} />
-      <path d="M7 12c3 3.2 6 4.6 9 4.6s6-1.4 9-4.6" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      <circle cx="10" cy="15.2" r="1.7" fill={C.cream} />
-      <circle cx="16" cy="16.8" r="1.7" fill="#fff" />
-      <circle cx="22" cy="15.2" r="1.7" fill={C.cream} />
-      <path d="M11 22.5h10" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".7" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`data:image/svg+xml;base64,${Buffer.from(LOGO_ROUND_SVG).toString("base64")}`} width={size} height={size} alt="" />;
 }
 
 /** Slingers met vlaggetjes bovenaan de kaart. */
@@ -140,7 +133,7 @@ export async function renderShareImage(card: ShareCard) {
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
               <Mark size={56} />
               <div style={{ display: "flex", fontFamily: "Fraunces", fontWeight: 600, fontSize: 36 }}>
-                DeFeestplanners<span style={{ color: C.accent }}>.nl</span>
+                De<span style={{ color: C.accent, marginLeft: 12 }}>Feestplanners</span>
               </div>
             </div>
             <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: "#fff", background: C.accent, borderRadius: 9999, padding: "16px 34px" }}>{card.cta} →</div>

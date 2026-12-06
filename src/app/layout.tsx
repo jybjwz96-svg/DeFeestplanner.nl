@@ -30,6 +30,8 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
+  // Naam onder het app-icoon als iemand de site op het beginscherm van een iPhone zet.
+  appleWebApp: { title: "Feestplanners", capable: true, statusBarStyle: "default" },
   // Twee tags: de oude (netlify.app-property) en de nieuwe (www.defeestplanners.nl-property).
   verification: { google: ["KJjve9yEXsU5cLzWsO1sHS_jpNRvfZfjTlMZ7Os7-DU", "E5rti2V05QLsSz4c6t9chXxvBYfK0IpCDl2LgwrdAn0"] },
 };
