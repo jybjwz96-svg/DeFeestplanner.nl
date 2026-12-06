@@ -1,5 +1,5 @@
-import { Search, ShoppingBag } from "lucide-react";
-import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
+import { ShoppingBag } from "lucide-react";
+import { PROVIDER_COLORS, PROVIDERS, affiliateUrl } from "@/lib/affiliate";
 import type { Gear } from "@/lib/gear";
 
 const REL = "noopener noreferrer nofollow sponsored";
@@ -15,10 +15,10 @@ export function ShopButtons({ query }: { query: string }) {
           data-klik={query}
           target="_blank"
           rel={REL}
-          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink"
+          className="inline-flex items-center gap-1.5 rounded-full border border-sand-200 bg-white px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:border-accent hover:text-accent"
           title={`Zoek "${query}" bij ${p.name} (opent in nieuw tabblad)`}
         >
-          <Search className="h-3 w-3" /> {p.name}
+          <span className="h-2 w-2 rounded-full" style={{ background: PROVIDER_COLORS[p.id] }} aria-hidden /> {p.name}
         </a>
       ))}
     </span>

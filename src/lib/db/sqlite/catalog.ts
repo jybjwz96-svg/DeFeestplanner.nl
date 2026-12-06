@@ -33,3 +33,15 @@ export function getPartyType(slug: string): PartyType | null {
 export function listProductLinks(): ProductLink[] {
   return (getDb().prepare("SELECT * FROM product_links WHERE active = 1 ORDER BY article_slug, sort, id").all() as Row[]).map(toProductLink);
 }
+
+/** Nieuwe productlink (vanaf /beheer). */
+export function addProductLink(l: { articleSlug: string; provider: string; label: string; url: string; imageUrl: string | null }): void {
+  getDb()
+    .prepare("INSERT INTO product_links (article_slug, provider, label, url, image_url, affiliate, active, sort) VALUES (?, ?, ?, ?, ?, 1, 1, 0)")
+    .run(l.articleSlug, l.provider, l.label, l.url, l.imageUrl);
+}
+
+/** Productlink verbergen (niet wissen: de regel blijft bewaard en kan weer aan). */
+export function hideProductLink(id: number): void {
+  getDb().prepare("UPDATE product_links SET active = 0 WHERE id = ?").run(id);
+}

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
-import { BarChart3, CalendarDays, Eye, LogOut, Lock, Users } from "lucide-react";
+import { BarChart3, CalendarDays, EyeOff, Eye, LogOut, Lock, ShoppingBag, Users } from "lucide-react";
 import { adminEnabled, isAdmin, MIN_PASSWORD_LENGTH } from "@/lib/admin";
 import { listAllPlans } from "@/lib/db/plans";
-import { listPartyTypes } from "@/lib/db/catalog";
+import { listArticles, listPartyTypes, listProductLinks } from "@/lib/db/catalog";
+import { providerName } from "@/lib/affiliate";
 import { formatDate } from "@/lib/planner/tasks";
 import { DeleteButton } from "./DeleteButton";
 import { visitorStats } from "@/lib/goatcounter";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 const madeAt = (iso: string) =>
   new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" }).format(new Date(iso));
 
-export default async function BeheerPage({ searchParams }: { searchParams: Promise<{ fout?: string; verwijderd?: string }> }) {
+export default async function BeheerPage({ searchParams }: { searchParams: Promise<{ fout?: string; verwijderd?: string; product?: string }> }) {
   const sp = await searchParams;
 
   if (!adminEnabled()) {
@@ -53,7 +54,8 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const [plans, parties, visitors] = await Promise.all([listAllPlans(500), listPartyTypes(), visitorStats()]);
+  const [plans, parties, visitors, articles, productLinks] = await Promise.all([listAllPlans(500), listPartyTypes(), visitorStats(), listArticles(), listProductLinks()]);
+  const articleName = new Map(articles.map((a) => [a.slug, a.name]));
   const partyName = new Map(parties.map((p) => [p.slug, p.name]));
   const named = plans.filter((p) => p.organizer).length;
 
@@ -131,6 +133,74 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
           <p className="mt-2 text-sm text-danger">De cijfers konden niet worden opgehaald. {visitors.message}</p>
         )}
       </section>
+
+      {/* PRODUCTLINKS: eigen productpagina's bij een artikel, zonder SQL */}
+      <details id="productlinks" className="card group mt-6 scroll-mt-24 p-6" open={!!sp.product}>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2 text-2xl font-semibold">
+            <ShoppingBag className="h-5 w-5 text-accent" /> Productlinks
+          </span>
+          <span className="text-sm text-ink-muted">{productLinks.length} actief</span>
+        </summary>
+        <p className="mt-3 text-sm text-ink-soft">
+          Plak hier een link naar een product dat je zelf goed vindt (bijvoorbeeld een productpagina bij bol of Amazon). Het verschijnt bij dat artikel in elke checklist, met foto en knop. Je partnercode wordt er automatisch aan toegevoegd. Prijzen tonen we nooit.
+        </p>
+        {sp.product && (
+          <p role="status" className={`mt-3 rounded-xl px-3 py-2 text-sm ${["toegevoegd", "verborgen"].includes(sp.product) ? "bg-sage-soft text-sage" : "bg-danger-soft text-danger"}`}>
+            {{ toegevoegd: "Productlink toegevoegd.", verborgen: "Productlink verborgen.", artikel: "Kies een artikel uit de lijst.", url: "Die link klopt niet. Plak een volledige link die begint met https://", afbeelding: "De fotolink klopt niet. Laat hem leeg of plak een link die begint met https://" }[sp.product] ?? "Er ging iets mis. Probeer het nog eens."}
+          </p>
+        )}
+        <form action="/api/beheer/productlinks" method="post" className="mt-4 grid gap-3 sm:grid-cols-2">
+          <input type="hidden" name="actie" value="toevoegen" />
+          <div>
+            <label htmlFor="pl-artikel" className="label">Artikel</label>
+            <select id="pl-artikel" name="artikel" className="input" required defaultValue="">
+              <option value="" disabled>Kies een artikel…</option>
+              {[...articles].sort((a, b) => a.name.localeCompare(b.name, "nl")).map((a) => (
+                <option key={a.slug} value={a.slug}>{a.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="pl-url" className="label">Link naar het product</label>
+            <input id="pl-url" name="url" type="url" inputMode="url" className="input" placeholder="https://www.bol.com/nl/nl/p/…" required />
+          </div>
+          <div>
+            <label htmlFor="pl-label" className="label">Korte omschrijving (optioneel)</label>
+            <input id="pl-label" name="label" className="input" maxLength={120} placeholder="Bijv. Set van 50 ballonnen in goud" />
+          </div>
+          <div>
+            <label htmlFor="pl-img" className="label">Link naar een foto (optioneel)</label>
+            <input id="pl-img" name="afbeelding" type="url" inputMode="url" className="input" placeholder="https://…jpg" />
+          </div>
+          <button className="btn btn-primary sm:col-span-2 sm:justify-self-start">Productlink toevoegen</button>
+        </form>
+        {productLinks.length > 0 && (
+          <ul className="mt-6 divide-y divide-sand-100 text-sm">
+            {productLinks.map((l) => (
+              <li key={l.id} className="flex items-center gap-3 py-2.5">
+                {l.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={l.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" loading="lazy" />
+                ) : (
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-sand-100 text-ink-muted"><ShoppingBag className="h-4 w-4" /></span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{l.label || providerName(l.provider)}</span>
+                  <span className="block truncate text-xs text-ink-muted">{articleName.get(l.articleSlug) ?? l.articleSlug} · {providerName(l.provider)}</span>
+                </span>
+                <form action="/api/beheer/productlinks" method="post">
+                  <input type="hidden" name="actie" value="verbergen" />
+                  <input type="hidden" name="id" value={l.id} />
+                  <button className="btn btn-ghost btn-sm" aria-label={`Verberg ${l.label || "productlink"}`}>
+                    <EyeOff className="h-3.5 w-3.5" /> Verbergen
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
 
       {sp.verwijderd && <p className="mt-6 rounded-xl bg-white/70 px-4 py-2 text-sm">De planning is verwijderd.</p>}
 

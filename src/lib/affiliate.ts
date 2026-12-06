@@ -41,6 +41,9 @@ export const RENTAL_PROVIDERS: Provider[] = [
   { id: "verhuur", name: "verhuurders", search: (q) => `https://www.google.com/search?q=${encodeURIComponent(`${q} huren`)}`, hosts: [] },
 ];
 
+/** Huiskleur per winkel (voor het kleine stipje op de knoppen). */
+export const PROVIDER_COLORS: Record<string, string> = { bol: "#0000a4", amazon: "#ff9900" };
+
 export const isRentalProvider = (id: string) => RENTAL_PROVIDERS.some((p) => p.id === id);
 
 export const providerById = (id: string) => [...PROVIDERS, ...RENTAL_PROVIDERS].find((p) => p.id === id) ?? null;
