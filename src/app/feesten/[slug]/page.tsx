@@ -149,7 +149,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       </section>
 
       <div className="container-page mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <p className="text-lg leading-relaxed text-ink-soft">{party.description}</p>
           {guide && (
             <Link href={`/gidsen/${guide.slug}`} className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
