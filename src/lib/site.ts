@@ -4,3 +4,8 @@ export const SITE_NAME = "DeFeestplanners.nl";
 export const abs = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 /** Openbaar contactadres (wordt doorgestuurd). Nooit een persoonlijk adres op de site zetten. */
 export const CONTACT_EMAIL = "info@defeestplanners.nl";
+/** Sociale media. Leeg = nog niet bekend: de contactpagina toont dan "Coming soon". Vul alleen de gebruikersnaam in (zonder @). */
+export const SOCIAL = {
+  instagram: "",
+  tiktok: "",
+};
