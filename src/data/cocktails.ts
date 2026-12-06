@@ -12,10 +12,21 @@ export interface Ingredient {
   search?: string;
 }
 
+export type DrinkGroup = "fruitig" | "bubbels" | "klassiek" | "warm";
+
+export const DRINK_GROUPS: { id: DrinkGroup; label: string; emoji: string }[] = [
+  { id: "fruitig", label: "Fris en fruitig", emoji: "🍹" },
+  { id: "bubbels", label: "Bubbels en punch", emoji: "🥂" },
+  { id: "klassiek", label: "Klassiekers", emoji: "🍸" },
+  { id: "warm", label: "Warm en winters", emoji: "☕" },
+];
+
 export interface Cocktail {
   id: string;
   name: string;
   alcoholFree: boolean;
+  /** Soort drankje, voor de inklapbare groepen op /cocktails. */
+  group: DrinkGroup;
   tagline: string;
   glass: string;
   ingredients: Ingredient[];
@@ -33,6 +44,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "mojito",
     name: "Mojito",
     alcoholFree: false,
+    group: "klassiek",
     tagline: "Fris met limoen en munt",
     glass: "Longdrinkglas",
     ingredients: [
@@ -52,6 +64,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "spritz",
     name: "Spritz",
     alcoholFree: false,
+    group: "bubbels",
     tagline: "Bitterzoet en bruisend, perfect voor de zomer",
     glass: "Groot wijnglas",
     ingredients: [
@@ -70,6 +83,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "moscow-mule",
     name: "Moscow mule",
     alcoholFree: false,
+    group: "klassiek",
     tagline: "Pittig met gember en limoen",
     glass: "Koperen beker of tumbler",
     ingredients: [
@@ -86,6 +100,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "gin-tonic",
     name: "Gin-tonic",
     alcoholFree: false,
+    group: "klassiek",
     tagline: "De klassieker, met eindeloos veel varianten",
     glass: "Ballonglas",
     ingredients: [
@@ -103,6 +118,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "pina-colada",
     name: "Piña colada",
     alcoholFree: false,
+    group: "fruitig",
     tagline: "Tropisch met ananas en kokos",
     glass: "Hoog glas",
     ingredients: [
@@ -120,6 +136,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "virgin-mojito",
     name: "Virgin mojito",
     alcoholFree: true,
+    group: "fruitig",
     tagline: "Alle frisheid van een mojito, zonder alcohol",
     glass: "Longdrinkglas",
     ingredients: [
@@ -137,6 +154,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "pink-lemonade",
     name: "Pink lemonade",
     alcoholFree: true,
+    group: "fruitig",
     tagline: "Roze limonade met rood fruit",
     glass: "Karaf of grote glazen",
     ingredients: [
@@ -155,6 +173,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "ginger-fizz",
     name: "Ginger fizz",
     alcoholFree: true,
+    group: "bubbels",
     tagline: "Pittige gember met appel en limoen",
     glass: "Tumbler",
     ingredients: [
@@ -171,6 +190,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "tropische-punch",
     name: "Tropische punch",
     alcoholFree: true,
+    group: "bubbels",
     tagline: "Een grote bowl vol fruit voor de hele groep",
     glass: "Punchbowl",
     ingredients: [
@@ -189,6 +209,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "gluhwein",
     name: "Glühwein",
     alcoholFree: false,
+    group: "warm",
     tagline: "Warme rode wijn met kruiden, heerlijk bij kou",
     glass: "Glazen mok",
     ingredients: [
@@ -207,6 +228,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "kinderpunch-warm",
     name: "Warme appel-kaneelpunch",
     alcoholFree: true,
+    group: "warm",
     tagline: "De alcoholvrije glühwein, ook voor kinderen",
     glass: "Glazen mok",
     ingredients: [
@@ -224,6 +246,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "kinderbubbels",
     name: "Feestbubbels",
     alcoholFree: true,
+    group: "bubbels",
     tagline: "Bruisend en feestelijk om mee te proosten",
     glass: "Champagneglas",
     ingredients: [
@@ -240,6 +263,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "oranje-boven",
     name: "Oranje Boven",
     alcoholFree: true,
+    group: "fruitig",
     tagline: "Knaloranje en fris, voor Koningsdag of een wedstrijd",
     glass: "Longdrinkglas",
     ingredients: [
@@ -257,6 +281,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "sneeuwballetje",
     name: "Sneeuwballetje",
     alcoholFree: false,
+    group: "warm",
     tagline: "Advocaat met slagroom: ouderwets Hollands",
     glass: "Klein glaasje",
     ingredients: [
@@ -272,6 +297,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "chocomel-speculaas",
     name: "Warme chocomel met speculaas",
     alcoholFree: true,
+    group: "warm",
     tagline: "Een mok vol Sinterklaassfeer",
     glass: "Mok",
     ingredients: [
@@ -288,6 +314,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "aardbeienbowl",
     name: "Aardbeienbowl",
     alcoholFree: false,
+    group: "bubbels",
     tagline: "Zomerse klassieker uit een grote schaal",
     glass: "Wijnglas",
     ingredients: [
@@ -305,6 +332,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "babyshower-punch",
     name: "Roze of blauwe punch",
     alcoholFree: true,
+    group: "bubbels",
     tagline: "Zacht van kleur, lekker fris",
     glass: "Glas of bekertje",
     ingredients: [
@@ -321,6 +349,7 @@ export const COCKTAILS: Cocktail[] = [
     id: "espresso-martini",
     name: "Espresso martini",
     alcoholFree: false,
+    group: "klassiek",
     tagline: "Stijlvol oppeppertje voor laat op de avond",
     glass: "Cocktailglas",
     ingredients: [
@@ -332,6 +361,224 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Doe alles met ijs in een shaker (of een goed afgesloten pot).", "Schud 15 seconden heel hard: zo krijg je het schuimlaagje.", "Zeef in het glas en leg er drie koffiebonen op."],
     colors: ["#3B2416", "#E9D8C4"],
     parties: ["vrijgezellenfeest", "bruiloft", "afscheidsfeest", "verjaardagsfeest"],
+  },
+  // Uitbreiding pakket 10
+  {
+    id: "hugo",
+    name: "Hugo",
+    alcoholFree: false,
+    group: "bubbels",
+    tagline: "Bubbels met vlierbloesem, limoen en munt",
+    glass: "Groot wijnglas",
+    ingredients: [
+      { name: "Prosecco", amount: "12 cl", kind: "alcohol" },
+      { name: "Vlierbloesemsiroop", amount: "2 cl", kind: "boodschap" },
+      { name: "Bruiswater", amount: "4 cl", kind: "boodschap" },
+      { name: "Limoen en verse munt", amount: "1 partje en een paar blaadjes", kind: "boodschap", search: "verse munt" },
+      { name: "IJsblokjes", amount: "vol glas", kind: "basis" },
+    ],
+    steps: ["Doe de siroop, munt en limoen in het glas en kneus de munt licht.", "Vul met ijs, schenk de prosecco en het bruiswater erbij en roer kort."],
+    batchTip: "Zet een fles vlierbloesemsiroop naast de prosecco: gasten maken hem in een paar tellen zelf.",
+    colors: ["#F4F7DC", "#9CC36B"],
+    parties: ["zomerfeest", "bruiloft", "vrijgezellenfeest", "babyshower", "jubileumfeest"],
+  },
+  {
+    id: "margarita",
+    name: "Margarita",
+    alcoholFree: false,
+    group: "klassiek",
+    tagline: "Zuur, zout en een beetje zoet",
+    glass: "Cocktailglas of tumbler",
+    ingredients: [
+      { name: "Tequila", amount: "5 cl", kind: "alcohol" },
+      { name: "Triple sec (sinaasappellikeur)", amount: "2 cl", kind: "alcohol", search: "triple sec" },
+      { name: "Limoensap (vers)", amount: "2,5 cl", kind: "boodschap", search: "limoenen" },
+      { name: "Zout voor de rand", amount: "een bordje", kind: "basis" },
+      { name: "IJsblokjes", amount: "een handvol", kind: "basis" },
+    ],
+    steps: ["Haal de rand van het glas langs een partje limoen en daarna door het zout.", "Schud tequila, triple sec en limoensap met ijs in een shaker.", "Schenk in het glas, eventueel op verse ijsblokjes."],
+    colors: ["#EAF5C8", "#7DB343"],
+    parties: ["themafeest", "vrijgezellenfeest", "verjaardagsfeest", "zomerfeest"],
+  },
+  {
+    id: "caipirinha",
+    name: "Caipirinha",
+    alcoholFree: false,
+    group: "klassiek",
+    tagline: "Braziliaans, met veel limoen",
+    glass: "Tumbler",
+    ingredients: [
+      { name: "Cachaça", amount: "5 cl", kind: "alcohol" },
+      { name: "Limoen", amount: "1 stuk", kind: "boodschap", search: "limoenen" },
+      { name: "Rietsuiker", amount: "2 theelepels", kind: "boodschap" },
+      { name: "Crushed ijs", amount: "vol glas", kind: "basis" },
+    ],
+    steps: ["Snijd de limoen in partjes en stamp ze met de suiker in het glas.", "Vul met crushed ijs, schenk de cachaça erover en roer goed door."],
+    colors: ["#E5F4D6", "#5BA53A"],
+    parties: ["zomerfeest", "voetbalfeest", "themafeest", "vrijgezellenfeest"],
+  },
+  {
+    id: "cosmopolitan",
+    name: "Cosmopolitan",
+    alcoholFree: false,
+    group: "klassiek",
+    tagline: "Roze, fris en een beetje chic",
+    glass: "Cocktailglas",
+    ingredients: [
+      { name: "Citroenwodka of wodka", amount: "4 cl", kind: "alcohol", search: "wodka" },
+      { name: "Triple sec (sinaasappellikeur)", amount: "1,5 cl", kind: "alcohol", search: "triple sec" },
+      { name: "Cranberrysap", amount: "3 cl", kind: "boodschap" },
+      { name: "Limoensap", amount: "1 cl", kind: "boodschap", search: "limoenen" },
+      { name: "IJsblokjes", amount: "een handvol", kind: "basis" },
+    ],
+    steps: ["Schud alles met ijs in een shaker tot de shaker koud aanvoelt.", "Zeef in een voorgekoeld glas en garneer met een reepje sinaasappelschil."],
+    colors: ["#F8C9D4", "#D94F70"],
+    parties: ["vrijgezellenfeest", "verjaardagsfeest", "bruiloft", "afscheidsfeest"],
+  },
+  {
+    id: "tequila-sunrise",
+    name: "Tequila sunrise",
+    alcoholFree: false,
+    group: "fruitig",
+    tagline: "Als een zonsopgang in je glas",
+    glass: "Longdrinkglas",
+    ingredients: [
+      { name: "Tequila", amount: "4 cl", kind: "alcohol" },
+      { name: "Sinaasappelsap", amount: "12 cl", kind: "boodschap" },
+      { name: "Grenadine", amount: "1,5 cl", kind: "boodschap", search: "grenadine siroop" },
+      { name: "IJsblokjes", amount: "vol glas", kind: "basis" },
+    ],
+    steps: ["Vul het glas met ijs, schenk de tequila en het sinaasappelsap erin.", "Laat de grenadine langzaam langs de rand naar beneden lopen. Niet roeren, dan krijg je het mooie kleurverloop."],
+    batchTip: "Zonder tequila heb je meteen een vrolijke mocktail voor wie niet drinkt.",
+    colors: ["#FFD08A", "#E2553A"],
+    parties: ["zomerfeest", "themafeest", "verjaardagsfeest", "vrijgezellenfeest"],
+  },
+  {
+    id: "aardbeien-daiquiri",
+    name: "Aardbeien-daiquiri",
+    alcoholFree: false,
+    group: "fruitig",
+    tagline: "Gekoeld en romig van verse aardbeien",
+    glass: "Cocktailglas",
+    ingredients: [
+      { name: "Witte rum", amount: "4 cl", kind: "alcohol" },
+      { name: "Aardbeien (vers of diepvries)", amount: "6 stuks", kind: "boodschap", search: "aardbeien" },
+      { name: "Limoensap", amount: "2 cl", kind: "boodschap", search: "limoenen" },
+      { name: "Suikersiroop", amount: "1 cl", kind: "boodschap", search: "suikersiroop" },
+      { name: "IJsblokjes", amount: "een handvol", kind: "basis" },
+    ],
+    steps: ["Doe alles in een blender en mix tot een gladde, ijskoude cocktail.", "Schenk in het glas en zet er een aardbei op de rand."],
+    batchTip: "Met diepvriesaardbeien heb je minder ijs nodig en wordt hij extra romig.",
+    colors: ["#F9C1C1", "#D7263D"],
+    parties: ["zomerfeest", "vrijgezellenfeest", "bruiloft", "babyshower"],
+  },
+  {
+    id: "virgin-pina-colada",
+    name: "Virgin piña colada",
+    alcoholFree: true,
+    group: "fruitig",
+    tagline: "Tropisch en romig, zonder alcohol",
+    glass: "Hoog glas",
+    ingredients: [
+      { name: "Ananassap", amount: "12 cl", kind: "boodschap" },
+      { name: "Kokosmelk of kokosroom", amount: "5 cl", kind: "boodschap", search: "kokosmelk" },
+      { name: "Ananas (vers of uit blik)", amount: "een paar stukjes", kind: "boodschap", search: "ananas" },
+      { name: "IJsblokjes", amount: "een handvol", kind: "basis" },
+    ],
+    steps: ["Mix alles met het ijs in een blender tot het romig en schuimig is.", "Schenk in een hoog glas en garneer met een stukje ananas en een rietje."],
+    colors: ["#FFF6D6", "#F4C542"],
+    parties: ["zomerfeest", "kinderfeest", "tienerfeest", "babyshower", "themafeest"],
+  },
+  {
+    id: "shirley-temple",
+    name: "Shirley Temple",
+    alcoholFree: true,
+    group: "bubbels",
+    tagline: "Roze bubbels met een kers erop",
+    glass: "Longdrinkglas",
+    ingredients: [
+      { name: "Gemberbier of 7-up", amount: "20 cl", kind: "boodschap", search: "7up" },
+      { name: "Grenadine", amount: "2 cl", kind: "boodschap", search: "grenadine siroop" },
+      { name: "Cocktailkersen", amount: "1 of 2", kind: "boodschap", search: "cocktailkersen" },
+      { name: "IJsblokjes", amount: "vol glas", kind: "basis" },
+    ],
+    steps: ["Vul het glas met ijs en schenk de frisdrank erover.", "Voeg de grenadine toe en garneer met een kers."],
+    batchTip: "Kinderen vinden het geweldig om zelf de kers erop te leggen.",
+    colors: ["#FFD3DC", "#E23B5A"],
+    parties: ["kinderfeest", "tienerfeest", "communie", "genderreveal", "babyshower", "kerstfeest"],
+  },
+  {
+    id: "ijsthee-perzik",
+    name: "Zelfgemaakte ijsthee",
+    alcoholFree: true,
+    group: "fruitig",
+    tagline: "Met perzik en munt, veel lekkerder dan uit een pak",
+    glass: "Longdrinkglas of kan",
+    ingredients: [
+      { name: "Zwarte of groene thee", amount: "2 zakjes per liter", kind: "boodschap", search: "groene thee" },
+      { name: "Perzik (vers of uit blik)", amount: "1 stuk", kind: "boodschap", search: "perziken" },
+      { name: "Honing of suiker", amount: "2 eetlepels per liter", kind: "boodschap", search: "honing" },
+      { name: "Verse munt", amount: "een paar takjes", kind: "boodschap" },
+      { name: "IJsblokjes", amount: "veel", kind: "basis" },
+    ],
+    steps: ["Zet sterke thee, roer de honing erdoor en laat afkoelen.", "Doe er partjes perzik en munt bij en zet minstens een uur in de koelkast.", "Schenk uit over veel ijs."],
+    batchTip: "Maak het in een grote kan of drankdispenser, dan kan iedereen zelf tappen.",
+    colors: ["#F6D2A2", "#D98A3D"],
+    parties: ["zomerfeest", "buurtfeest", "kinderfeest", "tienerfeest", "koningsdag", "housewarming"],
+  },
+  {
+    id: "komkommer-limonade",
+    name: "Komkommer-muntlimonade",
+    alcoholFree: true,
+    group: "fruitig",
+    tagline: "Superfris op een warme dag",
+    glass: "Kan of longdrinkglas",
+    ingredients: [
+      { name: "Komkommer", amount: "½ stuk", kind: "boodschap" },
+      { name: "Citroen of limoen", amount: "1 stuk", kind: "boodschap", search: "citroenen" },
+      { name: "Verse munt", amount: "een handvol", kind: "boodschap" },
+      { name: "Bruiswater", amount: "1 liter", kind: "boodschap" },
+      { name: "Suikersiroop", amount: "naar smaak", kind: "boodschap", search: "suikersiroop" },
+      { name: "IJsblokjes", amount: "veel", kind: "basis" },
+    ],
+    steps: ["Snijd de komkommer in dunne linten en de citroen in schijfjes.", "Doe ze met de munt, suikersiroop en ijs in een kan en vul aan met bruiswater."],
+    colors: ["#E3F4E0", "#5DAA68"],
+    parties: ["zomerfeest", "babyshower", "bruiloft", "buurtfeest", "communie"],
+  },
+  {
+    id: "warme-chocolademelk-bar",
+    name: "Chocomelkbar met toppings",
+    alcoholFree: true,
+    group: "warm",
+    tagline: "Warme chocolademelk, iedereen kiest zijn eigen topping",
+    glass: "Mok",
+    ingredients: [
+      { name: "Chocolademelk", amount: "25 cl per mok", kind: "boodschap" },
+      { name: "Slagroom", amount: "een spuitbus", kind: "boodschap", search: "spuitbus slagroom" },
+      { name: "Mini-marshmallows", amount: "een zak", kind: "boodschap", search: "mini marshmallows" },
+      { name: "Hagelslag en zuurstokjes", amount: "een paar bakjes", kind: "boodschap", search: "zuurstokken" },
+    ],
+    steps: ["Verwarm de chocolademelk zachtjes in een grote pan; niet laten koken.", "Zet de toppings in bakjes ernaast en laat iedereen zelf zijn mok versieren."],
+    batchTip: "Houd de chocomel warm in een slowcooker of thermoskan, dan hoef jij niet steeds naar de keuken.",
+    colors: ["#C89F7D", "#6B3E26"],
+    parties: ["winterfeest", "kerstfeest", "sinterklaas", "kinderfeest"],
+  },
+  {
+    id: "irish-coffee",
+    name: "Irish coffee",
+    alcoholFree: false,
+    group: "warm",
+    tagline: "Warme koffie met whiskey en een laagje room",
+    glass: "Hittebestendig glas",
+    ingredients: [
+      { name: "Ierse whiskey", amount: "4 cl", kind: "alcohol", search: "ierse whiskey" },
+      { name: "Hete koffie", amount: "12 cl", kind: "boodschap", search: "koffie" },
+      { name: "Bruine suiker", amount: "1 theelepel", kind: "boodschap", search: "bruine suiker" },
+      { name: "Slagroom (half opgeklopt)", amount: "een laagje", kind: "boodschap", search: "slagroom" },
+    ],
+    steps: ["Spoel het glas om met heet water. Doe de suiker en whiskey erin en schenk de koffie erop.", "Roer tot de suiker is opgelost en laat de room voorzichtig over de bolle kant van een lepel op de koffie glijden."],
+    colors: ["#E9D8C0", "#5A3A22"],
+    parties: ["winterfeest", "kerstfeest", "jubileumfeest", "afscheidsfeest"],
   },
 ];
 

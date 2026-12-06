@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
-import { GlassWater, Info, Search, Wine } from "lucide-react";
-import { COCKTAILS, type Cocktail, type Ingredient } from "@/data/cocktails";
+import { BookOpen, Info, Search } from "lucide-react";
+import { COCKTAILS, DRINK_GROUPS, type Cocktail, type Ingredient } from "@/data/cocktails";
+import { IdeaGroup, IdeaRow } from "@/components/ideas/IdeaGroup";
+import { OpenFromHash } from "@/components/ideas/OpenFromHash";
+import { recipeUrl } from "@/lib/recipes";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { ADULT_NOTICE, shopById, shopSearchUrl } from "@/lib/shops";
 
 export const metadata: Metadata = {
-  title: "Cocktails en mocktails voor je feest",
-  description: "Eenvoudige recepten voor cocktails en alcoholvrije mocktails, met tips om ze voor een hele groep te maken en waar je de ingrediënten haalt.",
+  title: "Cocktails en mocktails voor je feest: 30 makkelijke recepten",
+  description: "Makkelijke recepten voor cocktails en alcoholvrije mocktails: fris en fruitig, bubbels en punch, klassiekers en warme winterdrankjes. Met tips om ze voor een hele groep te maken.",
   alternates: { canonical: "/cocktails" },
 };
 
@@ -38,54 +41,52 @@ function Glass({ colors }: { colors: [string, string] }) {
   );
 }
 
-function Card({ c }: { c: Cocktail }) {
+function Details({ c }: { c: Cocktail }) {
   return (
-    <article id={c.id} className="card scroll-mt-24 p-6">
-      <div className="flex items-start gap-4">
-        <span className="text-ink">
-          <Glass colors={c.colors} />
-        </span>
-        <div className="min-w-0">
-          <p className="eyebrow">{c.alcoholFree ? "Mocktail · alcoholvrij" : "Cocktail · 18+"}</p>
-          <h3 className="mt-1 text-2xl font-semibold">{c.name}</h3>
-          <p className="text-sm text-ink-soft">{c.tagline}</p>
-          <p className="mt-1 text-xs text-ink-muted">Glas: {c.glass} · recept voor 1 glas</p>
-        </div>
-      </div>
-      <h4 className="mt-5 text-sm font-semibold">Ingrediënten</h4>
-      <ul className="mt-2 divide-y divide-sand-100 text-sm">
-        {c.ingredients.map((i) => (
-          <li key={i.name} className="flex items-center justify-between gap-2 py-1.5">
-            <span>
-              <span className="font-medium">{i.amount}</span> {i.name.toLowerCase()}
-            </span>
-            <IngredientLink i={i} />
-          </li>
-        ))}
-      </ul>
-      <h4 className="mt-5 text-sm font-semibold">Zo maak je hem</h4>
-      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-ink-soft">
-        {c.steps.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ol>
-      {c.batchTip && <p className="mt-4 rounded-xl bg-sand-50 px-3 py-2 text-sm text-ink-soft">Tip voor een groep: {c.batchTip}</p>}
-      {c.parties && c.parties.length > 0 && (
-        <p className="mt-4 text-xs text-ink-muted">
-          Past bij:{" "}
-          {c.parties
-            .filter((slug) => PARTY_NAME[slug])
-            .map((slug, i) => (
-              <span key={slug}>
-                {i > 0 && ", "}
-                <Link href={`/cocktails?feest=${slug}`} className="underline hover:text-accent" scroll={false}>
-                  {PARTY_NAME[slug]}
-                </Link>
+    <div className="flex gap-4">
+      <span className="hidden text-ink sm:block">
+        <Glass colors={c.colors} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-ink-muted">Glas: {c.glass} · recept voor 1 glas</p>
+        <h4 className="mt-3 text-sm font-semibold">Ingrediënten</h4>
+        <ul className="mt-1 divide-y divide-sand-100 text-sm">
+          {c.ingredients.map((i) => (
+            <li key={i.name} className="flex items-center justify-between gap-2 py-1.5">
+              <span>
+                <span className="font-medium">{i.amount}</span> {i.name.toLowerCase()}
               </span>
-            ))}
-        </p>
-      )}
-    </article>
+              <IngredientLink i={i} />
+            </li>
+          ))}
+        </ul>
+        <h4 className="mt-4 text-sm font-semibold">Zo maak je hem</h4>
+        <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-ink-soft">
+          {c.steps.map((st) => (
+            <li key={st}>{st}</li>
+          ))}
+        </ol>
+        {c.batchTip && <p className="mt-4 rounded-xl bg-sand-50 px-3 py-2 text-sm text-ink-soft">Tip voor een groep: {c.batchTip}</p>}
+        {c.parties && c.parties.length > 0 && (
+          <p className="mt-3 text-xs text-ink-muted">
+            Past bij:{" "}
+            {c.parties
+              .filter((slug) => PARTY_NAME[slug])
+              .map((slug, i) => (
+                <span key={slug}>
+                  {i > 0 && ", "}
+                  <Link href={`/cocktails?feest=${slug}`} className="underline hover:text-accent" scroll={false}>
+                    {PARTY_NAME[slug]}
+                  </Link>
+                </span>
+              ))}
+          </p>
+        )}
+        <a href={recipeUrl(c.name)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-4">
+          <BookOpen className="h-4 w-4" /> Meer recepten bij Allerhande
+        </a>
+      </div>
+    </div>
   );
 }
 
@@ -95,21 +96,23 @@ export default async function CocktailsPage({ searchParams }: { searchParams: Pr
   const party = typeof feest === "string" ? withDrinks.find((p) => p.slug === feest) : undefined;
   const list = party ? COCKTAILS.filter((c) => c.parties?.includes(party.slug)) : COCKTAILS;
   const kidsParty = party && ["kinderfeest", "tienerfeest", "communie"].includes(party.slug);
-  const withAlcohol = kidsParty ? [] : list.filter((c) => !c.alcoholFree);
-  const mocktails = list.filter((c) => c.alcoholFree);
-  const chip = (on: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${on ? "border-ink bg-ink text-white" : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"}`;
+  const shown = kidsParty ? list.filter((c) => c.alcoholFree) : list;
+  // Alcoholvrij eerst binnen elke groep.
+  const groups = DRINK_GROUPS.map((g) => ({ ...g, items: shown.filter((c) => c.group === g.id).sort((a, b) => Number(b.alcoholFree) - Number(a.alcoholFree)) })).filter((g) => g.items.length);
+  const chip = (on: boolean) => `shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${on ? "border-ink bg-ink text-white" : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"}`;
   return (
-    <div className="container-page pt-8 pb-12 sm:pt-12">
+    <div className="container-page max-w-4xl pt-8 pb-12 sm:pt-12">
+      <OpenFromHash />
       <p className="eyebrow">Eten en drinken</p>
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Cocktails en mocktails</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">
-        Een paar makkelijke recepten die altijd werken, met tips om ze voor een hele groep te maken. Bij elk ingrediënt zie je waar je het kunt halen.
+        {shown.length} makkelijke recepten die altijd werken, met tips om ze voor een hele groep te maken. Tik op een drankje voor het recept.
       </p>
       <p className="mt-4 flex max-w-2xl items-start gap-2 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-dark">
         <Info className="mt-0.5 h-4 w-4 shrink-0" /> {ADULT_NOTICE} Zorg ook altijd voor lekkere alcoholvrije drankjes.
       </p>
 
-      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Kies een feest">
+      <nav className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Kies een feest">
         <Link href="/cocktails" className={chip(!party)} scroll={false}>
           Alle drankjes
         </Link>
@@ -120,29 +123,24 @@ export default async function CocktailsPage({ searchParams }: { searchParams: Pr
         ))}
       </nav>
 
-      <section className="mt-10">
-        <h2 className="flex items-center gap-2 text-2xl font-semibold">
-          <GlassWater className="h-5 w-5 text-accent" /> Mocktails (alcoholvrij)
-        </h2>
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
-          {mocktails.map((c) => (
-            <Card key={c.id} c={c} />
-          ))}
-        </div>
-      </section>
-
-      {withAlcohol.length > 0 && (
-      <section className="mt-12">
-        <h2 className="flex items-center gap-2 text-2xl font-semibold">
-          <Wine className="h-5 w-5 text-accent" /> Cocktails (18+)
-        </h2>
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
-          {withAlcohol.map((c) => (
-            <Card key={c.id} c={c} />
-          ))}
-        </div>
-      </section>
-      )}
+      <div className="mt-8 space-y-4">
+        {groups.map((g, i) => (
+          <IdeaGroup key={g.id} id={`soort-${g.id}`} title={g.label} emoji={g.emoji} count={g.items.length} open={i === 0}>
+            {g.items.map((c) => (
+              <IdeaRow
+                key={c.id}
+                id={c.id}
+                emoji={<span className="h-6 w-6 rounded-full" style={{ background: `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})` }} />}
+                title={c.name}
+                sub={c.tagline}
+                badge={c.alcoholFree ? "alcoholvrij" : "18+"}
+              >
+                <Details c={c} />
+              </IdeaRow>
+            ))}
+          </IdeaGroup>
+        ))}
+      </div>
 
       <p className="mt-10 max-w-2xl text-xs leading-relaxed text-ink-muted">
         Zoekknoppen openen een zoekopdracht binnen de website van de winkel, in een nieuw tabblad. Deze website kan affiliate-links bevatten; als je via zo&apos;n link iets koopt, ontvangen wij mogelijk een kleine commissie. Dit kost jou niets extra.
