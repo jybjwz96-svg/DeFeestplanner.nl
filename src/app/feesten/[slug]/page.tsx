@@ -15,7 +15,10 @@ import { guideForParty } from "@/data/guides";
 import { snacksForParty } from "@/data/snacks";
 import { drinksForParty } from "@/data/cocktails";
 import { SnackCard } from "@/components/ideas/SnackCard";
-import { CostumeStrip, QuickNav, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
+import { CostumeStrip, QuickNav, SWIPE_ITEM, SWIPE_ROW, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
+import { VenueQuick } from "@/components/ideas/VenueFinder";
+import { Faq } from "@/components/Faq";
+import { partyFaq, partyHeading } from "@/lib/partySeo";
 
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
 export const revalidate = 300;
@@ -28,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = await getPartyType((await params).slug);
   return p
     ? {
-        title: `${p.name}: gratis checklist en planning`,
+        title: `${partyHeading(p)}: gratis checklist en planning`,
         description: `${p.tagline.replace(/[.!?]?$/, ".")} Met een gratis checklist, takenlijst en tijdsplanning, afgestemd op jouw aantal gasten.`.slice(0, 300),
         alternates: { canonical: `/feesten/${p.slug}` },
       }
@@ -56,7 +59,9 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
     games.length > 0 && { href: gamesFirst ? "#spelletjes-boven" : "#spelletjes", label: "🎲 Spelletjes" },
     { href: "#checklist", label: "✅ Checklist" },
     (snacks.length > 0 || drinkList.length > 0) && { href: "#hapjes", label: "🍢 Hapjes en drankjes" },
+    { href: "#locaties", label: "📍 Locaties" },
     { href: "#muziek", label: "🎵 Muziek" },
+    { href: "#vragen", label: "❓ Vragen" },
   ].filter((x): x is { href: string; label: string } => !!x);
 
   const gamesBlock = gamesFirst && games.length > 0 && (
@@ -64,15 +69,17 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <p className="eyebrow">Spelletjes</p>
-          <h2 className="mt-2 text-3xl font-semibold">Leuk om te doen</h2>
+          <h2 className="mt-1 text-2xl font-semibold sm:mt-2 sm:text-3xl">Leuk om te doen</h2>
         </div>
-        <Link href="/spelletjes" className="btn btn-secondary self-start sm:self-auto">
+        <Link href="/spelletjes" className="btn btn-secondary btn-sm self-start sm:self-auto">
           Meer spelletjes
         </Link>
       </div>
-      <div className="mt-6 grid gap-5 md:grid-cols-3">
+      <div className={`${SWIPE_ROW} md:grid-cols-3`}>
         {games.map((g) => (
-          <GameCard key={g.id} g={g} compact />
+          <div key={g.id} className={SWIPE_ITEM}>
+            <GameCard g={g} compact />
+          </div>
         ))}
       </div>
     </section>
@@ -93,7 +100,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           <Link href="/feesten" className="inline-flex items-center gap-1 text-sm text-white/80 hover:text-white">
             <ArrowLeft className="h-4 w-4" /> Alle feesten
           </Link>
-          <h1 className="mt-2 text-4xl font-semibold drop-shadow sm:text-6xl">{party.name}</h1>
+          <h1 className="mt-2 text-4xl font-semibold drop-shadow sm:text-6xl">{partyHeading(party)}</h1>
           <p className="mt-2 max-w-2xl text-lg text-white/90">{party.tagline}</p>
           <Link href={`/uitnodiging?feest=${party.slug}`} className="btn mt-4 bg-white/90 text-ink hover:bg-white">
             <Mail className="h-4 w-4" /> Maak een uitnodiging
@@ -152,6 +159,17 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         <ExtrasTabs
           tabs={[
             { id: "muziek", label: "🎵 Muziek", content: <MusicLinks slug={party.slug} name={party.name} /> },
+            {
+              id: "locaties",
+              label: "📍 Locaties en uitjes",
+              content: (
+                <div className="card p-5 sm:p-6">
+                  <h2 className="text-xl font-semibold">Liever ergens heen?</h2>
+                  <p className="mt-1 text-sm text-ink-soft">Vul je woonplaats in en zoek met één tik wat er bij jou in de buurt is.</p>
+                  <VenueQuick party={party.slug} guests={party.defaultGuests} startOpen />
+                </div>
+              ),
+            },
             {
               id: "budget",
               label: "💰 Budget",
@@ -276,6 +294,10 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           ]}
         />
       </section>
+
+      <div id="vragen" className="container-page mt-12 max-w-3xl scroll-mt-24">
+        <Faq items={partyFaq(party, articles)} />
+      </div>
     </div>
   );
 }

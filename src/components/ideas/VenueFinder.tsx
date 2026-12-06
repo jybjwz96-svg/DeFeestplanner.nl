@@ -139,8 +139,8 @@ export function VenueFinder({ parties, initialParty = "" }: { parties: { slug: s
  * Compacte versie voor in de planner, direct bij "Waar vindt het plaats?":
  * woonplaats invullen en meteen zoekknoppen naar passende locaties.
  */
-export function VenueQuick({ party, guests }: { party: string; guests: number }) {
-  const [open, setOpen] = useState(false);
+export function VenueQuick({ party, guests, startOpen = false }: { party: string; guests: number; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const [place, setPlace] = useState("");
   const nearby = useNearby();
 
