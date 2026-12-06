@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy",
   description: "Welke gegevens DeFeestplanners.nl bewaart, waarom, en hoe je ze weer verwijdert.",
+  alternates: { canonical: "/privacy" },
 };
 
 const SECTIONS: { title: string; body: React.ReactNode }[] = [

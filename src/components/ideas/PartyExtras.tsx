@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight } from "lucide-react";
 import { COSTUME_THEMES } from "@/data/costumes";
 import { TREATS } from "@/data/treats";

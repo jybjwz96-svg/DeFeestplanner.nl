@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { AlertTriangle, Check, EyeOff, Gift, Loader2, Mail, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { WishItem, WishlistDetail } from "@/lib/wishlist";
 import { BRING_SUGGESTIONS, WISHLIST_PATH, forNameOf, isBringList, listWords } from "@/lib/wishlist";

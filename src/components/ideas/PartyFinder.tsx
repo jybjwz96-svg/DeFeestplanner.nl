@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { findParties, PARTY_IDEAS, QUESTIONS, type FinderAnswers, type FinderResult } from "@/lib/partyFinder";
@@ -158,14 +158,14 @@ export function PartyFinder({ parties, styleNames, styleImages }: { parties: Fin
       </div>
       <button
         type="button"
-        className="party-rainbow mt-6 font-display text-lg font-black italic"
+        className="btn btn-secondary btn-sm mt-6"
         onClick={() => {
           const pick = (list: readonly { id: string }[]) => list[Math.floor(Math.random() * list.length)].id;
           setAnswers(Object.fromEntries(QUESTIONS.map((x) => [x.key, pick(x.options)])) as unknown as FinderAnswers);
           setStep(QUESTIONS.length);
         }}
       >
-        🎲 Verras me met een random feest!
+        🎲 Verras me met een willekeurig feest
       </button>
     </div>
   );

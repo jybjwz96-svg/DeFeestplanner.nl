@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { CheckCircle2 } from "lucide-react";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { VenueFinder } from "@/components/ideas/VenueFinder";
@@ -8,6 +8,7 @@ import { VENUE_QUESTIONS } from "@/lib/venues";
 export const metadata: Metadata = {
   title: "Feestlocatie huren in de buurt",
   description: "Vind een zaal, partycentrum, restaurant of boerderij voor je feest in je eigen woonplaats. Met tips wat je moet vragen voordat je boekt.",
+  alternates: { canonical: "/locatie-huren" },
 };
 
 export default async function LocatieHurenPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[] }> }) {

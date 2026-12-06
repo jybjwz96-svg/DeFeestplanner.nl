@@ -82,7 +82,7 @@ export const PARTY_TYPES: PartyType[] = [
     name: "Kinderfeest",
     tagline: "Spelletjes, knutselen en een middag vol avontuur",
     description:
-      "Een kinderfeest staat of valt met een goed programma. Wij stellen een middag samen met spelletjes, knutselwerk, traktaties en uitdeelcadeautjes, afgestemd op het aantal kinderen. Inclusief een draaiboek zodat jij als ouder ook kunt genieten.",
+      "Een kinderfeest staat of valt met een goed programma. Wij stellen een middag samen met spelletjes, knutselwerk, traktaties en uitdeelcadeautjes, afgestemd op het aantal kinderen. Met een tijdsplanning, zodat jij als ouder ook kunt genieten.",
     icon: "Smile",
     imageUrl: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1600&q=70",
     theme: { from: "#FBE3B0", to: "#A9D3C4", accent: "#3E8E7E" },

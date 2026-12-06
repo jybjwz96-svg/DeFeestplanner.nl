@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { InvitationMaker } from "@/components/invitation/InvitationMaker";
 
 export const metadata: Metadata = {
   title: "Bedankkaartje maken en delen via WhatsApp",
   description: "Maak na je feest in een paar klikken een bedankkaartje met je eigen tekst. Download hem of deel hem direct via WhatsApp.",
+  alternates: { canonical: "/bedankkaartje" },
 };
 
 export default async function BedankkaartjePage({ searchParams }: { searchParams: Promise<{ feest?: string | string[] }> }) {

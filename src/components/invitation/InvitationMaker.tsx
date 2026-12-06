@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Loader2, MessageCircle, Printer, Share2, UserCheck } from "lucide-react";
 import { STYLES, unsplash } from "@/data/styles";
@@ -41,11 +41,14 @@ export function InvitationMaker({
   parties,
   initialParty,
   wishlistToken = "",
+  planId = "",
   kind = "uitnodiging",
 }: {
   parties: PartyOption[];
   initialParty: string;
   wishlistToken?: string;
+  /** Planning waaraan de aanmeldlijst gekoppeld wordt (alleen als je de organisator bent). */
+  planId?: string;
   /** "bedankt" maakt een bedankkaartje: zonder datum, plaats en wenslijst. */
   kind?: CardKind;
 }) {
@@ -214,7 +217,7 @@ export function InvitationMaker({
   useEffect(() => {
     if (!data.rsvpId) return;
     const title = (data.title.trim() || "Mijn feest").slice(0, 80);
-    const forName = rsvpForName(data.date);
+    const forName = rsvpForName(data.date, data.time, data.endTime);
     const key = `${data.rsvpId}|${title}|${forName}`;
     if (!synced.current) {
       synced.current = key;
@@ -226,7 +229,7 @@ export function InvitationMaker({
       fetch(`/api/wenslijsten/${data.rsvpId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, forName }) }).catch(() => undefined);
     }, 1000);
     return () => clearTimeout(t);
-  }, [data.rsvpId, data.title, data.date]);
+  }, [data.rsvpId, data.title, data.date, data.time, data.endTime]);
 
   // Aanmelden aanzetten: maakt een aanmeldlijst en zet de link in de deeltekst.
   const startRsvp = async () => {
@@ -236,7 +239,7 @@ export function InvitationMaker({
       const res = await fetch("/api/wenslijsten", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: (data.title.trim() || "Mijn feest").slice(0, 80), forName: rsvpForName(data.date), surprise: false }),
+        body: JSON.stringify({ title: (data.title.trim() || "Mijn feest").slice(0, 80), forName: rsvpForName(data.date, data.time, data.endTime), surprise: false, planId: planId || null }),
       });
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error ?? "Dat lukte niet. Probeer het opnieuw.");

@@ -3,7 +3,7 @@
  * Het tekenen op canvas gebeurt in src/components/invitation/InvitationMaker.tsx.
  */
 
-export const SITE_URL = "https://defeestplanners.nl";
+export const SITE_URL = "https://www.defeestplanners.nl";
 export const SITE_NAME = "DeFeestplanners.nl";
 
 export interface InvitationData {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { BarChart3, CalendarDays, Eye, LogOut, Lock, Users } from "lucide-react";
 import { adminEnabled, isAdmin, MIN_PASSWORD_LENGTH } from "@/lib/admin";
 import { listAllPlans } from "@/lib/db/plans";

@@ -1,36 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { GUIDES } from "@/data/guides";
+import Link from "@/components/SmartLink";
+import { GUIDES, type Guide } from "@/data/guides";
+import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Gidsen: zo organiseer je een feest",
-  description: "Praktische stappenplannen voor je feest: een kinderfeestje, verjaardag, tuinfeest of babyshower organiseren, en hoeveel eten en drinken je nodig hebt.",
+  title: "Feest organiseren: gidsen en stappenplannen",
+  description:
+    "Praktische stappenplannen voor elk feest: kinderfeestje, verjaardag, Abraham of Sarah, babyshower, bruiloft en meer. Plus tips over budget, uitnodigen en hoeveel eten en drinken je nodig hebt.",
   alternates: { canonical: "/gidsen" },
 };
 
 export default function GidsenPage() {
+  const perFeest = GUIDES.filter((g) => g.cta.href.startsWith("/feesten/"));
+  const handig = GUIDES.filter((g) => !g.cta.href.startsWith("/feesten/"));
   return (
     <div className="container-page pt-8 pb-12 sm:pt-12">
+      <JsonLd data={breadcrumbLd([["Gidsen", "/gidsen"]])} />
       <p className="eyebrow">Gidsen</p>
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Zo organiseer je een feest</h1>
-      <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">Praktische stappenplannen, kort en duidelijk. Klaar met lezen? Maak er met één klik je eigen checklist van.</p>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {GUIDES.map((g) => (
+      <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">Korte stappenplannen. Klaar met lezen? Maak er met één klik je eigen checklist van.</p>
+      <GuideGroup title="Handig om te weten" guides={handig} />
+      <GuideGroup title="Per feest" guides={perFeest} />
+    </div>
+  );
+}
+
+/** Compacte tegels: op de telefoon twee naast elkaar, zodat je weinig hoeft te scrollen. */
+function GuideGroup({ title, guides }: { title: string; guides: Guide[] }) {
+  return (
+    <section className="mt-8">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {guides.map((g) => (
           <li key={g.slug}>
-            <Link href={`/gidsen/${g.slug}`} className="card group flex h-full flex-col p-5 transition hover:-translate-y-0.5">
-              <span className="text-3xl" aria-hidden>
+            <Link href={`/gidsen/${g.slug}`} className="card flex h-full items-start gap-3 p-3 transition hover:-translate-y-0.5 sm:p-4">
+              <span className="text-2xl" aria-hidden>
                 {g.emoji}
               </span>
-              <span className="mt-2 block font-display text-xl font-semibold">{g.title}</span>
-              <span className="mt-1 block flex-1 text-sm text-ink-soft">{g.description}</span>
-              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent group-hover:underline">
-                Lees de gids <ArrowRight className="h-3.5 w-3.5" />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold sm:text-base">{g.short}</span>
+                <span className="mt-0.5 hidden text-sm text-ink-soft sm:line-clamp-2">{g.description}</span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }

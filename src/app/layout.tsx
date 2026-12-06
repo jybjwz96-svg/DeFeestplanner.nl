@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InstallApp } from "@/components/InstallApp";
 import { Analytics } from "@/components/Analytics";
+import { PartyButton } from "@/components/PartyButton";
 import { Logo } from "@/components/Logo";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz", "SOFT"] });
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
 
 const SITE_DESCRIPTION =
   "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.";
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <InstallApp />
             </div>
             <FooterCol title="Plannen" links={[["/feesten", "Standaardfeesten"], ["/eigen-feest", "Eigen feest maken"], ["/welk-feest", "Welk feest past bij mij?"], ["/uitnodiging", "Uitnodiging maken"], ["/bedankkaartje", "Bedankkaartje maken"], ["/wenslijst", "Wenslijst maken"], ["/wie-neemt-wat-mee", "Wie neemt wat mee?"], ["/hoeveel-heb-ik-nodig", "Hoeveel heb ik nodig?"], ["/feestkalender", "Feestkalender"], ["/mijn-planning", "Mijn planning"]]} />
-            <FooterCol title="Ontdekken" links={[["/gidsen", "Gidsen: zo organiseer je een feest"], ["/alles-voor-je-feest", "Alles voor je feest"], ["/lootjes", "Lootjes trekken"], ["/spelletjes", "Spelletjes"], ["/bingo", "Feestbingo"], ["/verkleden", "Verkleedideeën"], ["/teksten", "Hulp bij teksten"], ["/traktaties", "Traktaties"], ["/hapjes", "Hapjes"], ["/aanbiedingen", "Shoppen per feest"], ["/locatie-huren", "Locatie huren"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/suggesties", "Suggesties met foto's"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
+            <FooterCol title="Ontdekken" links={[["/gidsen", "Gidsen: zo organiseer je een feest"], ["/gidsen/feest-organiseren-checklist", "Checklist feest organiseren"], ["/gidsen/budget-voor-een-feest", "Budget voor je feest"], ["/alles-voor-je-feest", "Alles voor je feest"], ["/lootjes", "Lootjes trekken"], ["/spelletjes", "Spelletjes"], ["/bingo", "Feestbingo"], ["/verkleden", "Verkleedideeën"], ["/teksten", "Hulp bij teksten"], ["/traktaties", "Traktaties"], ["/hapjes", "Hapjes"], ["/aanbiedingen", "Shoppen per feest"], ["/locatie-huren", "Locatie huren"], ["/cocktails", "Cocktails en mocktails"], ["/inspiratie", "Inspiratie"], ["/suggesties", "Suggesties met foto's"], ["/#hoe-werkt-het", "Hoe werkt het?"]]} />
             <div className="space-y-2 pt-4 text-xs text-ink-soft sm:pt-0 sm:text-sm">
               <p className="font-semibold text-ink">Productlinks</p>
               <p className="leading-relaxed">{AFFILIATE_DISCLAIMER}</p>
@@ -74,12 +75,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/voorwaarden" className="underline hover:text-accent">
               Voorwaarden
             </Link>{" "}
+            ·{" "}
+            <Link href="/contact" className="underline hover:text-accent">
+              Contact
+            </Link>{" "}
             · Sfeerfoto&apos;s:{" "}
             <a href="https://unsplash.com/license" className="underline hover:text-accent" target="_blank" rel="noopener noreferrer">
               Unsplash
             </a>
           </div>
         </footer>
+        <PartyButton />
         <Analytics />
       </body>
     </html>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { InvitationMaker } from "@/components/invitation/InvitationMaker";
 import { getOwnerId } from "@/lib/api";
@@ -9,10 +9,12 @@ import { isRsvpList } from "@/lib/wishlist";
 export const metadata: Metadata = {
   title: "Uitnodiging maken: gratis online uitnodiging voor je feest",
   description: "Maak in een paar klikken een feestelijke uitnodiging met thema, datum en plaats. Download hem of deel hem direct via WhatsApp.",
+  alternates: { canonical: "/uitnodiging" },
 };
 
-export default async function UitnodigingPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[]; wenslijst?: string | string[] }> }) {
-  const { feest, wenslijst } = await searchParams;
+export default async function UitnodigingPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[]; wenslijst?: string | string[]; plan?: string | string[] }> }) {
+  const { feest, wenslijst, plan } = await searchParams;
+  const planId = typeof plan === "string" && /^[0-9a-f-]{36}$/i.test(plan) ? plan : "";
   const parties = PARTY_TYPES.map((p) => ({ slug: p.slug, name: p.name, styles: p.styles, imageUrl: p.imageUrl }));
   const wishlistToken = typeof wenslijst === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(wenslijst) ? wenslijst : "";
   const owner = await getOwnerId();
@@ -48,7 +50,7 @@ export default async function UitnodigingPage({ searchParams }: { searchParams: 
         </p>
       )}
       <div className="mt-8">
-        <InvitationMaker parties={parties} initialParty={initial} wishlistToken={wishlistToken} />
+        <InvitationMaker parties={parties} initialParty={initial} wishlistToken={wishlistToken} planId={planId} />
       </div>
     </div>
   );

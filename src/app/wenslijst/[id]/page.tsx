@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
 import { getWishlist } from "@/lib/db/wishlists";
 import { forNameOf, isBringList, isRsvpList, ownerView } from "@/lib/wishlist";

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { PARTY_TYPES } from "@/data/partyTypes";
 import { SNACKS, SNACK_KINDS } from "@/data/snacks";
 import { SnackCard } from "@/components/ideas/SnackCard";
 
 export const metadata: Metadata = {
-  title: "Hapjes voor je feest",
+  title: "Hapjes voor een feest: makkelijke ideeën",
   description: "Makkelijke hapjes per feest: bladerdeeg-kerstboompjes, een Hollandse borrelplank met bitterballen en kaas, mini-quiches en meer.",
+  alternates: { canonical: "/hapjes" },
 };
 
 export default async function HapjesPage({ searchParams }: { searchParams: Promise<{ feest?: string | string[] }> }) {

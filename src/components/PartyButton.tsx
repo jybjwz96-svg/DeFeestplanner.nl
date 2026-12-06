@@ -1,22 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
-const COLORS = [
-  "#ff4d4d",
-  "#ffb020",
-  "#ffe14d",
-  "#3ddc84",
-  "#3db8ff",
-  "#7a5cff",
-  "#ff5cc8",
+const DURATION = 3000;
+
+/** Drie discobollen (positie in % van de breedte, grootte in px). */
+const BALLS = [
+  { x: 18, size: 54, line: "h-14 sm:h-20" },
+  { x: 50, size: 80, line: "h-6 sm:h-10" },
+  { x: 82, size: 54, line: "h-14 sm:h-20" },
 ];
-const DURATION = 5000;
+
+/** Groene lasers: vanaf de bovenkant, zwaaien heen en weer. */
+const LASERS = [
+  { x: 8, from: -10, to: 40, delay: 0 },
+  { x: 30, from: -30, to: 25, delay: 0.3 },
+  { x: 50, from: 35, to: -35, delay: 0 },
+  { x: 70, from: 30, to: -25, delay: 0.3 },
+  { x: 92, from: 10, to: -40, delay: 0 },
+];
 
 /**
- * "Klik hier voor feest!": confetti en een paar discobollen over het scherm,
- * die na 5 seconden vanzelf verdwijnen. De laag laat klikken door, dus je kunt gewoon verder.
+ * Kleine discolamp linksonder, die meescrollt (zoals het Netlify-logo rechtsonder).
+ * Klik erop voor 3 seconden feestmodus: draaiende discobollen en groene lasers.
+ * De laag laat klikken door, dus je kunt gewoon verder.
  */
 export function PartyButton() {
   const [run, setRun] = useState(0);
@@ -28,21 +36,6 @@ export function PartyButton() {
     return () => window.clearTimeout(t);
   }, [on, run]);
 
-  const pieces = useMemo(
-    () =>
-      Array.from({ length: 140 }, (_, i) => ({
-        left: Math.random() * 100,
-        delay: Math.random() * 1.2,
-        dur: 2.6 + Math.random() * 2,
-        size: 6 + Math.random() * 8,
-        color: COLORS[i % COLORS.length],
-        round: Math.random() > 0.6,
-        drift: (Math.random() - 0.5) * 160,
-      })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [run],
-  );
-
   return (
     <>
       <button
@@ -51,51 +44,30 @@ export function PartyButton() {
           setRun((r) => r + 1);
           setOn(true);
         }}
-        className="party-rainbow party-pulse inline-block -rotate-2 font-display text-3xl font-black italic tracking-tight transition hover:rotate-0 sm:whitespace-nowrap sm:text-[2.6rem]"
+        aria-label="Feestmodus aan (een grapje)"
+        title="Feestmodus"
+        className="disco-lamp no-print fixed bottom-3 left-3 z-40 grid h-9 w-9 place-items-center rounded-full border border-sand-200 bg-white/90 text-lg shadow-sm backdrop-blur"
       >
-        ✨ Klik hier voor feest! 🎉
+        <span aria-hidden>🪩</span>
       </button>
 
       {on &&
         createPortal(
-          <div
-            key={run}
-            className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
-            aria-hidden
-          >
-            {/* Discolicht */}
-            <div className="party-lights absolute inset-0" />
-            {/* Draaiende discostralen */}
-            <div className="party-beams absolute left-1/2 top-1/2 h-[220vmax] w-[220vmax]" />
-            {/* Discobollen */}
-            {[12, 50, 86].map((x, i) => (
-              <div
-                key={x}
-                className="party-ball absolute top-0"
-                style={{ left: `${x}%`, animationDelay: `${i * 0.15}s` }}
-              >
-                <div className="mx-auto h-16 w-px bg-white/70 sm:h-24" />
-                <div className="party-ball-spin text-5xl sm:text-7xl">🪩</div>
-              </div>
-            ))}
-            {/* Confetti */}
-            {pieces.map((p, i) => (
+          <div key={run} className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden>
+            <div className="disco-dim absolute inset-0" />
+            <div className="disco-spots absolute inset-0" />
+            {LASERS.map((l, i) => (
               <span
                 key={i}
-                className="party-confetti absolute top-0 block"
-                style={
-                  {
-                    left: `${p.left}%`,
-                    width: p.size,
-                    height: p.round ? p.size : p.size * 0.45,
-                    background: p.color,
-                    borderRadius: p.round ? "9999px" : "2px",
-                    animationDelay: `${p.delay}s`,
-                    animationDuration: `${p.dur}s`,
-                    "--drift": `${p.drift}px`,
-                  } as React.CSSProperties
-                }
+                className="disco-laser absolute top-0 block h-[140vh] w-[3px]"
+                style={{ left: `${l.x}%`, animationDelay: `${l.delay}s, 0s`, "--from": `${l.from}deg`, "--to": `${l.to}deg` } as React.CSSProperties}
               />
+            ))}
+            {BALLS.map((b) => (
+              <div key={b.x} className="disco-hang absolute top-0 flex flex-col items-center" style={{ left: `${b.x}%` }}>
+                <div className={`w-px bg-white/70 ${b.line}`} />
+                <div className="disco-ball" style={{ width: b.size, height: b.size }} />
+              </div>
             ))}
           </div>,
           document.body,

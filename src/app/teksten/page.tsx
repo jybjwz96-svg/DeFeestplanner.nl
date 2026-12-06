@@ -5,6 +5,7 @@ import { TEXT_KINDS, type TextKind } from "@/lib/textKinds";
 export const metadata: Metadata = {
   title: "Hulp bij teksten: Sinterklaasgedicht, kaartversje of speech",
   description: "Laat de feestassistent een Sinterklaasgedicht, een versje voor op een kaart, een korte speech of een bedankje schrijven. Gratis en zonder account.",
+  alternates: { canonical: "/teksten" },
 };
 
 export default async function TekstenPage({ searchParams }: { searchParams: Promise<{ soort?: string | string[] }> }) {

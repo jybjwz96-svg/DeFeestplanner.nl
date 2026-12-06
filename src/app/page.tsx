@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { PartyButton } from "@/components/PartyButton";
+import Link from "@/components/SmartLink";
 import { QuickStart } from "@/components/QuickStart";
 import { ArrowRight, CalendarClock, Sparkles, SquareCheckBig, Wand2 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
@@ -7,7 +6,15 @@ import { generateProposal } from "@/lib/planner/generate";
 import { HERO_PHOTO, unsplash, unsplashSrcSet } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
+import type { Metadata } from "next";
 import { JsonLd, siteLd } from "@/components/JsonLd";
+
+export const metadata: Metadata = {
+  title: { absolute: "Feest organiseren? Gratis feestplanner met checklist · DeFeestplanners.nl" },
+  description:
+    "Organiseer je feest zonder stress: kies je feest en krijg direct een gratis checklist, takenlijst en planning. Met uitnodiging, wenslijst en aanmeldlijst. Zonder account.",
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   const parties = await listPartyTypes();
@@ -29,17 +36,17 @@ export default async function HomePage() {
       {/* HERO: één duidelijke hoofdknop, de rest als kleine links */}
       <section className="relative isolate overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={unsplash(HERO_PHOTO.id, 2000)} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 2000))} sizes="100vw" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
+        <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55"), [480, 800, 1200, 1600, 2000])} sizes="100vw" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
         <div className="container-page grid items-center gap-10 pt-12 pb-20 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
           <div className="animate-fade-up space-y-5 text-white">
             <h1 className="text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
+              <span className="mb-3 block font-sans text-sm font-semibold uppercase tracking-wider text-white/75">Gratis feestplanner</span>
               Jouw feest.
               <br />
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-white/85">Een complete checklist, takenlijst en ideeën voor je feest. Gratis en zonder account.</p>
-            <PartyButton />
             <div>
               <a href="#snelstart" className="btn btn-primary px-7 py-3.5 text-base">
                 Begin met plannen <ArrowRight className="h-4 w-4" />
@@ -96,7 +103,7 @@ export default async function HomePage() {
         <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {popular.map((p) => (
             <Link key={p.slug} href={`/feesten/${p.slug}`} className="card group overflow-hidden transition hover:-translate-y-0.5">
-              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-24 sm:h-40" size="sm" sizes="(min-width: 1024px) 33vw, 50vw" />
+              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-24 sm:h-40" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 180px" />
               <div className="p-3 sm:p-4">
                 <p className="font-display text-base font-semibold leading-tight sm:text-xl">{p.name}</p>
                 <p className="mt-0.5 hidden text-sm text-ink-soft sm:block">{p.tagline}</p>

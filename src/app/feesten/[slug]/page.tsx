@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, Lightbulb, Mail } from "lucide-react";
 import { getPartyType, listArticles, listCategories, listPartyTypes, productLinksByArticle } from "@/lib/db/catalog";
@@ -11,6 +11,7 @@ import { BudgetCounter } from "@/components/budget/BudgetCounter";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { GameCard } from "@/components/ideas/GameCard";
 import { gamesForParty } from "@/data/games";
+import { guideForParty } from "@/data/guides";
 import { snacksForParty } from "@/data/snacks";
 import { drinksForParty } from "@/data/cocktails";
 import { SnackCard } from "@/components/ideas/SnackCard";
@@ -27,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = await getPartyType((await params).slug);
   return p
     ? {
-        title: `${p.name} organiseren: gratis checklist en planning`,
-        description: `${p.tagline} Met een gratis checklist, takenlijst en tijdsplanning, afgestemd op jouw aantal gasten.`.slice(0, 300),
+        title: `${p.name}: gratis checklist en planning`,
+        description: `${p.tagline.replace(/[.!?]?$/, ".")} Met een gratis checklist, takenlijst en tijdsplanning, afgestemd op jouw aantal gasten.`.slice(0, 300),
         alternates: { canonical: `/feesten/${p.slug}` },
       }
     : {};
@@ -39,6 +40,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
   const party = await getPartyType(slug);
   if (!party) notFound();
   const [articles, categories, links] = await Promise.all([listArticles(), listCategories(), productLinksByArticle()]);
+  const guide = guideForParty(party.slug);
   const games = gamesForParty(party.slug, 3);
   const snacks = snacksForParty(party.slug, 3);
   const drinks = drinksForParty(party.slug);
@@ -110,7 +112,14 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       </section>
 
       <div className="container-page mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <p className="text-lg leading-relaxed text-ink-soft">{party.description}</p>
+        <div>
+          <p className="text-lg leading-relaxed text-ink-soft">{party.description}</p>
+          {guide && (
+            <Link href={`/gidsen/${guide.slug}`} className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
+              {guide.emoji} Lees het stappenplan: {guide.title}
+            </Link>
+          )}
+        </div>
         <ul className="grid grid-cols-2 gap-2 self-start">
           {party.highlights.map((h) => (
             <li key={h} className="flex items-center gap-2 text-sm">

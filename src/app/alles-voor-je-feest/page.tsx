@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight, ExternalLink, Gift, Info, Mail, PartyPopper, Search, Sparkles, Truck, UtensilsCrossed } from "lucide-react";
 import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
 import { ADULT_NOTICE, SERVICE_SEARCHES, type Shop, type ShopTopic, serviceSearchUrl, shopHomeUrl, shopsForTopic } from "@/lib/shops";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 
 export const metadata: Metadata = {
-  title: "Alles voor je feest",
+  title: "Alles voor je feest: versiering, huren en catering",
   description: "Uitnodigen, versieren, eten en drinken, huren, entertainment en cadeaus: per onderwerp tips en de juiste winkels en diensten op één plek.",
+  alternates: { canonical: "/alles-voor-je-feest" },
 };
 
 const REL = "noopener noreferrer nofollow sponsored";

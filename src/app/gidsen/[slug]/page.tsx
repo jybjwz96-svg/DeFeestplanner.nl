@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { GUIDES, guideBySlug } from "@/data/guides";
-import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
+import { GUIDES, GUIDES_UPDATED, guideBySlug } from "@/data/guides";
+import { JsonLd, articleLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -18,7 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function GidsPage({ params }: { params: Promise<{ slug: string }> }) {
   const g = guideBySlug((await params).slug);
   if (!g) notFound();
-  const others = GUIDES.filter((x) => x.slug !== g.slug).slice(0, 3);
+  const i = GUIDES.findIndex((x) => x.slug === g.slug);
+  const others = [1, 2, 3].map((n) => GUIDES[(i + n) % GUIDES.length]);
 
   return (
     <article className="container-page max-w-3xl pt-8 pb-12 sm:pt-12">
@@ -36,9 +37,8 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
             inLanguage: "nl-NL",
             step: g.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.text })),
           },
-          ...(g.faq.length
-            ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: g.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]
-            : []),
+          articleLd({ title: g.title, description: g.description, path: `/gidsen/${g.slug}`, published: "2026-12-04", modified: GUIDES_UPDATED }),
+          ...(g.faq.length ? [faqLd(g.faq)] : []),
         ]}
       />
       <Link href="/gidsen" className="text-sm text-ink-muted hover:text-ink">

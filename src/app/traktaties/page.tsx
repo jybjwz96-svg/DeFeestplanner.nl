@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { Info, Search } from "lucide-react";
 import { TREATS, TREAT_KINDS } from "@/data/treats";
 import { shopById, shopSearchUrl } from "@/lib/shops";
@@ -8,6 +8,7 @@ import { unsplash } from "@/data/styles";
 export const metadata: Metadata = {
   title: "Traktatie-ideeën voor school",
   description: "Makkelijke en gezonde traktaties voor op school of de opvang, van fruitspiesjes tot cakepops. Met wat je nodig hebt en hoe je het maakt.",
+  alternates: { canonical: "/traktaties" },
 };
 
 const REL = "noopener noreferrer nofollow sponsored";

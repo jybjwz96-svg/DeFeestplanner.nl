@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
 import { ArrowRight, CalendarDays, Check } from "lucide-react";
 import { OCCASIONS, daysAwayLabel, upcomingOccasions } from "@/data/seasons";

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { BingoMaker } from "@/components/ideas/BingoMaker";
 
 export const metadata: Metadata = {
-  title: "Feestbingo om te printen",
+  title: "Feestbingo maken en gratis printen",
   description: "Maak gratis unieke bingokaarten voor Kerst, Sinterklaas, een babyshower, bruiloft of feestavond. Printen of opslaan als PDF.",
+  alternates: { canonical: "/bingo" },
 };
 
 export default function BingoPage() {

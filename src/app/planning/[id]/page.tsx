@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
-import { isOwner } from "@/lib/api";
+import { getOwnerId, isOwner } from "@/lib/api";
+import { getWishlist, listWishlists } from "@/lib/db/wishlists";
+import { isRsvpList, planLists, rsvpWhen } from "@/lib/wishlist";
 import { getPlan } from "@/lib/db/plans";
 import { loadDashboardData } from "@/lib/dashboardData";
 import { Dashboard } from "@/components/dashboard/Dashboard";
@@ -32,5 +34,11 @@ export default async function PlanningPage({ params, searchParams }: { params: P
     );
   }
   const data = await loadDashboardData(detail);
-  return <Dashboard initial={detail} access="eigenaar" {...data} isNew={nieuw === "1"} />;
+  // Lijsten die bij dit feest horen (wenslijst, meeneemlijst, aanmeldlijst), voor "Gasten en lijsten".
+  const owner = await getOwnerId();
+  const own = owner ? await listWishlists(owner).catch(() => []) : [];
+  const relevant = own.filter((l) => l.planId === id || (isRsvpList(l) && !l.planId && !!detail.plan.date && rsvpWhen(l).date === detail.plan.date)).slice(0, 6);
+  const details = (await Promise.all(relevant.map((l) => getWishlist(l.id).catch(() => null)))).filter((d) => d !== null);
+  const lists = planLists(details, id, detail.plan.date);
+  return <Dashboard initial={detail} access="eigenaar" {...data} lists={lists} isNew={nieuw === "1"} />;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { ArrowRight, Gift } from "lucide-react";
 import { getOwnerId, isOwner } from "@/lib/api";
 import { getPlan } from "@/lib/db/plans";
@@ -8,8 +8,9 @@ import { isBringList, isRsvpList } from "@/lib/wishlist";
 import { WishlistCreate } from "@/components/wishlist/WishlistCreate";
 
 export const metadata: Metadata = {
-  title: "Wenslijst maken",
+  title: "Wenslijst maken voor je verjaardag of babyshower",
   description: "Maak een wenslijst voor je feest. Gasten strepen af wat ze kopen, zodat er geen dubbele cadeaus komen. Gratis en zonder account.",
+  alternates: { canonical: "/wenslijst" },
 };
 
 export const dynamic = "force-dynamic";

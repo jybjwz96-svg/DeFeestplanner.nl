@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { WISHLIST_PARTIES } from "@/lib/wishlist";
+import Link from "@/components/SmartLink";
+import { WISHLIST_PARTIES, type PlanLists } from "@/lib/wishlist";
 import { BudgetCounter } from "@/components/budget/BudgetCounter";
 import {
   Gift,
@@ -64,15 +64,17 @@ export function Dashboard(props: {
   links: Record<string, ProductLink[]>;
   party: PartyType | null;
   isNew?: boolean;
+  /** Wenslijst, meeneemlijst en aanmeldingen bij dit feest (alleen voor de organisator). */
+  lists?: PlanLists;
 }) {
   return (
     <DashboardProvider initial={props.initial} access={props.access} linkToken={props.linkToken} articles={props.articles} categories={props.categories} links={props.links} party={props.party}>
-      <DashboardInner isNew={props.isNew} />
+      <DashboardInner isNew={props.isNew} lists={props.lists} />
     </DashboardProvider>
   );
 }
 
-function DashboardInner({ isNew }: { isNew?: boolean }) {
+function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }) {
   const { detail, access, party, toast, linkToken } = useDashboard();
   const tabs = access === "eigenaar" ? TABS : TABS.filter((t) => t.id !== "instellingen");
   const [tab, setTab] = useState<TabId>("overzicht");
@@ -152,7 +154,7 @@ function DashboardInner({ isNew }: { isNew?: boolean }) {
       </header>
 
       <div key={tab} className="animate-fade-up mt-8">
-        {tab === "overzicht" && <Overview go={go} />}
+        {tab === "overzicht" && <Overview go={go} lists={lists} />}
         {tab === "artikelen" && <ItemsPanel />}
         {tab === "taken" && <ChecklistPanel exportBase={exportBase} />}
         {tab === "tijdlijn" && <TimelinePanel />}
@@ -164,7 +166,7 @@ function DashboardInner({ isNew }: { isNew?: boolean }) {
   );
 }
 
-function Overview({ go }: { go: (t: TabId) => void }) {
+function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) {
   const { detail, access } = useDashboard();
   const [origin, setOrigin] = useState("");
   const [today, setToday] = useState("");
@@ -226,17 +228,32 @@ function Overview({ go }: { go: (t: TabId) => void }) {
         </section>
       )}
       {access === "eigenaar" && (
-        <section className="no-print flex flex-col gap-3 rounded-[var(--radius-card)] bg-accent-soft/50 p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-3">
-          <div>
-            <h2 className="font-sans text-lg font-semibold tracking-normal">Nodig je gasten uit</h2>
-            <p className="text-sm text-ink-soft">Maak een uitnodiging in de stijl van je feest en deel hem via WhatsApp.</p>
-          </div>
-          <Link
-            href={`/uitnodiging?${new URLSearchParams({ ...(plan.partyType ? { feest: plan.partyType } : {}), ...(plan.date ? { datum: plan.date } : {}) })}`}
-            className="btn btn-primary shrink-0"
-          >
-            <Mail className="h-4 w-4" /> Maak je uitnodiging
-          </Link>
+        <section className="no-print card p-5 sm:p-6 lg:col-span-3">
+          <h2 className="font-sans text-lg font-semibold tracking-normal">Gasten en lijsten</h2>
+          <ul className="mt-3 divide-y divide-sand-200">
+            <ListRow
+              icon={<Mail className="h-5 w-5" />}
+              title="Uitnodiging en aanmelden"
+              status={lists?.rsvp ? `${lists.rsvp.persons} ${lists.rsvp.persons === 1 ? "persoon komt" : "personen komen"}${lists.rsvp.no ? ` · ${lists.rsvp.no} kan niet` : ""}` : "Nog geen uitnodiging met aanmelden"}
+              href={lists?.rsvp ? `/wenslijst/${lists.rsvp.id}` : `/uitnodiging?${new URLSearchParams({ plan: plan.id, ...(plan.partyType ? { feest: plan.partyType } : {}), ...(plan.date ? { datum: plan.date } : {}) })}`}
+              action={lists?.rsvp ? "Wie komen er?" : "Maak uitnodiging"}
+              primary={!lists?.rsvp}
+            />
+            <ListRow
+              icon={<Gift className="h-5 w-5" />}
+              title="Wenslijst"
+              status={lists?.wish ? `${lists.wish.count} ${lists.wish.count === 1 ? "wens" : "wensen"} · ${lists.wish.claimed} afgestreept` : "Nog geen wenslijst"}
+              href={lists?.wish ? `/wenslijst/${lists.wish.id}` : `/wenslijst?plan=${plan.id}`}
+              action={lists?.wish ? "Bekijk" : "Maak"}
+            />
+            <ListRow
+              icon={<Users className="h-5 w-5" />}
+              title="Wie neemt wat mee?"
+              status={lists?.bring ? `${lists.bring.claimed} van ${lists.bring.count} geregeld` : "Nog geen meeneemlijst"}
+              href={lists?.bring ? `/wenslijst/${lists.bring.id}` : `/wie-neemt-wat-mee?plan=${plan.id}`}
+              action={lists?.bring ? "Bekijk" : "Maak"}
+            />
+          </ul>
         </section>
       )}
       <section className="card p-6 lg:col-span-2">
@@ -289,6 +306,21 @@ function Overview({ go }: { go: (t: TabId) => void }) {
         </button>
       </section>
     </div>
+  );
+}
+
+function ListRow({ icon, title, status, href, action, primary = false }: { icon: React.ReactNode; title: string; status: string; href: string; action: string; primary?: boolean }) {
+  return (
+    <li className="flex items-center gap-3 py-2.5">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-dark">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{title}</span>
+        <span className="block truncate text-xs text-ink-soft">{status}</span>
+      </span>
+      <Link href={href} className={`btn btn-sm shrink-0 ${primary ? "btn-primary" : "btn-secondary"}`}>
+        {action}
+      </Link>
+    </li>
   );
 }
 

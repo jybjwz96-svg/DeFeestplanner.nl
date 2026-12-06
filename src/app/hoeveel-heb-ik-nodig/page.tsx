@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SmartLink";
 import { AmountCalculator } from "@/components/amounts/AmountCalculator";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 

@@ -30,7 +30,7 @@ describe("uitnodiging", () => {
     const t = shareText(base);
     expect(t).toContain("Lisa wordt 30!");
     expect(t).toContain("📍 Dorpsstraat 12, Utrecht");
-    expect(t).toContain("https://defeestplanners.nl/feesten/verjaardagsfeest?utm_source=uitnodiging");
+    expect(t).toContain("https://www.defeestplanners.nl/feesten/verjaardagsfeest?utm_source=uitnodiging");
     expect(t).not.toMatch(/\n{3,}/);
     const leeg = shareText({ ...base, date: "", time: "", location: "", note: "", host: "" });
     expect(leeg).toContain("DeFeestplanners.nl");
@@ -38,7 +38,7 @@ describe("uitnodiging", () => {
   });
 
   it("maakt een nette verwijzing en bestandsnaam", () => {
-    expect(referralUrl()).toBe("https://defeestplanners.nl/?utm_source=uitnodiging&utm_medium=delen");
+    expect(referralUrl()).toBe("https://www.defeestplanners.nl/?utm_source=uitnodiging&utm_medium=delen");
     expect(fileName("Lisa wordt 30!")).toBe("uitnodiging-lisa-wordt-30.png");
     expect(fileName("Café Zoë")).toBe("uitnodiging-cafe-zoe.png");
     expect(fileName("!!!")).toBe("uitnodiging.png");

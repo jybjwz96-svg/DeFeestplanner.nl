@@ -25,7 +25,7 @@ describe("aanmelden (RSVP)", () => {
     };
     expect(rsvpSummary(rsvpEntries(d.items))).toEqual({ yes: 2, no: 1, persons: 3 });
     const pub = rsvpPublicView(d);
-    expect(pub).toEqual({ title: "Lisa 30", date: "2026-12-24", coming: [{ name: "Sanne", persons: 2 }, { name: "Piet", persons: 1 }], persons: 3 });
+    expect(pub).toEqual({ title: "Lisa 30", date: "2026-12-24", time: "", end: "", coming: [{ name: "Sanne", persons: 2 }, { name: "Piet", persons: 1 }], persons: 3 });
     expect(JSON.stringify(pub)).not.toContain("vegetarisch");
     expect(JSON.stringify(pub)).not.toContain("Tom");
   });

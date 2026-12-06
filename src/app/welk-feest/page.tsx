@@ -6,6 +6,7 @@ import { PartyFinder } from "@/components/ideas/PartyFinder";
 export const metadata: Metadata = {
   title: "Welk feest past bij mij?",
   description: "Twijfel je wat voor feest je wilt geven? Beantwoord drie korte vragen en krijg een feest en stijl die bij je passen.",
+  alternates: { canonical: "/welk-feest" },
 };
 
 export default function WelkFeestPage() {
