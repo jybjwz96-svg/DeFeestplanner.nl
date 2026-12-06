@@ -11,9 +11,9 @@
   --color-sand-400: #c7b192;
   --color-ink: #2b2420;
   --color-ink-soft: #5f544b;
-  --color-ink-muted: #8a7d72;
-  --color-accent: #c2643c;
-  --color-accent-dark: #9c4b29;
+  --color-ink-muted: #74675c; /* donkerder voor beter leesbare kleine tekst (was #8a7d72) */
+  --color-accent: #b85a33; /* iets dieper terracotta: witte knoptekst goed leesbaar (logo houdt #c2643c) */
+  --color-accent-dark: #974527;
   --color-accent-soft: #f6e1d4;
   --color-sage: #6f8560;
   --color-sage-soft: #e3eadb;
@@ -53,18 +53,36 @@ h1, h2, h3, .font-display {
   letter-spacing: -0.015em;
 }
 
+/* Koppen netjes verdeeld over regels, lopende tekst zonder losse woorden onderaan */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p, li {
+  text-wrap: pretty;
+}
+
+/* Tikken op de telefoon: geen grijze flits, wel direct gevoel van indrukken */
+a, button, summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
 @layer components {
   .container-page {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
   .card {
-    @apply rounded-[var(--radius-card)] border border-sand-200/80 bg-white shadow-[var(--shadow-soft)];
+    @apply rounded-[var(--radius-card)] border border-sand-200/70 bg-white shadow-[var(--shadow-soft)];
+  }
+  /* Klikbare kaart: zelfde lift-effect overal */
+  a.card,
+  .card-link {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-sand-300 hover:shadow-[var(--shadow-lift)] active:translate-y-0 active:scale-[0.99];
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-accent text-white shadow-sm hover:bg-accent-dark hover:shadow-md;
+    @apply bg-accent text-white shadow-[0_1px_2px_rgb(43_36_32/0.08),0_6px_16px_-6px_rgb(184_90_51/0.55)] hover:bg-accent-dark hover:shadow-md;
   }
   .btn-secondary {
     @apply border border-sand-300 bg-white text-ink hover:border-sand-400 hover:bg-sand-100;
@@ -73,10 +91,10 @@ h1, h2, h3, .font-display {
     @apply text-ink-soft hover:bg-sand-100 hover:text-ink;
   }
   .btn-sm {
-    @apply px-3.5 py-1.5 text-xs;
+    @apply min-h-8 px-3.5 py-1.5 text-xs;
   }
   .input {
-    @apply w-full rounded-xl border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15;
+    @apply w-full rounded-xl border border-sand-300 bg-white px-3.5 py-2.5 text-base text-ink sm:text-sm placeholder:text-ink-muted/70 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;

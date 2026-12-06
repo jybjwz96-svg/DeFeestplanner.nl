@@ -1,9 +1,9 @@
 import Link from "@/components/SmartLink";
 import { QuickStart } from "@/components/QuickStart";
-import { ArrowRight, CalendarClock, Sparkles, SquareCheckBig, Wand2 } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, Sparkles, SquareCheckBig, Wand2 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
 import { generateProposal } from "@/lib/planner/generate";
-import { HERO_PHOTO, unsplash, unsplashSrcSet } from "@/data/styles";
+import { HERO_PHOTO, PHOTO_STYLES, unsplash, unsplashSrcSet } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
 import { SeasonShopBlock } from "@/components/home/SeasonShopBlock";
@@ -21,6 +21,24 @@ const HOME_FAQ = [
   { q: "Heb ik een account nodig?", a: "Nee. Je planning wordt bewaard met een eigen link. Die link kun je ook delen met helpers, zodat zij kunnen meekijken of afvinken." },
   { q: "Hoeveel eten en drinken heb ik nodig?", a: "Dat hangt af van het aantal gasten en hoe lang het feest duurt. De rekenhulp 'Hoeveel heb ik nodig?' rekent het voor je uit, en de checklist past alle aantallen aan op jouw aantal gasten." },
   { q: "Voor welke feesten kan ik het gebruiken?", a: "Voor ruim twintig feesten, van kinderfeestje en verjaardag tot babyshower, bruiloft, kerst en buurtfeest. Staat jouw feest er niet bij? Omschrijf het zelf, dan maken wij er een passende planning bij." },
+];
+
+const TOOLS: [string, string, string][] = [
+  ["✉️", "/uitnodiging", "Uitnodiging maken"],
+  ["🙋", "/wie-neemt-wat-mee", "Wie neemt wat mee?"],
+  ["🧮", "/hoeveel-heb-ik-nodig", "Hoeveel heb ik nodig?"],
+  ["🎁", "/wenslijst", "Wenslijst"],
+  ["🎟️", "/lootjes", "Lootjes trekken"],
+  ["🎲", "/spelletjes", "Spelletjes"],
+  ["🍢", "/hapjes", "Hapjes"],
+  ["🍹", "/cocktails", "Cocktails"],
+  ["🎭", "/verkleden", "Verkleedideeën"],
+  ["✍️", "/teksten", "Hulp bij teksten"],
+  ["📍", "/locatie-huren", "Locatie en uitjes"],
+  ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's"],
+  ["🎀", "/cadeau-ideeen", "Cadeau-ideeën"],
+  ["🥂", "/feestdagen-thuis", "Feestdagen thuis"],
+  ["📖", "/gidsen", "Gidsen"],
 ];
 
 export const metadata: Metadata = {
@@ -60,6 +78,13 @@ export default async function HomePage() {
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">Een complete checklist, takenlijst en ideeën voor je feest. Gratis en zonder account.</p>
+            <ul className="flex flex-wrap gap-1.5 text-xs font-semibold text-white sm:text-sm" aria-label="Waarom De Feestplanners">
+              {["100% gratis", "Geen account nodig", `${parties.length} feesten`].map((t) => (
+                <li key={t} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 ring-1 ring-white/25 backdrop-blur-sm">
+                  <Check className="h-3.5 w-3.5 text-[#F2B796]" strokeWidth={3} /> {t}
+                </li>
+              ))}
+            </ul>
             <div>
               <a href="#snelstart" className="btn btn-primary px-6 py-3 text-base sm:px-7 sm:py-3.5">
                 Begin met plannen <ArrowRight className="h-4 w-4" />
@@ -109,15 +134,15 @@ export default async function HomePage() {
         </div>
         <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-4 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {popular.map((p, i) => (
-            <Link key={p.slug} href={`/feesten/${p.slug}`} className={`card group w-36 shrink-0 snap-start overflow-hidden transition hover:-translate-y-0.5 sm:w-auto ${i >= 6 ? "sm:hidden" : ""}`}>
-              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-20 sm:h-40" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 150px" />
-              <div className="p-2.5 sm:p-4">
-                <p className="font-display text-sm font-semibold leading-tight sm:text-xl">{p.name}</p>
-                <p className="mt-0.5 hidden text-sm text-ink-soft sm:block">{p.tagline}</p>
+            <Link key={p.slug} href={`/feesten/${p.slug}`} className={`card group relative w-36 shrink-0 snap-start overflow-hidden sm:w-auto ${i >= 6 ? "sm:hidden" : ""}`}>
+              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-32 transition duration-500 group-hover:scale-[1.03] sm:h-52" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 150px" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f1813]/85 via-[#1f1813]/45 to-transparent p-2.5 pt-10 text-white sm:p-4 sm:pt-16">
+                <p className="font-display text-base font-semibold leading-tight sm:text-2xl">{p.name}</p>
+                <p className="mt-0.5 hidden text-sm text-white/85 sm:block">{p.tagline}</p>
               </div>
             </Link>
           ))}
-          <Link href="/feesten" className="card grid w-36 shrink-0 snap-start place-items-center p-3 text-center text-sm font-semibold text-accent sm:hidden">
+          <Link href="/feesten" className="card grid h-32 w-36 shrink-0 snap-start place-items-center bg-accent-soft/50 p-3 text-center text-sm font-semibold text-accent sm:hidden">
             <span>
               Alle {parties.length} feesten <ArrowRight className="mx-auto mt-1 h-4 w-4" />
             </span>
@@ -136,38 +161,52 @@ export default async function HomePage() {
 
       <SeasonShopBlock />
 
-      {/* HULPMIDDELEN: kleine tegels in plaats van grote kaarten */}
+      {/* HULPMIDDELEN: compacte tegels, drie per rij op de telefoon (minder scrollen) */}
       <section className="container-page pt-12">
         <h2 className="text-2xl font-semibold sm:text-3xl">Handig voor je feest</h2>
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-          {[
-            ["✉️", "/uitnodiging", "Uitnodiging maken"],
-            ["🙋", "/wie-neemt-wat-mee", "Wie neemt wat mee?"],
-            ["🧮", "/hoeveel-heb-ik-nodig", "Hoeveel heb ik nodig?"],
-            ["🎁", "/wenslijst", "Wenslijst"],
-            ["🎟️", "/lootjes", "Lootjes trekken"],
-            ["🎲", "/spelletjes", "Spelletjes"],
-            ["🍢", "/hapjes", "Hapjes"],
-            ["🍹", "/cocktails", "Cocktails"],
-            ["🎭", "/verkleden", "Verkleedideeën"],
-            ["✍️", "/teksten", "Hulp bij teksten"],
-            ["📍", "/locatie-huren", "Locatie en uitjes"],
-            ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's"],
-            ["🎀", "/cadeau-ideeen", "Cadeau-ideeën"],
-            ["🥂", "/feestdagen-thuis", "Feestdagen thuis"],
-            ["📖", "/gidsen", "Gidsen"],
-          ].map(([emoji, href, label]) => (
-            <Link key={href} href={href} className="card flex items-center gap-2.5 px-3.5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:text-accent">
-              <span className="text-xl" aria-hidden>
+        <p className="mt-1 text-sm text-ink-soft">Gratis hulpmiddelen, los te gebruiken of bij je planning.</p>
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-2.5 lg:grid-cols-5">
+          {TOOLS.map(([emoji, href, label]) => (
+            <Link key={href} href={href} className="card flex flex-col items-center gap-1.5 px-1.5 py-3 text-center text-xs font-semibold leading-tight hover:text-accent sm:flex-row sm:gap-2.5 sm:px-3.5 sm:text-left sm:text-sm">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sand-100 text-xl" aria-hidden>
                 {emoji}
               </span>
-              <span className="leading-tight">{label}</span>
+              <span>{label}</span>
             </Link>
           ))}
         </div>
         <Link href="/alles-voor-je-feest" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
           Alles voor je feest <ArrowRight className="h-3.5 w-3.5" />
         </Link>
+      </section>
+
+      {/* INSPIRATIE: veegrij met sfeerfoto's per stijl */}
+      <section className="container-page pt-12">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold sm:text-3xl">Inspiratie voor de sfeer</h2>
+            <p className="mt-1 text-sm text-ink-soft">Kies een stijl en zie versiering, hapjes en kleding die erbij passen.</p>
+          </div>
+          <Link href="/inspiratie" className="shrink-0 text-sm font-semibold text-accent hover:underline">
+            Alle stijlen <ArrowRight className="inline h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+          {PHOTO_STYLES().slice(0, 10).map((st) => (
+            <Link key={st.id} href={`/inspiratie/${st.id}`} className="card group relative h-40 w-32 shrink-0 snap-start overflow-hidden sm:h-56 sm:w-44">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={unsplash(st.photos[0].id, 400, 560)} alt={st.photos[0].alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f1813]/85 to-transparent p-2.5 pt-10 text-white">
+                <p className="font-display text-base font-semibold leading-tight">{st.name}</p>
+                <span className="mt-1.5 flex gap-1" aria-hidden>
+                  {st.palette.map((c) => (
+                    <span key={c} className="h-2.5 w-2.5 rounded-full ring-1 ring-white/60" style={{ background: c }} />
+                  ))}
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* HOE WERKT HET: kort */}
@@ -180,8 +219,8 @@ export default async function HomePage() {
               { icon: SquareCheckBig, t: "Vink af", d: "Aantallen passen zich aan je gasten aan." },
               { icon: CalendarClock, t: "Plan en deel", d: "Takenlijst, tijdlijn en een link voor helpers." },
             ].map((x, i) => (
-              <li key={x.t} className="flex gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white font-semibold text-accent">{i + 1}</span>
+              <li key={x.t} className="flex gap-3 rounded-2xl bg-white/80 p-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent font-semibold text-white shadow-sm">{i + 1}</span>
                 <span>
                   <span className="block font-semibold">{x.t}</span>
                   <span className="block text-sm text-ink-soft">{x.d}</span>
