@@ -171,9 +171,14 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
                 </span>
                 {info.name}
               </span>
-              <span className="flex items-center gap-3 text-xs text-ink-muted">
+              <span className="flex shrink-0 items-center gap-2.5 text-xs text-ink-muted">
+                {/* Mini-voortgang per categorie */}
+                <span className="hidden h-1.5 w-12 overflow-hidden rounded-full bg-sand-200 min-[380px]:block" aria-hidden>
+                  <span className="block h-full rounded-full bg-sage transition-all duration-500" style={{ width: `${needed.length ? (needed.filter(settled).length / needed.length) * 100 : 0}%` }} />
+                </span>
                 <span className="tabular-nums">
-                  {needed.filter(settled).length}/{needed.length} geregeld
+                  {needed.filter(settled).length}/{needed.length}
+                  <span className="hidden sm:inline"> geregeld</span>
                 </span>
                 <ChevronDown className={`h-4 w-4 transition ${open ? "" : "-rotate-90"}`} />
               </span>

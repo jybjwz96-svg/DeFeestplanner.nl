@@ -227,6 +227,9 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
               {stats.settled}/{stats.needed}
             </strong>{" "}
             geregeld
+            <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-sand-100" aria-hidden>
+              <span className="block h-full rounded-full bg-gradient-to-r from-sage to-[#93a67f] transition-all duration-500" style={{ width: `${stats.needed ? Math.round((stats.settled / stats.needed) * 100) : 0}%` }} />
+            </span>
           </span>
           <a href={inviteHref} className="btn btn-secondary btn-sm">
             <Mail className="h-3.5 w-3.5" /> Uitnodiging
