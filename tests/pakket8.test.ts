@@ -13,7 +13,7 @@ describe("zet in je agenda", () => {
   });
 
   it("maakt een geldig agenda-bestand", () => {
-    const ics = icsFile({ title: "Lisa wordt 30!", date: "2026-12-24", time: "21:00", end: "01:00", url: "https://defeestplanners.nl/aanmelden/abc", uid: "x" }, new Date("2026-12-05T12:00:00Z"));
+    const ics = icsFile({ title: "Lisa wordt 30!", date: "2026-12-24", time: "21:00", end: "01:00", url: "https://www.defeestplanners.nl/aanmelden/abc", uid: "x" }, new Date("2026-12-05T12:00:00Z"));
     expect(ics).toContain("DTSTART;TZID=Europe/Amsterdam:20261224T210000");
     expect(ics).toContain("DTEND;TZID=Europe/Amsterdam:20261225T010000");
     expect(ics).toContain("SUMMARY:Lisa wordt 30!");
