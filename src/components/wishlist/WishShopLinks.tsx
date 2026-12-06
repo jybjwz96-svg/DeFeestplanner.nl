@@ -1,4 +1,4 @@
-import { ExternalLink, Search } from "lucide-react";
+import { ExternalLink, Search, ShoppingBag } from "lucide-react";
 import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
 import { linkLabel } from "@/lib/wishlist";
 
@@ -13,8 +13,14 @@ const REL_OWN = "noopener noreferrer nofollow";
 export function WishShopLinks({ name, url }: { name: string; url: string | null }) {
   if (url) {
     return (
-      <a href={url} target="_blank" rel={REL_OWN} className="inline-flex items-center gap-1 rounded-full bg-sand-100 px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:text-ink">
-        <ExternalLink className="h-3 w-3" /> Bekijk op {linkLabel(url)}
+      <a
+        href={url}
+        target="_blank"
+        rel={REL_OWN}
+        className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-sm font-semibold text-accent-dark transition hover:bg-accent hover:text-white"
+        title={`Open dit cadeau bij ${linkLabel(url)} (nieuw tabblad)`}
+      >
+        <ShoppingBag className="h-4 w-4" /> Bekijk bij {linkLabel(url)} <ExternalLink className="h-3.5 w-3.5" />
       </a>
     );
   }
