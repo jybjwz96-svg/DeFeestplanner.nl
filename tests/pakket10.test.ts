@@ -135,3 +135,12 @@ describe("cadeau- en themapagina's en seizoenswinkeltje", () => {
     for (const s of SEASON_SHOPS) expect(s.items).toHaveLength(4);
   });
 });
+
+import { SHOP_GUIDE_PHOTOS } from "@/data/shopGuidePhotos";
+describe("foto's bij cadeau- en themapagina's", () => {
+  it("elke pagina heeft een foto met omschrijving, en geen foto is dubbel", () => {
+    for (const g of SHOP_GUIDES) expect(SHOP_GUIDE_PHOTOS[g.slug]?.alt, g.slug).toBeTruthy();
+    const ids = Object.values(SHOP_GUIDE_PHOTOS).map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});

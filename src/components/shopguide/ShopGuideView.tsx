@@ -6,6 +6,15 @@ import { ShopButtons } from "@/components/ShopButtons";
 import { IdeaGroup } from "@/components/ideas/IdeaGroup";
 import { SHOP_GUIDES, shopGuidePath, type ShopGuide } from "@/data/shopGuides";
 import { abs } from "@/lib/site";
+import { shopGuidePhoto } from "@/data/shopGuidePhotos";
+import { unsplashSrcSet } from "@/data/styles";
+
+function Thumb({ slug, className, sizes, eager = false }: { slug: string; className: string; sizes: string; eager?: boolean }) {
+  const ph = shopGuidePhoto(slug);
+  if (!ph) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={ph.src} srcSet={unsplashSrcSet(ph.src, [320, 640, 1000, 1400])} sizes={sizes} alt={ph.alt} className={className} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} />;
+}
 
 const SECTION = { cadeau: ["Cadeau-ideeën", "/cadeau-ideeen"], thema: ["Kinderfeest-thema's", "/kinderfeest-thema"] } as const;
 
@@ -40,6 +49,7 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
       </p>
       <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">{g.title}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-soft">{g.intro}</p>
+      <Thumb slug={g.slug} eager sizes="(min-width: 768px) 768px, 100vw" className="mt-6 h-44 w-full rounded-3xl object-cover sm:h-72" />
 
       <div className="mt-8 space-y-3">
         {g.sections.map((sec, n) => (
@@ -95,11 +105,11 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {siblings.map((o) => (
             <li key={o.slug}>
-              <Link href={shopGuidePath(o)} className="card block p-4 transition hover:-translate-y-0.5">
-                <span className="text-xl" aria-hidden>
-                  {o.emoji}
+              <Link href={shopGuidePath(o)} className="card block overflow-hidden transition hover:-translate-y-0.5">
+                <Thumb slug={o.slug} sizes="(min-width: 640px) 240px, 50vw" className="h-24 w-full object-cover" />
+                <span className="block p-3 text-sm font-semibold">
+                  {o.emoji} {o.short}
                 </span>
-                <span className="mt-1 block text-sm font-semibold">{o.short}</span>
               </Link>
             </li>
           ))}
@@ -128,11 +138,11 @@ export function ShopGuideIndex({ kind, title, intro }: { kind: ShopGuide["kind"]
               <ul className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-3">
                 {items.map((g) => (
                   <li key={g.slug}>
-                    <Link href={shopGuidePath(g)} className="flex h-full items-center gap-2 rounded-2xl bg-sand-50 px-3 py-2.5 text-sm font-semibold transition hover:bg-accent-soft hover:text-accent">
-                      <span className="text-xl" aria-hidden>
-                        {g.emoji}
+                    <Link href={shopGuidePath(g)} className="block h-full overflow-hidden rounded-2xl bg-sand-50 text-sm font-semibold transition hover:bg-accent-soft hover:text-accent">
+                      <Thumb slug={g.slug} sizes="(min-width: 640px) 260px, 45vw" className="h-24 w-full object-cover sm:h-28" />
+                      <span className="flex items-center gap-1.5 px-3 py-2 leading-tight">
+                        <span aria-hidden>{g.emoji}</span> {g.short}
                       </span>
-                      <span className="leading-tight">{g.short}</span>
                     </Link>
                   </li>
                 ))}
