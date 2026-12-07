@@ -23,7 +23,7 @@ export type LinkMode = "kopen" | "huren" | "beide";
  */
 export const NO_WEBSHOP_ARTICLES = new Set([
   "bbq-vlees", "bbq-vega", "bbq-catering", "salades-brood", "hapjes", "bittergarnituur", "buffet", "foodtruck", "zelf-koken",
-  "taart", "bruidstaart", "gebak", "traktaties", "kerstdiner", "soep", "paasbrunch", "ijs", "frisdrank", "bier",
+  "taart", "bruidstaart", "gebak", "traktaties", "kerstdiner", "oliebollen", "soep", "paasbrunch", "ijs", "frisdrank", "bier",
 ]);
 
 /** Hoort dit artikel in de supermarkt of bij de cateraar in plaats van een webwinkel? */

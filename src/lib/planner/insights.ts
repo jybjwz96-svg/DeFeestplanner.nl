@@ -110,7 +110,7 @@ export const SUPERMARKET_CATEGORIES = ["catering", "dranken"];
 /** Catalogusartikelen die je in de supermarkt haalt (eten, drinken en wegwerpspullen). */
 export const SUPERMARKET_ARTICLES = new Set([
   "bbq-vlees", "bbq-vega", "houtskool", "salades-brood", "hapjes", "bittergarnituur", "zelf-koken", "gebak", "snoep", "traktaties",
-  "kerstdiner", "soep", "ijs", "frisdrank", "bier", "wijn", "bubbels", "mocktails", "warme-dranken", "gluhwein",
+  "kerstdiner", "oliebollen", "soep", "ijs", "frisdrank", "bier", "wijn", "bubbels", "mocktails", "warme-dranken", "gluhwein",
   "pepernoten", "chocoladeletters", "paaseieren", "paasbrunch", "servetten", "keukenrol", "vuilniszakken", "borden-bio", "bestek-bio", "waxinelichtjes",
 ]);
 

@@ -39,7 +39,7 @@ export const SNACKS: Snack[] = [
     how: "Besmeer een vel bladerdeeg met pesto en strooi er kaas over. Leg er een tweede vel op en snijd in reepjes. Rijg elke reep zigzag aan een prikker, zodat het een boompje wordt. 15 minuten in de oven op 200 °C.",
     tip: "Een stukje paprika in stervorm bovenop maakt het helemaal af.",
     perPerson: "2 stuks",
-    parties: ["kerstfeest", "winterfeest"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw"],
   },
   {
     id: "bladerdeeg-kerstkrans",
@@ -53,7 +53,7 @@ export const SNACKS: Snack[] = [
       { name: "Ei (om te bestrijken)", search: "eieren" },
     ],
     how: "Leg driehoekjes deeg in een cirkel met de punten naar buiten. Vul de rand met ham en kaas, vouw de punten terug naar het midden en bestrijk met ei. 20 minuten op 200 °C. Gasten breken er zelf een stukje af.",
-    parties: ["kerstfeest", "winterfeest", "sinterklaas"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "sinterklaas"],
   },
   {
     id: "hollandse-borrelplank",
@@ -136,7 +136,7 @@ export const SNACKS: Snack[] = [
       { name: "Honing", search: "honing" },
     ],
     how: "Roer de roomkaas los met een beetje honing en kaneel. Doe een toefje op elk speculaasje. Supersnel en altijd op.",
-    parties: ["sinterklaas", "kerstfeest", "winterfeest"],
+    parties: ["sinterklaas", "kerstfeest", "winterfeest", "oud-en-nieuw"],
   },
   {
     id: "oliebollen",
@@ -150,7 +150,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Haal ze bij de oliebollenkraam of de supermarkt en warm ze 5 minuten op in de oven. Zet de poedersuiker in een zeefje erbij.",
     perPerson: "2 stuks",
-    parties: ["winterfeest", "kerstfeest"],
+    parties: ["winterfeest", "oud-en-nieuw", "kerstfeest"],
   },
   {
     id: "caprese-spiesjes",
@@ -345,7 +345,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Meng het gehakt met paneermeel, een ei, zout en peper en draai er kleine balletjes van. Bak ze rondom bruin en laat ze 10 minuten zachtjes garen in de tomatensaus. Serveer warm met prikkers.",
     perPerson: "3 à 4 balletjes",
-    parties: ["verjaardagsfeest", "kerstfeest", "winterfeest", "jubileumfeest", "kinderfeest"],
+    parties: ["verjaardagsfeest", "kerstfeest", "winterfeest", "oud-en-nieuw", "jubileumfeest", "kinderfeest"],
     recipe: "gehaktballetjes tomatensaus",
   },
   {
@@ -361,7 +361,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Draai de steeltjes uit de champignons. Vul ze met roomkaas, strooi er kaas over en bak ze 12 minuten in de oven op 200 °C. Ook lekker met een stukje spek erop.",
     perPerson: "2 stuks",
-    parties: ["kerstfeest", "winterfeest", "bruiloft", "jubileumfeest", "housewarming"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "bruiloft", "jubileumfeest", "housewarming"],
   },
   {
     id: "frituurmix",
@@ -444,7 +444,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Leg een plakje brie op elk toastje, een klein schepje vijgenjam erop en een stukje walnoot. Zoet en hartig tegelijk.",
     perPerson: "2 à 3 stuks",
-    parties: ["kerstfeest", "winterfeest", "jubileumfeest", "afscheidsfeest", "housewarming"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "jubileumfeest", "afscheidsfeest", "housewarming"],
     recipe: "brie vijgenjam",
   },
   {
@@ -602,7 +602,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Maak het beslag volgens de verpakking. Vet de pan in, vul de kuiltjes half en draai de poffertjes om zodra de onderkant bruin is. Serveer met een klontje boter en poedersuiker.",
     perPerson: "8 à 10 stuks",
-    parties: ["kinderfeest", "koningsdag", "winterfeest", "buurtfeest", "sinterklaas"],
+    parties: ["kinderfeest", "koningsdag", "winterfeest", "oud-en-nieuw", "buurtfeest", "sinterklaas"],
   },
   {
     id: "popcorn-bar",

@@ -180,7 +180,7 @@ export const THEME_RULES: ThemeRule[] = [
   {
     id: "oudnieuw", label: "Oud en nieuw", keywords: ["oud en nieuw", "oud & nieuw", "oudjaar", "oudejaar", "jaarwisseling", "nieuwjaar", "nye"],
     articles: [a("bubbels", "essentieel"), a("hapjes", "essentieel"), a("confetti"), a("lichtsnoer"), a("bittergarnituur")],
-    activities: ["Aftellen naar middernacht met bubbels", "Terugblik-quiz over het afgelopen jaar"],
+    activities: ["Aftellen naar middernacht met bubbels", "Terugblik-quiz over het afgelopen jaar"], baseParty: "oud-en-nieuw",
   },
   {
     id: "geslaagd", label: "Geslaagd / afstuderen", keywords: ["geslaagd", "diploma", "afstuderen", "afstudeer", "examenfeest", "slagen"],
