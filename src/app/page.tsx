@@ -43,6 +43,9 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
+  // Kopfoto: op de telefoon een kleine versie (640 px breed), de donkere laag erover verbergt het verschil.
+  const heroUrl = unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=40");
+  const heroSrcSet = unsplashSrcSet(heroUrl, [480, 640, 800, 1200, 1600, 2000]);
   const parties = await listPartyTypes();
   // Wat nu bij het seizoen past staat vooraan (in december dus kerst, niet het zomerfeest).
   const popular = popularNow(parties, new Date(), 9);
@@ -61,7 +64,7 @@ export default async function HomePage() {
       {/* HERO: één duidelijke hoofdknop, de rest als kleine links */}
       <section className="relative isolate overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=45")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=45"), [640, 800, 1200, 1600, 2000])} sizes="(min-width: 640px) 100vw, 300px" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
+        <img src={heroUrl} srcSet={heroSrcSet} sizes="(min-width: 640px) 100vw, 220px" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
         <div className="container-page grid items-center gap-10 pt-8 pb-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
           <div className="animate-fade-up min-w-0 space-y-4 text-white sm:space-y-5">
@@ -73,9 +76,11 @@ export default async function HomePage() {
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">Wij rekenen uit wat je nodig hebt en houden bij wat al geregeld is. Gratis en zonder account.</p>
             <ul className="flex flex-wrap gap-1.5 text-xs font-semibold text-white sm:text-sm" aria-label="Waarom De Feestplanners">
-              {["100% gratis", "Geen account nodig", `${parties.length} feesten`].map((t) => (
-                <li key={t} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 ring-1 ring-white/25 backdrop-blur-sm">
-                  <Check className="h-3.5 w-3.5 text-[#F2B796]" strokeWidth={3} /> {t}
+              {([["100% gratis", "/over-ons#gratis"], ["Geen account nodig", "/over-ons#geen-account"], [`${parties.length} feesten`, "/feesten"]] as const).map(([t, href]) => (
+                <li key={t}>
+                  <Link href={href} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/25">
+                    <Check className="h-3.5 w-3.5 text-[#F2B796]" strokeWidth={3} /> {t} <ArrowRight className="h-3 w-3 opacity-70" />
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -85,7 +90,7 @@ export default async function HomePage() {
               </a>
             </div>
             {/* Telefoon: klein voorbeeld van wat je krijgt (op grote schermen staat het grote kaartje rechts) */}
-            <div className="max-w-sm rounded-2xl bg-white/95 p-3 text-ink shadow-lg lg:hidden" aria-label="Voorbeeld van een checklist">
+            <Link href={`/feesten/${example?.slug ?? "verjaardagsfeest"}?gasten=40#checklist`} className="block max-w-sm rounded-2xl bg-white/95 p-3 text-ink shadow-lg transition hover:bg-white lg:hidden" aria-label={`Bekijk de checklist voor een ${example?.name.toLowerCase() ?? "feest"} met 40 gasten`}>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Voorbeeld · {example?.name.toLowerCase() ?? "feest"} · 40 gasten</p>
               <ul className="mt-1.5 space-y-1 text-sm">
                 {voorbeeld.lines
@@ -102,7 +107,10 @@ export default async function HomePage() {
               <p className="mt-1.5 text-xs text-ink-muted">
                 {needed} artikelen · {voorbeeld.tasks.length} taken, aantallen passend bij je gasten
               </p>
-            </div>
+              <p className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                Bekijk deze checklist <ArrowRight className="h-3.5 w-3.5" />
+              </p>
+            </Link>
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80">
               <Link href="/eigen-feest" className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-[#F2B796]">
                 <Wand2 className="h-3.5 w-3.5" /> Eigen feest omschrijven
@@ -113,7 +121,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="animate-fade-up hidden justify-self-end [animation-delay:150ms] lg:block">
-            <div className="card w-80 p-5">
+            <Link href={`/feesten/${example?.slug ?? "verjaardagsfeest"}?gasten=40#checklist`} className="card block w-80 p-5 text-ink transition hover:shadow-[var(--shadow-lift)]">
               <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Voorbeeld · {example?.name.toLowerCase() ?? "feest"} · 40 gasten</p>
               <ul className="mt-3 space-y-2 text-sm">
                 {voorbeeld.lines
@@ -132,7 +140,10 @@ export default async function HomePage() {
               <p className="mt-4 border-t border-sand-100 pt-3 text-xs text-ink-muted">
                 {needed} artikelen · {voorbeeld.tasks.length} taken · tijdlijn vanaf 8 weken vooraf
               </p>
-            </div>
+              <p className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                Bekijk deze checklist <ArrowRight className="h-3.5 w-3.5" />
+              </p>
+            </Link>
           </div>
         </div>
       </section>
@@ -148,7 +159,7 @@ export default async function HomePage() {
         <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-4 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {popular.map((p, i) => (
             <Link key={p.slug} href={`/feesten/${p.slug}`} className={`card group relative w-36 shrink-0 snap-start overflow-hidden sm:w-auto ${i >= 6 ? "sm:hidden" : ""}`}>
-              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-32 transition duration-500 group-hover:scale-[1.03] sm:h-52" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 150px" defer={i >= 3} />
+              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-32 transition duration-500 group-hover:scale-[1.03] sm:h-52" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 150px" defer />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f1813]/85 via-[#1f1813]/45 to-transparent p-2.5 pt-10 text-white sm:p-4 sm:pt-16">
                 <p className="font-display text-base font-semibold leading-tight sm:text-2xl">{p.name}</p>
                 <p className="mt-0.5 hidden text-sm text-white/85 sm:block">{p.tagline}</p>
