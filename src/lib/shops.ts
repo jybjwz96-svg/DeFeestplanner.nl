@@ -12,6 +12,8 @@
  * Bol.com en Amazon (met gecontroleerde zoekadressen en affiliate) staan in ./affiliate.ts.
  */
 
+import { awinMid, awinUrl } from "./affiliate";
+
 export type ShopType = "shop" | "rent" | "service" | "info";
 
 /** Onderwerpen voor de hubpagina en voor de relevantie per artikelcategorie. */
@@ -73,14 +75,17 @@ const google = (q: string) => `https://www.google.com/search?q=${encodeURICompon
 
 /** Zoeklink voor een winkel: eigen zoekadres als dat gecontroleerd is, anders Google binnen hun site. */
 export function shopSearchUrl(shop: Shop, q: string): string {
-  return shop.search ? shop.search(q) : google(`site:${shop.domain} ${q}`);
+  if (!shop.search) return google(`site:${shop.domain} ${q}`);
+  const mid = awinMid(shop.id);
+  return mid ? awinUrl(shop.search(q), mid) : shop.search(q);
 }
 
 /** Link naar de winkel zelf, of de partnerlink als die is ingesteld. */
 export function shopHomeUrl(shop: Shop): string {
   const env = shop.affiliateEnv ? readPublicEnv(shop.affiliateEnv) : "";
   if (env && /^https:\/\//.test(env)) return env.includes("{url}") ? env.replace("{url}", encodeURIComponent(`https://www.${shop.domain}/`)) : env;
-  return `https://www.${shop.domain}/`;
+  const mid = awinMid(shop.id);
+  return mid ? awinUrl(`https://www.${shop.domain}/`, mid) : `https://www.${shop.domain}/`;
 }
 
 /** Zoeken naar een dienst in de buurt (optioneel met plaats). */
@@ -114,5 +119,5 @@ function readPublicEnv(name: string): string {
 
 /** Is er een partnerlink ingesteld voor deze winkel? (bepaalt de affiliate-melding) */
 export function shopHasAffiliate(shop: Shop): boolean {
-  return !!(shop.affiliateEnv && readPublicEnv(shop.affiliateEnv));
+  return !!(shop.affiliateEnv && readPublicEnv(shop.affiliateEnv)) || !!awinMid(shop.id);
 }

@@ -4,7 +4,8 @@ import { BarChart3, CalendarDays, EyeOff, Eye, LogOut, Lock, ShoppingBag, Users 
 import { adminEnabled, isAdmin, MIN_PASSWORD_LENGTH } from "@/lib/admin";
 import { listAllPlans } from "@/lib/db/plans";
 import { listArticles, listPartyTypes, listProductLinks } from "@/lib/db/catalog";
-import { providerName } from "@/lib/affiliate";
+import { AWIN_ADVERTISERS, providerName } from "@/lib/affiliate";
+import { aiProvider } from "@/lib/assistant";
 import { formatDate } from "@/lib/planner/tasks";
 import { DeleteButton } from "./DeleteButton";
 import { visitorStats } from "@/lib/goatcounter";
@@ -134,6 +135,27 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
         )}
       </section>
 
+      {/* KOPPELINGEN: wat staat aan en wat nog niet (pakket 12) */}
+      <section className="card mt-6 p-6">
+        <h2 className="text-2xl font-semibold">Koppelingen</h2>
+        <ul className="mt-3 space-y-2 text-sm">
+          <li>
+            <strong>AI-feestontwerper:</strong>{" "}
+            {aiProvider() ? <span className="text-sage">aan ({aiProvider() === "gemini" ? "Gemini" : "Claude"})</span> : <span className="text-ink-muted">uit. Aanzetten: zet in Netlify een betaalde GEMINI_API_KEY en doe een nieuwe deploy. Tot die tijd werkt de gratis ingebouwde assistent.</span>}
+          </li>
+          <li>
+            <strong>Awin:</strong>{" "}
+            {Object.entries(AWIN_ADVERTISERS).map(([id, a], i) => (
+              <span key={id}>
+                {i > 0 && ", "}
+                {a.name} {a.mid ? <span className="text-sage">actief</span> : <span className="text-ink-muted">nog niet goedgekeurd</span>}
+              </span>
+            ))}
+            . Goedgekeurd? Laat Claude het advertiser-ID invullen.
+          </li>
+        </ul>
+      </section>
+
       {/* PRODUCTLINKS: eigen productpagina's bij een artikel, zonder SQL */}
       <details id="productlinks" className="card group mt-6 scroll-mt-24 p-6" open={!!sp.product}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
@@ -147,7 +169,7 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
         </p>
         {sp.product && (
           <p role="status" className={`mt-3 rounded-xl px-3 py-2 text-sm ${["toegevoegd", "verborgen"].includes(sp.product) ? "bg-sage-soft text-sage" : "bg-danger-soft text-danger"}`}>
-            {{ toegevoegd: "Productlink toegevoegd.", verborgen: "Productlink verborgen.", artikel: "Kies een artikel uit de lijst.", url: "Die link klopt niet. Plak een volledige link die begint met https://", afbeelding: "De fotolink klopt niet. Laat hem leeg of plak een link die begint met https://" }[sp.product] ?? "Er ging iets mis. Probeer het nog eens."}
+            {{ toegevoegd: "Productlink toegevoegd.", dubbel: "Die link staat al bij dit artikel.", verborgen: "Productlink verborgen.", artikel: "Kies een artikel uit de lijst.", url: "Die link klopt niet. Plak een volledige link die begint met https://", afbeelding: "De fotolink klopt niet. Laat hem leeg of plak een link die begint met https://" }[sp.product] ?? "Er ging iets mis. Probeer het nog eens."}
           </p>
         )}
         <form action="/api/beheer/productlinks" method="post" className="mt-4 grid gap-3 sm:grid-cols-2">

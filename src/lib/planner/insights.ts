@@ -114,7 +114,7 @@ export const SUPERMARKET_ARTICLES = new Set([
   "pepernoten", "chocoladeletters", "paaseieren", "paasbrunch", "servetten", "keukenrol", "vuilniszakken", "borden-bio", "bestek-bio", "waxinelichtjes",
 ]);
 
-const isSupermarket = (l: Pick<PlanLine, "articleSlug" | "category">) =>
+export const isSupermarket = (l: Pick<PlanLine, "articleSlug" | "category">) =>
   l.articleSlug ? SUPERMARKET_ARTICLES.has(l.articleSlug) : SUPERMARKET_CATEGORIES.includes(l.category);
 
 /**

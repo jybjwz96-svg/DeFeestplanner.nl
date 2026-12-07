@@ -44,7 +44,8 @@ import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { ProgressSummary } from "@/components/checklist/ChecklistBoard";
 import { DashboardProvider, useDashboard } from "./context";
 import { ItemsPanel } from "./ItemsPanel";
-import { ChecklistPanel, TaskCheckbox, TimelinePanel } from "./TasksPanels";
+import { CalendarButton, ChecklistPanel, TaskCheckbox, TimelinePanel } from "./TasksPanels";
+import { smartReminders } from "@/lib/reminders";
 import { ShoppingPanel } from "./ShoppingPanel";
 
 const TABS = [
@@ -211,6 +212,8 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
   const openTasks = tasks.filter((t) => !t.done).sort((a, c) => a.offsetDays - c.offsetDays);
   const nextTasks = openTasks.slice(0, 3);
   const helpers = [...new Set(tasks.map((t) => t.assignee).filter(Boolean))];
+  const reminders = today ? smartReminders(plan, items, today, { hasInvite: lists ? !!lists.rsvp : undefined }) : [];
+  const inviteHref = `/uitnodiging?${new URLSearchParams({ plan: plan.id, ...(plan.partyType ? { feest: plan.partyType } : {}), ...(plan.date ? { datum: plan.date } : {}) })}`;
 
   return (
     <div className="grid gap-5 lg:grid-cols-3">
@@ -221,6 +224,23 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
             Alle taken ({openTasks.length})
           </button>
         </div>
+        {reminders.length > 0 && access !== "kijker" && (
+          <ul className="mt-3 space-y-2" aria-label="Herinneringen">
+            {reminders.map((r) => (
+              <li key={r.id}>
+                {r.action === "uitnodiging" ? (
+                  <Link href={inviteHref} className={`flex items-start gap-2 rounded-xl px-3 py-2 text-sm font-medium ${r.urgent ? "bg-accent-soft text-accent-dark" : "bg-sand-50 text-ink"}`}>
+                    <span aria-hidden>⏰</span> <span className="flex-1">{r.text}</span> <span className="shrink-0 underline">Maken</span>
+                  </Link>
+                ) : (
+                  <button type="button" onClick={() => go("boodschappen")} className={`flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium ${r.urgent ? "bg-accent-soft text-accent-dark" : "bg-sand-50 text-ink"}`}>
+                    <span aria-hidden>⏰</span> <span className="flex-1">{r.text}</span> <span className="shrink-0 underline">Bekijk</span>
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         {nextTasks.length ? (
           <ul className="mt-3 space-y-2.5">
             {nextTasks.map((t) => {
@@ -241,6 +261,12 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
           </ul>
         ) : (
           <p className="mt-3 text-sm text-ink-soft">Alle taken zijn afgerond. Geniet van je feest!</p>
+        )}
+        {access !== "kijker" && plan.date && (
+          <div className="no-print mt-4 flex flex-wrap items-center gap-2 border-t border-sand-100 pt-3 text-xs text-ink-muted">
+            <CalendarButton />
+            <span>Je telefoon herinnert je op tijd, zonder e-mail.</span>
+          </div>
         )}
       </section>
       {access === "eigenaar" && plan.editToken && origin && (

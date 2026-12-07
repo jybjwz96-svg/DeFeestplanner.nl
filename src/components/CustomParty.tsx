@@ -10,6 +10,7 @@ import { STYLES, styleFromText } from "@/data/styles";
 import { partyName } from "@/lib/partyNames";
 import { Icon } from "./Icon";
 import { AffiliateNotice } from "./ProductLinks";
+import { PartyDesignCard } from "./PartyDesignCard";
 import { StyleInspiration, StylePicker } from "./StylePicker";
 import { AcquireChoice, ChoiceGroup, Field, NumberStepper } from "./configurator/fields";
 import { ChecklistBoard, ProgressSummary } from "./checklist/ChecklistBoard";
@@ -307,6 +308,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
                 )}
                 . Klopt iets niet? Pas het hierboven aan en stel opnieuw samen.
               </p>
+              {result.design && <PartyDesignCard design={result.design} />}
               {activities.length > 0 && (
                 <div>
                   <p className="flex items-center gap-2 text-sm font-semibold">
