@@ -15,7 +15,7 @@ const jul = new Date(2026, 6, 10);
 describe("seizoen", () => {
   it("zet in december kerst bovenaan en het zomerfeest onderaan", () => {
     const order = seasonalOrder(PARTY_TYPES, dec).map((p) => p.slug);
-    expect(order.slice(0, 2)).toEqual(["kerstfeest", "winterfeest"]);
+    expect(order.slice(0, 3)).toEqual(["kerstfeest", "oud-en-nieuw", "winterfeest"]);
     expect(order.indexOf("zomerfeest")).toBeGreaterThan(order.indexOf("bruiloft"));
     expect(seasonOf("sinterklaas", dec)).toBe("buiten"); // na 5 december
     expect(seasonOf("winterfeest", new Date(2027, 0, 10))).toBe("nu"); // over de jaarwisseling

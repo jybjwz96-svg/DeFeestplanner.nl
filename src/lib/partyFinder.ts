@@ -65,6 +65,7 @@ const PROFILES: Record<string, Profile> = {
   kinderfeest: { who: ["kinderen"], size: ["klein", "middel"], vibe: ["gezellig", "uitbundig", "verkleden", "buiten"] },
   themafeest: { who: ["vrienden", "tieners"], size: ["middel", "groot"], vibe: ["verkleden", "uitbundig"], months: [9] },
   winterfeest: { who: ["vrienden", "familie"], size: ["klein", "middel"], vibe: ["gezellig"], months: [0, 1, 11] },
+  "oud-en-nieuw": { who: ["vrienden", "familie"], size: ["klein", "middel"], vibe: ["gezellig", "uitbundig"], months: [11], holiday: true },
   kerstfeest: { who: ["familie", "vrienden", "buren"], size: ["klein", "middel"], vibe: ["gezellig", "chic"], months: [11], holiday: true },
   bruiloft: { who: ["familie", "vrienden"], size: ["groot"], vibe: ["chic"], occasion: true },
   babyshower: { who: ["vrienden", "familie"], size: ["klein"], vibe: ["gezellig"], occasion: true },

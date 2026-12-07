@@ -22,7 +22,7 @@ describe("database", () => {
   it("vult de catalogus vanuit de seed", async () => {
     expect((await listCategories()).length).toBe(12);
     expect((await listArticles()).length).toBeGreaterThan(80);
-    expect((await listPartyTypes()).length).toBe(21);
+    expect((await listPartyTypes()).length).toBe(22);
     const k = (await getPartyType("kinderfeest"))!;
     expect(k.items.length).toBeGreaterThan(10);
     expect(k.tasks.length).toBeGreaterThan(0);

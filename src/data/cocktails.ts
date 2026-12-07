@@ -94,7 +94,7 @@ export const COCKTAILS: Cocktail[] = [
     ],
     steps: ["Vul de beker met ijs.", "Schenk wodka en limoensap erin.", "Vul aan met ginger beer en garneer met een partje limoen."],
     colors: ["#F4E2B8", "#B5832C"],
-    parties: ["winterfeest", "verjaardagsfeest", "afscheidsfeest", "housewarming"],
+    parties: ["winterfeest", "oud-en-nieuw", "verjaardagsfeest", "afscheidsfeest", "housewarming"],
   },
   {
     id: "gin-tonic",
@@ -184,7 +184,7 @@ export const COCKTAILS: Cocktail[] = [
     ],
     steps: ["Vul het glas met ijs.", "Schenk appelsap en ginger beer erin.", "Knijp het limoenpartje erboven uit en roer kort."],
     colors: ["#F8E9C8", "#C98B2B"],
-    parties: ["winterfeest", "kerstfeest", "jubileumfeest", "afscheidsfeest"],
+    parties: ["winterfeest", "oud-en-nieuw", "kerstfeest", "jubileumfeest", "afscheidsfeest"],
   },
   {
     id: "tropische-punch",
@@ -222,7 +222,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Doe alles in een pan en verwarm op laag vuur.", "Laat 15 minuten trekken, maar laat het niet koken.", "Zeef en schenk warm in mokken."],
     batchTip: "Maak een grote pan of gebruik een slowcooker op de warmhoudstand, dan kunnen gasten zelf opscheppen.",
     colors: ["#9B1B30", "#F28C28"],
-    parties: ["winterfeest", "kerstfeest", "sinterklaas"],
+    parties: ["winterfeest", "oud-en-nieuw", "kerstfeest", "sinterklaas"],
   },
   {
     id: "kinderpunch-warm",
@@ -240,7 +240,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Verwarm de appelsap met de kruiden en de sinaasappel.", "Laat 10 minuten zachtjes trekken.", "Schenk warm in mokken met een kaneelstokje erin."],
     batchTip: "Voor 10 mokken: 2 liter appelsap, 3 kaneelstokjes en een hele sinaasappel in plakjes.",
     colors: ["#E8A456", "#8B4A1F"],
-    parties: ["winterfeest", "kerstfeest", "sinterklaas", "kinderfeest"],
+    parties: ["winterfeest", "oud-en-nieuw", "kerstfeest", "sinterklaas", "kinderfeest"],
   },
   {
     id: "kinderbubbels",
@@ -257,7 +257,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Doe een paar frambozen in het glas.", "Schenk het druivensap erbij en vul aan met bruiswater.", "Proosten maar!"],
     batchTip: "Zet de flessen koud en schenk pas vlak voor het proosten, dan blijft het mooi bruisen.",
     colors: ["#FFF6D6", "#D7263D"],
-    parties: ["kerstfeest", "winterfeest", "kinderfeest", "bruiloft", "communie", "jubileumfeest", "genderreveal"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "kinderfeest", "bruiloft", "communie", "jubileumfeest", "genderreveal"],
   },
   {
     id: "oranje-boven",
@@ -291,7 +291,7 @@ export const COCKTAILS: Cocktail[] = [
     ],
     steps: ["Schenk de advocaat in een klein glas.", "Zet er een toef slagroom op.", "Bestrooi met kaneel of cacao en geef er een lepeltje bij."],
     colors: ["#F6D85F", "#FFFFFF"],
-    parties: ["sinterklaas", "kerstfeest", "jubileumfeest", "winterfeest"],
+    parties: ["sinterklaas", "kerstfeest", "jubileumfeest", "winterfeest", "oud-en-nieuw"],
   },
   {
     id: "chocomel-speculaas",
@@ -308,7 +308,7 @@ export const COCKTAILS: Cocktail[] = [
     ],
     steps: ["Verwarm de chocolademelk met de speculaaskruiden.", "Schenk in een mok en zet er een toef slagroom op.", "Verkruimel een speculaasje erover."],
     colors: ["#7B4A2E", "#F5EBDD"],
-    parties: ["sinterklaas", "winterfeest", "kerstfeest", "kinderfeest"],
+    parties: ["sinterklaas", "winterfeest", "oud-en-nieuw", "kerstfeest", "kinderfeest"],
   },
   {
     id: "aardbeienbowl",
@@ -561,7 +561,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Verwarm de chocolademelk zachtjes in een grote pan; niet laten koken.", "Zet de toppings in bakjes ernaast en laat iedereen zelf zijn mok versieren."],
     batchTip: "Houd de chocomel warm in een slowcooker of thermoskan, dan hoef jij niet steeds naar de keuken.",
     colors: ["#C89F7D", "#6B3E26"],
-    parties: ["winterfeest", "kerstfeest", "sinterklaas", "kinderfeest"],
+    parties: ["winterfeest", "oud-en-nieuw", "kerstfeest", "sinterklaas", "kinderfeest"],
   },
   {
     id: "irish-coffee",
@@ -578,7 +578,7 @@ export const COCKTAILS: Cocktail[] = [
     ],
     steps: ["Spoel het glas om met heet water. Doe de suiker en whiskey erin en schenk de koffie erop.", "Roer tot de suiker is opgelost en laat de room voorzichtig over de bolle kant van een lepel op de koffie glijden."],
     colors: ["#E9D8C0", "#5A3A22"],
-    parties: ["winterfeest", "kerstfeest", "jubileumfeest", "afscheidsfeest"],
+    parties: ["winterfeest", "oud-en-nieuw", "kerstfeest", "jubileumfeest", "afscheidsfeest"],
   },
 ];
 

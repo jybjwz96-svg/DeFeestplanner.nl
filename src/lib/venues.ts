@@ -49,6 +49,7 @@ const BY_PARTY: Record<string, string[]> = {
   themafeest: ["feestzaal", "partycentrum", "cafe", "boerderij", "escaperoom"],
   winterfeest: ["boerderij", "cafe", "restaurant", "feestzaal", "bowling"],
   kerstfeest: ["restaurant", "feestzaal", "boerderij", "vergaderruimte"],
+  "oud-en-nieuw": ["cafe", "feestzaal", "restaurant"],
   bruiloft: ["trouwlocatie", "boerderij", "feestzaal", "strand"],
   babyshower: ["restaurant", "cafe", "buurthuis"],
   jubileumfeest: ["vergaderruimte", "restaurant", "feestzaal", "partycentrum"],

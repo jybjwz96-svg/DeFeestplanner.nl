@@ -46,7 +46,7 @@ function nthSunday(year: number, month: number, n: number): Date {
 export const OCCASIONS: Occasion[] = [
   { id: "sinterklaas", name: "Sinterklaas", emoji: "🎁", text: "Pakjesavond met surprises, gedichten en strooigoed.", href: "/feesten/sinterklaas", date: (y) => new Date(y, 11, 5) },
   { id: "kerst", name: "Kerst", emoji: "🎄", text: "Een warme kerstavond of kerstborrel met iedereen erbij.", href: "/feesten/kerstfeest", date: (y) => new Date(y, 11, 25) },
-  { id: "oudjaar", name: "Oud en Nieuw", emoji: "🥂", text: "Oliebollen, bubbels en aftellen naar het nieuwe jaar.", href: "/feesten/winterfeest", date: (y) => new Date(y, 11, 31) },
+  { id: "oudjaar", name: "Oud en Nieuw", emoji: "🥂", text: "Oliebollen, bubbels en aftellen naar het nieuwe jaar.", href: "/feesten/oud-en-nieuw", date: (y) => new Date(y, 11, 31) },
   { id: "valentijn", name: "Valentijnsdag", emoji: "💝", text: "Een romantisch etentje of een feestje met vrienden.", href: "/inspiratie#romantisch", date: (y) => new Date(y, 1, 14) },
   { id: "carnaval", name: "Carnaval", emoji: "🎭", text: "Verkleden, polonaise en een feest vol kleur.", href: "/feesten/carnaval", date: (y) => addDays(easterSunday(y), -49) },
   { id: "pasen", name: "Pasen", emoji: "🐣", text: "Paasbrunch en eieren zoeken voor groot en klein.", href: "/feesten/pasen", date: (y) => easterSunday(y) },

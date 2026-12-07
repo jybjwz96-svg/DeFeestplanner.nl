@@ -9,6 +9,7 @@ type Window = [[number, number], [number, number]];
 export const SEASONS: Record<string, Window> = {
   sinterklaas: [[11, 1], [12, 5]],
   kerstfeest: [[11, 15], [12, 26]],
+  "oud-en-nieuw": [[12, 1], [1, 1]],
   winterfeest: [[12, 1], [2, 28]],
   carnaval: [[1, 15], [3, 5]],
   pasen: [[3, 1], [4, 25]],

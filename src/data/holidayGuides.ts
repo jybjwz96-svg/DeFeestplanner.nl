@@ -85,7 +85,7 @@ export const HOLIDAY_GUIDES: HolidayGuide[] = [
       "Zet emmers water en een brandblusser klaar als er buiten vuurwerk is.",
     ],
     links: [
-      { href: "/feesten/winterfeest", label: "Checklist winterfeest" },
+      { href: "/feesten/oud-en-nieuw", label: "Checklist oud en nieuw" },
       { href: "/cocktails", label: "Cocktails en mocktails" },
       { href: "/spelletjes", label: "Spelletjes" },
       { href: "/wie-neemt-wat-mee", label: "Wie neemt wat mee?" },

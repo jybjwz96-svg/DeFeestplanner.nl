@@ -14,6 +14,7 @@ const HEADINGS: Record<string, string> = {
   themafeest: "Verkleedfeest organiseren",
   winterfeest: "Winterfeest organiseren",
   kerstfeest: "Kerstfeest organiseren",
+  "oud-en-nieuw": "Oud en Nieuw feest organiseren",
   bruiloft: "Bruiloft organiseren",
   babyshower: "Babyshower organiseren",
   jubileumfeest: "Jubileumfeest organiseren",

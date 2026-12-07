@@ -149,7 +149,7 @@ export const GAMES: Game[] = [
     needs: ["Vragen in 4 rondes", "Antwoordbriefjes en pennen", "Kleine prijs voor de winnaars"],
     how: "Maak teams van 3 tot 5 personen. Stel per ronde 10 vragen, bijvoorbeeld over muziek, sport, het jaar van de jarige en algemene kennis. Na elke ronde de stand bekendmaken.",
     tip: "Een fotoronde met babyfoto's van de gasten is altijd een succes.",
-    parties: ["verjaardagsfeest", "jubileumfeest", "afscheidsfeest", "kerstfeest", "winterfeest"],
+    parties: ["verjaardagsfeest", "jubileumfeest", "afscheidsfeest", "kerstfeest", "winterfeest", "oud-en-nieuw"],
   },
   {
     id: "fotoquiz-jarige",
@@ -210,7 +210,7 @@ export const GAMES: Game[] = [
     needs: ["Een dobbelsteen", "Kleine ingepakte cadeautjes (iedereen neemt er een paar mee)", "Een kookwekker"],
     how: "Gooi om de beurt. Bij een 6 pak je een cadeautje van de stapel. Als de stapel op is, zet je de wekker: nu mag je bij een 6 een cadeautje van een ander afpakken. Gaat de wekker, dan houd je wat je hebt.",
     tip: "Spreek een maximumbedrag per cadeautje af, bijvoorbeeld 5 euro.",
-    parties: ["sinterklaas", "kerstfeest", "winterfeest"],
+    parties: ["sinterklaas", "kerstfeest", "winterfeest", "oud-en-nieuw"],
   },
   {
     id: "levend-ganzenbord",
@@ -270,7 +270,7 @@ export const GAMES: Game[] = [
     duration: "30 tot 60 minuten",
     needs: ["Speelkaarten om rollen te verdelen"],
     how: "Een spelleider verdeelt geheime rollen: weerwolven en dorpelingen. 's Nachts kiezen de weerwolven stiekem een slachtoffer, overdag stemt het dorp wie ze verdenken. Wie wint: het dorp of de wolven?",
-    parties: ["tienerfeest", "winterfeest", "vrijgezellenfeest"],
+    parties: ["tienerfeest", "winterfeest", "oud-en-nieuw", "vrijgezellenfeest"],
   },
   {
     id: "sneeuwbal-gevecht",
@@ -282,7 +282,7 @@ export const GAMES: Game[] = [
     duration: "10 minuten",
     needs: ["Prop papier of zachte sokballen", "Een touw als middenlijn"],
     how: "Twee teams aan weerszijden van het touw. In één minuut gooi je zoveel mogelijk 'sneeuwballen' naar de andere kant. Welke kant heeft er na de fluit de minste?",
-    parties: ["winterfeest", "kerstfeest", "kinderfeest"],
+    parties: ["winterfeest", "oud-en-nieuw", "kerstfeest", "kinderfeest"],
   },
   {
     id: "penalty-bokaal",
