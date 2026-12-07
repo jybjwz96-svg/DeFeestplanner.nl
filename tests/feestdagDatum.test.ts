@@ -28,3 +28,12 @@ describe("datum alvast invullen bij feestdagen", () => {
     expect(PARTY_TYPES.some((p) => p.slug === "valentijn")).toBe(true);
   });
 });
+
+describe("luxere hapjes bij Oud en Nieuw", async () => {
+  const { snacksForParty } = await import("@/data/snacks");
+  it("feestpagina toont eerst de luxe hapjes", () => {
+    expect(snacksForParty("oud-en-nieuw", 3).map((s) => s.id)).toEqual(["blini-zalm", "carpaccio-rolletjes", "gamba-knoflook"]);
+    expect(snacksForParty("oud-en-nieuw", 50).length).toBeGreaterThanOrEqual(20);
+    expect(snacksForParty("oud-en-nieuw", 50).every((s) => s.recipe || s.name)).toBe(true);
+  });
+});
