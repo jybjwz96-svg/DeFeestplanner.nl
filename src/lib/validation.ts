@@ -158,3 +158,11 @@ export const textHelpSchema = z.object({
   tone: z.enum(["grappig", "lief", "netjes"]).default("lief"),
   gift: text(120).default(""),
 });
+
+/** Budget bij een planning (pakket 12): eigen bedragen, de site noemt zelf geen prijzen. */
+export const budgetSchema = z.object({
+  budget: z.number().min(0).max(10_000_000).nullable(),
+  entries: z
+    .array(z.object({ id: z.string().max(20), what: text(80).min(1), amount: z.number().min(0).max(10_000_000) }))
+    .max(300, "Maximaal 300 uitgaven"),
+});

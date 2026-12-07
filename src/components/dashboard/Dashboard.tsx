@@ -199,7 +199,7 @@ function TotalProgress() {
 }
 
 function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) {
-  const { detail, access } = useDashboard();
+  const { detail, access, linkToken } = useDashboard();
   const [origin, setOrigin] = useState("");
   const [today, setToday] = useState("");
   useEffect(() => {
@@ -316,9 +316,13 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
           <StyleInspiration styleId={plan.style} />
         </section>
       )}
-      {access === "eigenaar" && (
+      {(access === "eigenaar" || access === "helper") && (
         <div className="no-print lg:col-span-2">
-          <BudgetCounter storageKey={`planning:${plan.id}`} suggestions={items.map((i) => i.name)} />
+          <BudgetCounter
+            storageKey={`planning:${plan.id}`}
+            suggestions={items.map((i) => i.name)}
+            remote={{ url: `/api/plans/${plan.id}/budget`, headers: access === "helper" && linkToken ? { "x-helper-token": linkToken } : undefined }}
+          />
         </div>
       )}
       <section className="card space-y-2 p-6">

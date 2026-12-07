@@ -159,12 +159,13 @@ export const TASK_PHASES: { id: TaskPhase; label: string; icon: string }[] = [
 ];
 
 /** Status van een artikel in een planning. */
-export type ItemStatus = "regelen" | "in_bezit" | "kopen" | "huren" | "niet_nodig";
+export type ItemStatus = "regelen" | "in_bezit" | "kopen" | "besteld" | "huren" | "niet_nodig";
 
 export const ITEM_STATUSES: { id: ItemStatus; label: string; short: string }[] = [
   { id: "regelen", label: "Nog regelen", short: "Regelen" },
   { id: "in_bezit", label: "Heb ik al", short: "Heb ik al" },
   { id: "kopen", label: "Kopen", short: "Kopen" },
+  { id: "besteld", label: "Besteld", short: "Besteld" },
   { id: "huren", label: "Huren", short: "Huren" },
   { id: "niet_nodig", label: "Niet nodig", short: "Niet nodig" },
 ];

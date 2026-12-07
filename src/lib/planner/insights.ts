@@ -84,6 +84,7 @@ export function planStats(lines: Pick<PlanLine, "status" | "done">[]) {
     settled: settled.length,
     open: open.length,
     toBuy: open.filter((l) => l.status === "kopen").length,
+    ordered: open.filter((l) => l.status === "besteld").length,
     toRent: open.filter((l) => l.status === "huren").length,
     toArrange: open.filter((l) => l.status === "regelen").length,
     owned: needed.filter((l) => l.status === "in_bezit").length,
@@ -100,7 +101,7 @@ export function shoppingList<T extends PlanLine>(items: T[]) {
     for (const i of open.filter((x) => x.status === status)) map.set(i.category, [...(map.get(i.category) ?? []), i]);
     return [...map.entries()].map(([category, items]) => ({ category, items }));
   };
-  return { kopen: group("kopen"), huren: group("huren"), regelen: group("regelen") };
+  return { kopen: group("kopen"), besteld: group("besteld"), huren: group("huren"), regelen: group("regelen") };
 }
 
 /** Categorieën die je gewoon in de supermarkt haalt (voor eigen artikelen zonder catalogus). */
@@ -130,6 +131,7 @@ export function smartShoppingList<T extends PlanLine>(items: T[]) {
   return {
     supermarkt: [...supermarkt.entries()].map(([category, items]) => ({ category, items })),
     winkel: pick(l.kopen, (i) => !isSupermarket(i)),
+    besteld: l.besteld,
     huren: l.huren,
     regelen: pick(l.regelen, (i) => !isSupermarket(i)),
   };
@@ -141,6 +143,7 @@ export function shoppingText<T extends PlanLine>(items: T[], opts: { title: stri
   const parts: [string, { items: T[] }[]][] = [
     ["🛒 Supermarkt", s.supermarkt],
     ["🛍️ Winkel of online", s.winkel],
+    ["📦 Besteld, nog onderweg", s.besteld],
     ["🚚 Huren of reserveren", s.huren],
     ["📝 Nog regelen", s.regelen],
   ];
