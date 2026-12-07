@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { Plus, Trash2, Wallet } from "lucide-react";
+import { setBudgetActive } from "@/lib/budgetSignal";
 
 /**
  * Budgetteller: je vult zelf je budget en je uitgaven in, de teller rekent uit wat er over is.
@@ -56,6 +57,7 @@ export function BudgetCounter({ storageKey, suggestions = [], compact = false }:
         entries: Array.isArray(v.entries) ? v.entries.filter((e) => e && typeof e.amount === "number" && typeof e.what === "string") : [],
       };
       setState(clean);
+      setBudgetActive(clean.budget !== null);
       setBudgetText(clean.budget === null ? "" : String(clean.budget).replace(".", ","));
     } catch {
       /* geen opslag */
@@ -65,6 +67,7 @@ export function BudgetCounter({ storageKey, suggestions = [], compact = false }:
 
   const save = (next: BudgetState) => {
     setState(next);
+    setBudgetActive(next.budget !== null);
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {

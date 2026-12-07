@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
 import { ArrowRight, ExternalLink, Gift, Info, Mail, PartyPopper, Search, Sparkles, Truck, UtensilsCrossed } from "lucide-react";
-import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
+import { ShopButtons } from "@/components/ShopButtons";
 import { ADULT_NOTICE, SERVICE_SEARCHES, type Shop, type ShopTopic, serviceSearchUrl, shopHomeUrl, shopsForTopic } from "@/lib/shops";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 
@@ -148,12 +148,9 @@ export default function HubPage() {
                 </div>
               )}
               {s.generic && (
-                <div className="mt-3 flex flex-wrap gap-1">
-                  {PROVIDERS.map((p) => (
-                    <a key={p.id} href={affiliateUrl(p.search(s.generic!.query), p.id)} target="_blank" rel={REL} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink">
-                      <Search className="h-3 w-3" /> Zoek {s.generic!.label} bij {p.name}
-                    </a>
-                  ))}
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-ink-muted">Zoek {s.generic!.label}:</span>
+                  <ShopButtons query={s.generic!.query} />
                 </div>
               )}
               {services.length > 0 && (

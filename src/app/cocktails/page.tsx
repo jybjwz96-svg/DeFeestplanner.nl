@@ -50,10 +50,10 @@ function Details({ c }: { c: Cocktail }) {
         <Glass colors={c.colors} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
+        <div className="flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
           Glas: {c.glass} · recept voor 1 glas
           {glassGear(c.glass) && <ShopButtons query={glassGear(c.glass)!.search} />}
-        </p>
+        </div>
         <h4 className="mt-3 text-sm font-semibold">Ingrediënten</h4>
         <ul className="mt-1 divide-y divide-sand-100 text-sm">
           {c.ingredients.map((i) => (
