@@ -31,10 +31,10 @@ export default async function WenslijstPage({ searchParams }: { searchParams: Pr
       </p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_24rem]">
-        <section className="space-y-3">
+        <section className={`space-y-3 ${lists.length === 0 ? "hidden lg:block" : ""}`}>
           <h2 className="text-2xl font-semibold">Mijn wenslijsten</h2>
           {lists.length === 0 ? (
-            <p className="card p-6 text-ink-soft">Je hebt nog geen wenslijst. Maak er rechts (of hieronder op je telefoon) een aan.</p>
+            <p className="card p-6 text-ink-soft">Je hebt nog geen wenslijst. Maak er hiernaast een aan; hij verschijnt dan hier.</p>
           ) : (
             <ul className="space-y-3">
               {lists.map((l) => (

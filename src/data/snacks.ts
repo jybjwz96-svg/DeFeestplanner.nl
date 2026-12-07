@@ -166,7 +166,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Rijg om en om een tomaatje, basilicumblaadje en mozzarellabolletje aan een prikker. Besprenkel met olijfolie, zout en peper.",
     perPerson: "3 stuks",
-    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "babyshower", "housewarming", "communie"],
+    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "babyshower", "housewarming", "communie", "oud-en-nieuw"],
   },
   {
     id: "watermeloen-pizza",
@@ -213,7 +213,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Bekleed een muffinvorm met rondjes bladerdeeg. Vul met spekjes of spinazie en giet er een mengsel van ei, room en kaas over. 20 minuten op 190 °C.",
     perPerson: "2 stuks",
-    parties: ["bruiloft", "jubileumfeest", "communie", "pasen", "housewarming", "kerstfeest"],
+    parties: ["bruiloft", "jubileumfeest", "communie", "pasen", "housewarming", "kerstfeest", "oud-en-nieuw"],
   },
   {
     id: "gevulde-eitjes",
@@ -227,7 +227,7 @@ export const SNACKS: Snack[] = [
       { name: "Bieslook en paprikapoeder", search: "bieslook" },
     ],
     how: "Kook de eieren hard, halveer ze en prak de dooiers met mayonaise, zout en peper. Spuit of schep het terug in de eiwitten en bestrooi met bieslook en paprikapoeder.",
-    parties: ["pasen", "jubileumfeest", "verjaardagsfeest", "buurtfeest"],
+    parties: ["pasen", "jubileumfeest", "verjaardagsfeest", "buurtfeest", "oud-en-nieuw"],
   },
   {
     id: "mini-hamburgers",
@@ -311,7 +311,7 @@ export const SNACKS: Snack[] = [
     needs: [{ name: "Saucijzenbroodjes (diepvries)", search: "saucijzenbroodjes" }],
     how: "Leg de broodjes op een bakplaat met bakpapier en bak ze volgens de verpakking goudbruin in de oven. Snijd ze eventueel doormidden, dan zijn het handige hapjes.",
     perPerson: "1 à 2 stuks",
-    parties: ["verjaardagsfeest", "voetbalfeest", "carnaval", "afscheidsfeest", "jubileumfeest"],
+    parties: ["verjaardagsfeest", "voetbalfeest", "carnaval", "afscheidsfeest", "jubileumfeest", "oud-en-nieuw"],
   },
   {
     id: "kipsate-spiesjes",
@@ -328,7 +328,7 @@ export const SNACKS: Snack[] = [
     how: "Snijd de kip in blokjes en marineer ze minstens een half uur in ketjap met een beetje knoflook. Rijg ze aan prikkers en bak ze in de pan, op de grill of 15 minuten in de oven op 200 °C. Schenk er warme satésaus over.",
     tip: "Week houten prikkers eerst in water, dan verbranden ze niet.",
     perPerson: "2 spiesjes",
-    parties: ["zomerfeest", "verjaardagsfeest", "buurtfeest", "housewarming", "tienerfeest"],
+    parties: ["zomerfeest", "verjaardagsfeest", "buurtfeest", "housewarming", "tienerfeest", "oud-en-nieuw"],
     recipe: "kipsaté",
   },
   {
@@ -410,7 +410,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Rooster plakjes brood kort in de oven. Wrijf ze in met een halve teen knoflook. Schep er fijngesneden tomaat met olijfolie, zout en basilicum op, vlak voordat je ze serveert.",
     perPerson: "2 stuks",
-    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "housewarming", "babyshower"],
+    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "housewarming", "babyshower", "valentijn", "oud-en-nieuw"],
   },
   {
     id: "komkommer-zalm",
@@ -427,7 +427,7 @@ export const SNACKS: Snack[] = [
     how: "Snijd de komkommer in dikke plakken. Doe er een toefje roomkaas op, een stukje zalm en een takje dille. Klaar in tien minuten en het ziet er chic uit.",
     tip: "Vegetarisch? Gebruik geroosterde paprika in plaats van zalm.",
     perPerson: "2 à 3 stuks",
-    parties: ["kerstfeest", "bruiloft", "babyshower", "jubileumfeest", "genderreveal", "communie"],
+    parties: ["kerstfeest", "bruiloft", "babyshower", "jubileumfeest", "genderreveal", "communie", "oud-en-nieuw"],
     recipe: "komkommer zalm hapje",
   },
   {
@@ -444,7 +444,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Leg een plakje brie op elk toastje, een klein schepje vijgenjam erop en een stukje walnoot. Zoet en hartig tegelijk.",
     perPerson: "2 à 3 stuks",
-    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "jubileumfeest", "afscheidsfeest", "housewarming"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "jubileumfeest", "afscheidsfeest", "housewarming", "valentijn"],
     recipe: "brie vijgenjam",
   },
   {
@@ -461,7 +461,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Leg alles los op een grote plank of snijplank: ham opgerold, kaas in driehoekjes, olijven in een schaaltje en grissini in een glas. Vul halverwege het feest bij.",
     perPerson: "80 à 100 gram vlees en kaas",
-    parties: ["zomerfeest", "verjaardagsfeest", "vrijgezellenfeest", "housewarming", "afscheidsfeest", "themafeest"],
+    parties: ["zomerfeest", "verjaardagsfeest", "vrijgezellenfeest", "housewarming", "afscheidsfeest", "themafeest", "valentijn", "oud-en-nieuw"],
     recipe: "tapas",
   },
   {
@@ -507,7 +507,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Snijd de meloen in blokjes of partjes en wikkel er een plakje ham omheen. Zet er een prikker in en zet ze koel weg tot het feest begint.",
     perPerson: "2 à 3 stuks",
-    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "babyshower", "housewarming"],
+    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "babyshower", "housewarming", "oud-en-nieuw"],
   },
   {
     id: "griekse-spiesjes",
@@ -586,7 +586,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Smelt de chocolade au bain-marie of kort in de magnetron. Doop de aardbeien er half in en leg ze op bakpapier. Laat ze in de koelkast opstijven.",
     perPerson: "2 à 3 stuks",
-    parties: ["bruiloft", "vrijgezellenfeest", "babyshower", "jubileumfeest", "zomerfeest"],
+    parties: ["bruiloft", "vrijgezellenfeest", "babyshower", "jubileumfeest", "zomerfeest", "valentijn", "oud-en-nieuw"],
     recipe: "aardbeien chocolade",
   },
   {
@@ -633,11 +633,95 @@ export const SNACKS: Snack[] = [
     ],
     how: "Klop mascarpone met suiker en een beetje slagroom luchtig. Doop stukjes lange vinger kort in koude koffie en leg ze in de glaasjes, afgewisseld met de crème. Bestrooi met cacao en zet minstens 3 uur koel.",
     perPerson: "1 glaasje",
-    parties: ["bruiloft", "jubileumfeest", "kerstfeest", "afscheidsfeest", "housewarming"],
+    parties: ["bruiloft", "jubileumfeest", "kerstfeest", "afscheidsfeest", "housewarming", "valentijn", "oud-en-nieuw"],
+  },
+  {
+    id: "blini-zalm",
+    name: "Blini's met gerookte zalm",
+    emoji: "🐟",
+    kind: "koud",
+    effort: 1,
+    needs: [
+      { name: "Mini-blini's", search: "blini" },
+      { name: "Gerookte zalm", search: "gerookte zalm" },
+      { name: "Crème fraîche", search: "creme fraiche" },
+      { name: "Verse dille", search: "dille" },
+    ],
+    how: "Warm de blini's kort op in de oven. Doe op elk een klein toefje crème fraîche, een plukje zalm en een takje dille. Een druppel citroensap erover maakt het af.",
+    perPerson: "2 à 3 stuks",
+    parties: ["oud-en-nieuw", "kerstfeest", "bruiloft", "jubileumfeest", "valentijn"],
+    recipe: "blini zalm",
+  },
+  {
+    id: "carpaccio-rolletjes",
+    name: "Carpaccio-rolletjes met rucola",
+    emoji: "🥩",
+    kind: "koud",
+    effort: 2,
+    needs: [
+      { name: "Runder-carpaccio", search: "carpaccio" },
+      { name: "Rucola", search: "rucola" },
+      { name: "Parmezaanse kaas (schaafsel)", search: "parmezaanse kaas" },
+      { name: "Pijnboompitten", search: "pijnboompitten" },
+      { name: "Truffelmayonaise", search: "truffelmayonaise" },
+    ],
+    how: "Leg een plakje carpaccio neer, doe er een streepje truffelmayonaise, wat rucola, Parmezaan en geroosterde pijnboompitjes op en rol het op. Zet vast met een prikker.",
+    perPerson: "2 stuks",
+    parties: ["oud-en-nieuw", "kerstfeest", "jubileumfeest", "bruiloft"],
+    recipe: "carpaccio rolletjes",
+  },
+  {
+    id: "gamba-knoflook",
+    name: "Gamba's in knoflookolie",
+    emoji: "🍤",
+    kind: "warm",
+    effort: 2,
+    needs: [
+      { name: "Gamba's (gepeld)", search: "gambas" },
+      { name: "Knoflook", search: "knoflook" },
+      { name: "Olijfolie", search: "olijfolie" },
+      { name: "Rode peper en peterselie", search: "rode peper" },
+      { name: "Stokbrood om te dippen", search: "stokbrood" },
+    ],
+    how: "Verwarm een flinke scheut olijfolie met knoflook en wat rode peper. Bak de gamba's 2 à 3 minuten tot ze roze zijn en strooi er peterselie over. Serveer in de pan met stokbrood om de olie op te deppen.",
+    perPerson: "3 à 4 gamba's",
+    parties: ["oud-en-nieuw", "zomerfeest", "verjaardagsfeest", "valentijn"],
+    recipe: "gambas pil pil",
+  },
+  {
+    id: "geitenkaas-toastjes",
+    name: "Toastjes met geitenkaas, honing en walnoot",
+    emoji: "🧀",
+    kind: "warm",
+    effort: 1,
+    needs: [
+      { name: "Toastjes of stokbrood", search: "toastjes" },
+      { name: "Geitenkaas (rol)", search: "geitenkaas" },
+      { name: "Honing", search: "honing" },
+      { name: "Walnoten", search: "walnoten" },
+      { name: "Verse tijm", search: "tijm" },
+    ],
+    how: "Leg een plakje geitenkaas op elk toastje en zet ze 5 minuten onder de grill. Sprenkel er honing over en maak af met walnoot en tijm.",
+    perPerson: "2 stuks",
+    parties: ["oud-en-nieuw", "kerstfeest", "winterfeest", "jubileumfeest", "housewarming"],
+    recipe: "geitenkaas honing toastjes",
   },
 ];
 
 /** Hapjes die passen bij een feest. */
+/** Hapjes die op de feestpagina als eerste getoond worden (anders gewoon de volgorde van de lijst). */
+const FIRST_FOR: Record<string, string[]> = {
+  "oud-en-nieuw": ["blini-zalm", "carpaccio-rolletjes", "gamba-knoflook", "geitenkaas-toastjes"],
+  valentijn: ["blini-zalm", "gamba-knoflook", "aardbeien-chocolade"],
+};
+
 export function snacksForParty(slug: string, limit = 4): Snack[] {
-  return SNACKS.filter((s) => s.parties.includes(slug)).slice(0, limit);
+  const first = FIRST_FOR[slug] ?? [];
+  const list = SNACKS.filter((s) => s.parties.includes(slug));
+  const rank = (s: Snack) => (first.includes(s.id) ? first.indexOf(s.id) : first.length);
+  return list
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => rank(a.s) - rank(b.s) || a.i - b.i)
+    .map((x) => x.s)
+    .slice(0, limit);
 }

@@ -22,9 +22,9 @@ export default async function PlanningPage({ params, searchParams }: { params: P
       <div className="container-page py-20">
         <div className="card mx-auto max-w-lg p-8 text-center">
           <Lock className="mx-auto h-8 w-8 text-ink-muted" />
-          <h1 className="mt-4 text-2xl font-semibold">Deze planning is van iemand anders</h1>
+          <h1 className="mt-4 text-2xl font-semibold">Deze planning staat op een ander apparaat</h1>
           <p className="mt-2 text-ink-soft">
-            Je kunt een planning alleen beheren in de browser waarin hij is gemaakt. Wil je meehelpen? Vraag de organisator om de helperlink.
+            Is hij van jou? Open Mijn planning op het apparaat waar je hem maakte en tik op &lsquo;Stuur naar mezelf&rsquo;. Wil je meehelpen? Vraag de organisator om de helperlink.
           </p>
           <Link href="/mijn-planning" className="btn btn-primary mt-6">
             Naar mijn planningen

@@ -167,7 +167,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Pers de citroen uit en prak de frambozen met de siroop.", "Meng met het citroensap en bruiswater.", "Serveer op ijs met een paar hele frambozen."],
     batchTip: "Maak het in een grote karaf of drankdispenser; reken op zo'n 30 cl per kind.",
     colors: ["#FFD6E0", "#E84A73"],
-    parties: ["babyshower", "genderreveal", "kinderfeest", "communie", "vrijgezellenfeest", "pasen"],
+    parties: ["babyshower", "genderreveal", "kinderfeest", "communie", "vrijgezellenfeest", "pasen", "valentijn"],
   },
   {
     id: "ginger-fizz",
@@ -257,7 +257,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Doe een paar frambozen in het glas.", "Schenk het druivensap erbij en vul aan met bruiswater.", "Proosten maar!"],
     batchTip: "Zet de flessen koud en schenk pas vlak voor het proosten, dan blijft het mooi bruisen.",
     colors: ["#FFF6D6", "#D7263D"],
-    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "kinderfeest", "bruiloft", "communie", "jubileumfeest", "genderreveal"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "kinderfeest", "bruiloft", "communie", "jubileumfeest", "genderreveal", "valentijn"],
   },
   {
     id: "oranje-boven",
@@ -380,7 +380,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Doe de siroop, munt en limoen in het glas en kneus de munt licht.", "Vul met ijs, schenk de prosecco en het bruiswater erbij en roer kort."],
     batchTip: "Zet een fles vlierbloesemsiroop naast de prosecco: gasten maken hem in een paar tellen zelf.",
     colors: ["#F4F7DC", "#9CC36B"],
-    parties: ["zomerfeest", "bruiloft", "vrijgezellenfeest", "babyshower", "jubileumfeest"],
+    parties: ["zomerfeest", "bruiloft", "vrijgezellenfeest", "babyshower", "jubileumfeest", "valentijn"],
   },
   {
     id: "margarita",
@@ -433,7 +433,7 @@ export const COCKTAILS: Cocktail[] = [
     ],
     steps: ["Schud alles met ijs in een shaker tot de shaker koud aanvoelt.", "Zeef in een voorgekoeld glas en garneer met een reepje sinaasappelschil."],
     colors: ["#F8C9D4", "#D94F70"],
-    parties: ["vrijgezellenfeest", "verjaardagsfeest", "bruiloft", "afscheidsfeest"],
+    parties: ["vrijgezellenfeest", "verjaardagsfeest", "bruiloft", "afscheidsfeest", "valentijn"],
   },
   {
     id: "tequila-sunrise",
@@ -470,7 +470,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Doe alles in een blender en mix tot een gladde, ijskoude cocktail.", "Schenk in het glas en zet er een aardbei op de rand."],
     batchTip: "Met diepvriesaardbeien heb je minder ijs nodig en wordt hij extra romig.",
     colors: ["#F9C1C1", "#D7263D"],
-    parties: ["zomerfeest", "vrijgezellenfeest", "bruiloft", "babyshower"],
+    parties: ["zomerfeest", "vrijgezellenfeest", "bruiloft", "babyshower", "valentijn"],
   },
   {
     id: "virgin-pina-colada",

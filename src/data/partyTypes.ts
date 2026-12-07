@@ -549,6 +549,38 @@ export const PARTY_TYPES: PartyType[] = [
     sortOrder: 15,
   },
   {
+    slug: "valentijn",
+    name: "Valentijnsdag",
+    tagline: "Diner bij kaarslicht of een Galentine's avond",
+    description:
+      "Een romantisch diner voor twee of een gezellige Galentine's avond met vrienden. De planner zet alles klaar: kaarsjes, bloemen, een mooi gedekte tafel, bubbels en iets lekkers als toetje.",
+    icon: "Heart",
+    imageUrl: "https://images.unsplash.com/photo-1738102812178-dbbcd89fedff?auto=format&fit=crop&w=1600&q=70",
+    theme: { from: "#FDE2E4", to: "#E8A0A8", accent: "#9F1239" },
+    defaultGuests: 2,
+    defaultLocation: "binnen",
+    styles: ["romantisch", "pastel", "goud-glamour", "klassiek"],
+    highlights: ["Diner bij kaarslicht", "Bloemen", "Bubbels", "Mooie tafel", "Galentine's", "Muziek"],
+    inspiration: [
+      { title: "Zelf koken samen", text: "Kies een gerecht dat je samen maakt: dan is het koken al een deel van de avond." },
+      { title: "Galentine's avond", text: "Vier het met vriendinnen of vrienden: een borrelplank, bubbels en een film of spelletje." },
+      { title: "Kleine verrassing", text: "Een briefje onder het bord of een playlist met jullie nummers maakt het persoonlijk." },
+    ],
+    items: [
+      E("waxinelichtjes"), A("led-kaarsen"), E("bloemstuk"), A("tafelloper"), A("tafelkleed"), O("ballonnen-mix"), O("lichtsnoer"),
+      E("zelf-koken"), A("hapjes"), A("gebak"), E("bubbels"), A("wijn"), A("mocktails"),
+      E("champagneglazen"), E("servetten"),
+      E("playlist"), A("bluetooth-speaker"), O("polaroid"),
+    ],
+    tasks: [
+      T("voorbereiding", -14, "Restaurant reserveren of menu kiezen om zelf te koken"),
+      T("catering", -2, "Boodschappen doen en bubbels koud zetten", undefined, { ifArticles: ["bubbels"] }),
+      T("decoratie", -1, "Bloemen halen", undefined, { ifArticles: ["bloemstuk"] }),
+      T("opbouw", 0, "Tafel dekken en kaarsjes aansteken"),
+    ],
+    sortOrder: 15,
+  },
+  {
     slug: "genderreveal",
     name: "Gender reveal",
     tagline: "Roze of blauw? Het grote moment",

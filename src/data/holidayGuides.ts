@@ -106,9 +106,9 @@ export const HOLIDAY_GUIDES: HolidayGuide[] = [
       "Schrijf een kaartje met de hand, dat wordt vaak het langst bewaard.",
     ],
     links: [
+      { href: "/feesten/valentijn", label: "Checklist Valentijnsdag" },
       { href: "/inspiratie#romantisch", label: "Romantische stijl" },
       { href: "/cocktails", label: "Cocktails en mocktails" },
-      { href: "/eigen-feest", label: "Eigen feest maken" },
     ],
   },
   {

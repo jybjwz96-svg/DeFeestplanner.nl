@@ -1,6 +1,6 @@
 import Link from "@/components/SmartLink";
 import { QuickStart } from "@/components/QuickStart";
-import { ArrowRight, CalendarClock, Check, Sparkles, SquareCheckBig, Wand2 } from "lucide-react";
+import { ArrowRight, Check, SquareCheckBig, Wand2 } from "lucide-react";
 import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
 import { generateProposal } from "@/lib/planner/generate";
 import { HERO_PHOTO, PHOTO_STYLES, unsplash, unsplashSrcSet } from "@/data/styles";
@@ -11,6 +11,7 @@ import { SeasonShopBlock } from "@/components/home/SeasonShopBlock";
 import type { Metadata } from "next";
 import { JsonLd, siteLd } from "@/components/JsonLd";
 import { Faq } from "@/components/Faq";
+import { InvitationTeaser } from "@/components/invitation/InvitationTeaser";
 import { popularNow, seasonalOrder } from "@/lib/seasonal";
 
 /** Twee keer per dag opnieuw opbouwen, zodat de feesten bij het seizoen blijven passen. */
@@ -24,22 +25,14 @@ const HOME_FAQ = [
   { q: "Voor welke feesten kan ik het gebruiken?", a: "Voor ruim twintig feesten, van kinderfeestje en verjaardag tot babyshower, bruiloft, kerst en buurtfeest. Staat jouw feest er niet bij? Omschrijf het zelf, dan maken wij er een passende planning bij." },
 ];
 
+/** Op de homepage alleen de meest gebruikte hulpmiddelen; de rest staat op "Alles voor je feest". */
 const TOOLS: [string, string, string][] = [
-  ["✉️", "/uitnodiging", "Uitnodiging maken"],
   ["🙋", "/wie-neemt-wat-mee", "Wie neemt wat mee?"],
   ["🧮", "/hoeveel-heb-ik-nodig", "Hoeveel heb ik nodig?"],
   ["🎁", "/wenslijst", "Wenslijst"],
   ["🎟️", "/lootjes", "Lootjes trekken"],
-  ["🎲", "/spelletjes", "Spelletjes"],
   ["🍢", "/hapjes", "Hapjes"],
-  ["🍹", "/cocktails", "Cocktails"],
-  ["🎭", "/verkleden", "Verkleedideeën"],
-  ["✍️", "/teksten", "Hulp bij teksten"],
-  ["📍", "/locatie-huren", "Locatie en uitjes"],
-  ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's"],
-  ["🎀", "/cadeau-ideeen", "Cadeau-ideeën"],
-  ["🥂", "/feestdagen-thuis", "Feestdagen thuis"],
-  ["📖", "/gidsen", "Gidsen"],
+  ["🎲", "/spelletjes", "Spelletjes"],
 ];
 
 export const metadata: Metadata = {
@@ -155,6 +148,11 @@ export default async function HomePage() {
         <QuickStart parties={seasonalOrder(parties).map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
       </section>
 
+      {/* UITNODIGING: opvallend, met een echte kaart als voorbeeld */}
+      <section className="container-page pt-6 sm:pt-10">
+        <InvitationTeaser />
+      </section>
+
       <JsonLd data={siteLd()} />
 
 
@@ -166,7 +164,7 @@ export default async function HomePage() {
       <section className="container-page pt-12">
         <h2 className="text-2xl font-semibold sm:text-3xl">Handig voor je feest</h2>
         <p className="mt-1 text-sm text-ink-soft">Gratis hulpmiddelen, los te gebruiken of bij je planning.</p>
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-2.5 lg:grid-cols-5">
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-6">
           {TOOLS.map(([emoji, href, label]) => (
             <Link key={href} href={href} className="card flex flex-col items-center gap-1.5 px-1.5 py-3 text-center text-xs font-semibold leading-tight hover:text-accent sm:flex-row sm:gap-2.5 sm:px-3.5 sm:text-left sm:text-sm">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sand-100 text-xl" aria-hidden>
@@ -177,7 +175,7 @@ export default async function HomePage() {
           ))}
         </div>
         <Link href="/alles-voor-je-feest" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
-          Alles voor je feest <ArrowRight className="h-3.5 w-3.5" />
+          Alle hulpmiddelen (cocktails, verkleden, teksten en meer) <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </section>
 
@@ -209,30 +207,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* HOE WERKT HET: kort */}
       <section id="hoe-werkt-het" className="container-page scroll-mt-20 py-12">
-        <div className="rounded-[var(--radius-card)] bg-sand-100/70 p-5 sm:p-8">
-          <h2 className="text-2xl font-semibold sm:text-3xl">Zo werkt het</h2>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
-            {[
-              { icon: Sparkles, t: "Kies je feest", d: "Een standaardfeest of je eigen idee." },
-              { icon: SquareCheckBig, t: "Vink af", d: "Aantallen passen zich aan je gasten aan." },
-              { icon: CalendarClock, t: "Plan en deel", d: "Takenlijst, tijdlijn en een link voor helpers." },
-            ].map((x, i) => (
-              <li key={x.t} className="flex gap-3 rounded-2xl bg-white/80 p-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent font-semibold text-white shadow-sm">{i + 1}</span>
-                <span>
-                  <span className="block font-semibold">{x.t}</span>
-                  <span className="block text-sm text-ink-soft">{x.d}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <a href="#snelstart" className="btn btn-primary mt-5">
-            Begin met plannen <ArrowRight className="h-4 w-4" />
-          </a>
-        </div>
-        <Faq items={HOME_FAQ} className="mt-12" />
+        <Faq items={HOME_FAQ} />
       </section>
     </>
   );

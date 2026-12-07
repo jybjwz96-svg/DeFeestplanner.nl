@@ -31,13 +31,24 @@ export interface InvitationData {
   rsvpUrl?: string;
   /** Id van de aanmeldlijst, zodat de maker kan zien wie er komen. */
   rsvpId?: string;
-  /** Ontwerp van de kaart: "feest" (standaard), "foto" of "chic". */
-  design?: "feest" | "foto" | "chic";
+  /** Ontwerp van de kaart (zie DESIGNS in drawInvitation.ts). */
+  design?: InvitationDesign;
+  /** Dresscode, bijv. "Wit" of "Glitter & glamour" (optioneel). */
+  dresscode?: string;
+  /** Plaatje bovenaan de kaart (emoji), bijv. "🎂" (optioneel). */
+  sticker?: string;
+  /** Kort programma, bijv. "19.00 borrel · 20.00 diner" (optioneel). */
+  program?: string;
   /** Soort kaart: uitnodiging (standaard) of bedankkaartje na het feest. */
   kind?: CardKind;
 }
 
 export type CardKind = "uitnodiging" | "bedankt";
+
+export type InvitationDesign = "feest" | "foto" | "chic" | "goud" | "bloemen" | "ballonnen" | "sterren";
+
+/** Plaatjes die je bovenaan je kaart kunt zetten. */
+export const STICKERS = ["🎉", "🎂", "🥂", "🎈", "🍾", "💍", "👶", "🎄", "✨", "🪩", "🌸", "🧡", "🐣", "🎓", "🏡", "⚽"] as const;
 
 /** "2026-12-24" → "donderdag 24 december 2026" (Nederlands, zonder tijdzone-verschuiving). */
 export function formatDateNl(iso: string): string {
@@ -89,6 +100,8 @@ export function shareText(data: InvitationData): string {
     "",
     whenLine(data) && `📅 ${whenLine(data)}`,
     data.location.trim() && `📍 ${data.location.trim()}`,
+    data.program?.trim() && `🕖 ${data.program.trim()}`,
+    data.dresscode?.trim() && `👗 Dresscode: ${data.dresscode.trim()}`,
     data.note.trim(),
     data.host.trim() && `Groetjes, ${data.host.trim()}`,
     rsvpLine(data.rsvpUrl),
@@ -169,6 +182,8 @@ export function defaultsFor(partyType: string, partyName = ""): Pick<InvitationD
     housewarming: { intro: "We zijn verhuisd!", title: "Housewarming", note: "Kom ons nieuwe huis bekijken" },
     tienerfeest: { intro: "Kom je ook?", title: "Mijn feest!", note: "Ophalen om 23.00 uur" },
     communie: { intro: "Vier je het met ons?", title: "Mijn communiefeest", note: "Laat je even weten of je komt?" },
+    "oud-en-nieuw": { intro: "Proost op het nieuwe jaar!", title: "Oud en Nieuw", note: "Samen aftellen naar middernacht" },
+    valentijn: { intro: "Speciaal voor jou", title: "Valentijnsdiner", note: "Ik kijk ernaar uit" },
   };
   return map[partyType] ?? { intro: "Je bent uitgenodigd!", title: partyName || "Feest!", note: "Laat je even weten of je komt?" };
 }
@@ -186,4 +201,90 @@ export function thankYouDefaults(partyType: string): Pick<InvitationData, "intro
     communie: { intro: "Dank je wel!", title: "Voor mijn communiefeest", note: "Bedankt dat je erbij was en voor het mooie cadeau." },
   };
   return map[partyType] ?? { intro: "Dank je wel!", title: "Wat was het een feest!", note: "Bedankt dat je erbij was. Het was een onvergetelijke dag." };
+}
+
+/** Tekstideeën per feest: tik erop en ze staan op je kaart. Altijd aangevuld met algemene ideeën. */
+export type InviteIdea = Pick<InvitationData, "intro" | "title" | "note"> & { dresscode?: string; sticker?: string };
+
+const GENERAL_IDEAS: InviteIdea[] = [
+  { intro: "Save the date", title: "Het wordt een feest!", note: "Meer info volgt", sticker: "✨" },
+  { intro: "Zet het in je agenda", title: "Feestje!", note: "Laat je even weten of je komt?", sticker: "🎉" },
+  { intro: "Je bent van harte welkom", title: "Borrel & bites", note: "Neem je goede humeur mee", sticker: "🥂" },
+];
+
+const IDEAS: Record<string, InviteIdea[]> = {
+  verjaardagsfeest: [
+    { intro: "Kom je ook?", title: "Ik word 30!", note: "Cadeautip: jouw aanwezigheid", sticker: "🎂" },
+    { intro: "Een jaartje ouder, een jaartje wijzer", title: "Verjaardagsborrel", note: "Taart is er genoeg!", sticker: "🥂" },
+    { intro: "Sssst, niets zeggen!", title: "Surpriseparty", note: "Wees er om 19.30 uur, de jarige komt om 20.00 uur", sticker: "🤫" },
+    { intro: "Het is tijd voor", title: "Een groot feest!", note: "Dansschoenen aan", dresscode: "Glitter & glamour", sticker: "🪩" },
+  ],
+  kinderfeest: [
+    { intro: "Hoera, ik word 6!", title: "Kom je naar mijn feestje?", note: "Ophalen om 17.00 uur", sticker: "🎈" },
+    { intro: "Ahoy!", title: "Piratenfeest", note: "Kom verkleed als piraat", sticker: "🏴‍☠️" },
+    { intro: "Brul mee!", title: "Dinofeest", note: "Neem je avontuurlijke kleren mee", sticker: "🦖" },
+    { intro: "Er was eens...", title: "Prinsessenfeest", note: "Kroontjes zijn welkom", sticker: "👑" },
+  ],
+  bruiloft: [
+    { intro: "Wij gaan trouwen!", title: "Sanne & Tim", note: "Graag een seintje vóór 1 mei", sticker: "💍" },
+    { intro: "Save the date", title: "Sanne & Tim", note: "Uitnodiging volgt", sticker: "🤍" },
+    { intro: "Vier je de liefde met ons?", title: "Ons trouwfeest", note: "Feest tot in de late uurtjes", dresscode: "Feestelijk", sticker: "🥂" },
+  ],
+  babyshower: [
+    { intro: "Er komt een kleintje aan!", title: "Babyshower", note: "Laat je even weten of je komt?", sticker: "👶" },
+    { intro: "Oh baby!", title: "High tea voor de baby", note: "Thee, taart en cadeautjes", sticker: "🍼" },
+  ],
+  genderreveal: [
+    { intro: "Roze of blauw?", title: "Gender reveal", note: "Kom je het samen met ons ontdekken?", sticker: "🎈" },
+    { intro: "He or she?", title: "Wat wordt het?", note: "Doe je gok bij binnenkomst", sticker: "💗" },
+  ],
+  kerstfeest: [
+    { intro: "Vier je het met ons?", title: "Kerstdiner", note: "Laat je even weten of je komt?", sticker: "🎄" },
+    { intro: "Ho ho ho!", title: "Foute kersttrui-feest", note: "De lelijkste trui wint een prijs", dresscode: "Foute kersttrui", sticker: "🎅" },
+    { intro: "Gezellig samen", title: "Kerstborrel", note: "Glühwein staat klaar", sticker: "✨" },
+  ],
+  "oud-en-nieuw": [
+    { intro: "Proost op het nieuwe jaar!", title: "Oud en Nieuw", note: "Samen aftellen naar middernacht", sticker: "🥂" },
+    { intro: "Knallend het jaar uit", title: "Oudejaarsfeest", note: "Oliebollen staan klaar", dresscode: "Glitter & goud", sticker: "🍾" },
+    { intro: "3, 2, 1...", title: "Happy New Year!", note: "Neem je beste voornemens mee", sticker: "🎆" },
+  ],
+  valentijn: [
+    { intro: "Speciaal voor jou", title: "Valentijnsdiner", note: "Ik kijk ernaar uit", sticker: "❤️" },
+    { intro: "Will you be my Valentine?", title: "Een avondje samen", note: "Ik heb iets leuks bedacht", sticker: "🌹" },
+  ],
+  jubileumfeest: [
+    { intro: "Vier het met ons", title: "25 jaar getrouwd!", note: "Laat je even weten of je komt?", sticker: "🥂" },
+    { intro: "Wat vliegt de tijd", title: "40 jaar samen", note: "Een feest om nooit te vergeten", dresscode: "Feestelijk", sticker: "💛" },
+  ],
+  housewarming: [
+    { intro: "We zijn verhuisd!", title: "Housewarming", note: "Kom ons nieuwe huis bekijken", sticker: "🏡" },
+    { intro: "Nieuw adres, zelfde gezelligheid", title: "Kom je borrelen?", note: "Neem gerust je sloffen mee", sticker: "🔑" },
+  ],
+  vrijgezellenfeest: [
+    { intro: "Sssst, het is een verrassing!", title: "Vrijgezellenfeest", note: "Niets verklappen!", sticker: "🤫" },
+    { intro: "Laatste avond in vrijheid", title: "Feest voor Sanne", note: "Programma volgt in de groepsapp", sticker: "👰" },
+  ],
+  afscheidsfeest: [
+    { intro: "Kom je afscheid nemen?", title: "Afscheidsborrel", note: "Laat je even weten of je komt?", sticker: "👋" },
+    { intro: "Na 40 jaar trouwe dienst", title: "Pensioenfeest", note: "Eindelijk tijd voor hobby's!", sticker: "🎉" },
+  ],
+  sinterklaas: [{ intro: "Sinterklaas komt eraan!", title: "Pakjesavond", note: "Vergeet je surprise en gedicht niet", sticker: "🎁" }],
+  carnaval: [{ intro: "Alaaf!", title: "Carnavalsfeest", note: "Kom verkleed!", dresscode: "Verkleed", sticker: "🎭" }],
+  pasen: [{ intro: "Vier je Pasen met ons?", title: "Paasbrunch", note: "Eieren zoeken om 11.00 uur", sticker: "🐣" }],
+  koningsdag: [{ intro: "Oranje boven!", title: "Koningsdag", note: "Kom in het oranje!", dresscode: "Oranje", sticker: "👑" }],
+  voetbalfeest: [{ intro: "Kijk je mee?", title: "Oranje kijken", note: "Neem je oranje shirt mee!", dresscode: "Oranje", sticker: "⚽" }],
+  zomerfeest: [
+    { intro: "Je bent uitgenodigd voor ons", title: "Zomerfeest", note: "Neem je goede humeur mee!", sticker: "☀️" },
+    { intro: "Het is weer tijd voor", title: "BBQ in de tuin", note: "Wij zorgen voor de hapjes", sticker: "🍉" },
+  ],
+  winterfeest: [{ intro: "Kom je opwarmen?", title: "Winterfeest", note: "Warme sokken aanbevolen", sticker: "❄️" }],
+  communie: [{ intro: "Vier je het met ons?", title: "Mijn communiefeest", note: "Laat je even weten of je komt?", sticker: "🕊️" }],
+  tienerfeest: [{ intro: "Kom je ook?", title: "Mijn feest!", note: "Ophalen om 23.00 uur", sticker: "🪩" }],
+  themafeest: [{ intro: "Je bent uitgenodigd voor ons", title: "Verkleedfeest", note: "Kom verkleed!", dresscode: "Verkleed", sticker: "🎭" }],
+  buurtfeest: [{ intro: "Beste buren,", title: "Buurtfeest", note: "Iedereen is welkom!", sticker: "🏡" }],
+};
+
+/** Tekstideeën voor dit feest, met de algemene ideeën erachter. */
+export function inviteIdeas(partyType: string): InviteIdea[] {
+  return [...(IDEAS[partyType] ?? []), ...GENERAL_IDEAS];
 }

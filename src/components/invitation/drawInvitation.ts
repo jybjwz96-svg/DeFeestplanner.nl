@@ -1,4 +1,6 @@
-import { SITE_NAME, formatDateNl, formatTimeNl, wrapText, type InvitationData } from "@/lib/invitation";
+import { SITE_NAME, formatDateNl, formatTimeNl, wrapText, type InvitationData, type InvitationDesign } from "@/lib/invitation";
+
+export type { InvitationDesign };
 
 /** Afmetingen van de kaart in pixels (staand 4:5, past goed in WhatsApp en Instagram). */
 export const CARD_W = 1080;
@@ -26,13 +28,28 @@ function seeded(seed: number) {
   };
 }
 
-export type InvitationDesign = "feest" | "foto" | "chic";
-
-export const DESIGNS: { id: InvitationDesign; name: string; hint: string }[] = [
+export const DESIGNS: { id: InvitationDesign; name: string; hint: string; luxe?: boolean }[] = [
   { id: "feest", name: "Feestelijk", hint: "Vlaggetjes en confetti" },
-  { id: "foto", name: "Met foto", hint: "Sfeerfoto bovenaan" },
+  { id: "goud", name: "Luxe goud", hint: "Zwart met gouden lijst", luxe: true },
+  { id: "foto", name: "Met foto", hint: "Sfeerfoto of je eigen foto" },
+  { id: "bloemen", name: "Bloemen", hint: "Takjes en blaadjes", luxe: true },
+  { id: "ballonnen", name: "Ballonnen", hint: "Vrolijke ballonnen" },
+  { id: "sterren", name: "Feestavond", hint: "Donker met sterren", luxe: true },
   { id: "chic", name: "Chique", hint: "Rustig met sierlijst" },
 ];
+
+type Palette = [string, string, string, string];
+
+/** Ontwerpen met een eigen, vaste kleurstelling (los van de gekozen sfeer). */
+const FIXED_PALETTES: Partial<Record<InvitationDesign, Palette>> = {
+  goud: ["#141217", "#2E2820", "#D4AF37", "#F6ECD6"],
+  sterren: ["#151B38", "#2B356A", "#F2C14E", "#F4F1EA"],
+};
+
+/** Kleuren zoals ze op de kaart komen (sommige ontwerpen hebben vaste kleuren). */
+export function cardPalette(design: InvitationDesign, palette: Palette): Palette {
+  return FIXED_PALETTES[design] ?? palette;
+}
 
 const FOOTER_H = 150;
 
@@ -48,8 +65,9 @@ export function drawInvitation(
   fonts: CardFonts,
   photo: HTMLImageElement | null = null,
 ) {
-  const [bg] = palette;
   const design: InvitationDesign = data.design ?? "feest";
+  palette = cardPalette(design, palette);
+  const [bg] = palette;
 
   ctx.save();
   ctx.clearRect(0, 0, CARD_W, CARD_H);
@@ -65,12 +83,25 @@ export function drawInvitation(
   } else if (design === "chic") {
     drawChicFrame(ctx, palette);
     drawText(ctx, data, palette, fonts, 170, CARD_H - FOOTER_H - 90, CARD_W - 300);
+  } else if (design === "goud") {
+    const gold = goldGradient(ctx, 0, CARD_H);
+    drawGoldFrame(ctx, gold);
+    drawText(ctx, data, palette, fonts, 190, CARD_H - FOOTER_H - 110, CARD_W - 320, gold);
+  } else if (design === "bloemen") {
+    drawBotanical(ctx, palette);
+    drawText(ctx, data, palette, fonts, 260, CARD_H - FOOTER_H - 170, CARD_W - 300);
+  } else if (design === "ballonnen") {
+    drawBalloons(ctx, palette);
+    drawText(ctx, data, palette, fonts, 330, CARD_H - FOOTER_H - 50, CARD_W - 240);
+  } else if (design === "sterren") {
+    drawStarryNight(ctx, palette);
+    drawText(ctx, data, palette, fonts, 170, CARD_H - FOOTER_H - 60, CARD_W - 240);
   } else {
     drawFestive(ctx, palette);
     drawText(ctx, data, palette, fonts, 210, CARD_H - FOOTER_H - 60, CARD_W - 260);
   }
 
-  drawFooter(ctx, palette, fonts, data.kind === "bedankt" ? "Kaartje" : "Uitnodiging");
+  drawFooter(ctx, palette, fonts, data.kind === "bedankt" ? "Kaartje" : "Uitnodiging", design === "goud" || design === "sterren" ? "#0B0A0D" : undefined);
   ctx.restore();
 }
 
@@ -215,6 +246,7 @@ function drawText(
   top: number,
   bottom: number,
   maxText: number,
+  titleFill?: string | CanvasGradient,
 ) {
   const [, , accent, dark] = palette;
   const cx = CARD_W / 2;
@@ -237,7 +269,14 @@ function drawText(
 
   const intro = data.intro.trim();
   const host = data.host.trim();
+  const sticker = data.sticker?.trim() ?? "";
+  const dresscode = data.dresscode?.trim() ?? "";
+  ctx.font = `500 34px ${fonts.sans}`;
+  const programLines = data.program?.trim() ? wrapText(data.program, maxText, (s) => ctx.measureText(s).width, 2) : [];
   const blocks =
+    (sticker ? 120 : 0) +
+    (programLines.length ? 20 + programLines.length * 46 : 0) +
+    (dresscode ? 70 : 0) +
     (intro ? 80 : 0) +
     titleLines.length * titleLH +
     70 + // scheidingslijn
@@ -247,6 +286,12 @@ function drawText(
     (host ? 90 : 0);
   let y = top + Math.max(20, (bottom - top - blocks) / 2);
 
+  if (sticker) {
+    ctx.font = `92px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+    ctx.fillText(sticker, cx, y + 92);
+    y += 120;
+  }
+
   if (intro) {
     ctx.fillStyle = accent;
     ctx.font = `600 32px ${fonts.sans}`;
@@ -254,7 +299,7 @@ function drawText(
     y += 80;
   }
 
-  ctx.fillStyle = dark;
+  ctx.fillStyle = titleFill ?? dark;
   ctx.font = `600 ${titleSize}px ${fonts.display}`;
   for (const line of titleLines) {
     y += titleLH * 0.82;
@@ -295,6 +340,25 @@ function drawText(
     }
     ctx.globalAlpha = 1;
   }
+  if (programLines.length) {
+    y += 20;
+    ctx.fillStyle = dark;
+    ctx.globalAlpha = 0.85;
+    ctx.font = `500 34px ${fonts.sans}`;
+    for (const line of programLines) {
+      y += 36;
+      ctx.fillText(line, cx, y);
+      y += 10;
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (dresscode) {
+    y += 58;
+    ctx.fillStyle = accent;
+    ctx.font = `600 28px ${fonts.sans}`;
+    drawSpaced(ctx, `DRESSCODE · ${dresscode.toUpperCase()}`, cx, y, 4);
+    y += 12;
+  }
   if (noteLines.length) {
     y += 46;
     ctx.fillStyle = accent;
@@ -316,12 +380,12 @@ function drawText(
 }
 
 /** Voettekst met verwijzing naar DeFeestplanner. */
-function drawFooter(ctx: CanvasRenderingContext2D, palette: [string, string, string, string], fonts: CardFonts, what = "Uitnodiging") {
+function drawFooter(ctx: CanvasRenderingContext2D, palette: [string, string, string, string], fonts: CardFonts, what = "Uitnodiging", fill?: string) {
   const [, , accent, dark] = palette;
   const W = CARD_W;
   const H = CARD_H;
   const cx = W / 2;
-  ctx.fillStyle = dark;
+  ctx.fillStyle = fill ?? dark;
   ctx.fillRect(0, H - FOOTER_H, W, FOOTER_H);
   const fy = H - FOOTER_H / 2;
   ctx.font = `600 38px ${fonts.display}`;
@@ -397,4 +461,257 @@ function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
   ctx.lineTo(21, 22.5);
   ctx.stroke();
   ctx.restore();
+}
+
+/* ---------------- Luxe ontwerpen ---------------- */
+
+function goldGradient(ctx: CanvasRenderingContext2D, y0: number, y1: number): CanvasGradient {
+  const g = ctx.createLinearGradient(0, y0, CARD_W, y1);
+  g.addColorStop(0, "#B8862B");
+  g.addColorStop(0.3, "#F3DFA2");
+  g.addColorStop(0.55, "#D4AF37");
+  g.addColorStop(0.8, "#F7E7B4");
+  g.addColorStop(1, "#A97A22");
+  return g;
+}
+
+/** "Luxe goud": dubbele gouden lijst met art-deco-hoeken en een zacht licht in het midden. */
+function drawGoldFrame(ctx: CanvasRenderingContext2D, gold: CanvasGradient) {
+  const W = CARD_W;
+  const bottom = CARD_H - FOOTER_H - 50;
+  const glow = ctx.createRadialGradient(W / 2, bottom / 2, 50, W / 2, bottom / 2, 700);
+  glow.addColorStop(0, "rgba(212,175,55,0.16)");
+  glow.addColorStop(1, "rgba(212,175,55,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, CARD_H);
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(60, 60, W - 120, bottom - 60);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(84, 84, W - 168, bottom - 108);
+  // art-deco waaiers in de hoeken
+  const corners: [number, number, number][] = [
+    [84, 84, 0],
+    [W - 84, 84, Math.PI / 2],
+    [W - 84, bottom - 24, Math.PI],
+    [84, bottom - 24, -Math.PI / 2],
+  ];
+  for (const [x, y, rot] of corners) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.lineWidth = 2;
+    for (let r = 30; r <= 90; r += 20) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI / 2);
+      ctx.stroke();
+    }
+    for (let i = 0; i <= 4; i++) {
+      const a = (i / 4) * (Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * 90, Math.sin(a) * 90);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // ruitjes boven en onder in het midden
+  ctx.fillStyle = gold;
+  for (const y of [60, bottom]) {
+    ctx.save();
+    ctx.translate(W / 2, y);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-12, -12, 24, 24);
+    ctx.restore();
+  }
+}
+
+/** Eén takje met blaadjes langs een boog. */
+function drawBranch(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, length: number, leaf: string, stem: string, seed: number) {
+  const rnd = seeded(seed);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = stem;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(length * 0.5, -length * 0.18, length, 0);
+  ctx.stroke();
+  const leaves = Math.round(length / 34);
+  for (let i = 1; i <= leaves; i++) {
+    const t = i / (leaves + 1);
+    const px = t * length;
+    const py = -length * 0.18 * 2 * t * (1 - t) * 1;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(side * (0.7 + rnd() * 0.3) - 0.2);
+      ctx.fillStyle = leaf;
+      ctx.globalAlpha = 0.75 + rnd() * 0.25;
+      const s = 1 - t * 0.45;
+      ctx.beginPath();
+      ctx.ellipse(0, side * -22 * s, 11 * s, 26 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+/** "Bloemen": takjes in de hoeken, bloemetjes en een dunne lijst. */
+function drawBotanical(ctx: CanvasRenderingContext2D, palette: Palette) {
+  const [, soft, accent, dark] = palette;
+  const W = CARD_W;
+  const bottom = CARD_H - FOOTER_H;
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(70, 70, W - 140, bottom - 140);
+  ctx.globalAlpha = 1;
+  const leaf = mix(dark, accent);
+  drawBranch(ctx, 20, 250, -0.75, 330, leaf, dark, 3);
+  drawBranch(ctx, 40, 110, -0.05, 300, accent, dark, 5);
+  drawBranch(ctx, W - 20, 250, Math.PI + 0.75, 330, leaf, dark, 9);
+  drawBranch(ctx, W - 40, 110, Math.PI + 0.05, 300, accent, dark, 13);
+  drawBranch(ctx, 30, bottom - 40, -0.35, 280, leaf, dark, 17);
+  drawBranch(ctx, W - 30, bottom - 40, Math.PI + 0.35, 280, leaf, dark, 19);
+  // bloemetjes
+  const flowers: [number, number, number][] = [
+    [150, 150, 34],
+    [W - 150, 150, 34],
+    [110, bottom - 110, 26],
+    [W - 110, bottom - 110, 26],
+  ];
+  for (const [x, y, r] of flowers) {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      ctx.fillStyle = soft;
+      ctx.beginPath();
+      ctx.ellipse(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.55, r * 0.35, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** "Ballonnen": een tros ballonnen links en rechts bovenin. */
+function drawBalloons(ctx: CanvasRenderingContext2D, palette: Palette) {
+  const [, soft, accent, dark] = palette;
+  const W = CARD_W;
+  const colors = [accent, soft, dark, accent, soft];
+  const sets: [number, number][] = [
+    [170, 190],
+    [W - 170, 190],
+  ];
+  sets.forEach(([bx, by], si) => {
+    const rnd = seeded(21 + si);
+    const knot = { x: bx + (si ? -40 : 40), y: by + 230 };
+    for (let i = 0; i < 5; i++) {
+      const x = bx + (rnd() - 0.5) * 220;
+      const y = by + (rnd() - 0.5) * 170;
+      const r = 54 + rnd() * 18;
+      // touwtje
+      ctx.strokeStyle = dark;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y + r * 1.2);
+      ctx.quadraticCurveTo((x + knot.x) / 2 + 20, (y + knot.y) / 2, knot.x, knot.y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      // ballon
+      ctx.fillStyle = colors[(i + si) % colors.length];
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 1.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x - 9, y + r * 1.2 + 10);
+      ctx.lineTo(x + 9, y + r * 1.2 + 10);
+      ctx.lineTo(x, y + r * 1.2 - 4);
+      ctx.fill();
+      // glans
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.ellipse(x - r * 0.35, y - r * 0.45, r * 0.16, r * 0.3, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  });
+  // confetti onderaan
+  const rnd = seeded(31);
+  for (let i = 0; i < 40; i++) {
+    const x = rnd() * W;
+    const y = CARD_H - FOOTER_H - 20 - rnd() * 90;
+    if (x > 220 && x < W - 220) continue;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    ctx.arc(x, y, 5 + rnd() * 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** "Feestavond": donkerblauwe hemel met sterren en twinkels. */
+function drawStarryNight(ctx: CanvasRenderingContext2D, palette: Palette) {
+  const [bg, soft, accent] = palette;
+  const W = CARD_W;
+  const H = CARD_H - FOOTER_H;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, bg);
+  g.addColorStop(1, soft);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  const rnd = seeded(41);
+  for (let i = 0; i < 160; i++) {
+    const x = rnd() * W;
+    const y = rnd() * H;
+    ctx.fillStyle = i % 9 === 0 ? accent : "#ffffff";
+    ctx.globalAlpha = 0.25 + rnd() * 0.6;
+    ctx.beginPath();
+    ctx.arc(x, y, 1 + rnd() * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // grote twinkels
+  const sparkles: [number, number, number][] = [
+    [140, 160, 34],
+    [W - 160, 230, 26],
+    [200, H - 170, 22],
+    [W - 130, H - 120, 36],
+    [W / 2, 90, 18],
+  ];
+  ctx.fillStyle = accent;
+  for (const [x, y, r] of sparkles) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
+  }
+  // dunne gouden lijst
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.6;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(60, 60, W - 120, H - 110);
+  ctx.globalAlpha = 1;
+}
+
+/** Mengt twee "#RRGGBB"-kleuren half om half. */
+function mix(a: string, b: string): string {
+  const p = (h: string) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(h.trim());
+    const n = m ? parseInt(m[1], 16) : 0x888888;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const [x, y] = [p(a), p(b)];
+  return `#${x.map((v, i) => Math.round((v + y[i]) / 2).toString(16).padStart(2, "0")).join("")}`;
 }

@@ -6,10 +6,12 @@ import { listPlansForOwner } from "@/lib/db/plans";
 import { listPartyTypes } from "@/lib/db/catalog";
 import { formatDate } from "@/lib/planner/tasks";
 import { PartyVisual } from "@/components/Visuals";
+import { DeviceLink } from "@/components/DeviceLink";
 
 export const metadata: Metadata = { title: "Mijn planning", robots: { index: false } };
 
-export default async function MijnPlanningPage() {
+export default async function MijnPlanningPage({ searchParams }: { searchParams: Promise<{ gekoppeld?: string }> }) {
+  const { gekoppeld } = await searchParams;
   const owner = await getOwnerId();
   const plans = owner ? (await listPlansForOwner(owner)) : [];
   const parties = new Map((await listPartyTypes()).map((p) => [p.slug, p]));
@@ -20,7 +22,8 @@ export default async function MijnPlanningPage() {
         <div>
           <p className="eyebrow">Mijn planning</p>
           <h1 className="mt-2 text-4xl font-semibold">Mijn feesten</h1>
-          <p className="mt-2 max-w-xl text-ink-soft">Al je planningen op één plek. Ze worden bewaard in deze browser; deel een planning via de deellink om anderen mee te laten kijken.</p>
+          <p className="mt-2 max-w-xl text-ink-soft">Al je planningen op één plek. Ze worden bewaard in deze browser. Op een ander apparaat verder? Stuur jezelf je link.</p>
+          {gekoppeld && <p className="mt-3 inline-flex rounded-xl bg-sage-soft px-3 py-2 text-sm font-medium text-sage">Gelukt: je planningen staan nu ook op dit apparaat.</p>}
         </div>
         <Link href="/feesten" className="btn btn-primary self-start">
           <Plus className="h-4 w-4" /> Nieuw feest plannen
@@ -41,6 +44,7 @@ export default async function MijnPlanningPage() {
               <Wand2 className="h-4 w-4" /> Eigen feest samenstellen
             </Link>
           </div>
+          <p className="text-sm text-ink-muted">Al een feest gepland op een ander apparaat? Open daar Mijn planning en tik op &lsquo;Stuur naar mezelf&rsquo;.</p>
         </div>
       ) : (
         <ul className="mt-10 grid gap-5 md:grid-cols-2">
@@ -85,6 +89,7 @@ export default async function MijnPlanningPage() {
           })}
         </ul>
       )}
+      {plans.length > 0 && <DeviceLink className="mt-6 max-w-xl" />}
     </div>
   );
 }

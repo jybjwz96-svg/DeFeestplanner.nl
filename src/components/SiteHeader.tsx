@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
+import { PartyButton } from "./PartyButton";
 
 /**
  * Navigatie in vijf hoofdgroepen. Elke bestaande pagina blijft bereikbaar.
@@ -196,6 +197,8 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-2">
+          {/* Discolampje (een knipoog): in de kop, zodat hij nergens iets afdekt */}
+          <PartyButton />
           <Link href="/feesten" className="btn btn-primary hidden whitespace-nowrap sm:inline-flex">
             Start met plannen
           </Link>

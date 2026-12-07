@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { Building2, CalendarDays, Home, Mail, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Building2, CalendarDays, ChevronDown, Home, Loader2, Mail, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
 import { Countdown } from "@/components/Countdown";
-import type { Article, Category, PartyType, PlanInput, ProductLink } from "@/lib/types";
+import { ACQUIRE_PREFS, type Article, type Category, type PartyType, type PlanInput, type ProductLink } from "@/lib/types";
 import { generateProposal } from "@/lib/planner/generate";
 import { missingSuggestions, planStats } from "@/lib/planner/insights";
 import { AcquireChoice, ChoiceGroup, NumberStepper } from "@/components/configurator/fields";
@@ -11,9 +11,10 @@ import { StyleInspiration, StylePicker } from "@/components/StylePicker";
 import { AffiliateNotice } from "@/components/ProductLinks";
 import { ChecklistBoard, ProgressSummary } from "./ChecklistBoard";
 import { ShareShopping } from "./ShareShopping";
-import { SavePlanPanel } from "./SavePlanPanel";
-import { STYLES } from "@/data/styles";
+import { SavePlanPanel, useSavePlan } from "./SavePlanPanel";
+import { STYLES, styleById } from "@/data/styles";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
+import { holidayDate, longDate } from "@/lib/holidayDate";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./useLocalPlan";
 
 /**
@@ -27,7 +28,8 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
       partyType: party.slug,
       name: party.name,
       description: "",
-      date: null,
+      // Kerst, Pasen, Oud en Nieuw e.d.: de datum staat alvast klaar.
+      date: holidayDate(party.slug)?.date ?? null,
       guests: party.defaultGuests,
       location: party.defaultLocation,
       areaM2: null,
@@ -43,6 +45,11 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
   // Snelstart: ?gasten=40&datum=2027-06-12 vult aantal gasten en datum in (na het terugzetten van bewaarde keuzes).
   const quickApplied = useRef(false);
   const { setInput } = plan;
+  // "Stem af" staat open bij een eerste bezoek; via Snelstart of met bewaarde keuzes klapt het in tot één regel.
+  const [tuneOpen, setTuneOpen] = useState(true);
+  useEffect(() => {
+    if (plan.restored) setTuneOpen(false);
+  }, [plan.restored]);
   useEffect(() => {
     if (quickApplied.current) return;
     quickApplied.current = true;
@@ -55,10 +62,18 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
     // Vanuit de keuzehulp ("Verras me"): de gekozen feeststijl staat al vast.
     const st = q.get("stijl");
     if (st && STYLES.some((x) => x.id === st)) patch.style = st;
-    if (Object.keys(patch).length) setInput(patch);
+    if (Object.keys(patch).length) {
+      setInput(patch);
+      setTuneOpen(false);
+    }
   }, [setInput]);
 
   const stats = planStats(lines);
+  const quickSave = useSavePlan({ input, lines, customCategories });
+  const locationLabel = input.location === "buiten" ? "Buiten" : input.location === "beide" ? "Binnen en buiten" : "Binnen";
+  const acquireLabel = ACQUIRE_PREFS.find((p) => p.id === (input.acquire ?? "mix"))?.label ?? "Een mix";
+  const styleName = styleById(input.style)?.name;
+  const holiday = holidayDate(party.slug);
   const inviteHref = `/uitnodiging?feest=${party.slug}${input.date ? `&datum=${input.date}` : ""}`;
 
   const suggestions = useMemo(() => {
@@ -70,17 +85,30 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-6">
         {/* Instellingen */}
-        <section className="card space-y-6 p-5 sm:p-6" aria-labelledby="instellingen">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="instellingen" className="text-2xl font-semibold">
-              Stem af op jouw feest
-            </h2>
-            {plan.restored && (
-              <span className="chip border-sage/30 bg-sage-soft text-sage">
-                <Save className="h-3 w-3" /> Je eerdere keuzes zijn teruggezet
+        <section className={`card p-5 sm:p-6 ${tuneOpen ? "space-y-6" : ""}`} aria-labelledby="instellingen">
+          <button type="button" className="flex w-full items-center justify-between gap-3 text-left" aria-expanded={tuneOpen} aria-controls="afstemmen" onClick={() => setTuneOpen((o) => !o)}>
+            <span className="min-w-0">
+              <span id="instellingen" className="block font-display text-xl font-semibold sm:text-2xl">
+                Stem af op jouw feest
               </span>
-            )}
-          </div>
+              {!tuneOpen && (
+                <span className="mt-1 block text-sm text-ink-soft">
+                  {input.guests} gasten · {locationLabel} · {acquireLabel}
+                  {styleName ? ` · ${styleName}` : ""}
+                </span>
+              )}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent">
+              {tuneOpen ? "Inklappen" : "Wijzig"} <ChevronDown className={`h-4 w-4 transition ${tuneOpen ? "rotate-180" : ""}`} />
+            </span>
+          </button>
+          {tuneOpen && (
+          <div id="afstemmen" className="space-y-6">
+          {plan.restored && (
+            <span className="chip border-sage/30 bg-sage-soft text-sage">
+              <Save className="h-3 w-3" /> Je eerdere keuzes zijn teruggezet
+            </span>
+          )}
           <div className="grid gap-6 md:grid-cols-[auto_1fr]">
             <div>
               <p className="label flex items-center gap-1.5">
@@ -128,6 +156,8 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
             <StylePicker value={input.style} onChange={(id) => plan.setInput({ style: id })} suggested={party.styles} />
           </div>
           {input.style && <StyleInspiration styleId={input.style} onClear={() => plan.setInput({ style: "" })} />}
+          </div>
+          )}
         </section>
 
         <section aria-labelledby="benodigdheden">
@@ -208,12 +238,19 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
             <CalendarDays className="h-4 w-4 text-ink-muted" /> Wanneer is het feest?
           </label>
           <input id="pp-datum" type="date" className="input" value={input.date ?? ""} onChange={(e) => plan.setInput({ date: e.target.value || null })} />
+          {holiday && input.date === holiday.date && <p className="mt-2 text-xs text-ink-muted">Alvast ingevuld: {holiday.label}. Vier je het op een andere dag? Pas de datum gewoon aan.</p>}
+          {holiday && !input.date && (
+            <button type="button" className="btn btn-ghost mt-2 w-full text-sm" onClick={() => plan.setInput({ date: holiday.date })}>
+              📅 {holiday.label}: {longDate(holiday.date)}
+            </button>
+          )}
           {input.date ? <Countdown date={input.date} className="mt-3" /> : <p className="mt-2 text-xs text-ink-muted">Vul de datum in en zie hoeveel dagen je nog hebt.</p>}
           <a href={`/hoeveel-heb-ik-nodig?gasten=${input.guests}`} className="mt-3 block text-sm font-medium text-accent hover:underline">
             🧮 Hoeveel eten en drinken voor {input.guests} gasten? →
           </a>
         </div>
-        <div className="card p-5">
+        {/* Op de telefoon staat de voortgang al in de zwevende balk */}
+        <div className="card hidden p-5 lg:block">
           <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Jouw voortgang</p>
           <div className="mt-3">
             <ProgressSummary items={lines} />
@@ -227,6 +264,11 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
 
       {/* Mobiel: altijd binnen handbereik. Zwevend boven de hoek rechtsonder, waar Netlify een badge kan tonen. */}
       <div className="no-print fixed inset-x-3 bottom-[4.5rem] z-30 rounded-2xl border border-sand-200 bg-white/95 px-4 py-2.5 shadow-[var(--shadow-lift)] backdrop-blur lg:hidden">
+        {quickSave.error && (
+          <p role="alert" className="mb-2 text-xs text-danger">
+            {quickSave.error}
+          </p>
+        )}
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <span className="min-w-0 flex-1 text-sm">
             <strong className="tabular-nums">
@@ -240,9 +282,9 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
           <a href={inviteHref} className="btn btn-secondary btn-sm">
             <Mail className="h-3.5 w-3.5" /> Uitnodiging
           </a>
-          <a href="#opslaan" className="btn btn-primary btn-sm">
-            <Save className="h-3.5 w-3.5" /> Opslaan
-          </a>
+          <button type="button" className="btn btn-primary btn-sm" disabled={quickSave.saving} onClick={() => quickSave.save()}>
+            {quickSave.saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Opslaan
+          </button>
         </div>
       </div>
       <div className="h-28 lg:hidden" aria-hidden />
