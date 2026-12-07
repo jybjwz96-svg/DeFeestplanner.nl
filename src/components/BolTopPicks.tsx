@@ -101,3 +101,84 @@ export function BolTopPicks({ query, searchUrl, klik }: { query: string; searchU
     </div>
   );
 }
+
+/**
+ * Artikelen die in de checklist meteen één aanbevolen bol-product met foto krijgen
+ * (de meest gebruikte spullen die je echt online koopt). Bij de rest blijft het de knop "Beste bij bol".
+ */
+export const FEATURED_ARTICLES = new Set([
+  "ballonnen-mix", "cijferballon", "ballonnenboog", "slinger-letters", "slinger-vlaggetjes", "persoonlijke-banner",
+  "tafelkleed", "tafelloper", "tafeldecoratie-set", "confetti", "cadeautafel", "kinderdecoratie", "kerstdecoratie",
+  "sinterklaas-decoratie", "lichtsnoer", "lichtgordijn", "led-kaarsen", "waxinelichtjes", "discolamp",
+  "bluetooth-speaker", "fotowand", "polaroid", "gastenboek", "feestservies", "bekers-herbruikbaar", "borden-bio",
+  "servetten", "champagneglazen", "statafel", "klapstoel", "partytent-3x6", "pinata", "uitdeelcadeautjes",
+]);
+
+/**
+ * Eén uitgelicht product ("Onze keuze bij bol") met foto en duidelijke knop. Laadt pas als het
+ * kaartje in beeld komt, zodat een lange checklist niet tientallen verzoeken tegelijk doet.
+ * Geen geschikt product gevonden? Dan tonen we niets (de gewone knoppen staan er al).
+ */
+export function BolFeatured({ query, klik }: { query: string; klik: string }) {
+  const [product, setProduct] = useState<Product | null | undefined>(undefined);
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!el) return;
+    let alive = true;
+    const start = () => load(query, hasBudgetHere()).then((p) => alive && setProduct(p[0] ?? null));
+    if (typeof IntersectionObserver === "undefined") {
+      start();
+      return () => {
+        alive = false;
+      };
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          start();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => {
+      alive = false;
+      io.disconnect();
+    };
+  }, [el, query]);
+
+  if (product === null) return null;
+  return (
+    <div ref={setEl} className="basis-full">
+      {product === undefined ? (
+        <div className="h-14 animate-pulse rounded-2xl bg-sand-100" aria-hidden />
+      ) : (
+        <a
+          href={affiliateUrl(product.url, "bol")}
+          data-klik={klik}
+          target="_blank"
+          rel={REL}
+          className="group flex items-center gap-3 rounded-2xl border border-sand-200 bg-white p-1.5 pr-2.5 transition hover:border-accent sm:max-w-md"
+          title={product.title}
+        >
+          {product.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={product.image} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain" />
+          ) : (
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sand-100">
+              <ExternalLink className="h-4 w-4 text-ink-muted" />
+            </span>
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-accent">Onze keuze</span>
+            <span className="line-clamp-2 text-xs font-medium text-ink [overflow-wrap:anywhere]">{product.title}</span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white transition group-hover:bg-accent-dark">
+            Bekijk <ExternalLink className="h-3 w-3" />
+          </span>
+        </a>
+      )}
+    </div>
+  );
+}

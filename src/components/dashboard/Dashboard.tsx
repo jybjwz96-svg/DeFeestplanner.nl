@@ -6,6 +6,8 @@ import Link from "@/components/SmartLink";
 import { WISHLIST_PARTIES, type PlanLists } from "@/lib/wishlist";
 import { BudgetCounter } from "@/components/budget/BudgetCounter";
 import { DeviceLink } from "@/components/DeviceLink";
+import { KeepPlan } from "./KeepPlan";
+import { trackMade } from "@/lib/track";
 import {
   Gift,
   CalendarClock,
@@ -94,6 +96,7 @@ function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }
     if (isNew && !welcomed.current) {
       welcomed.current = true;
       toast("Je planning is bewaard. Je vindt hem terug onder Mijn planning.");
+      trackMade("planning", party?.slug ?? "eigen-feest");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -109,6 +112,7 @@ function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }
 
   return (
     <div className="container-page py-8">
+      <KeepPlan />
       {access !== "eigenaar" && (
         <p className={`no-print mb-5 flex items-center gap-2 rounded-2xl px-4 py-3 text-sm ${access === "helper" ? "bg-accent-soft text-accent-dark" : "bg-sage-soft text-sage"}`}>
           {access === "helper" ? <HandHelping className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

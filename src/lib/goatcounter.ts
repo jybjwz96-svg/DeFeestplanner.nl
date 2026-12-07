@@ -11,17 +11,29 @@ export interface VisitorStats {
   topPages: { path: string; title: string; count: number }[];
   /** Klikken op bol- en Amazon-knoppen (GoatCounter-gebeurtenissen "klik-bol/..."). */
   topClicks: { path: string; title: string; count: number }[];
+  /** Wat bezoekers maakten: planningen, uitnodigingen, lijsten (gebeurtenissen "maak-..."), opgeteld per soort. */
+  made: { kind: string; title: string; count: number }[];
 }
 
 type Hit = { path: string; title?: string; count?: number; event?: boolean };
 
 /** Splits GoatCounter-hits in pagina's en winkelklikken (top 10 van elk). */
-export function splitHits(hits: Hit[]): Pick<VisitorStats, "topPages" | "topClicks"> {
+export function splitHits(hits: Hit[]): Pick<VisitorStats, "topPages" | "topClicks" | "made"> {
   const row = (h: Hit) => ({ path: h.path, title: h.title ?? "", count: h.count ?? 0 });
-  const isClick = (h: Hit) => !!h.event || /^\/?klik-/.test(h.path);
+  const isMade = (h: Hit) => /^\/?maak-/.test(h.path);
+  const isClick = (h: Hit) => !isMade(h) && (!!h.event || /^\/?klik-/.test(h.path));
+  // "maak-planning/verjaardagsfeest" en "maak-planning/kerstfeest" samen tellen als "planning".
+  const made = new Map<string, { kind: string; title: string; count: number }>();
+  for (const h of hits.filter(isMade)) {
+    const kind = h.path.replace(/^\/?maak-/, "").split("/")[0];
+    const m = made.get(kind) ?? { kind, title: h.title ?? kind, count: 0 };
+    m.count += h.count ?? 0;
+    made.set(kind, m);
+  }
   return {
-    topPages: hits.filter((h) => !isClick(h)).slice(0, 10).map(row),
+    topPages: hits.filter((h) => !isClick(h) && !isMade(h)).slice(0, 10).map(row),
     topClicks: hits.filter(isClick).slice(0, 10).map(row),
+    made: [...made.values()].sort((a, b) => b.count - a.count),
   };
 }
 

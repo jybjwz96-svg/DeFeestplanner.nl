@@ -99,6 +99,35 @@ export function affiliateUrl(url: string, providerId: string): string {
   return url;
 }
 
+/**
+ * Link die een bezoeker zelf plakt (bijv. op een wenslijst): als het een gewone bol- of
+ * Amazon-link is, zetten we er onze partnercode op. De bezoeker gaat naar precies hetzelfde product.
+ * Links die al een partnercode hebben (partner.bol.com, Amazon-link met tag=) laten we ongemoeid,
+ * zodat we nooit de code van een ander vervangen. Andere winkels: ongewijzigd.
+ */
+export function partnerOwnLink(raw: string): { url: string; partner: boolean } {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return { url: raw, partner: false };
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return { url: raw, partner: false };
+  const host = u.hostname.toLowerCase();
+  if (host === "bol.com" || host === "www.bol.com") {
+    const url = affiliateUrl(u.toString(), "bol");
+    return { url, partner: url !== u.toString() };
+  }
+  if (/^(www\.)?amazon\.(nl|de|com|com\.be|fr)$/.test(host)) {
+    if (u.searchParams.has("tag")) return { url: raw, partner: false };
+    // Alleen amazon.nl valt onder ons Nederlandse partneraccount.
+    if (!/^(www\.)?amazon\.nl$/.test(host)) return { url: raw, partner: false };
+    const url = affiliateUrl(u.toString(), "amazon");
+    return { url, partner: url !== u.toString() };
+  }
+  return { url: raw, partner: false };
+}
+
 /** Is er affiliate-tracking actief voor deze aanbieder? (bepaalt of we de disclaimer tonen) */
 export function hasAffiliate(providerId: string): boolean {
   if (providerId === "amazon") return !!amazonTag();

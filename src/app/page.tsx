@@ -64,14 +64,14 @@ export default async function HomePage() {
         <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=45")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=45"), [640, 800, 1200, 1600, 2000])} sizes="(min-width: 640px) 100vw, 300px" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
         <div className="container-page grid items-center gap-10 pt-8 pb-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
-          <div className="animate-fade-up space-y-4 text-white sm:space-y-5">
+          <div className="animate-fade-up min-w-0 space-y-4 text-white sm:space-y-5">
             <h1 className="text-3xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
               <span className="mb-3 block font-sans text-sm font-semibold uppercase tracking-wider text-white/75">Feest organiseren? Gratis feestplanner</span>
               Jouw feest.
               <br />
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">Een complete checklist, takenlijst en ideeën voor je feest. Gratis en zonder account.</p>
+            <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">Wij rekenen uit wat je nodig hebt en houden bij wat al geregeld is. Gratis en zonder account.</p>
             <ul className="flex flex-wrap gap-1.5 text-xs font-semibold text-white sm:text-sm" aria-label="Waarom De Feestplanners">
               {["100% gratis", "Geen account nodig", `${parties.length} feesten`].map((t) => (
                 <li key={t} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 ring-1 ring-white/25 backdrop-blur-sm">
@@ -83,6 +83,25 @@ export default async function HomePage() {
               <a href="#snelstart" className="btn btn-primary px-6 py-3 text-base sm:px-7 sm:py-3.5">
                 Begin met plannen <ArrowRight className="h-4 w-4" />
               </a>
+            </div>
+            {/* Telefoon: klein voorbeeld van wat je krijgt (op grote schermen staat het grote kaartje rechts) */}
+            <div className="max-w-sm rounded-2xl bg-white/95 p-3 text-ink shadow-lg lg:hidden" aria-label="Voorbeeld van een checklist">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Voorbeeld · {example?.name.toLowerCase() ?? "feest"} · 40 gasten</p>
+              <ul className="mt-1.5 space-y-1 text-sm">
+                {voorbeeld.lines
+                  .filter((l) => l.priority === "essentieel")
+                  .slice(0, 3)
+                  .map((l, i) => (
+                    <li key={l.articleSlug} className="flex items-center gap-2">
+                      <span className={`grid h-4 w-4 shrink-0 place-items-center rounded border-2 ${i === 0 ? "border-sage bg-sage text-white" : "border-sand-400"}`}>{i === 0 && <Check className="h-2.5 w-2.5" strokeWidth={4} />}</span>
+                      <span className={`min-w-0 flex-1 truncate ${i === 0 ? "text-ink-muted line-through" : ""}`}>{l.name}</span>
+                      <span className="shrink-0 font-semibold tabular-nums">{l.qty}</span>
+                    </li>
+                  ))}
+              </ul>
+              <p className="mt-1.5 text-xs text-ink-muted">
+                {needed} artikelen · {voorbeeld.tasks.length} taken, aantallen passend bij je gasten
+              </p>
             </div>
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80">
               <Link href="/eigen-feest" className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-[#F2B796]">

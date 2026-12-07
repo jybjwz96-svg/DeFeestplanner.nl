@@ -109,6 +109,19 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
                 </ol>
               </>
             )}
+            <h3 className="mt-6 text-sm font-semibold">Wat bezoekers maakten (30 dagen)</h3>
+            {visitors.stats.made.length > 0 ? (
+              <ul className="mt-2 divide-y divide-sand-100 text-sm">
+                {visitors.stats.made.map((m) => (
+                  <li key={m.kind} className="flex justify-between gap-3 py-1.5">
+                    <span className="min-w-0 truncate">{m.title}</span>
+                    <span className="shrink-0 tabular-nums text-ink-muted">{m.count.toLocaleString("nl-NL")}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm text-ink-muted">Nog niets geteld. Hier zie je straks hoeveel planningen, uitnodigingen en lijsten er gemaakt zijn.</p>
+            )}
             <h3 className="mt-6 text-sm font-semibold">Klikken naar bol en Amazon (30 dagen)</h3>
             {visitors.stats.topClicks.length > 0 ? (
               <ol className="mt-2 divide-y divide-sand-100 text-sm">

@@ -7,6 +7,7 @@ import { STYLES, unsplash } from "@/data/styles";
 import { shopById, shopHomeUrl } from "@/lib/shops";
 
 const KAARTJE2GO = shopById("kaartje2go")!;
+import { trackMade } from "@/lib/track";
 import { STICKERS, defaultsFor, fileName, inviteIdeas, referralUrl, shareText, thankYouDefaults, type CardKind, type InvitationData, type InviteIdea } from "@/lib/invitation";
 import { RSVP_PATH, rsvpForName } from "@/lib/wishlist";
 import { CARD_H, CARD_W, DESIGNS, cardPalette, drawInvitation, siteFonts } from "./drawInvitation";
@@ -187,7 +188,16 @@ export function InvitationMaker({
       c.toBlob((b) => (b ? resolve(b) : reject(new Error("leeg"))), "image/png");
     });
 
+  // Eén keer per kaart tellen dat er een uitnodiging (of bedankkaartje niet) is gemaakt.
+  const counted = useRef(false);
+  const countMade = () => {
+    if (counted.current || thanks) return;
+    counted.current = true;
+    trackMade("uitnodiging", data.partyType);
+  };
+
   const download = async () => {
+    countMade();
     setBusy(true);
     try {
       const blob = await toBlob();
@@ -208,6 +218,7 @@ export function InvitationMaker({
   };
 
   const share = async () => {
+    countMade();
     setBusy(true);
     try {
       const blob = await toBlob();
@@ -262,6 +273,7 @@ export function InvitationMaker({
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error ?? "Dat lukte niet. Probeer het opnieuw.");
       synced.current = `${r.list.id}|${r.list.title}|${r.list.forName}`;
+      trackMade("aanmeldlijst", data.partyType);
       setData((d) => ({ ...d, rsvpId: r.list.id, rsvpUrl: `${window.location.origin}${RSVP_PATH(r.list.shareToken)}` }));
     } catch (e) {
       setRsvpError(e instanceof Error ? e.message : "Dat lukte niet.");
@@ -298,7 +310,7 @@ export function InvitationMaker({
               <Share2 className="h-4 w-4" /> Delen
             </button>
           )}
-          <a className="btn btn-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">
+          <a className="btn btn-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={countMade}>
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </a>
           <button type="button" className="btn btn-ghost" onClick={copyText}>

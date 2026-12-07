@@ -1,5 +1,6 @@
 "use client";
 
+import { trackMade } from "@/lib/track";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Gift, Loader2, Users } from "lucide-react";
@@ -26,6 +27,7 @@ export function WishlistCreate({ planId = null, defaultTitle = "", bring = false
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Aanmaken is niet gelukt. Probeer het opnieuw.");
+      trackMade(bring ? "wie-neemt-wat-mee" : "wenslijst");
       router.push(`/wenslijst/${data.list.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Aanmaken is niet gelukt.");
