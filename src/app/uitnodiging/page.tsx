@@ -22,13 +22,13 @@ export default async function UitnodigingPage({ searchParams }: { searchParams: 
   const initial = typeof feest === "string" && parties.some((p) => p.slug === feest) ? feest : "";
 
   return (
-    <div className="container-page pt-8 pb-10 sm:pt-12">
+    <div className="container-page pt-5 pb-10 sm:pt-12">
       <p className="eyebrow">Uitnodiging maken</p>
-      <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Maak je uitnodiging</h1>
-      <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">
-        Kies een thema, vul datum en plaats in en download je kaart. Je kunt hem ook direct delen via WhatsApp of de deelknop van je telefoon.
+      <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">Maak je uitnodiging</h1>
+      <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft sm:text-lg">
+        Kies een ontwerp, tik een tekstidee aan en deel je kaart via WhatsApp. Gratis.
       </p>
-      <p className="mt-2 text-sm text-ink-muted">
+      <p className="mt-1 text-sm text-ink-muted">
         Feest al geweest?{" "}
         <Link href="/bedankkaartje" className="text-accent underline">
           Maak een bedankkaartje
@@ -49,7 +49,7 @@ export default async function UitnodigingPage({ searchParams }: { searchParams: 
           ))}
         </p>
       )}
-      <div className="mt-8">
+      <div className="mt-5 sm:mt-8">
         <InvitationMaker parties={parties} initialParty={initial} wishlistToken={wishlistToken} planId={planId} />
       </div>
     </div>

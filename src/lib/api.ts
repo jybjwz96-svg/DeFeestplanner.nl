@@ -21,6 +21,12 @@ export async function ensureOwnerId(): Promise<string> {
   const existing = await getOwnerId();
   if (existing) return existing;
   const id = crypto.randomUUID();
+  await setOwnerId(id);
+  return id;
+}
+
+/** Zet de eigenaar-cookie, bijvoorbeeld na het openen van je persoonlijke link op een ander apparaat. */
+export async function setOwnerId(id: string): Promise<void> {
   (await cookies()).set(OWNER_COOKIE, id, {
     httpOnly: true,
     sameSite: "lax",
@@ -28,7 +34,6 @@ export async function ensureOwnerId(): Promise<string> {
     path: "/",
     maxAge: 60 * 60 * 24 * 365 * 2,
   });
-  return id;
 }
 
 export class ApiError extends Error {

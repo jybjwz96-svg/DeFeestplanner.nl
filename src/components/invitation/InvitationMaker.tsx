@@ -2,14 +2,14 @@
 
 import Link from "@/components/SmartLink";
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Loader2, MessageCircle, Printer, Share2, UserCheck } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, ImagePlus, Lightbulb, Loader2, MessageCircle, Printer, Share2, Sparkles, UserCheck, X } from "lucide-react";
 import { STYLES, unsplash } from "@/data/styles";
 import { shopById, shopHomeUrl } from "@/lib/shops";
 
 const KAARTJE2GO = shopById("kaartje2go")!;
-import { defaultsFor, fileName, referralUrl, shareText, thankYouDefaults, type CardKind, type InvitationData } from "@/lib/invitation";
+import { STICKERS, defaultsFor, fileName, inviteIdeas, referralUrl, shareText, thankYouDefaults, type CardKind, type InvitationData, type InviteIdea } from "@/lib/invitation";
 import { RSVP_PATH, rsvpForName } from "@/lib/wishlist";
-import { CARD_H, CARD_W, DESIGNS, drawInvitation, siteFonts } from "./drawInvitation";
+import { CARD_H, CARD_W, DESIGNS, cardPalette, drawInvitation, siteFonts } from "./drawInvitation";
 
 export interface PartyOption {
   slug: string;
@@ -66,6 +66,8 @@ export function InvitationMaker({
   const loaded = useRef(false);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [showAllStyles, setShowAllStyles] = useState(false);
+  /** Eigen foto (alleen in deze browser, wordt niet geüpload). */
+  const [ownPhoto, setOwnPhoto] = useState<HTMLImageElement | null>(null);
 
   const style = STYLES.find((s) => s.id === data.styleId) ?? STYLES[0];
   const party = parties.find((p) => p.slug === data.partyType);
@@ -126,7 +128,7 @@ export function InvitationMaker({
 
   // Foto laden (alleen nodig voor "Met foto"). crossOrigin zodat downloaden blijft werken.
   useEffect(() => {
-    if (design !== "foto" || !photoUrl) {
+    if (design !== "foto" || !photoUrl || ownPhoto) {
       setPhoto(null);
       return;
     }
@@ -139,17 +141,33 @@ export function InvitationMaker({
     return () => {
       cancelled = true;
     };
-  }, [design, photoUrl]);
+  }, [design, photoUrl, ownPhoto]);
 
   // Tekenen
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
-    if (ctx) drawInvitation(ctx, data, style.palette, siteFonts(), design === "foto" ? photo : null);
-  }, [data, style, fontsReady, design, photo]);
+    if (ctx) drawInvitation(ctx, data, style.palette, siteFonts(), design === "foto" ? (ownPhoto ?? photo) : null);
+  }, [data, style, fontsReady, design, photo, ownPhoto]);
 
   const set = <K extends keyof InvitationData>(key: K, value: InvitationData[K]) => {
     if (key === "intro" || key === "title" || key === "note") setTextTouched(true);
     setData((d) => ({ ...d, [key]: value }));
+  };
+
+  const applyIdea = (idea: InviteIdea) => {
+    setTextTouched(true);
+    setData((d) => ({ ...d, intro: idea.intro, title: idea.title, note: idea.note, dresscode: idea.dresscode ?? d.dresscode ?? "", sticker: idea.sticker ?? d.sticker }));
+  };
+
+  const pickPhoto = (file: File | undefined) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      setOwnPhoto(img);
+      setData((d) => ({ ...d, design: "foto" }));
+    };
+    img.src = url;
   };
 
   const choosePartyType = (slug: string) => {
@@ -253,9 +271,46 @@ export function InvitationMaker({
 
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(shareText(data))}`;
 
+  const ideas = thanks ? [] : inviteIdeas(data.partyType);
+  const fixedColors = cardPalette(design, style.palette) !== style.palette;
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.05fr] lg:items-start">
-      <form className="card space-y-6 p-5 sm:p-7" onSubmit={(e) => e.preventDefault()} aria-label={thanks ? "Gegevens van het bedankkaartje" : "Gegevens van de uitnodiging"}>
+    <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-8">
+      {/* Op de telefoon staat de kaart bovenaan, zodat je meteen ziet wat je maakt. */}
+      <div id="kaart" className="min-w-0 scroll-mt-20 space-y-3 lg:sticky lg:top-24 lg:order-last">
+        <div className="mx-auto max-w-[19rem] overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-lift)] sm:max-w-sm lg:max-w-none">
+          <canvas
+            ref={canvasRef}
+            width={CARD_W}
+            height={CARD_H}
+            className="block h-auto w-full"
+            role="img"
+            aria-label={`Voorbeeld van ${thanks ? "het bedankkaartje" : "de uitnodiging"}: ${data.title}`}
+          />
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
+          <button type="button" className="btn btn-primary" onClick={download} disabled={busy}>
+            <Download className="h-4 w-4" /> Downloaden
+          </button>
+          {canShareFiles && (
+            <button type="button" className="btn btn-secondary" onClick={share} disabled={busy}>
+              <Share2 className="h-4 w-4" /> Delen
+            </button>
+          )}
+          <a className="btn btn-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <MessageCircle className="h-4 w-4" /> WhatsApp
+          </a>
+          <button type="button" className="btn btn-ghost" onClick={copyText}>
+            {copied ? <Check className="h-4 w-4 text-sage" /> : <Copy className="h-4 w-4" />} {copied ? "Gekopieerd" : "Tekst kopiëren"}
+          </button>
+        </div>
+        <div className="hidden space-y-3 lg:block">
+          <PrintAndTip thanks={thanks} partyType={data.partyType} kind={kind} />
+        </div>
+      </div>
+
+      <form className="card min-w-0 space-y-6 p-5 sm:p-7" onSubmit={(e) => e.preventDefault()} aria-label={thanks ? "Gegevens van het bedankkaartje" : "Gegevens van de uitnodiging"}>
         <div>
           <label className="label" htmlFor="inv-type">
             Soort feest
@@ -270,48 +325,162 @@ export function InvitationMaker({
           </select>
         </div>
 
-        <div className="grid gap-4">
-          <Field id="inv-intro" label="Openingszin" value={data.intro} onChange={(v) => set("intro", v)} placeholder="Je bent uitgenodigd!" max={60} />
-          <Field id="inv-title" label="Titel" value={data.title} onChange={(v) => set("title", v)} placeholder="Lisa wordt 30!" max={60} />
-        </div>
+        {ideas.length > 0 && (
+          <div>
+            <p className="label flex items-center gap-1.5">
+              <Lightbulb className="h-4 w-4 text-accent" /> Tekstideeën <span className="font-normal text-ink-muted">(tik er een aan)</span>
+            </p>
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+              {ideas.map((idea) => {
+                const on = idea.title === data.title && idea.intro === data.intro;
+                return (
+                  <button
+                    key={`${idea.intro}|${idea.title}`}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => applyIdea(idea)}
+                    className={`w-44 shrink-0 rounded-xl border p-2.5 text-left transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
+                  >
+                    <span className="block truncate text-[11px] uppercase tracking-wider text-ink-muted">
+                      {idea.sticker} {idea.intro}
+                    </span>
+                    <span className="mt-0.5 block truncate font-display text-base font-semibold">{idea.title}</span>
+                    <span className="block truncate text-xs text-ink-soft">{idea.dresscode ? `Dresscode: ${idea.dresscode}` : idea.note}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <Field id="inv-title" label="Titel" value={data.title} onChange={(v) => set("title", v)} placeholder="Lisa wordt 30!" max={60} />
 
         {!thanks && (
           <>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="sm:col-span-3">
-            <label className="label" htmlFor="inv-date">
-              Datum
-            </label>
-            <input id="inv-date" type="date" className="input" value={data.date} onChange={(e) => set("date", e.target.value)} />
-          </div>
-          <div>
-            <label className="label" htmlFor="inv-time">
-              Begintijd
-            </label>
-            <input id="inv-time" type="time" className="input" value={data.time} onChange={(e) => set("time", e.target.value)} />
-          </div>
-          <div>
-            <label className="label" htmlFor="inv-end">
-              Eindtijd <span className="font-normal text-ink-muted">(optioneel)</span>
-            </label>
-            <input id="inv-end" type="time" className="input" value={data.endTime} onChange={(e) => set("endTime", e.target.value)} />
-          </div>
-        </div>
-
-        <Field id="inv-place" label="Plaats" value={data.location} onChange={(v) => set("location", v)} placeholder="Dorpsstraat 12, Utrecht" max={80} />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2 sm:col-span-1">
+                <label className="label" htmlFor="inv-date">
+                  Datum
+                </label>
+                <input id="inv-date" type="date" className="input" value={data.date} onChange={(e) => set("date", e.target.value)} />
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <label className="label" htmlFor="inv-time">
+                  Hoe laat?
+                </label>
+                <input id="inv-time" type="time" className="input" value={data.time} onChange={(e) => set("time", e.target.value)} />
+              </div>
+            </div>
+            <Field id="inv-place" label="Plaats" value={data.location} onChange={(v) => set("location", v)} placeholder="Dorpsstraat 12, Utrecht" max={80} />
           </>
         )}
-        {thanks ? (
+        {thanks && (
           <div>
             <label className="label" htmlFor="inv-note">
               Bericht
             </label>
             <textarea id="inv-note" className="input min-h-20" value={data.note} maxLength={160} onChange={(e) => set("note", e.target.value)} placeholder="Bedankt dat je erbij was!" />
           </div>
-        ) : (
-          <Field id="inv-note" label="Extra regel" value={data.note} onChange={(v) => set("note", v)} placeholder="Dresscode: wit · Laat je even weten of je komt?" max={90} optional />
         )}
-        <Field id="inv-host" label="Namens" value={data.host} onChange={(v) => set("host", v)} placeholder="Lisa en Mark" max={40} optional />
+
+        <fieldset className="min-w-0">
+          <legend className="label">Ontwerp</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {DESIGNS.map((d) => {
+              const on = d.id === design;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => set("design", d.id)}
+                  className={`relative rounded-xl border p-2.5 text-left text-sm transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
+                >
+                  {d.luxe && (
+                    <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-[#141217] px-1.5 py-0.5 text-[10px] font-semibold text-[#E9C46A]">
+                      <Sparkles className="h-2.5 w-2.5" /> Luxe
+                    </span>
+                  )}
+                  <span className="block font-semibold">{d.name}</span>
+                  <span className="block text-xs text-ink-muted">{d.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+          {design === "foto" && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <label className="btn btn-secondary btn-sm cursor-pointer">
+                <ImagePlus className="h-4 w-4" /> {ownPhoto ? "Andere foto kiezen" : "Eigen foto kiezen"}
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickPhoto(e.target.files?.[0])} />
+              </label>
+              {ownPhoto && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOwnPhoto(null)}>
+                  <X className="h-3.5 w-3.5" /> Sfeerfoto gebruiken
+                </button>
+              )}
+              <span className="w-full text-xs text-ink-muted">Je foto blijft op je eigen telefoon; we slaan hem niet op.</span>
+            </div>
+          )}
+        </fieldset>
+
+        {!fixedColors && (
+          <fieldset className="min-w-0">
+            <legend className="label">Kleuren en sfeer</legend>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {visibleStyles.map((s) => {
+                const on = s.id === data.styleId;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => set("styleId", s.id)}
+                    className={`flex flex-col items-start gap-1.5 rounded-xl border p-2 text-left text-xs font-medium transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
+                  >
+                    <span className="flex w-full overflow-hidden rounded-md">
+                      {s.palette.map((c) => (
+                        <span key={c} className="h-4 flex-1" style={{ background: c }} />
+                      ))}
+                    </span>
+                    {s.name}
+                  </button>
+                );
+              })}
+            </div>
+            {!showAllStyles && visibleStyles.length < STYLES.length && (
+              <button type="button" className="mt-2 text-sm font-medium text-accent hover:underline" onClick={() => setShowAllStyles(true)}>
+                Toon alle {STYLES.length} stijlen
+              </button>
+            )}
+          </fieldset>
+        )}
+
+        <fieldset className="min-w-0">
+          <legend className="label">Plaatje bovenaan</legend>
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+            <button
+              type="button"
+              aria-pressed={!data.sticker}
+              onClick={() => set("sticker", "")}
+              className={`h-10 shrink-0 rounded-xl border px-3 text-xs font-medium ${!data.sticker ? "border-accent bg-accent-soft/50" : "border-sand-200 bg-white"}`}
+            >
+              Geen
+            </button>
+            {STICKERS.map((e) => (
+              <button
+                key={e}
+                type="button"
+                aria-pressed={data.sticker === e}
+                aria-label={`Plaatje ${e}`}
+                onClick={() => set("sticker", e)}
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border text-xl ${data.sticker === e ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white"}`}
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         {!thanks && (
           <div className="rounded-2xl border border-sand-200 bg-sand-50 p-3">
             {data.rsvpUrl && data.rsvpId ? (
@@ -344,128 +513,85 @@ export function InvitationMaker({
             )}
           </div>
         )}
-        {!thanks && (
-        <div>
-          <Field id="inv-wish" label="Link naar wenslijst of meeneemlijst" value={data.wishlistUrl ?? ""} onChange={(v) => set("wishlistUrl", v)} placeholder="https://…/cadeaulijst/…" max={200} optional />
-          <p className="mt-1 text-xs text-ink-muted">
-            Gaat mee in de tekst bij delen via WhatsApp of e-mail. Nog geen wenslijst?{" "}
-            <a href="/wenslijst" className="underline">
-              Maak er een
-            </a>
-            .
-          </p>
-        </div>
-        )}
-        <fieldset>
-          <legend className="label">Ontwerp</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {DESIGNS.map((d) => {
-              const on = d.id === design;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => set("design", d.id)}
-                  className={`rounded-xl border p-2.5 text-left text-sm transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
-                >
-                  <span className="block font-semibold">{d.name}</span>
-                  <span className="block text-xs text-ink-muted">{d.hint}</span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
 
-        <fieldset>
-          <legend className="label">Kleuren en sfeer</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {visibleStyles.map((s) => {
-              const on = s.id === data.styleId;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => set("styleId", s.id)}
-                  className={`flex flex-col items-start gap-2 rounded-xl border p-2.5 text-left text-xs font-medium transition ${on ? "border-accent bg-accent-soft/50 ring-2 ring-accent/30" : "border-sand-200 bg-white hover:border-sand-400"}`}
-                >
-                  <span className="flex w-full overflow-hidden rounded-md">
-                    {s.palette.map((c) => (
-                      <span key={c} className="h-5 flex-1" style={{ background: c }} />
-                    ))}
-                  </span>
-                  {s.name}
-                </button>
-              );
-            })}
+        <details className="group rounded-2xl border border-sand-200 p-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold">
+            Meer opties
+            <span className="flex items-center gap-1 text-xs font-normal text-ink-muted">
+              {thanks ? "openingszin, namens" : "eindtijd, dresscode, programma, namens, wenslijst"}
+              <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+            </span>
+          </summary>
+          <div className="mt-4 space-y-4">
+            <Field id="inv-intro" label="Openingszin" value={data.intro} onChange={(v) => set("intro", v)} placeholder="Je bent uitgenodigd!" max={60} />
+            {!thanks && (
+              <>
+                <div>
+                  <label className="label" htmlFor="inv-end">
+                    Eindtijd <span className="font-normal text-ink-muted">(optioneel)</span>
+                  </label>
+                  <input id="inv-end" type="time" className="input" value={data.endTime} onChange={(e) => set("endTime", e.target.value)} />
+                </div>
+                <Field id="inv-dress" label="Dresscode" value={data.dresscode ?? ""} onChange={(v) => set("dresscode", v)} placeholder="Wit · Glitter & glamour · Foute kersttrui" max={40} optional />
+                <Field id="inv-program" label="Programma" value={data.program ?? ""} onChange={(v) => set("program", v)} placeholder="19.00 borrel · 20.00 diner · 22.00 feest" max={80} optional />
+                <Field id="inv-note" label="Extra regel" value={data.note} onChange={(v) => set("note", v)} placeholder="Laat je even weten of je komt?" max={90} optional />
+              </>
+            )}
+            <Field id="inv-host" label="Namens" value={data.host} onChange={(v) => set("host", v)} placeholder="Lisa en Mark" max={40} optional />
+            {!thanks && (
+              <div>
+                <Field id="inv-wish" label="Link naar wenslijst of meeneemlijst" value={data.wishlistUrl ?? ""} onChange={(v) => set("wishlistUrl", v)} placeholder="https://…/cadeaulijst/…" max={200} optional />
+                <p className="mt-1 text-xs text-ink-muted">
+                  Gaat mee in de tekst bij WhatsApp. Nog geen wenslijst?{" "}
+                  <a href="/wenslijst" className="underline">
+                    Maak er een
+                  </a>
+                  .
+                </p>
+              </div>
+            )}
           </div>
-          {!showAllStyles && visibleStyles.length < STYLES.length && (
-            <button type="button" className="mt-2 text-sm font-medium text-accent hover:underline" onClick={() => setShowAllStyles(true)}>
-              Toon alle {STYLES.length} stijlen
-            </button>
-          )}
-        </fieldset>
+        </details>
 
         <a href="#kaart" className="btn btn-primary w-full lg:hidden">
-          Bekijk en deel je {thanks ? "kaartje" : "uitnodiging"} ↓
+          Klaar? Bekijk en deel je {thanks ? "kaartje" : "uitnodiging"} ↑
         </a>
       </form>
-
-      <div id="kaart" className="scroll-mt-20 space-y-4 lg:sticky lg:top-24">
-        <div className="overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-lift)]">
-          <canvas
-            ref={canvasRef}
-            width={CARD_W}
-            height={CARD_H}
-            className="block h-auto w-full"
-            role="img"
-            aria-label={`Voorbeeld van ${thanks ? "het bedankkaartje" : "de uitnodiging"}: ${data.title}`}
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" onClick={download} disabled={busy}>
-            <Download className="h-4 w-4" /> Downloaden
-          </button>
-          {canShareFiles && (
-            <button type="button" className="btn btn-secondary" onClick={share} disabled={busy}>
-              <Share2 className="h-4 w-4" /> Delen
-            </button>
-          )}
-          <a className="btn btn-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">
-            <MessageCircle className="h-4 w-4" /> WhatsApp
-          </a>
-          <button type="button" className="btn btn-ghost" onClick={copyText}>
-            {copied ? <Check className="h-4 w-4 text-sage" /> : <Copy className="h-4 w-4" />} {copied ? "Gekopieerd" : "Tekst kopiëren"}
-          </button>
-        </div>
-        <a
-          className="flex items-center gap-3 rounded-2xl border border-sand-200 bg-white p-3 text-sm transition hover:border-accent"
-          href={shopHomeUrl(KAARTJE2GO)}
-          target="_blank"
-          rel="noopener noreferrer sponsored nofollow"
-        >
-          <Printer className="h-5 w-5 shrink-0 text-accent" />
-          <span>
-            <span className="block font-semibold">Laat je {thanks ? "bedankkaartje" : "uitnodiging"} drukken bij Kaartje2go</span>
-            <span className="block text-xs text-ink-soft">Liever een echte kaart op de mat? Bekijk de gedrukte kaarten van Kaartje2go.</span>
-          </span>
-        </a>
-        <p className="text-xs leading-relaxed text-ink-muted">
-          Tip: download de afbeelding en stuur hem mee in je groepsapp. Via WhatsApp gaat alleen de tekst mee, met een link naar{" "}
-          <a href={referralUrl(data.partyType, kind)} className="underline hover:text-accent">
-            DeFeestplanners.nl
-          </a>
-          .
-        </p>
-        {data.partyType && !thanks && (
-          <Link href={`/feesten/${data.partyType}`} className="inline-block text-sm font-medium text-accent hover:underline">
-            Nu je feest ook plannen? Bekijk de checklist →
-          </Link>
-        )}
+      <div className="min-w-0 space-y-3 lg:hidden">
+        <PrintAndTip thanks={thanks} partyType={data.partyType} kind={kind} />
       </div>
     </div>
+  );
+}
+
+function PrintAndTip({ thanks, partyType, kind }: { thanks: boolean; partyType: string; kind: CardKind }) {
+  return (
+    <>
+      <a
+        className="flex items-center gap-3 rounded-2xl border border-sand-200 bg-white p-3 text-sm transition hover:border-accent"
+        href={shopHomeUrl(KAARTJE2GO)}
+        target="_blank"
+        rel="noopener noreferrer sponsored nofollow"
+      >
+        <Printer className="h-5 w-5 shrink-0 text-accent" />
+        <span>
+          <span className="block font-semibold">Laat je {thanks ? "bedankkaartje" : "uitnodiging"} drukken bij Kaartje2go</span>
+          <span className="block text-xs text-ink-soft">Liever een echte kaart op de mat? Bekijk de gedrukte kaarten van Kaartje2go.</span>
+        </span>
+      </a>
+      <p className="text-xs leading-relaxed text-ink-muted">
+        Tip: download de afbeelding en stuur hem mee in je groepsapp. Via WhatsApp gaat alleen de tekst mee, met een link naar{" "}
+        <a href={referralUrl(partyType, kind)} className="underline hover:text-accent">
+          DeFeestplanners.nl
+        </a>
+        .
+      </p>
+      {partyType && !thanks && (
+        <Link href={`/feesten/${partyType}`} className="inline-block text-sm font-medium text-accent hover:underline">
+          Nu je feest ook plannen? Bekijk de checklist →
+        </Link>
+      )}
+    </>
   );
 }
 

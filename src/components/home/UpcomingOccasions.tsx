@@ -17,11 +17,11 @@ export function UpcomingOccasions() {
       <h2 id="binnenkort" className="text-2xl font-semibold sm:text-3xl">
         Binnenkort te vieren
       </h2>
-      <div className="mt-4 grid gap-2.5 md:grid-cols-3 md:gap-4">
+      <div className="-mx-4 mt-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
         {list === null
-          ? [0, 1, 2].map((i) => <div key={i} className="card h-20 animate-pulse bg-sand-100/60 md:h-36" />)
+          ? [0, 1, 2].map((i) => <div key={i} className="card h-20 w-64 shrink-0 animate-pulse bg-sand-100/60 md:h-36 md:w-auto" />)
           : list.map(({ occasion, date, daysAway }) => (
-              <Link key={occasion.id} href={occasion.href} className="card group flex items-center gap-4 p-3.5 transition hover:-translate-y-0.5 md:items-start md:p-5">
+              <Link key={occasion.id} href={occasion.href} className="card group flex w-64 shrink-0 snap-start items-center gap-4 p-3.5 transition hover:-translate-y-0.5 md:w-auto md:items-start md:p-5">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-2xl md:h-14 md:w-14 md:text-3xl" aria-hidden>
                   {occasion.emoji}
                 </span>

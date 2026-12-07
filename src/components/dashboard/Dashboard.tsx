@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "@/components/SmartLink";
 import { WISHLIST_PARTIES, type PlanLists } from "@/lib/wishlist";
 import { BudgetCounter } from "@/components/budget/BudgetCounter";
+import { DeviceLink } from "@/components/DeviceLink";
 import {
   Gift,
   CalendarClock,
@@ -30,6 +31,7 @@ import {
   Users,
   Mail,
   Calculator,
+  ChevronDown,
 } from "lucide-react";
 import type { AccessLevel, Article, Category, PartyType, PlanDetail, PlanInput, ProductLink } from "@/lib/types";
 import { dueLabel, formatDate, todayIso } from "@/lib/planner/tasks";
@@ -41,7 +43,6 @@ import { Draaiboek } from "@/components/draaiboek/Draaiboek";
 import { InstallApp } from "@/components/InstallApp";
 import { ChoiceGroup, Field } from "@/components/configurator/fields";
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
-import { ProgressSummary } from "@/components/checklist/ChecklistBoard";
 import { DashboardProvider, useDashboard } from "./context";
 import { ItemsPanel } from "./ItemsPanel";
 import { CalendarButton, ChecklistPanel, TaskCheckbox, TimelinePanel } from "./TasksPanels";
@@ -218,7 +219,7 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
   const inviteHref = `/uitnodiging?${new URLSearchParams({ plan: plan.id, ...(plan.partyType ? { feest: plan.partyType } : {}), ...(plan.date ? { datum: plan.date } : {}) })}`;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <section className="card p-5 sm:p-6 lg:col-span-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-sans text-lg font-semibold tracking-normal">Nu belangrijk</h2>
@@ -264,6 +265,7 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
         ) : (
           <p className="mt-3 text-sm text-ink-soft">Alle taken zijn afgerond. Geniet van je feest!</p>
         )}
+        {helpers.length > 0 && <p className="mt-3 text-xs text-ink-muted">Helpers: {helpers.join(", ")}</p>}
         {access !== "kijker" && plan.date && (
           <div className="no-print mt-4 flex flex-wrap items-center gap-2 border-t border-sand-100 pt-3 text-xs text-ink-muted">
             <CalendarButton />
@@ -316,42 +318,26 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
           </ul>
         </section>
       )}
-      <section className="card p-6 lg:col-span-2">
-        <div className="flex items-center justify-between">
-          <h2 className="font-sans text-lg font-semibold tracking-normal">Voortgang artikelen</h2>
-          <button type="button" onClick={() => go("artikelen")} className="btn btn-ghost btn-sm">
-            Naar artikelen
-          </button>
-        </div>
-        <div className="mt-4">
-          <ProgressSummary items={items} />
-        </div>
-      </section>
-      <button type="button" onClick={() => go("taken")} className="card p-6 text-left transition hover:shadow-[var(--shadow-lift)]">
-        <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Taken afgerond</p>
-        <p className="mt-2 font-display text-4xl font-semibold tabular-nums">
-          {tasksDone}/{tasks.length}
-        </p>
-        <div className="mt-4 h-3 overflow-hidden rounded-full bg-sand-100">
-          <div className="h-full rounded-full bg-sage transition-all" style={{ width: `${tasks.length ? Math.round((tasksDone / tasks.length) * 100) : 0}%` }} />
-        </div>
-        {helpers.length > 0 && <p className="mt-4 text-sm text-ink-soft">Helpers: {helpers.join(", ")}</p>}
-      </button>
-
-
       {plan.style && styleById(plan.style) && (
         <section className="lg:col-span-3">
           <StyleInspiration styleId={plan.style} />
         </section>
       )}
       {(access === "eigenaar" || access === "helper") && (
-        <div className="no-print lg:col-span-2">
+        <details className="no-print group lg:col-span-2">
+          <summary className="card flex cursor-pointer list-none items-center justify-between gap-3 p-5 group-open:hidden">
+            <span>
+              <span className="block font-sans text-lg font-semibold">💶 Budget bijhouden</span>
+              <span className="block text-sm text-ink-soft">Wat geef je uit? Tik om te openen.</span>
+            </span>
+            <ChevronDown className="h-5 w-5 text-ink-muted" />
+          </summary>
           <BudgetCounter
             storageKey={`planning:${plan.id}`}
             suggestions={items.map((i) => i.name)}
             remote={{ url: `/api/plans/${plan.id}/budget`, headers: access === "helper" && linkToken ? { "x-helper-token": linkToken } : undefined }}
           />
-        </div>
+        </details>
       )}
       <section className="card space-y-2 p-6">
         <h2 className="font-sans text-lg font-semibold tracking-normal">Snel naar</h2>
@@ -363,12 +349,10 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
         </Link>
         <InstallApp className="pt-1" />
         <button type="button" onClick={() => go("delen")} className="btn btn-secondary w-full justify-start">
-          <FileDown className="h-4 w-4" /> PDF downloaden of printen
-        </button>
-        <button type="button" onClick={() => go("delen")} className="btn btn-secondary w-full justify-start">
-          <Share2 className="h-4 w-4" /> Delen met helpers
+          <FileDown className="h-4 w-4" /> PDF, printen of delen
         </button>
       </section>
+      {access === "eigenaar" && <DeviceLink className="no-print lg:col-span-3" />}
     </div>
   );
 }

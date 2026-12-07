@@ -75,7 +75,7 @@ export function RsvpHost({ initial }: { initial: WishlistDetail }) {
             </button>
           </div>
           {entries.length === 0 ? (
-            <p className="mt-3 text-ink-soft">Nog geen reacties. Deel de link hiernaast (of hieronder op je telefoon) met je gasten.</p>
+            <p className="mt-3 text-ink-soft">Nog geen reacties. Deel je aanmeldlink met je gasten; hun reacties verschijnen hier.</p>
           ) : (
             <ul className="mt-3 divide-y divide-sand-200">
               {[...entries].sort((a, b) => Number(b.coming) - Number(a.coming)).map((e) => (

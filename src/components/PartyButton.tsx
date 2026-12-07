@@ -81,7 +81,7 @@ export function PartyButton() {
         }}
         aria-label="Feestmodus aan (een grapje)"
         title="Feestmodus"
-        className="disco-lamp no-print fixed bottom-3 left-3 z-40 grid h-9 w-9 place-items-center rounded-full border border-sand-200 bg-white/90 text-lg shadow-sm backdrop-blur"
+        className="disco-lamp no-print grid h-9 w-9 shrink-0 place-items-center rounded-full border border-sand-200 bg-white/90 text-lg shadow-sm backdrop-blur"
       >
         <span aria-hidden>🪩</span>
       </button>
