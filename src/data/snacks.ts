@@ -410,7 +410,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Rooster plakjes brood kort in de oven. Wrijf ze in met een halve teen knoflook. Schep er fijngesneden tomaat met olijfolie, zout en basilicum op, vlak voordat je ze serveert.",
     perPerson: "2 stuks",
-    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "housewarming", "babyshower"],
+    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "housewarming", "babyshower", "valentijn"],
   },
   {
     id: "komkommer-zalm",
@@ -444,7 +444,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Leg een plakje brie op elk toastje, een klein schepje vijgenjam erop en een stukje walnoot. Zoet en hartig tegelijk.",
     perPerson: "2 à 3 stuks",
-    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "jubileumfeest", "afscheidsfeest", "housewarming"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "jubileumfeest", "afscheidsfeest", "housewarming", "valentijn"],
     recipe: "brie vijgenjam",
   },
   {
@@ -461,7 +461,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Leg alles los op een grote plank of snijplank: ham opgerold, kaas in driehoekjes, olijven in een schaaltje en grissini in een glas. Vul halverwege het feest bij.",
     perPerson: "80 à 100 gram vlees en kaas",
-    parties: ["zomerfeest", "verjaardagsfeest", "vrijgezellenfeest", "housewarming", "afscheidsfeest", "themafeest"],
+    parties: ["zomerfeest", "verjaardagsfeest", "vrijgezellenfeest", "housewarming", "afscheidsfeest", "themafeest", "valentijn"],
     recipe: "tapas",
   },
   {
@@ -586,7 +586,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Smelt de chocolade au bain-marie of kort in de magnetron. Doop de aardbeien er half in en leg ze op bakpapier. Laat ze in de koelkast opstijven.",
     perPerson: "2 à 3 stuks",
-    parties: ["bruiloft", "vrijgezellenfeest", "babyshower", "jubileumfeest", "zomerfeest"],
+    parties: ["bruiloft", "vrijgezellenfeest", "babyshower", "jubileumfeest", "zomerfeest", "valentijn"],
     recipe: "aardbeien chocolade",
   },
   {
@@ -633,7 +633,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Klop mascarpone met suiker en een beetje slagroom luchtig. Doop stukjes lange vinger kort in koude koffie en leg ze in de glaasjes, afgewisseld met de crème. Bestrooi met cacao en zet minstens 3 uur koel.",
     perPerson: "1 glaasje",
-    parties: ["bruiloft", "jubileumfeest", "kerstfeest", "afscheidsfeest", "housewarming"],
+    parties: ["bruiloft", "jubileumfeest", "kerstfeest", "afscheidsfeest", "housewarming", "valentijn"],
   },
 ];
 

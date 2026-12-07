@@ -17,6 +17,7 @@ import { ChecklistBoard, ProgressSummary } from "./checklist/ChecklistBoard";
 import { SavePlanPanel } from "./checklist/SavePlanPanel";
 import { BudgetCounter } from "./budget/BudgetCounter";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./checklist/useLocalPlan";
+import { holidayDate } from "@/lib/holidayDate";
 
 /** Voorbeelden: korte knop, met één tik staat de hele omschrijving erin. */
 const EXAMPLES = [
@@ -102,6 +103,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
       const next: PlanInput = {
         ...input,
         partyType: base?.slug ?? null,
+        date: input.date ?? holidayDate(base?.slug)?.date ?? null,
         // Een naam die de assistent eerder bedacht, vervangen we bij een nieuwe omschrijving; een zelf getypte naam blijft staan.
         name: (input.name.trim() && input.name.trim() !== autoName.current && !legacyName.current ? input.name.trim() : "") || r?.name || partyName(description),
         guests: r?.guests ?? input.guests,

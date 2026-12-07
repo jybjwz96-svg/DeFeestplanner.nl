@@ -7,6 +7,7 @@ export const PARTY_MUSIC: Record<string, { label: string; query: string; playlis
   themafeest: { label: "themafeestmuziek", query: "party hits", playlist: { id: "6xBFtY9V2XqFHUGABRxhEy", title: "Party Hits" } },
   winterfeest: { label: "winterse sfeermuziek", query: "winter sfeer muziek", playlist: { id: "37i9dQZF1DX64iwDddhmfW", title: "snow globe" } },
   "oud-en-nieuw": { label: "meezingers voor oudejaarsavond", query: "oud en nieuw meezingers", playlist: { id: "4vbxaQxJ5SY1d3VI6gxQwI", title: "Hollandse Meezingers" } },
+  valentijn: { label: "romantische liefdesliedjes", query: "love songs", playlist: { id: "37i9dQZF1DX3Z99viCDp7Q", title: "Wedding Songs" } },
   kerstfeest: { label: "kerstmuziek", query: "kerst hits", playlist: { id: "74MCcW0dOTAVbshPVl3mUQ", title: "Kerst Hits Top 100" } },
   bruiloft: { label: "bruiloftsmuziek", query: "bruiloft muziek", playlist: { id: "37i9dQZF1DX3Z99viCDp7Q", title: "Wedding Songs" } },
   babyshower: { label: "rustige feelgoodmuziek", query: "babyshower feelgood", playlist: { id: "2tUhGmB8Vn6Fe8zRdvGBpE", title: "Happy Hits" } },

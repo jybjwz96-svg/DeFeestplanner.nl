@@ -12,6 +12,7 @@ export const SEASONS: Record<string, Window> = {
   "oud-en-nieuw": [[12, 1], [1, 1]],
   winterfeest: [[12, 1], [2, 28]],
   carnaval: [[1, 15], [3, 5]],
+  valentijn: [[1, 15], [2, 14]],
   pasen: [[3, 1], [4, 25]],
   koningsdag: [[4, 1], [4, 27]],
   communie: [[4, 1], [6, 15]],

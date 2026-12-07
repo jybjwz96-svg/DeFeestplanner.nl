@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { holidayDate } from "@/lib/holidayDate";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Zap } from "lucide-react";
 
@@ -13,6 +14,14 @@ export function QuickStart({ parties }: { parties: { slug: string; name: string;
   const [slug, setSlug] = useState(parties[0]?.slug ?? "");
   const [date, setDate] = useState("");
   const [guests, setGuests] = useState<number | "">("");
+  // Kerst, Pasen, Oud en Nieuw e.d.: datum alvast invullen. Een zelf gekozen datum blijft staan.
+  const suggested = useRef("");
+  useEffect(() => {
+    const h = holidayDate(slug)?.date ?? "";
+    const prev = suggested.current;
+    setDate((d) => (d === "" || d === prev ? h : d));
+    suggested.current = h;
+  }, [slug]);
 
   const go = (e: React.FormEvent) => {
     e.preventDefault();

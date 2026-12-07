@@ -136,7 +136,7 @@ export const GAMES: Game[] = [
     duration: "20 minuten",
     needs: ["Post-its of plakbriefjes", "Pennen"],
     how: "Iedereen krijgt een briefje op zijn voorhoofd met een bekend persoon. Stel om de beurt ja/nee-vragen om te raden wie je bent.",
-    parties: ["verjaardagsfeest", "themafeest", "afscheidsfeest", "housewarming", "tienerfeest"],
+    parties: ["verjaardagsfeest", "themafeest", "afscheidsfeest", "housewarming", "tienerfeest", "valentijn"],
   },
   {
     id: "pubquiz",
@@ -149,7 +149,7 @@ export const GAMES: Game[] = [
     needs: ["Vragen in 4 rondes", "Antwoordbriefjes en pennen", "Kleine prijs voor de winnaars"],
     how: "Maak teams van 3 tot 5 personen. Stel per ronde 10 vragen, bijvoorbeeld over muziek, sport, het jaar van de jarige en algemene kennis. Na elke ronde de stand bekendmaken.",
     tip: "Een fotoronde met babyfoto's van de gasten is altijd een succes.",
-    parties: ["verjaardagsfeest", "jubileumfeest", "afscheidsfeest", "kerstfeest", "winterfeest", "oud-en-nieuw"],
+    parties: ["verjaardagsfeest", "jubileumfeest", "afscheidsfeest", "kerstfeest", "winterfeest", "oud-en-nieuw", "valentijn"],
   },
   {
     id: "fotoquiz-jarige",
@@ -246,7 +246,7 @@ export const GAMES: Game[] = [
     duration: "Zo lang je wilt",
     needs: ["Tv of laptop met YouTube", "Microfoon of bluetooth-speaker"],
     how: "Zoek op YouTube 'karaoke' plus de naam van een liedje en zing mee met de tekst in beeld. Laat gasten vooraf een lievelingsnummer opgeven.",
-    parties: ["verjaardagsfeest", "tienerfeest", "vrijgezellenfeest", "carnaval", "themafeest", "afscheidsfeest"],
+    parties: ["verjaardagsfeest", "tienerfeest", "vrijgezellenfeest", "carnaval", "themafeest", "afscheidsfeest", "valentijn"],
   },
   {
     id: "photobooth",

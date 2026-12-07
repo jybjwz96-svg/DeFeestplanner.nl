@@ -14,6 +14,7 @@ import { ShareShopping } from "./ShareShopping";
 import { SavePlanPanel } from "./SavePlanPanel";
 import { STYLES } from "@/data/styles";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
+import { holidayDate, longDate } from "@/lib/holidayDate";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./useLocalPlan";
 
 /**
@@ -27,7 +28,8 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
       partyType: party.slug,
       name: party.name,
       description: "",
-      date: null,
+      // Kerst, Pasen, Oud en Nieuw e.d.: de datum staat alvast klaar.
+      date: holidayDate(party.slug)?.date ?? null,
       guests: party.defaultGuests,
       location: party.defaultLocation,
       areaM2: null,
@@ -59,6 +61,7 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
   }, [setInput]);
 
   const stats = planStats(lines);
+  const holiday = holidayDate(party.slug);
   const inviteHref = `/uitnodiging?feest=${party.slug}${input.date ? `&datum=${input.date}` : ""}`;
 
   const suggestions = useMemo(() => {
@@ -208,6 +211,12 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
             <CalendarDays className="h-4 w-4 text-ink-muted" /> Wanneer is het feest?
           </label>
           <input id="pp-datum" type="date" className="input" value={input.date ?? ""} onChange={(e) => plan.setInput({ date: e.target.value || null })} />
+          {holiday && input.date === holiday.date && <p className="mt-2 text-xs text-ink-muted">Alvast ingevuld: {holiday.label}. Vier je het op een andere dag? Pas de datum gewoon aan.</p>}
+          {holiday && !input.date && (
+            <button type="button" className="btn btn-ghost mt-2 w-full text-sm" onClick={() => plan.setInput({ date: holiday.date })}>
+              📅 {holiday.label}: {longDate(holiday.date)}
+            </button>
+          )}
           {input.date ? <Countdown date={input.date} className="mt-3" /> : <p className="mt-2 text-xs text-ink-muted">Vul de datum in en zie hoeveel dagen je nog hebt.</p>}
           <a href={`/hoeveel-heb-ik-nodig?gasten=${input.guests}`} className="mt-3 block text-sm font-medium text-accent hover:underline">
             🧮 Hoeveel eten en drinken voor {input.guests} gasten? →
