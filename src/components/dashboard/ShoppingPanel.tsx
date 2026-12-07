@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, Printer, ShoppingBag, ShoppingCart, Truck } from "lucide-react";
+import { ClipboardList, PackageCheck, Printer, ShoppingBag, ShoppingCart, Truck } from "lucide-react";
 import type { PlanItem } from "@/lib/types";
 import { unitLabel } from "@/lib/types";
 import { smartShoppingList } from "@/lib/planner/insights";
@@ -20,9 +20,16 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
     if (!r) setDetail((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? item : i)) }));
   };
 
+  const markOrdered = async (item: PlanItem) => {
+    setDetail((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, status: "besteld" } : i)) }));
+    const r = await call(`/api/plans/${detail.plan.id}/items/${item.id}`, "PATCH", { status: "besteld" });
+    if (!r) setDetail((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? item : i)) }));
+  };
+
   const sections = [
     { key: "supermarkt", title: "Supermarkt (eten en drinken)", icon: ShoppingCart, groups: list.supermarkt },
     { key: "kopen", title: "Winkel of online", icon: ShoppingBag, groups: list.winkel },
+    { key: "besteld", title: "Besteld, nog onderweg", icon: PackageCheck, groups: list.besteld },
     { key: "huren", title: "Huren of reserveren", icon: Truck, groups: list.huren },
     { key: "regelen", title: "Nog beslissen of regelen", icon: ClipboardList, groups: list.regelen },
   ];
@@ -33,7 +40,7 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-2xl font-semibold">Boodschappenlijst</h2>
-          <p className="text-sm text-ink-soft">Alles wat nog gekocht, gehuurd of geregeld moet worden. Vink af zodra het binnen is.</p>
+          <p className="text-sm text-ink-soft">Alles wat nog gekocht, gehuurd of geregeld moet worden. Besteld? Tik op "Besteld". Vink af zodra het binnen is.</p>
         </div>
         <div className="no-print flex flex-wrap gap-2">
           <ShareShopping items={detail.items} title={detail.plan.name} />
@@ -69,7 +76,12 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
                                 {i.name}
                               </span>
                             </label>
-                            {a && s.key !== "regelen" && (
+                            {s.key === "kopen" && !readOnly && (
+                              <button type="button" className="ml-7 mt-1 text-xs font-semibold text-[#5d4683] underline-offset-2 hover:underline" onClick={() => markOrdered(i)}>
+                                ✓ Besteld
+                              </button>
+                            )}
+                            {a && s.key !== "regelen" && s.key !== "besteld" && (
                               <div className="ml-7 mt-1">
                                 <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={styleWord} compact mode={s.key === "huren" ? "huren" : "kopen"} />
                               </div>

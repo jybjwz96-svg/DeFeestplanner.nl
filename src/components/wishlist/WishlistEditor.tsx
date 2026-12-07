@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "@/components/SmartLink";
 import { AlertTriangle, Check, EyeOff, Gift, Loader2, Mail, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { WishItem, WishlistDetail } from "@/lib/wishlist";
-import { BRING_SUGGESTIONS, WISHLIST_PATH, forNameOf, isBringList, listWords } from "@/lib/wishlist";
+import { BRING_SUGGESTIONS, WISHLIST_PATH, forNameOf, isBringList, linkLabel, listWords, nameFromUrl, safeUrl } from "@/lib/wishlist";
 import { WishShopLinks } from "./WishShopLinks";
 import { ShareLink } from "./ShareLink";
 import { AffiliateNotice } from "@/components/ProductLinks";
@@ -42,9 +42,12 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!draft.name.trim()) return setError(`Vul in wat er op de ${w.noun} moet.`);
+    const link = draft.url.trim() ? safeUrl(draft.url.trim()) : null;
+    if (draft.url.trim() && !link) return setError("Deze link klopt niet. Kopieer hem opnieuw uit de webshop.");
+    const name = draft.name.trim() || (link ? nameFromUrl(link) ?? `Cadeau van ${linkLabel(link)}` : "");
+    if (!name) return setError(`Vul in wat er op de ${w.noun} moet.`);
     setBusy("add");
-    const r = await call<{ item: WishItem }>(`${base}/items`, "POST", { ...draft, url: draft.url.trim() || null });
+    const r = await call<{ item: WishItem }>(`${base}/items`, "POST", { ...draft, name, url: link });
     if (r) {
       setDetail((d) => ({ ...d, items: [...d.items, r.item] }));
       setDraft(EMPTY);
@@ -98,6 +101,27 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
             <Plus className="h-5 w-5 text-accent" /> {w.add}
           </h2>
           <form onSubmit={add} className="mt-4 grid gap-3 sm:grid-cols-[1fr_6rem]">
+            {!bring && (
+            <div className="sm:col-span-2">
+              <label htmlFor="w-link" className="label">
+                Link uit een webshop <span className="font-normal text-ink-muted">(optioneel)</span>
+              </label>
+              <input
+                id="w-link"
+                className="input"
+                inputMode="url"
+                value={draft.url}
+                onChange={(e) => {
+                  const url = e.target.value;
+                  const auto = !draft.name.trim() || draft.name === nameFromUrl(draft.url);
+                  setDraft({ ...draft, url, name: auto ? nameFromUrl(url) ?? draft.name : draft.name });
+                }}
+                maxLength={1000}
+                placeholder="Plak de link, bijv. van Intertoys"
+              />
+              <p className="mt-1 text-xs text-ink-muted">Van elke webshop. De naam vullen we vanzelf in, die kun je nog aanpassen.</p>
+            </div>
+            )}
             <div>
               <label htmlFor="w-naam" className="label">
                 Wat staat er op de lijst?
@@ -110,14 +134,6 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
               </label>
               <input id="w-aantal" type="number" min={1} max={99} className="input" value={draft.qty} onChange={(e) => setDraft({ ...draft, qty: Math.max(1, Math.min(99, Number(e.target.value) || 1)) })} />
             </div>
-            {!bring && (
-            <div className="sm:col-span-2">
-              <label htmlFor="w-link" className="label">
-                Link naar het product <span className="font-normal text-ink-muted">(optioneel, plak hem uit de webshop)</span>
-              </label>
-              <input id="w-link" className="input" inputMode="url" value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} maxLength={1000} placeholder="https://…" />
-            </div>
-            )}
             <div className="sm:col-span-2">
               <label htmlFor="w-notitie" className="label">
                 Notitie <span className="font-normal text-ink-muted">(optioneel)</span>

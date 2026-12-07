@@ -27,6 +27,32 @@ export const AMAZON_PARTNER_TAG = "defeestplanne-21";
 const amazonTag = () => process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || AMAZON_PARTNER_TAG;
 const bolTemplate = () => process.env.NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE || BOL_DEFAULT_TEMPLATE;
 
+/**
+ * Awin (partnernetwerk voor o.a. DeubaXXL, HEMA en andere winkels). Publisher-ID van De Feestplanners.
+ * Een winkel gaat pas via Awin als hij hieronder een advertiser-ID (mid) heeft. Vul die ALLEEN in
+ * zodra de winkel je in Awin heeft goedgekeurd; tot die tijd blijven het gewone links.
+ *
+ * Sleutel = aanbieder-id zoals /beheer die uit het webadres haalt (deubaxxl.nl -> "deubaxxl", hema.nl -> "hema").
+ */
+export const AWIN_PUBLISHER_ID = "3180085";
+export const AWIN_ADVERTISERS: Record<string, { name: string; mid: number | null }> = {
+  deubaxxl: { name: "DeubaXXL", mid: null }, // aangevraagd 7 dec 2026, nog niet goedgekeurd
+  hema: { name: "HEMA", mid: null },
+  action: { name: "Action", mid: null },
+};
+
+/** Awin-advertiser-ID als deze aanbieder is goedgekeurd, anders null. */
+export function awinMid(providerId: string): number | null {
+  return AWIN_ADVERTISERS[providerId]?.mid ?? null;
+}
+
+/** Gewone winkellink omzetten naar een Awin-deeplink (alleen bij goedgekeurde winkels). */
+export function awinUrl(url: string, mid: number): string {
+  return `https://www.awin1.com/cread.php?awinmid=${mid}&awinaffid=${AWIN_PUBLISHER_ID}&ued=${encodeURIComponent(url)}`;
+}
+
+const isAwinLink = (url: string) => /^https:\/\/(www\.)?awin1\.com\//.test(url);
+
 export const PROVIDERS: Provider[] = [
   { id: "bol", name: "Bol.com", search: (q) => `https://www.bol.com/nl/nl/s/?searchtext=${encodeURIComponent(q)}`, hosts: ["bol.com", "www.bol.com"] },
   { id: "amazon", name: "Amazon", search: (q) => `https://www.amazon.nl/s?k=${encodeURIComponent(q)}`, hosts: ["amazon.nl", "www.amazon.nl"] },
@@ -49,12 +75,15 @@ export const isRentalProvider = (id: string) => RENTAL_PROVIDERS.some((p) => p.i
 export const providerById = (id: string) => [...PROVIDERS, ...RENTAL_PROVIDERS].find((p) => p.id === id) ?? null;
 
 export function providerName(id: string): string {
-  return providerById(id)?.name ?? (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Webshop");
+  return providerById(id)?.name ?? AWIN_ADVERTISERS[id]?.name ?? (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Webshop");
 }
 
-/** Voeg affiliate-tracking toe aan een (product- of zoek)link als dat is ingesteld. */
+/** Voeg affiliate-tracking toe aan een (product- of zoek)link als dat is ingesteld. Nooit dubbel. */
 export function affiliateUrl(url: string, providerId: string): string {
   try {
+    if (isAwinLink(url)) return url; // al een partnerlink
+    const mid = awinMid(providerId);
+    if (mid) return awinUrl(url, mid);
     if (providerId === "amazon") {
       const u = new URL(url);
       u.searchParams.set("tag", amazonTag());
@@ -74,7 +103,7 @@ export function affiliateUrl(url: string, providerId: string): string {
 export function hasAffiliate(providerId: string): boolean {
   if (providerId === "amazon") return !!amazonTag();
   if (providerId === "bol") return bolTemplate().includes("{url}");
-  return false;
+  return !!awinMid(providerId);
 }
 
 export const AFFILIATE_DISCLAIMER =

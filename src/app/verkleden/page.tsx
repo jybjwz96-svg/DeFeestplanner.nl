@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
-import { ChevronDown, Home, Search } from "lucide-react";
+import { ChevronDown, Home } from "lucide-react";
 import { OpenFromHash } from "@/components/ideas/OpenFromHash";
 import { SWIPE_ITEM } from "@/components/ideas/PartyExtras";
 import { COSTUME_THEMES } from "@/data/costumes";
 import { unsplash } from "@/data/styles";
-import { affiliateUrl, providerById } from "@/lib/affiliate";
+import { providerById } from "@/lib/affiliate";
+import { ShopButtons } from "@/components/ShopButtons";
 
 export const metadata: Metadata = {
   title: "Verkleedideeën en outfits voor een themafeest",
@@ -13,7 +14,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/verkleden" },
 };
 
-const REL = "noopener noreferrer nofollow sponsored";
 
 export default function VerkledenPage() {
   const bol = providerById("bol");
@@ -73,11 +73,9 @@ export default function VerkledenPage() {
                         <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">Nog nodig?</p>
                         <ul className="mt-1 space-y-1 text-sm">
                           {o.buy.map((b) => (
-                            <li key={b.name} className="flex items-center justify-between gap-2">
+                            <li key={b.name} className="flex flex-wrap items-center justify-between gap-2">
                               <span>{b.name}</span>
-                              <a href={affiliateUrl(bol.search(b.search), "bol")} target="_blank" rel={REL} data-klik={b.search} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink">
-                                <Search className="h-3 w-3" /> {bol.name}
-                              </a>
+                              <ShopButtons query={b.search} />
                             </li>
                           ))}
                         </ul>

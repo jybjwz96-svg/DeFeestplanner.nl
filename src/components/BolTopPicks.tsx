@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, Star } from "lucide-react";
+import { ExternalLink, PiggyBank, Star } from "lucide-react";
+import { hasBudgetHere } from "@/lib/budgetSignal";
 import { affiliateUrl } from "@/lib/affiliate";
 
 const REL = "noopener noreferrer nofollow sponsored";
@@ -17,14 +18,15 @@ interface Product {
 }
 
 const memo = new Map<string, Promise<Product[]>>();
-function load(q: string): Promise<Product[]> {
-  let p = memo.get(q);
+function load(q: string, voordelig: boolean): Promise<Product[]> {
+  const key = `${voordelig ? "voordelig:" : ""}${q}`;
+  let p = memo.get(key);
   if (!p) {
-    p = fetch(`/api/bol?q=${encodeURIComponent(q)}`)
+    p = fetch(`/api/bol/top/${voordelig ? "voordelig" : "beste"}/${encodeURIComponent(q.toLowerCase())}`)
       .then((r) => (r.ok ? r.json() : { products: [] }))
       .then((d: { products?: Product[] }) => d.products ?? [])
       .catch(() => []);
-    memo.set(q, p);
+    memo.set(key, p);
   }
   return p;
 }
@@ -35,13 +37,16 @@ function load(q: string): Promise<Product[]> {
  */
 export function BolTopPicks({ query, searchUrl, klik }: { query: string; searchUrl: string; klik?: string }) {
   const [products, setProducts] = useState<Product[] | null>(null);
+  // Budget ingevuld? Dan eerst de voordeligste goede producten (prijzen tonen we nooit).
+  const [voordelig, setVoordelig] = useState(hasBudgetHere);
   useEffect(() => {
     let alive = true;
-    load(query).then((p) => alive && setProducts(p));
+    setProducts(null);
+    load(query, voordelig).then((p) => alive && setProducts(p));
     return () => {
       alive = false;
     };
-  }, [query]);
+  }, [query, voordelig]);
 
   return (
     <div className="basis-full rounded-2xl border border-sand-200 bg-white p-2">
@@ -79,9 +84,20 @@ export function BolTopPicks({ query, searchUrl, klik }: { query: string; searchU
       ) : (
         <p className="px-1.5 py-1 text-xs text-ink-muted">Geen toppers gevonden, bekijk alle resultaten bij bol.</p>
       )}
-      <a href={searchUrl} data-klik={klik ?? query} target="_blank" rel={REL} className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-accent hover:underline">
-        Alles bekijken bij bol <ExternalLink className="h-3 w-3" />
-      </a>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-1">
+        <a href={searchUrl} data-klik={klik ?? query} target="_blank" rel={REL} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-accent hover:underline">
+          Alles bekijken bij bol <ExternalLink className="h-3 w-3" />
+        </a>
+        <button
+          type="button"
+          onClick={() => setVoordelig((v) => !v)}
+          aria-pressed={voordelig}
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition ${voordelig ? "bg-accent-soft text-accent-dark" : "text-ink-soft hover:bg-sand-100"}`}
+          title={voordelig ? "Nu: de voordeligste goede producten. Tik voor de best beoordeelde." : "Toon de voordeligste goede producten"}
+        >
+          <PiggyBank className="h-3 w-3" /> {voordelig ? "Voordelig (budget)" : "Voordeliger"}
+        </button>
+      </div>
     </div>
   );
 }

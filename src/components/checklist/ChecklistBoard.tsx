@@ -39,12 +39,13 @@ export interface BoardPerms {
   status: boolean;
 }
 
-type Filter = "alles" | "open" | "kopen" | "huren" | "in_bezit" | "klaar" | "niet_nodig";
+type Filter = "alles" | "open" | "kopen" | "besteld" | "huren" | "in_bezit" | "klaar" | "niet_nodig";
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "alles", label: "Nodig" },
   { id: "open", label: "Nog regelen" },
-  { id: "kopen", label: "Kopen" },
+  { id: "kopen", label: "Nog bestellen" },
+  { id: "besteld", label: "Besteld" },
   { id: "huren", label: "Huren" },
   { id: "in_bezit", label: "Heb ik al" },
   { id: "klaar", label: "Geregeld" },
@@ -61,6 +62,8 @@ function matches(i: BoardItem, f: Filter): boolean {
       return i.status !== "niet_nodig" && !settled(i);
     case "kopen":
       return i.status === "kopen" && !i.done;
+    case "besteld":
+      return i.status === "besteld" && !i.done;
     case "huren":
       return i.status === "huren" && !i.done;
     case "in_bezit":
@@ -295,7 +298,7 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
   const off = item.status === "niet_nodig";
   const isSettled = settled(item);
   const calcQty = article ? computeQty(ruleFor(article, partyType), effectiveGuests(article, input).count) : null;
-  const statuses = ITEM_STATUSES.filter((s) => !article || (s.id !== "huren" || article.canRent) && (s.id !== "kopen" || article.canBuy));
+  const statuses = ITEM_STATUSES.filter((s) => !article || (s.id !== "huren" || article.canRent) && (s.id !== "kopen" || article.canBuy) && (s.id !== "besteld" || article.canBuy));
 
   const setQty = (q: number) => onPatch(item.key, { qty: Math.max(0, q), qtyManual: true });
   const setStatus = (s: ItemStatus) => onPatch(item.key, s === "in_bezit" ? { status: s, done: true } : { status: s, done: s === "niet_nodig" ? false : item.done });
@@ -465,6 +468,7 @@ function statusClass(s: ItemStatus): string {
     regelen: "border-gold/50 bg-[#fbf3e2] text-[#8a6420]",
     in_bezit: "border-sage/40 bg-sage-soft text-sage",
     kopen: "border-accent/40 bg-accent-soft text-accent-dark",
+    besteld: "border-[#8a6fb0]/40 bg-[#efe9f6] text-[#5d4683]",
     huren: "border-[#7c93a8]/40 bg-[#e6edf3] text-[#3f5d78]",
     niet_nodig: "border-sand-300 bg-sand-100 text-ink-muted",
   }[s];
@@ -599,9 +603,9 @@ function AddPanel({ articles, categories, customCategories = [], items, onAddArt
 export function ProgressSummary({ items, compact = false }: { items: Pick<PlanLine, "status" | "done">[]; compact?: boolean }) {
   const s = planStats(items);
   const rows = [
-    { label: "Nodig", value: s.needed },
     { label: "Geregeld", value: s.settled, tone: "text-sage" },
-    { label: "Nog kopen", value: s.toBuy, tone: "text-accent-dark" },
+    { label: "Nog bestellen", value: s.toBuy, tone: "text-accent-dark" },
+    { label: "Besteld", value: s.ordered, tone: "text-[#5d4683]" },
     { label: "Nog huren", value: s.toRent, tone: "text-[#3f5d78]" },
     { label: "Nog regelen", value: s.toArrange, tone: "text-[#8a6420]" },
     { label: "Heb ik al", value: s.owned },

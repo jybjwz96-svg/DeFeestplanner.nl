@@ -13,7 +13,16 @@ export interface NewProductLink {
 
 /** Aanbieder afleiden uit het webadres. */
 export function providerForUrl(url: string): string {
-  const host = new URL(url).hostname.replace(/^www\./, "");
+  const u = new URL(url);
+  let host = u.hostname.replace(/^www\./, "");
+  // Een geplakte Awin-partnerlink: de echte winkel staat in "ued".
+  if (host === "awin1.com") {
+    try {
+      host = new URL(u.searchParams.get("ued") ?? "").hostname.replace(/^www\./, "");
+    } catch {
+      return "overig";
+    }
+  }
   if (host === "bol.com" || host.endsWith(".bol.com")) return "bol";
   if (/^amazon\.(nl|de|com|com\.be)$/.test(host) || host === "amzn.to" || host === "amzn.eu") return "amazon";
   return host.split(".").slice(-2, -1)[0] || "overig";

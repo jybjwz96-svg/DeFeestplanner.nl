@@ -386,10 +386,10 @@ export function TimelinePanel() {
 /** Zet de openstaande taken in je eigen agenda (download een .ics-bestand). */
 export function CalendarButton() {
   const { detail, toast } = useDashboard();
-  const { plan, tasks } = detail;
+  const { plan, tasks, items } = detail;
   if (!plan.date) return null;
   const download = () => {
-    const ics = planToIcs(plan, tasks, todayIso(), window.location.href.split("?")[0]);
+    const ics = planToIcs(plan, tasks, todayIso(), window.location.href.split("?")[0], items);
     if (!ics) return;
     try {
       const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
@@ -400,7 +400,7 @@ export function CalendarButton() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast("Agendabestand gedownload. Open het om de taken in je agenda te zetten.");
+      toast("Agendabestand gedownload. Open het: je taken komen in je agenda, met een melding om 9 uur op de dag zelf.");
     } catch {
       toast("Downloaden lukte niet. Probeer het in een andere browser.", "fout");
     }

@@ -5,6 +5,7 @@ import { getPartyType, listArticles, listPartyTypes } from "@/lib/db/catalog";
 import { generateProposal } from "@/lib/planner/generate";
 import { HERO_PHOTO, PHOTO_STYLES, unsplash, unsplashSrcSet } from "@/data/styles";
 import { PartyVisual } from "@/components/Visuals";
+import { LazyImg } from "@/components/LazyImg";
 import { UpcomingOccasions } from "@/components/home/UpcomingOccasions";
 import { SeasonShopBlock } from "@/components/home/SeasonShopBlock";
 import type { Metadata } from "next";
@@ -67,7 +68,7 @@ export default async function HomePage() {
       {/* HERO: één duidelijke hoofdknop, de rest als kleine links */}
       <section className="relative isolate overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=55"), [480, 800, 1200, 1600, 2000])} sizes="(min-width: 640px) 100vw, 300px" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
+        <img src={unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=45")} srcSet={unsplashSrcSet(unsplash(HERO_PHOTO.id, 1600).replace("q=70", "q=45"), [640, 800, 1200, 1600, 2000])} sizes="(min-width: 640px) 100vw, 300px" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
         <div className="container-page grid items-center gap-10 pt-8 pb-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
           <div className="animate-fade-up space-y-4 text-white sm:space-y-5">
@@ -135,7 +136,7 @@ export default async function HomePage() {
         <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-4 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {popular.map((p, i) => (
             <Link key={p.slug} href={`/feesten/${p.slug}`} className={`card group relative w-36 shrink-0 snap-start overflow-hidden sm:w-auto ${i >= 6 ? "sm:hidden" : ""}`}>
-              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-32 transition duration-500 group-hover:scale-[1.03] sm:h-52" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 150px" />
+              <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="h-32 transition duration-500 group-hover:scale-[1.03] sm:h-52" size="sm" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 150px" defer={i >= 3} />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f1813]/85 via-[#1f1813]/45 to-transparent p-2.5 pt-10 text-white sm:p-4 sm:pt-16">
                 <p className="font-display text-base font-semibold leading-tight sm:text-2xl">{p.name}</p>
                 <p className="mt-0.5 hidden text-sm text-white/85 sm:block">{p.tagline}</p>
@@ -194,8 +195,7 @@ export default async function HomePage() {
         <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
           {PHOTO_STYLES().slice(0, 10).map((st) => (
             <Link key={st.id} href={`/inspiratie/${st.id}`} className="card group relative h-40 w-32 shrink-0 snap-start overflow-hidden sm:h-56 sm:w-44">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={unsplash(st.photos[0].id, 320, 448).replace("q=70", "q=60")} alt={st.photos[0].alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+              <LazyImg src={unsplash(st.photos[0].id, 256, 358).replace("q=70", "q=60")} srcSet={`${unsplash(st.photos[0].id, 256, 358).replace("q=70", "q=60")} 256w, ${unsplash(st.photos[0].id, 352, 492).replace("q=70", "q=60")} 352w`} sizes="(min-width: 640px) 176px, 128px" alt={st.photos[0].alt} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f1813]/85 to-transparent p-2.5 pt-10 text-white">
                 <p className="font-display text-base font-semibold leading-tight">{st.name}</p>
                 <span className="mt-1.5 flex gap-1" aria-hidden>

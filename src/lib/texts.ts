@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { aiProvider } from "./assistant";
 
 /**
  * Teksthulp: Sinterklaasgedicht, versje op een kaart, korte speech of bedankje.
@@ -110,7 +111,7 @@ export function templateText(req: TextRequest): string {
 
 export async function writeText(req: TextRequest): Promise<TextResult> {
   const fallback = (notice?: string): TextResult => ({ mode: "sjabloon", text: templateText(req), notice });
-  const provider = process.env.GEMINI_API_KEY ? "gemini" : process.env.ANTHROPIC_API_KEY ? "claude" : null;
+  const provider = aiProvider();
   if (!provider) return fallback();
   const { system, user } = buildPrompt(req);
   try {

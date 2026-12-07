@@ -154,7 +154,10 @@ export async function updateItem(planId: string, itemId: number, patch: Partial<
   const db = supabase();
   const cols = toColumns(patch, ITEM_COLUMNS);
   if (Object.keys(cols).length) {
-    check(await db.from("plan_items").update(cols).eq("id", itemId).eq("plan_id", planId), "artikel wijzigen");
+    const res = await db.from("plan_items").update(cols).eq("id", itemId).eq("plan_id", planId);
+    // Database nog niet bijgewerkt voor "besteld" (pakket 12)? Dan blijft het artikel op "kopen" staan, zonder foutmelding.
+    if (res.error?.code === "23514" && cols.status === "besteld") check(await db.from("plan_items").update({ ...cols, status: "kopen" }).eq("id", itemId).eq("plan_id", planId), "artikel wijzigen");
+    else check(res, "artikel wijzigen");
     await touch(planId);
   }
   const r = check(await db.from("plan_items").select("*").eq("id", itemId).eq("plan_id", planId).maybeSingle(), "artikel lezen") as Row | null;
@@ -200,4 +203,19 @@ export async function deleteTask(planId: string, taskId: number): Promise<boolea
 export async function addCategory(planId: string, name: string): Promise<void> {
   check(await supabase().from("plan_categories").upsert({ plan_id: planId, name }), "categorie toevoegen");
   await touch(planId);
+}
+
+/**
+ * Budget bij een planning (tabel plan_budgets, pakket 12).
+ * Bestaat de tabel nog niet, dan geven we "undefined" terug: de site valt dan terug op opslag in de browser.
+ */
+export async function getBudget(planId: string): Promise<unknown | null | undefined> {
+  const r = await supabase().from("plan_budgets").select("data").eq("plan_id", planId).maybeSingle();
+  if (r.error) return undefined;
+  return (r.data as { data: unknown } | null)?.data ?? null;
+}
+
+export async function setBudget(planId: string, data: unknown): Promise<boolean> {
+  const r = await supabase().from("plan_budgets").upsert({ plan_id: planId, data, updated_at: new Date().toISOString() });
+  return !r.error;
 }

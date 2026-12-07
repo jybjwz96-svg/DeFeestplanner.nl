@@ -55,7 +55,7 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
         <IdeaGroup id="alles" title="Alles in één lijst" emoji="🛒" count={ideas.length}>
           <ul className="px-5 py-2">
             {ideas.map((x) => (
-              <li key={x.name} className="flex items-center justify-between gap-3 border-b border-sand-100 py-2 last:border-0">
+              <li key={x.name} className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-100 py-2 last:border-0">
                 <label className="flex min-w-0 items-center gap-2 text-sm">
                   <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--color-accent)]" />
                   <span className="leading-tight">{x.name}</span>

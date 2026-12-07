@@ -73,3 +73,11 @@ export async function deleteTask(planId: string, taskId: number): Promise<boolea
 export async function addCategory(planId: string, name: string): Promise<void> {
   return (await repo()).addCategory(planId, name);
 }
+
+/** Budget bij een planning. undefined = opslag (nog) niet beschikbaar; null = nog niets ingevuld. */
+export async function getBudget(planId: string): Promise<unknown | null | undefined> {
+  return (await repo()).getBudget(planId);
+}
+export async function setBudget(planId: string, data: unknown): Promise<boolean> {
+  return (await repo()).setBudget(planId, data);
+}

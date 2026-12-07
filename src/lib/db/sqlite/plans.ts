@@ -175,3 +175,21 @@ export function addCategory(planId: string, name: string): void {
   getDb().prepare("INSERT OR IGNORE INTO plan_categories (plan_id, name) VALUES (?, ?)").run(planId, name);
   touch(planId);
 }
+
+/** Budget bij een planning (pakket 12). */
+export function getBudget(planId: string): unknown | null | undefined {
+  const r = getDb().prepare("SELECT data FROM plan_budgets WHERE plan_id = ?").get(planId) as { data: string } | undefined;
+  if (!r) return null;
+  try {
+    return JSON.parse(r.data);
+  } catch {
+    return null;
+  }
+}
+
+export function setBudget(planId: string, data: unknown): boolean {
+  getDb()
+    .prepare("INSERT INTO plan_budgets (plan_id, data, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(plan_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
+    .run(planId, JSON.stringify(data));
+  return true;
+}

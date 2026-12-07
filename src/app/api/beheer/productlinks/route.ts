@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { goTo, isAdmin } from "@/lib/admin";
-import { addProductLink, hideProductLink, listArticles } from "@/lib/db/catalog";
+import { addProductLink, hideProductLink, listArticles, listProductLinks } from "@/lib/db/catalog";
 import { parseProductLinkForm } from "@/lib/productLinkForm";
 
 /** Productlinks beheren vanaf /beheer: toevoegen of verbergen (nooit wissen). */
@@ -17,6 +17,9 @@ export async function POST(req: Request) {
     }
     const parsed = parseProductLinkForm(form, new Set((await listArticles()).map((a) => a.slug)));
     if (!parsed.ok) return goTo(`/beheer?product=${parsed.error}#productlinks`);
+    // Geen dubbele links: dezelfde link bij hetzelfde artikel staat er al.
+    const same = (u: string) => u.replace(/\/+$/, "").toLowerCase();
+    if ((await listProductLinks()).some((l) => l.articleSlug === parsed.value.articleSlug && same(l.url) === same(parsed.value.url))) return goTo("/beheer?product=dubbel#productlinks");
     await addProductLink(parsed.value);
     refresh();
     return goTo("/beheer?product=toegevoegd#productlinks");

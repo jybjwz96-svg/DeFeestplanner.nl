@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, ExternalLink, Info, Search, Star, Truck } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, Info, Search, ShoppingBasket, Star, Truck } from "lucide-react";
 import { BolTopPicks, bolTopEnabled } from "./BolTopPicks";
 import { shopSearchUrl, shopsForCategory } from "@/lib/shops";
 import type { Article, ProductLink } from "@/lib/types";
@@ -16,6 +16,21 @@ const REL = "noopener noreferrer nofollow sponsored";
  */
 export type LinkMode = "kopen" | "huren" | "beide";
 
+/**
+ * Eten en vers drinken: dat bestel je niet bij bol of Amazon. Daar tonen we geen webwinkels,
+ * alleen een tip (supermarkt, bakker, cateraar). Spullen zoals een barbecue of houtskool en
+ * houdbare dingen (snoep, wijn, pepernoten) houden hun winkelknoppen gewoon.
+ */
+export const NO_WEBSHOP_ARTICLES = new Set([
+  "bbq-vlees", "bbq-vega", "bbq-catering", "salades-brood", "hapjes", "bittergarnituur", "buffet", "foodtruck", "zelf-koken",
+  "taart", "bruidstaart", "gebak", "traktaties", "kerstdiner", "soep", "paasbrunch", "ijs", "frisdrank", "bier",
+]);
+
+/** Hoort dit artikel in de supermarkt of bij de cateraar in plaats van een webwinkel? */
+export function noWebshop(article: { slug?: string; category: string }, custom = false): boolean {
+  return article.slug ? NO_WEBSHOP_ARTICLES.has(article.slug) : custom && article.category === "catering";
+}
+
 /** Welke links passen bij een status: kopen, huren, of (nog niet besloten) allebei voor zover mogelijk. */
 export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "canRent">): LinkMode {
   if (status === "kopen") return "kopen";
@@ -23,9 +38,12 @@ export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "c
   return article.canBuy && article.canRent ? "beide" : article.canRent ? "huren" : "kopen";
 }
 
-export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent">; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean }) {
+export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent"> & { slug?: string }; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean }) {
   const query = article.category === "decoratie" && styleWord ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
+  const food = noWebshop(article, custom);
   const buy = mode !== "huren";
+  // Eten: geen zoekknoppen naar webwinkels (eigen productlinks uit /beheer blijven wel staan).
+  const shops = buy && !food;
   const rent = mode !== "kopen" && article.canRent;
   const links = allLinks.filter((l) => (isRentalProvider(l.provider) ? rent : buy));
   const [bolOpen, setBolOpen] = useState(false);
@@ -98,7 +116,12 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
             <Truck className="h-3 w-3" /> Zoek {p.name} in de buurt
           </a>
         ))}
-      {buy && PROVIDERS.filter((p) => !links.some((l) => l.provider === p.id)).map((p) =>
+      {buy && food && (
+        <span className="inline-flex items-center gap-1 px-1 py-1 text-xs text-ink-muted">
+          <ShoppingBasket className="h-3 w-3" /> Haal je bij de supermarkt, bakker of cateraar
+        </span>
+      )}
+      {shops && PROVIDERS.filter((p) => !links.some((l) => l.provider === p.id)).map((p) =>
         p.id === "bol" && bolTopEnabled() ? (
           <button
             key={p.id}
@@ -125,8 +148,8 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
         </a>
         ),
       )}
-      {buy && <MoreShops category={article.category} query={query} />}
-      {buy && bolOpen && <BolTopPicks query={query} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
+      {shops && <MoreShops category={article.category} query={query} />}
+      {shops && bolOpen && <BolTopPicks query={query} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, ChevronDown, Music, X } from "lucide-react";
 import { spotifyUrl, styleMusic } from "@/data/music";
+import { LazyImg } from "./LazyImg";
 import { STYLES, styleById, unsplash, type PartyStyle } from "@/data/styles";
 import { StyleSwatch } from "./StyleSwatch";
 
@@ -30,8 +31,7 @@ export function StylePicker({ value, onChange, suggested = [] }: { value: string
             }`}
           >
             {s.photos[0] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={unsplash(s.photos[0].id, 320, 200)} alt="" className="h-20 w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+              <LazyImg src={unsplash(s.photos[0].id, 320, 200)} alt="" className="h-20 w-full object-cover transition duration-500 group-hover:scale-105" />
             ) : (
               <StyleSwatch style={s} className="h-20 w-full transition duration-500 group-hover:scale-105" />
             )}

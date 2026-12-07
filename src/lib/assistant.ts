@@ -18,7 +18,29 @@ export interface AssistantResult {
   articles: { slug: string; priority: Priority; reason: string }[];
   customItems: { name: string; category: string; qty: number; unit: Unit; reason: string }[];
   activities: string[];
+  /** Feestontwerp (alleen in AI-modus): sfeer, kleuren, decoratie, verlichting, hapjes en drankjes. */
+  design?: PartyDesign;
   notice?: string;
+}
+
+export interface PartyDesign {
+  sfeer: string;
+  kleuren: string[];
+  decoratie: string[];
+  verlichting: string[];
+  hapjes: string[];
+  drankjes: string[];
+  tips: string[];
+}
+
+/**
+ * AI staat standaard UIT. Aanzetten = in Netlify een sleutel invullen (GEMINI_API_KEY of ANTHROPIC_API_KEY)
+ * en opnieuw deployen. Tijdelijk uitzetten zonder de sleutel te wissen: AI_ASSISTENT=uit.
+ * Let op: voor bezoekers uit Europa mag alleen een BETAALDE Gemini-sleutel (voorwaarden Google).
+ */
+export function aiProvider(): "gemini" | "claude" | null {
+  if ((process.env.AI_ASSISTENT ?? "").toLowerCase() === "uit") return null;
+  return process.env.GEMINI_API_KEY ? "gemini" : process.env.ANTHROPIC_API_KEY ? "claude" : null;
 }
 
 /** Regel-gebaseerde assistent: werkt altijd, ook zonder API-sleutel. */
@@ -52,6 +74,17 @@ const AiSchema = z.object({
     .array(z.object({ name: z.string(), category: z.string(), qty: z.number(), unit: z.string(), reason: z.string() }))
     .describe("Benodigdheden die niet in de catalogus staan"),
   activities: z.array(z.string()).describe("3 tot 6 concrete activiteiten of programma-onderdelen"),
+  design: z
+    .object({
+      sfeer: z.string().describe("Twee zinnen over de sfeer en feeststijl"),
+      kleuren: z.array(z.string()).describe("3 tot 4 kleuren als hexcode, bijv. #F2C14E"),
+      decoratie: z.array(z.string()).describe("4 tot 6 concrete decoratie-ideeën"),
+      verlichting: z.array(z.string()).describe("2 tot 4 ideeën voor verlichting"),
+      hapjes: z.array(z.string()).describe("4 tot 6 hapjes die bij het feest passen"),
+      drankjes: z.array(z.string()).describe("3 tot 5 drankjes, ook alcoholvrij"),
+      tips: z.array(z.string()).describe("2 tot 3 praktische tips"),
+    })
+    .describe("Feestontwerp"),
 });
 
 /**
@@ -63,13 +96,14 @@ export async function runAssistant(
   catalog: { articles: Article[]; categories: Category[]; parties: PartyType[] },
 ): Promise<AssistantResult> {
   const rules = ruleBasedAssistant(description);
-  const provider = process.env.GEMINI_API_KEY ? "gemini" : process.env.ANTHROPIC_API_KEY ? "claude" : null;
+  const provider = aiProvider();
   if (!provider) return rules;
 
   const catalogText = catalog.articles.map((a) => `${a.slug} | ${a.name} | ${a.category}`).join("\n");
   const system = [
     "Je bent de feestassistent van DeFeestplanners.nl. Je helpt Nederlandstalige gebruikers die een feest organiseren maar niet precies weten wat ze nodig hebben.",
     "Lees de omschrijving en stel een praktische, complete lijst benodigdheden en activiteiten samen.",
+    "Maak ook een feestontwerp (design): sfeer, kleurenpalet, decoratie, verlichting, hapjes, drankjes en tips die echt bij deze omschrijving passen.",
     "Kies artikelen uitsluitend uit de catalogus hieronder (gebruik exact de slug). Neem basiszaken mee zoals servetten, vuilniszakken en drinken.",
     "Zet iets alleen in customItems als het echt niet in de catalogus staat. Noem geen prijzen, winkels of merken.",
     `Feeststijlen (gebruik het id voor style als er één past): ${STYLES.map((st) => `${st.id} (${st.name})`).join(", ")}.`,
@@ -112,6 +146,7 @@ export async function runAssistant(
           reason: c.reason.slice(0, 300),
         })),
       activities: out.activities.slice(0, 8),
+      design: cleanDesign(out.design),
     };
   } catch (e) {
     if (e instanceof Anthropic.APIError) console.error(`[assistent] Claude API-fout ${e.status}: ${e.message}`);
@@ -121,6 +156,22 @@ export async function runAssistant(
 }
 
 type AiOutput = z.infer<typeof AiSchema>;
+
+/** AI-ontwerp opschonen: korte teksten, alleen geldige kleurcodes, geen lege lijsten. */
+export function cleanDesign(d: Partial<PartyDesign> | undefined): PartyDesign | undefined {
+  if (!d) return undefined;
+  const list = (v: unknown, max: number) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()).map((x) => x.trim().slice(0, 140)).slice(0, max) : []);
+  const out: PartyDesign = {
+    sfeer: typeof d.sfeer === "string" ? d.sfeer.trim().slice(0, 400) : "",
+    kleuren: list(d.kleuren, 5).filter((c) => /^#[0-9a-f]{6}$/i.test(c)),
+    decoratie: list(d.decoratie, 6),
+    verlichting: list(d.verlichting, 4),
+    hapjes: list(d.hapjes, 6),
+    drankjes: list(d.drankjes, 5),
+    tips: list(d.tips, 3),
+  };
+  return out.sfeer || out.decoratie.length || out.hapjes.length ? out : undefined;
+}
 
 async function callClaude(system: string, description: string): Promise<AiOutput | null> {
   const client = new Anthropic();
@@ -162,8 +213,21 @@ const GEMINI_SCHEMA = {
       },
     },
     activities: { type: "ARRAY", items: S.str },
+    design: {
+      type: "OBJECT",
+      properties: {
+        sfeer: S.str,
+        kleuren: { type: "ARRAY", items: S.str },
+        decoratie: { type: "ARRAY", items: S.str },
+        verlichting: { type: "ARRAY", items: S.str },
+        hapjes: { type: "ARRAY", items: S.str },
+        drankjes: { type: "ARRAY", items: S.str },
+        tips: { type: "ARRAY", items: S.str },
+      },
+      required: ["sfeer", "kleuren", "decoratie", "verlichting", "hapjes", "drankjes", "tips"],
+    },
   },
-  required: ["name", "guests", "location", "style", "baseParty", "articles", "customItems", "activities"],
+  required: ["name", "guests", "location", "style", "baseParty", "articles", "customItems", "activities", "design"],
 };
 
 /** Google Gemini via de REST-API (geen extra pakket nodig). Model instelbaar met GEMINI_MODEL (standaard gemini-flash-lite-latest). */
