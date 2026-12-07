@@ -44,7 +44,8 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
   const buy = mode !== "huren";
   // Eten: geen zoekknoppen naar webwinkels (eigen productlinks uit /beheer blijven wel staan).
   const shops = buy && !food;
-  const rent = mode !== "kopen" && article.canRent;
+  // Ook bij "kopen" een huurknop als het artikel goed te huur is (disco, geluid, partytent): huren is vaak handiger.
+  const rent = !!article.canRent;
   const links = allLinks.filter((l) => (isRentalProvider(l.provider) ? rent : buy));
   const [bolOpen, setBolOpen] = useState(false);
   // Naam voor de klikteller (GoatCounter). Eigen artikelen van bezoekers tellen we zonder naam.
@@ -113,7 +114,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
             className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink"
             title={`Zoek verhuurders voor "${article.searchQuery}" (opent in nieuw tabblad)`}
           >
-            <Truck className="h-3 w-3" /> Zoek {p.name} in de buurt
+            <Truck className="h-3 w-3" /> {mode === "kopen" ? "Of huren" : `Zoek ${p.name} in de buurt`}
           </a>
         ))}
       {buy && food && (
