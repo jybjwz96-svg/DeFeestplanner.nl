@@ -1,9 +1,9 @@
 import { ExternalLink, Search, ShoppingBag } from "lucide-react";
-import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
+import { PROVIDERS, affiliateUrl, partnerOwnLink } from "@/lib/affiliate";
 import { linkLabel } from "@/lib/wishlist";
 
 const REL_SHOP = "noopener noreferrer nofollow sponsored";
-/** Links die de maker zelf plakt: niet van ons, dus zonder "sponsored". */
+/** Links die de maker zelf plakt naar een andere winkel: niet van ons, dus zonder "sponsored". */
 const REL_OWN = "noopener noreferrer nofollow";
 
 /**
@@ -12,11 +12,14 @@ const REL_OWN = "noopener noreferrer nofollow";
  */
 export function WishShopLinks({ name, url }: { name: string; url: string | null }) {
   if (url) {
+    // Gewone bol- of Amazon-link? Dan met onze partnercode (zelfde product, kost de gast niets extra).
+    const own = partnerOwnLink(url);
     return (
       <a
-        href={url}
+        href={own.url}
+        data-klik={own.partner ? "wenslijst-link" : undefined}
         target="_blank"
-        rel={REL_OWN}
+        rel={own.partner ? REL_SHOP : REL_OWN}
         className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-sm font-semibold text-accent-dark transition hover:bg-accent hover:text-white"
         title={`Open dit cadeau bij ${linkLabel(url)} (nieuw tabblad)`}
       >
