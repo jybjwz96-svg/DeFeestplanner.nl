@@ -46,6 +46,7 @@ import { DashboardProvider, useDashboard } from "./context";
 import { ItemsPanel } from "./ItemsPanel";
 import { CalendarButton, ChecklistPanel, TaskCheckbox, TimelinePanel } from "./TasksPanels";
 import { smartReminders } from "@/lib/reminders";
+import { PlanYourOwn } from "@/components/PlanYourOwn";
 import { ShoppingPanel } from "./ShoppingPanel";
 
 const TABS = [
@@ -169,6 +170,7 @@ function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }
         {tab === "delen" && <SharePanel exportBase={exportBase} />}
         {tab === "instellingen" && access === "eigenaar" && <SettingsPanel />}
       </div>
+      {access !== "eigenaar" && <PlanYourOwn source={access === "helper" ? "samen" : "gedeeld"} made="Deze planning is gemaakt met De Feestplanners." />}
     </div>
   );
 }
