@@ -66,7 +66,7 @@ const stem = (w: string) => w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
  * Met voordelig = true (bezoeker heeft een budget ingevuld): alleen de goedkoopste helft van
  * de goede producten, goedkoopste eerst. De prijs zelf tonen we nooit.
  */
-export function pickBest(items: ApiProduct[], query: string, max = 4, voordelig = false): BolProduct[] {
+export function pickBest(items: ApiProduct[], query: string, max = 4, voordelig = false, strict = false): BolProduct[] {
   const words = query.split(/[\s-]+/).filter((w) => w.length >= 4).map(stem);
   const price = new Map<string, number>();
   const products: BolProduct[] = items
@@ -81,7 +81,8 @@ export function pickBest(items: ApiProduct[], query: string, max = 4, voordelig 
     return words.some((w) => title.includes(w));
   };
   const relevant = products.filter(onTopic);
-  const pool = (relevant.length >= 2 ? relevant : products).filter((p) => p.rating === null || p.rating >= 3.5);
+  // strict: nooit producten die niet over de zoekterm gaan (dan liever niets of een bredere zoekterm)
+  const pool = (strict || relevant.length >= 2 ? relevant : products).filter((p) => p.rating === null || p.rating >= 3.5);
   if (voordelig) {
     const priced = pool.filter((p) => price.has(p.url)).sort((a, b) => price.get(a.url)! - price.get(b.url)!);
     if (priced.length >= 2) {
@@ -123,6 +124,32 @@ export async function bolStatus(): Promise<Record<string, string>> {
   return out;
 }
 
+/** Voorvoegsels die bol-zoeken vaak te smal maken: "tafelconfetti" -> "confetti". */
+const PREFIXES = ["verjaardags", "verjaardag", "kinderfeest", "huwelijks", "bruiloft", "wegwerp", "papieren", "kinder", "tafel", "feest", "party", "kerst", "mini", "led"];
+
+/**
+ * Zoektermen om achter elkaar te proberen als de eerste te weinig goede producten geeft:
+ * eerst de zoekterm zelf, dan zonder voorvoegsel, dan het langste losse woord.
+ */
+export function queryVariants(query: string): string[] {
+  const q = query.trim().toLowerCase();
+  const out = [q];
+  const words = q.split(/\s+/).filter(Boolean);
+  for (const w of words) {
+    const pre = PREFIXES.find((p) => w.startsWith(p) && w.length - p.length >= 4);
+    if (pre) out.push(words.map((x) => (x === w ? w.slice(pre.length).replace(/^-/, "") : x)).join(" "));
+  }
+  if (words.length > 1) {
+    const longest = [...words].sort((a, b) => b.length - a.length)[0];
+    if (longest.length >= 5) {
+      out.push(longest);
+      const pre = PREFIXES.find((p) => longest.startsWith(p) && longest.length - p.length >= 4);
+      if (pre) out.push(longest.slice(pre.length).replace(/^-/, ""));
+    }
+  }
+  return [...new Set(out)].slice(0, 4);
+}
+
 const cache = new Map<string, { at: number; products: BolProduct[] }>();
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -132,6 +159,20 @@ export async function bestBolProducts(query: string, voordelig = false): Promise
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < DAY) return hit.products;
 
+  // Probeer de zoekterm; geeft die te weinig goede producten, dan een bredere variant.
+  let products: BolProduct[] = [];
+  for (const variant of queryVariants(query)) {
+    const found = await searchBol(variant, voordelig);
+    for (const p of found) if (!products.some((x) => x.url === p.url)) products.push(p);
+    if (products.length >= 3) break;
+  }
+  products = products.slice(0, 4);
+  if (cache.size > 500) cache.clear();
+  cache.set(key, { at: Date.now(), products });
+  return products;
+}
+
+async function searchBol(query: string, voordelig: boolean): Promise<BolProduct[]> {
   const params = new URLSearchParams({
     "search-term": query,
     "country-code": "NL",
@@ -148,8 +189,5 @@ export async function bestBolProducts(query: string, voordelig = false): Promise
   if (res.status === 401) token = null;
   if (!res.ok) throw new Error(`bol zoeken: ${res.status}`);
   const data = (await res.json()) as { results?: ApiProduct[] };
-  const products = pickBest(data.results ?? [], query, 4, voordelig);
-  if (cache.size > 500) cache.clear();
-  cache.set(key, { at: Date.now(), products });
-  return products;
+  return pickBest(data.results ?? [], query, 4, voordelig, true);
 }

@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 import { AWIN_ADVERTISERS, affiliateUrl, awinUrl, hasAffiliate } from "@/lib/affiliate";
@@ -126,5 +128,19 @@ describe("pakket 12: AI-feestontwerper (standaard uit)", async () => {
     expect(d.kleuren).toEqual(["#F2C14E"]);
     expect(d.decoratie).toEqual(["Lampionnen"]);
     expect(cleanDesign({ sfeer: "", decoratie: [], hapjes: [] })).toBeUndefined();
+  });
+});
+
+describe("bol-toppers: bredere zoekterm als het te smal is", async () => {
+  const { queryVariants, pickBest } = await import("@/lib/bolCatalog");
+  it("haalt voorvoegsels weg en probeert het hoofdwoord", () => {
+    expect(queryVariants("tafelconfetti")).toEqual(["tafelconfetti", "confetti"]);
+    expect(queryVariants("feestdecoratie pakket")).toEqual(["feestdecoratie pakket", "decoratie pakket", "feestdecoratie", "decoratie"]);
+    expect(queryVariants("ballonnen")).toEqual(["ballonnen"]);
+  });
+  it("toont in strikte modus nooit producten die er niet over gaan", () => {
+    const items = [{ title: "12x Hawai krans", url: "https://www.bol.com/x", rating: 4.5 }];
+    expect(pickBest(items, "confetti", 4, false, true)).toEqual([]);
+    expect(pickBest([...items, { title: "Confetti goud 100 gram", url: "https://www.bol.com/y", rating: 4.2 }], "confetti", 4, false, true).map((p) => p.title)).toEqual(["Confetti goud 100 gram"]);
   });
 });
