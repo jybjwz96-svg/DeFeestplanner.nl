@@ -6,6 +6,7 @@ import {
   Calculator,
   Check,
   ChevronDown,
+  ChevronUp,
   Copy,
   FolderPlus,
   Lightbulb,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   Ruler,
   Search,
+  Star,
   Sun,
   Trash2,
   Undo2,
@@ -27,6 +29,8 @@ import { styleById } from "@/data/styles";
 import { activeGroups, displayCategory, groupLines, type ArticleGroup } from "@/data/articleGroups";
 import { Icon } from "@/components/Icon";
 import { ProductLinks, linkModeFor } from "@/components/ProductLinks";
+import { BolTopPicks, bolTopEnabled } from "@/components/BolTopPicks";
+import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
 
 export interface BoardItem extends PlanLine {
   key: string;
@@ -480,6 +484,8 @@ function AddPanel({ articles, categories, customCategories = [], items, onAddArt
   const [f, setF] = useState({ name: "", category: categories[0]?.slug ?? "praktisch", qty: "1", unit: "stuk" as Unit });
   const [cat, setCat] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [bolOpen, setBolOpen] = useState(false);
+  const [added, setAdded] = useState("");
   const present = new Map(items.map((i) => [i.articleSlug, i]));
   const s = q.trim().toLowerCase();
   const results = s.length >= 2 ? articles.filter((a) => a.name.toLowerCase().includes(s) || a.tags.some((t) => t.includes(s))).slice(0, 8) : [];
@@ -544,7 +550,43 @@ function AddPanel({ articles, categories, customCategories = [], items, onAddArt
               );
             })}
           </ul>
-          {s.length >= 2 && !results.length && <p className="mt-3 text-sm text-ink-muted">Niets gevonden. Voeg het toe als eigen artikel.</p>}
+          {s.length >= 3 && (
+            // Niet in onze lijst (of iets anders nodig)? Zoek het meteen bij bol of zet het als eigen artikel op je lijst.
+            <div className="mt-3 rounded-2xl bg-sand-50 p-3 text-sm">
+              <p className="text-ink-soft">{results.length ? "Iets anders nodig?" : "Niet in onze lijst."} Zoek &quot;{q.trim()}&quot; bij bol of zet het op je lijst.</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {bolTopEnabled() ? (
+                  <button type="button" onClick={() => setBolOpen((v) => !v)} aria-expanded={bolOpen} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-sm transition hover:bg-sand-100">
+                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> Beste bij bol {bolOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                  </button>
+                ) : (
+                  <a href={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(q.trim()), "bol")} target="_blank" rel="sponsored nofollow noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-sm transition hover:bg-sand-100">
+                    <Search className="h-3 w-3" /> Zoek bij bol
+                  </a>
+                )}
+                {onAddCustom && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={added === s}
+                    onClick={async () => {
+                      const r = await onAddCustom({
+                        articleSlug: null, name: q.trim().charAt(0).toUpperCase() + q.trim().slice(1, 160), category: f.category, qty: 1, qtyManual: true, unit: "stuk",
+                        status: "kopen", done: false, priority: "aanbevolen", note: "", source: "handmatig",
+                      });
+                      if (r) return setErr(r);
+                      setErr(null);
+                      setAdded(s);
+                    }}
+                  >
+                    {added === s ? <><Check className="h-3.5 w-3.5" /> Op je lijst</> : <><Plus className="h-3.5 w-3.5" /> Op mijn lijst</>}
+                  </button>
+                )}
+              </div>
+              {bolOpen && bolTopEnabled() && <BolTopPicks query={q.trim()} klik="eigen artikel" searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(q.trim()), "bol")} />}
+              {err && <p className="mt-2 text-xs text-danger">{err}</p>}
+            </div>
+          )}
         </div>
       )}
 
