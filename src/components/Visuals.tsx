@@ -1,6 +1,7 @@
 import type { PartyTheme } from "@/lib/types";
 import { Icon } from "./Icon";
 import { unsplashSrcSet } from "@/data/styles";
+import { LazyImg } from "./LazyImg";
 
 /**
  * Sfeerbeeld van een feesttype. Als er een foto is ingesteld (imageUrl) wordt
@@ -16,6 +17,7 @@ export function PartyVisual({
   priority = false,
   iconAlign = "center",
   sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+  defer = false,
 }: {
   theme: PartyTheme;
   icon: string;
@@ -28,14 +30,20 @@ export function PartyVisual({
   iconAlign?: "center" | "end";
   /** Hoe breed de foto op het scherm is, zodat de browser de juiste maat kiest. */
   sizes?: string;
+  /** Pas laden als de foto bijna in beeld is (voor veegrijen en lange lijsten). */
+  defer?: boolean;
 }) {
   const iconSize = size === "lg" ? "h-14 w-14" : size === "sm" ? "h-7 w-7" : "h-10 w-10";
   const ring = size === "lg" ? "h-28 w-28" : size === "sm" ? "h-14 w-14" : "h-20 w-20";
   return (
     <div className={`relative isolate overflow-hidden ${className}`} style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}>
       {imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} srcSet={unsplashSrcSet(imageUrl)} sizes={sizes} alt={name} className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />
+        defer && !priority ? (
+          <LazyImg src={imageUrl} srcSet={unsplashSrcSet(imageUrl)} sizes={sizes} alt={name} className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} srcSet={unsplashSrcSet(imageUrl)} sizes={sizes} alt={name} className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />
+        )
       ) : (
         <>
           <Bunting color={theme.accent} />

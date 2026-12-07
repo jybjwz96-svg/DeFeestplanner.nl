@@ -80,6 +80,33 @@ export function pickBest(items: ApiProduct[], query: string, max = 4): BolProduc
   return [...good, ...rest].slice(0, max);
 }
 
+/**
+ * Controle voor de eigenaar: werkt de koppeling met bol? Geeft nooit sleutels terug,
+ * alleen of ze er zijn en welke stap lukt of mislukt (met de foutcode van bol).
+ */
+export async function bolStatus(): Promise<Record<string, string>> {
+  const out: Record<string, string> = {
+    sleutels: bolCatalogConfigured() ? "gevonden" : "NIET gevonden (BOL_CLIENT_ID en BOL_CLIENT_SECRET in Netlify zetten)",
+    knop_op_site: process.env.NEXT_PUBLIC_BOL_TOP === "1" ? "aan" : "uit (sleutels waren er niet tijdens het bouwen: opnieuw deployen)",
+  };
+  if (!bolCatalogConfigured()) return out;
+  try {
+    await getToken();
+    out.inloggen_bij_bol = "gelukt";
+  } catch (e) {
+    out.inloggen_bij_bol = `mislukt (${(e as Error).message}); controleer Client ID en secret`;
+    return out;
+  }
+  try {
+    const products = await bestBolProducts("ballonnen");
+    out.zoeken = `gelukt, ${products.length} toppers voor "ballonnen"`;
+  } catch (e) {
+    const msg = (e as Error).message;
+    out.zoeken = `mislukt (${msg})${/40[13]/.test(msg) ? "; mogelijk is je bol-partneraccount of website nog niet goedgekeurd" : ""}`;
+  }
+  return out;
+}
+
 const cache = new Map<string, { at: number; products: BolProduct[] }>();
 const DAY = 24 * 60 * 60 * 1000;
 

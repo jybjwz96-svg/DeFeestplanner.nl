@@ -4,6 +4,8 @@ import Link from "@/components/SmartLink";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InstallApp } from "@/components/InstallApp";
 import { Analytics } from "@/components/Analytics";
+import { NavProgress } from "@/components/NavProgress";
+import { preconnect } from "react-dom";
 import { PartyButton } from "@/components/PartyButton";
 import { Logo } from "@/components/Logo";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
@@ -39,6 +41,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#fcfaf6" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Alvast verbinding maken met de fotoserver, zodat de grote kopfoto sneller binnen is.
+  preconnect("https://images.unsplash.com");
   return (
     <html lang="nl" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="flex min-h-dvh flex-col font-sans">
@@ -88,6 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </a>
           </div>
         </footer>
+        <NavProgress />
         <PartyButton />
         <Analytics />
       </body>

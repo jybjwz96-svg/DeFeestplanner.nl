@@ -46,7 +46,8 @@ describe("foto's", () => {
   it("maakt een srcset met kleinere maten voor telefoons", () => {
     const s = unsplashSrcSet("https://images.unsplash.com/photo-1?auto=format&fit=crop&w=1600&q=70")!;
     expect(s).toContain("w=480&q=70 480w");
-    expect(s.split(", ")).toHaveLength(5);
+    expect(s).toContain("w=320&q=70 320w");
+    expect(s.split(", ")).toHaveLength(7);
     expect(unsplashSrcSet("/eigen.jpg")).toBeUndefined();
   });
 });

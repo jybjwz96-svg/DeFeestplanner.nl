@@ -27,8 +27,8 @@ export default async function FeestenPage() {
         <QuickStart parties={parties.map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
       </div>
       <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-        {parties.map((p) => (
-          <PartyCard key={p.slug} party={p} />
+        {parties.map((p, i) => (
+          <PartyCard key={p.slug} party={p} defer={i >= 6} />
         ))}
         <Link
           href="/eigen-feest"
