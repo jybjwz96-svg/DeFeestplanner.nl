@@ -54,6 +54,9 @@ describe("PartyPro via Awin", () => {
     expect(partyProFits("iets", "decoratie")).toBe(true);
     expect(partyProFits("bitterballen", "catering")).toBe(false);
     expect(partyProFits("partytent")).toBe(false);
+    expect(partyProFits("dino bordjes bekers")).toBe(true);
+    expect(partyProFits("ballonnenboog kit")).toBe(true);
+    expect(partyProFits("dino kostuum kind")).toBe(false);
     const url = shopSearchUrl(shopById("partypro")!, "ballonnen");
     expect(url).toContain("awinmid=102231");
     expect(url).toContain("awinaffid=3180085");

@@ -107,7 +107,7 @@ export const shopsForTopic = (topic: ShopTopic) => SHOPS.filter((s) => s.topics.
  * PartyPro (feestwinkel, via Awin) tonen we alleen bij versiering, ballonnen en tafeldecoratie,
  * en alleen als de Awin-koppeling aan staat. Zo staat de knop alleen waar hij echt past.
  */
-const PARTYPRO_WORDS = /ballon|slinger|vlaggetjes|confetti|versiering|decoratie|banner|taarttopper|cijferkaars|verjaardagskaars|bordjes|servetten|rietjes|backdrop|folieballon|foliegordijn|fotowand|gender ?reveal|babyshower|sjerp|tafelloper|tafelkleed/i;
+const PARTYPRO_WORDS = /ballon|bekers|kaarsjes|cake ?topper|tafeldecoratie|slinger|vlaggetjes|confetti|versiering|decoratie|banner|taarttopper|cijferkaars|verjaardagskaars|bordjes|servetten|rietjes|backdrop|folieballon|foliegordijn|fotowand|gender ?reveal|babyshower|sjerp|tafelloper|tafelkleed/i;
 
 export function partyProFits(query: string, category?: string): boolean {
   if (!awinMid("partypro")) return false;
