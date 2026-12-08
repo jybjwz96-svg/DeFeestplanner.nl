@@ -18,6 +18,8 @@ export interface CostumeTheme {
   /** Voorbeeldfoto (Unsplash-id). */
   photo: { id: string; alt: string };
   outfits: Outfit[];
+  /** Korte opmerking onder de outfits, bijv. over merknamen. */
+  note?: string;
 }
 
 const BASE_THEMES: CostumeTheme[] = [
@@ -151,6 +153,34 @@ const BASE_THEMES: CostumeTheme[] = [
       { name: "Schatzoeker", fromHome: ["Oude kleren", "Een zelfgemaakte schatkaart"], buy: [{ name: "Gouden munten", search: "chocolade munten" }] },
     ],
   },
+  {
+    id: "disney",
+    photo: { id: "photo-1524083615948-77168224375a", alt: "Zilveren kroon" },
+    name: "Disney",
+    emoji: "🏰",
+    intro: "IJsprinses, muis met oortjes of leeuw: favoriete Disney-figuren, met spullen van thuis of een kostuum.",
+    parties: ["kinderfeest", "themafeest", "carnaval", "verjaardagsfeest"],
+    outfits: [
+      { name: "IJsprinses (Frozen)", fromHome: ["Lichtblauwe jurk of rok", "Witte of zilveren sjaal als cape"], buy: [{ name: "Frozen-jurk", search: "frozen jurk kind" }, { name: "Tiara en vlecht", search: "frozen tiara vlecht" }], tip: "Een lange vlecht over de schouder maakt de look meteen herkenbaar." },
+      { name: "Muis met oortjes (Mickey of Minnie)", fromHome: ["Zwart shirt", "Rode broek of rode rok"], buy: [{ name: "Muizenoortjes-diadeem", search: "mickey oren diadeem" }, { name: "Grote strik met stippen", search: "grote strik haar rood stippen" }], tip: "Plak witte papieren rondjes op een rode rok voor de stippen." },
+      { name: "Leeuw (De Leeuwenkoning)", fromHome: ["Geel, oranje of bruin shirt en broek"], buy: [{ name: "Leeuwenoortjes of -manen", search: "leeuw oren diadeem kind" }, { name: "Leeuwenkostuum", search: "leeuw kostuum kind" }], tip: "Schmink een neusje en snorharen met een bruin oogpotlood." },
+    ],
+    note: "Disney, Frozen, Toy Story, Mickey en Minnie Mouse, Stitch, De Leeuwenkoning, Marvel en Spider-Man zijn merken van hun eigenaren. De Feestplanners is geen officiële partner; de namen helpen je alleen de juiste spullen te vinden.",
+  },
+  {
+    id: "disney-helden",
+    photo: { id: "photo-1636819488537-a9b1ffb315ce", alt: "Speelgoedraket op een blauwe achtergrond" },
+    name: "Toy Story, Stitch en Marvel",
+    emoji: "🕷️",
+    intro: "Cowboy, ruimteheld, blauw ruimtewezentje of spinnenheld: stoere figuren voor kinderfeest en carnaval.",
+    parties: ["kinderfeest", "themafeest", "carnaval", "verjaardagsfeest"],
+    outfits: [
+      { name: "Cowboy of ruimteheld (Toy Story)", fromHome: ["Geruit overhemd", "Spijkerbroek", "Laarzen"], buy: [{ name: "Cowboyhoed", search: "cowboyhoed kind" }, { name: "Ruimteheldkostuum", search: "astronaut kostuum kind" }] },
+      { name: "Blauw ruimtewezentje (Stitch)", fromHome: ["Blauwe trui of pyjama"], buy: [{ name: "Stitch-onesie", search: "stitch onesie kind" }, { name: "Bloemenkrans", search: "hawaii krans" }] },
+      { name: "Spinnenheld (Spider-Man)", fromHome: ["Rood en blauw shirt", "Zwarte stift voor een web op een oud shirt"], buy: [{ name: "Spider-Man-pak", search: "spiderman pak kind" }, { name: "Heldenmasker", search: "spiderman masker kind" }] },
+    ],
+    note: "Disney, Frozen, Toy Story, Mickey en Minnie Mouse, Stitch, De Leeuwenkoning, Marvel en Spider-Man zijn merken van hun eigenaren. De Feestplanners is geen officiële partner; de namen helpen je alleen de juiste spullen te vinden.",
+  },
 ];
 
 /** Foto per outfit (Unsplash, gratis licentie), op naam van de outfit. */
@@ -184,6 +214,12 @@ const OUTFIT_PHOTOS: Record<string, { id: string; alt: string }> = {
   "Superheld met kostuum": { id: "photo-1758599543129-f12d83d5dbae", alt: "Man in superheldenkostuum" },
   "Piraat": { id: "photo-1735720519574-b8f3ae156532", alt: "Man in piratenkostuum" },
   "Kapitein": { id: "photo-1779854141989-a1995446c828", alt: "Piratenbeeld met driesteek" },
+  "IJsprinses (Frozen)": { id: "photo-1554719956-5c151ab80680", alt: "Lichtblauwe ballonnen tegen een witte muur" },
+  "Muis met oortjes (Mickey of Minnie)": { id: "photo-1757381133477-306ae6ccc640", alt: "Bos kleurige ballonnen" },
+  "Cowboy of ruimteheld (Toy Story)": { id: "photo-1636819488537-a9b1ffb315ce", alt: "Speelgoedraket op een blauwe achtergrond" },
+  "Leeuw (De Leeuwenkoning)": { id: "photo-1600562718259-5cae2c9d2235", alt: "Leeuw in het hoge gras bij zonsondergang" },
+  "Blauw ruimtewezentje (Stitch)": { id: "photo-1773146916297-c9f61093c308", alt: "Tropisch feest met bloemenkransen" },
+  "Spinnenheld (Spider-Man)": { id: "photo-1767035698194-920cbe5b9f1c", alt: "Kind verkleed als superheld" },
   "Schatzoeker": { id: "photo-1489702932289-406b7782113c", alt: "Kind kijkt op een landkaart" },
 };
 

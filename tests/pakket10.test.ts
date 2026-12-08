@@ -103,9 +103,9 @@ import { GIFT_GUIDES, THEME_GUIDES, SHOP_GUIDES, shopGuidePath } from "@/data/sh
 import { SEASON_SHOPS, seasonShopFor } from "@/data/seasonShop";
 
 describe("cadeau- en themapagina's en seizoenswinkeltje", () => {
-  it("heeft 22 cadeaugidsen en 18 thema's met genoeg ideeën", () => {
+  it("heeft 22 cadeaugidsen en 25 thema's met genoeg ideeën", () => {
     expect(GIFT_GUIDES).toHaveLength(22);
-    expect(THEME_GUIDES).toHaveLength(18);
+    expect(THEME_GUIDES).toHaveLength(25);
     expect(SHOP_GUIDES.filter((g) => g.kind === "feestdag")).toHaveLength(4);
     for (const t of THEME_GUIDES) {
       expect(t.sections.length, t.slug).toBeGreaterThanOrEqual(4);

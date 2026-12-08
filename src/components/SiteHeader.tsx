@@ -73,7 +73,7 @@ export const NAV_GROUPS: NavGroup[] = [
     hint: "Ideeën voor sfeer, eten en verkleden",
     items: [
       ["🎨", "/inspiratie", "Stijlen en decoratie", "Kleuren, sfeer en versiering"],
-      ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's", "Dino, prinses, piraat en meer"],
+      ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's", "Dino, piraat, Frozen en meer"],
       ["📸", "/suggesties", "Feestsuggesties", "Ideeën met foto's"],
       ["🍢", "/hapjes", "Hapjes", "Recepten en hoeveelheden"],
       ["🍹", "/cocktails", "Cocktails", "Met en zonder alcohol"],

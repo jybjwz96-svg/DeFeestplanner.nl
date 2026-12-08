@@ -110,6 +110,11 @@ export const THEME_RULES: ThemeRule[] = [
     activities: ["Spelletjescircuit met stempelkaart", "Knutselhoek", "Schminken"], baseParty: "kinderfeest",
   },
   {
+    id: "disney", label: "Disney / Marvel", keywords: ["disney", "frozen", "elsa", "olaf", "cars", "bliksem mcqueen", "toy story", "mickey", "minnie", "stitch", "lilo", "leeuwenkoning", "lion king", "simba", "spiderman", "spider-man", "marvel", "avengers"],
+    articles: [a("themadecoratie", "essentieel"), a("verkleedkist", "essentieel"), a("kinderspellen", "essentieel"), a("taart"), a("uitdeelcadeautjes"), a("fotowand"), a("schminken", "optioneel"), a("ehbo", "essentieel")],
+    activities: ["Verkleden als je favoriete figuur en samen op de foto", "Stopdans op filmliedjes", "Speurtocht in het thema (sneeuwvlokken, sheriffsterren of spinnenwebben zoeken)"], baseParty: "kinderfeest",
+  },
+  {
     id: "dansen", label: "Dansfeest", keywords: ["dansen", "dansfeest", "dj", "dansvloer", "discoavond", "tot in de late uurtjes"],
     articles: [a("geluidsset", "essentieel"), a("dj"), a("discolamp"), a("dansvloer", "optioneel")],
     activities: ["Openingsdans of dansinstructie", "Verzoeknummers via een gedeelde playlist"],

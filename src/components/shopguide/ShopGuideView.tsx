@@ -98,6 +98,7 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
         )}
       </div>
       <p className="mt-3 text-xs text-ink-muted">Dit zijn partnerlinks: koop je iets, dan krijgen wij soms een kleine vergoeding. Jij betaalt niets extra.</p>
+      {g.note && <p className="mt-1 text-xs text-ink-muted">{g.note}</p>}
 
       <div className="mt-10 grid gap-3 sm:grid-cols-2">
         <Link href={g.cta.href} className="card flex items-center justify-between gap-3 bg-accent-soft/60 p-5 font-semibold transition hover:-translate-y-0.5">

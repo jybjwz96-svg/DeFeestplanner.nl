@@ -86,6 +86,7 @@ export default function VerkledenPage() {
                 </article>
               ))}
             </div>
+            {t.note && <p className="px-4 pb-4 text-xs text-ink-muted">{t.note}</p>}
           </details>
         ))}
       </div>
