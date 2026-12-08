@@ -22,7 +22,7 @@ export default function FeestkalenderPage() {
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">
         Zie welk feest eraan komt en begin op tijd. Tik op een feest voor tips, een handige planning en een complete checklist.
       </p>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {all.map(({ occasion: o, date, daysAway }) => (
           <li key={o.id}>
             <Link href={`/feestkalender/${o.id}`} className="card group flex h-full gap-4 p-5 transition hover:-translate-y-0.5">

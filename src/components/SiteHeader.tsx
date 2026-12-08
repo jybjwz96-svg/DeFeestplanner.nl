@@ -15,65 +15,72 @@ export interface NavGroup {
   id: string;
   label: string;
   emoji: string;
+  /** Korte uitleg wat je in deze groep vindt (bovenaan het uitklapmenu). */
+  hint: string;
   href?: string;
-  items: [string, string, string][];
+  /** [emoji, link, naam, korte uitleg] */
+  items: [string, string, string, string][];
 }
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: "plannen",
     label: "Feest plannen",
     emoji: "🎉",
+    hint: "Kies een feest en krijg meteen je checklist",
     items: [
-      ["🎉", "/feesten", "Feest kiezen"],
-      ["✨", "/eigen-feest", "Eigen feest maken"],
-      ["📋", "/mijn-planning", "Mijn planning"],
-      ["💌", "/uitnodiging", "Uitnodiging"],
-      ["🤔", "/welk-feest", "Welk feest past?"],
-      ["📖", "/gidsen", "Gidsen"],
+      ["🎉", "/feesten", "Feest kiezen", "23 feesten met kant-en-klare checklist"],
+      ["✨", "/eigen-feest", "Eigen feest maken", "Beschrijf je feest, wij maken de lijst"],
+      ["📋", "/mijn-planning", "Mijn planning", "Je opgeslagen feesten terugvinden"],
+      ["💌", "/uitnodiging", "Uitnodiging", "Mooie uitnodiging om te delen"],
+      ["🤔", "/welk-feest", "Welk feest past?", "Een paar vragen, wij geven advies"],
+      ["📖", "/gidsen", "Gidsen", "Stappenplannen en tips"],
     ],
   },
   {
     id: "hulpmiddelen",
     label: "Hulpmiddelen",
     emoji: "🧰",
+    hint: "Handige rekenhulpen en lijstjes",
     items: [
-      ["🧮", "/hoeveel-heb-ik-nodig", "Hoeveel heb ik nodig?"],
-      ["🙋", "/wie-neemt-wat-mee", "Wie neemt wat mee?"],
-      ["🎁", "/wenslijst", "Wenslijst"],
-      ["🎲", "/lootjes", "Lootjes trekken"],
-      ["🔢", "/bingo", "Feestbingo"],
-      ["✍️", "/teksten", "Hulp bij teksten"],
-      ["🙏", "/bedankkaartje", "Bedankkaartje"],
-      ["🎯", "/spelletjes", "Spelletjes"],
+      ["🧮", "/hoeveel-heb-ik-nodig", "Hoeveel heb ik nodig?", "Eten, drinken en spullen per gast"],
+      ["🙋", "/wie-neemt-wat-mee", "Wie neemt wat mee?", "Gasten kiezen wat ze meenemen"],
+      ["🎁", "/wenslijst", "Wenslijst", "Cadeaulijst om te delen"],
+      ["🎲", "/lootjes", "Lootjes trekken", "Online lootjes trekken"],
+      ["🔢", "/bingo", "Feestbingo", "Bingokaarten om te printen"],
+      ["✍️", "/teksten", "Hulp bij teksten", "Speeches, gedichten en kaartjes"],
+      ["🙏", "/bedankkaartje", "Bedankkaartje", "Bedankje na het feest"],
+      ["🎯", "/spelletjes", "Spelletjes", "Spellen voor jong en oud"],
     ],
   },
   {
     id: "shoppen",
     label: "Shoppen",
     emoji: "🛍️",
+    hint: "Spullen, cadeaus en locaties vinden",
     items: [
-      ["🛍️", "/alles-voor-je-feest", "Alles voor je feest"],
-      ["🏷️", "/aanbiedingen", "Shoppen per feest"],
-      ["🥂", "/feestdagen-thuis", "Feestdagen thuis"],
-      ["🎀", "/cadeau-ideeen", "Cadeau-ideeën"],
-      ["🧁", "/traktaties", "Traktaties"],
-      ["🏠", "/locatie-huren", "Locatie of uitje"],
+      ["🛍️", "/alles-voor-je-feest", "Alles voor je feest", "Alle spullen per categorie"],
+      ["🏷️", "/aanbiedingen", "Shoppen per feest", "Boodschappen per soort feest"],
+      ["🥂", "/feestdagen-thuis", "Feestdagen thuis", "Kerst, Pasen en meer thuis"],
+      ["🎀", "/cadeau-ideeen", "Cadeau-ideeën", "Cadeaus voor elk feest"],
+      ["🧁", "/traktaties", "Traktaties", "Traktaties voor school en werk"],
+      ["🏠", "/locatie-huren", "Locatie of uitje", "Zaal, restaurant of uitje zoeken"],
     ],
   },
   {
     id: "inspiratie",
     label: "Inspiratie",
     emoji: "🎨",
+    hint: "Ideeën voor sfeer, eten en verkleden",
     items: [
-      ["🎨", "/inspiratie", "Stijlen en decoratie"],
-      ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's"],
-      ["📸", "/suggesties", "Feestsuggesties"],
-      ["🍢", "/hapjes", "Hapjes"],
-      ["🍹", "/cocktails", "Cocktails"],
-      ["🎭", "/verkleden", "Verkleden"],
+      ["🎨", "/inspiratie", "Stijlen en decoratie", "Kleuren, sfeer en versiering"],
+      ["🦖", "/kinderfeest-thema", "Kinderfeest-thema's", "Dino, prinses, piraat en meer"],
+      ["📸", "/suggesties", "Feestsuggesties", "Ideeën met foto's"],
+      ["🍢", "/hapjes", "Hapjes", "Recepten en hoeveelheden"],
+      ["🍹", "/cocktails", "Cocktails", "Met en zonder alcohol"],
+      ["🎭", "/verkleden", "Verkleden", "Kostuums en ideeën"],
     ],
   },
-  { id: "kalender", label: "Feestkalender", emoji: "📅", href: "/feestkalender", items: [] },
+  { id: "kalender", label: "Feestkalender", emoji: "📅", hint: "Alle feestdagen op een rij", href: "/feestkalender", items: [] },
 ];
 
 const isActive = (pathname: string, href: string) =>
@@ -97,6 +104,7 @@ export function SiteHeader() {
   /** Mobiel: welke groep staat open. */
   const [mobileGroup, setMobileGroup] = useState("plannen");
   const navRef = useRef<HTMLElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Mobiel: richting van de laatste wissel (voor het schuif-effect) en veeg-startpunt. */
   const [slideDir, setSlideDir] = useState<"links" | "rechts" | null>(null);
   const swipe = useRef<{ x: number; y: number; horizontal: boolean | null } | null>(null);
@@ -192,62 +200,90 @@ export function SiteHeader() {
         >
           <Logo />
         </Link>
-        <nav ref={navRef} aria-label="Hoofdnavigatie" className="hidden items-center gap-1 xl:flex">
-          {NAV_GROUPS.map((g) =>
+        <nav ref={navRef} aria-label="Hoofdnavigatie" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
+          {NAV_GROUPS.map((g, gi) =>
             g.href ? (
               <Link
                 key={g.id}
                 href={g.href}
-                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition ${active(g.href) ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}
+                title={g.hint}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition ${active(g.href) ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:bg-white/70 hover:text-ink"}`}
               >
+                <span aria-hidden className="hidden xl:inline">{g.emoji}</span>
                 {g.label}
               </Link>
             ) : (
-              <div key={g.id} className="relative">
+              <div
+                key={g.id}
+                className="relative"
+                // Op de computer klapt het menu al open als je er met de muis overheen gaat.
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (hoverTimer.current) clearTimeout(hoverTimer.current);
+                  setDrop(g.id);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (hoverTimer.current) clearTimeout(hoverTimer.current);
+                  hoverTimer.current = setTimeout(() => setDrop((d) => (d === g.id ? null : d)), 180);
+                }}
+              >
                 <button
                   type="button"
                   aria-expanded={drop === g.id}
                   aria-controls={`menu-${g.id}`}
                   onClick={() => setDrop((d) => (d === g.id ? null : g.id))}
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition ${groupActive(g) || drop === g.id ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition ${groupActive(g) || drop === g.id ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:bg-white/70 hover:text-ink"}`}
                 >
+                  <span aria-hidden className="hidden xl:inline">{g.emoji}</span>
                   {g.label}
                   <ChevronDown className={`h-3.5 w-3.5 transition ${drop === g.id ? "rotate-180" : ""}`} aria-hidden />
                 </button>
                 {drop === g.id && (
-                  <ul id={`menu-${g.id}`} className="animate-fade-up absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl border border-sand-200 bg-white p-2 shadow-lg">
-                    {g.items.map(([emoji, href, label]) => (
-                      <li key={href}>
-                        <Link
-                          href={href}
-                          className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${active(href) ? "bg-accent-soft/60 text-accent" : "text-ink hover:bg-sand-100"}`}
-                        >
-                          <span aria-hidden>{emoji}</span>
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  // pt-2 i.p.v. mt-2: zo blijft de muis "binnen" het menu op weg naar het paneel.
+                  <div id={`menu-${g.id}`} className={`absolute top-full z-50 pt-2 ${gi >= 2 ? "right-0" : "left-0"}`}>
+                    <div className="animate-fade-up w-[34rem] rounded-2xl border border-sand-200 bg-white p-3 shadow-lg">
+                      <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">{g.hint}</p>
+                      <ul className="grid grid-cols-2 gap-1">
+                        {g.items.map(([emoji, href, label, desc]) => (
+                          <li key={href}>
+                            <Link
+                              href={href}
+                              className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition ${active(href) ? "bg-accent-soft/60" : "hover:bg-sand-100"}`}
+                            >
+                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sand-100 text-lg" aria-hidden>
+                                {emoji}
+                              </span>
+                              <span className="min-w-0">
+                                <span className={`block text-sm font-semibold ${active(href) ? "text-accent" : "text-ink"}`}>{label}</span>
+                                <span className="block text-xs leading-snug text-ink-soft">{desc}</span>
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
                 )}
               </div>
             ),
           )}
           <Link
             href="/mijn-planning"
-            className={`ml-1 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold transition ${active("/mijn-planning") ? "border-accent bg-accent-soft/60 text-accent" : "border-sand-300 text-ink hover:border-ink"}`}
+            className={`ml-1 hidden whitespace-nowrap rounded-full border px-3.5 py-2 xl:inline-block text-sm font-semibold transition ${active("/mijn-planning") ? "border-accent bg-accent-soft/60 text-accent" : "border-sand-300 text-ink hover:border-ink"}`}
           >
-            Mijn planning
+            <span aria-hidden className="hidden xl:inline">📋 </span>Mijn planning
           </Link>
         </nav>
         <div className="flex items-center gap-2">
           {/* Discolampje (een knipoog): in de kop, zodat hij nergens iets afdekt */}
           <PartyButton />
-          <Link href="/feesten" className="btn btn-primary hidden whitespace-nowrap sm:inline-flex">
+          <Link href="/feesten" className="btn btn-primary hidden whitespace-nowrap sm:inline-flex lg:hidden 2xl:inline-flex">
             Start met plannen
           </Link>
           <button
             type="button"
-            className="btn btn-ghost px-2.5 xl:hidden"
+            className="btn btn-ghost px-2.5 lg:hidden"
             aria-expanded={open}
             aria-controls="mobiel-menu"
             aria-label={open ? "Menu sluiten" : "Menu openen"}
@@ -264,7 +300,7 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav id="mobiel-menu" aria-label="Mobiele navigatie" className="container-page animate-fade-up pb-5 xl:hidden">
+        <nav id="mobiel-menu" aria-label="Mobiele navigatie" className="container-page animate-fade-up pb-5 lg:hidden">
           <div
             className="max-h-[calc(100dvh-9rem)] overflow-y-auto overflow-x-hidden"
             onTouchStart={onSwipeStart}

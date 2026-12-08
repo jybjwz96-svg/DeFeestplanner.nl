@@ -157,6 +157,8 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
         </div>
       )}
 
+      {/* Op een breed computerscherm staan de categorieën in twee kolommen: minder scrollen. */}
+      <div className="space-y-5 2xl:block 2xl:columns-2 2xl:gap-5 2xl:space-y-0">
       {catOrder.map((cat) => {
         const all = items.filter((i) => catOf(i) === cat);
         const list = all.filter((i) => matches(i, filter));
@@ -165,7 +167,7 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
         const needed = all.filter((i) => i.status !== "niet_nodig");
         const open = !collapsed[cat];
         return (
-          <section key={cat} className="card overflow-hidden">
+          <section key={cat} className="card overflow-hidden 2xl:mb-5 2xl:break-inside-avoid">
             <button
               type="button"
               onClick={() => setCollapsed((c) => ({ ...c, [cat]: !c[cat] }))}
@@ -218,6 +220,7 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
           </section>
         );
       })}
+      </div>
 
       {filter !== "alles" && counts[filter] === 0 && (
         <p className="card p-8 text-center text-sm text-ink-muted">Geen artikelen in deze weergave.</p>
