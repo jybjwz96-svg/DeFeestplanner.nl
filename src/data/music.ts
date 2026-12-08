@@ -21,6 +21,7 @@ export const PARTY_MUSIC: Record<string, { label: string; query: string; playlis
   genderreveal: { label: "feelgoodmuziek", query: "feelgood hits", playlist: { id: "2tUhGmB8Vn6Fe8zRdvGBpE", title: "Happy Hits" } },
   vrijgezellenfeest: { label: "vrijgezellenhits", query: "vrijgezellenfeest hits", playlist: { id: "6xBFtY9V2XqFHUGABRxhEy", title: "Party Hits" } },
   afscheidsfeest: { label: "afscheidsliedjes", query: "afscheid feest muziek", playlist: { id: "4X3roddivYChDzMwzpDrnH", title: "Nederlandse Danshits" } },
+  borrelavond: { label: "borrelmuziek", query: "borrel muziek", playlist: { id: "2fDNSFUDJ7kQ16nr41Yn8x", title: "Brunch Music" } },
   housewarming: { label: "borrelmuziek", query: "borrel muziek", playlist: { id: "2fDNSFUDJ7kQ16nr41Yn8x", title: "Brunch Music" } },
   tienerfeest: { label: "de nieuwste hits", query: "top hits", playlist: { id: "37i9dQZF1DXcBWIGoYBM5M", title: "Today's Top Hits" } },
   communie: { label: "rustige familiemuziek", query: "familie feest muziek", playlist: { id: "2tUhGmB8Vn6Fe8zRdvGBpE", title: "Happy Hits" } },

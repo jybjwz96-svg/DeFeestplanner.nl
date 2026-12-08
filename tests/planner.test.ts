@@ -29,7 +29,7 @@ const base: PlanInput = {
 
 describe("catalogusdata", () => {
   it("heeft 21 feesttypes met foto of illustratie en verwijst alleen naar bestaande artikelen en stijlen", () => {
-    expect(PARTY_TYPES.length).toBe(23);
+    expect(PARTY_TYPES.length).toBe(24);
     expect(new Set(PARTY_TYPES.map((p) => p.slug)).size).toBe(PARTY_TYPES.length);
     const slugs = new Set(ARTICLES.map((a) => a.slug));
     const styleIds = new Set(STYLES.map((s) => s.id));

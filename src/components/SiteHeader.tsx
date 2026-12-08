@@ -28,7 +28,8 @@ export const NAV_GROUPS: NavGroup[] = [
     emoji: "🎉",
     hint: "Kies een feest en krijg meteen je checklist",
     items: [
-      ["🎉", "/feesten", "Feest kiezen", "23 feesten met kant-en-klare checklist"],
+      ["🎉", "/feesten", "Feest kiezen", "24 feesten met kant-en-klare checklist"],
+      ["🧒", "/feesten/kinderfeest", "Kinderfeestje plannen", "Kies thema en leeftijd, krijg je checklist"],
       ["✨", "/eigen-feest", "Eigen feest maken", "Beschrijf je feest, wij maken de lijst"],
       ["📋", "/mijn-planning", "Mijn planning", "Je opgeslagen feesten terugvinden"],
       ["💌", "/uitnodiging", "Uitnodiging", "Mooie uitnodiging om te delen"],

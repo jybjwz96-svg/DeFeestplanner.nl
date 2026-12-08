@@ -767,6 +767,39 @@ export const PARTY_TYPES: PartyType[] = [
     ],
     sortOrder: 21,
   },
+  {
+    slug: "borrelavond",
+    name: "Borrelavond",
+    tagline: "Hapjes, een goed glas en bijpraten",
+    description:
+      "Een ontspannen avond met vrienden, collega's of familie: een mooie borrelplank, warme bittergarnituur, bier, wijn en fris, sfeerlicht en muziek op de achtergrond. De planner rekent uit hoeveel hapjes en drankjes je nodig hebt.",
+    icon: "Wine",
+    imageUrl: "https://images.unsplash.com/photo-1553653760-d787a53b4bbe?auto=format&fit=crop&w=1600&q=70",
+    theme: { from: "#EADBC8", to: "#8C5A3C", accent: "#4A2E1F" },
+    defaultGuests: 15,
+    defaultLocation: "binnen",
+    styles: ["industrieel", "landelijk", "modern", "mediterraan", "goud-glamour"],
+    highlights: ["Borrelplank", "Bittergarnituur", "Bier en wijn", "Mocktails", "Sfeerlicht", "Muziek"],
+    inspiration: [
+      { title: "Inloopborrel", text: "Zet een begin- en eindtijd op de uitnodiging, dan weet iedereen waar hij aan toe is." },
+      { title: "Koud en warm", text: "Begin met een borrelplank en zet na een uur warme bittergarnituur op tafel." },
+      { title: "Iets voor de BOB", text: "Zet ook een kan mocktail of alcoholvrij bier klaar, zodat niemand met alleen water zit." },
+    ],
+    items: [
+      E("hapjes"), E("bittergarnituur"), O("frituurpan", undefined, "Voor de bitterballen, of bak ze in de oven"), A("serveerschalen"),
+      E("bier"), E("wijn"), E("frisdrank"), A("mocktails"), A("koelbox"),
+      E("glazen-huur"), A("bekers-herbruikbaar"), E("servetten"),
+      A("statafel", { minGuests: 12 }), A("lichtsnoer-binnen"), A("waxinelichtjes"), E("bluetooth-speaker"), A("playlist"), O("quiz"),
+      A("uitnodigingen"), E("vuilniszakken"), A("keukenrol"),
+    ],
+    tasks: [
+      T("voorbereiding", -21, "Gasten uitnodigen met begin- en eindtijd"),
+      T("inkopen", -3, "Drank, fris en ijsblokjes halen"),
+      T("catering", -1, "Borrelplank voorbereiden en bittergarnituur in huis halen"),
+      T("opbouw", 0, "Glazen, statafels en sfeerlicht klaarzetten"),
+    ],
+    sortOrder: 22,
+  },
 ];
 
 export function priorityLabel(p: Priority): string {

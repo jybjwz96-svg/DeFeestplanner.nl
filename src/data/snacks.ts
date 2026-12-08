@@ -71,7 +71,7 @@ export const SNACKS: Snack[] = [
     how: "Bak de bitterballen in de airfryer of frituur. Zet ze op een plank met blokjes kaas, worst, mosterd en zuur. Klaar is je echt Hollandse borrel!",
     tip: "Reken op 4 tot 5 bitterballen per persoon als het een borrel is.",
     perPerson: "4 tot 5 bitterballen",
-    parties: ["koningsdag", "voetbalfeest", "buurtfeest", "afscheidsfeest", "jubileumfeest", "housewarming", "verjaardagsfeest"],
+    parties: ["koningsdag", "voetbalfeest", "buurtfeest", "afscheidsfeest", "jubileumfeest", "housewarming", "verjaardagsfeest", "borrelavond"],
   },
   {
     id: "oranje-tompouce",
@@ -166,7 +166,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Rijg om en om een tomaatje, basilicumblaadje en mozzarellabolletje aan een prikker. Besprenkel met olijfolie, zout en peper.",
     perPerson: "3 stuks",
-    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "babyshower", "housewarming", "communie", "oud-en-nieuw"],
+    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "babyshower", "housewarming", "communie", "oud-en-nieuw", "borrelavond"],
   },
   {
     id: "watermeloen-pizza",
@@ -213,7 +213,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Bekleed een muffinvorm met rondjes bladerdeeg. Vul met spekjes of spinazie en giet er een mengsel van ei, room en kaas over. 20 minuten op 190 °C.",
     perPerson: "2 stuks",
-    parties: ["bruiloft", "jubileumfeest", "communie", "pasen", "housewarming", "kerstfeest", "oud-en-nieuw"],
+    parties: ["bruiloft", "jubileumfeest", "communie", "pasen", "housewarming", "kerstfeest", "oud-en-nieuw", "borrelavond"],
   },
   {
     id: "gevulde-eitjes",
@@ -271,7 +271,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Bak het stokbrood af, snijd het schuin in plakken en zet er kommetjes kruidenboter, aioli en tapenade bij. Past bij elk feest en iedereen vindt het lekker.",
     perPerson: "⅓ stokbrood",
-    parties: ["zomerfeest", "buurtfeest", "housewarming", "themafeest", "verjaardagsfeest", "bruiloft"],
+    parties: ["zomerfeest", "buurtfeest", "housewarming", "themafeest", "verjaardagsfeest", "bruiloft", "borrelavond"],
   },
   {
     id: "paashaas-wortels",
@@ -328,7 +328,7 @@ export const SNACKS: Snack[] = [
     how: "Snijd de kip in blokjes en marineer ze minstens een half uur in ketjap met een beetje knoflook. Rijg ze aan prikkers en bak ze in de pan, op de grill of 15 minuten in de oven op 200 °C. Schenk er warme satésaus over.",
     tip: "Week houten prikkers eerst in water, dan verbranden ze niet.",
     perPerson: "2 spiesjes",
-    parties: ["zomerfeest", "verjaardagsfeest", "buurtfeest", "housewarming", "tienerfeest", "oud-en-nieuw"],
+    parties: ["zomerfeest", "verjaardagsfeest", "buurtfeest", "housewarming", "tienerfeest", "oud-en-nieuw", "borrelavond"],
     recipe: "kipsaté",
   },
   {
@@ -361,7 +361,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Draai de steeltjes uit de champignons. Vul ze met roomkaas, strooi er kaas over en bak ze 12 minuten in de oven op 200 °C. Ook lekker met een stukje spek erop.",
     perPerson: "2 stuks",
-    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "bruiloft", "jubileumfeest", "housewarming"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "bruiloft", "jubileumfeest", "housewarming", "borrelavond"],
   },
   {
     id: "frituurmix",
@@ -410,7 +410,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Rooster plakjes brood kort in de oven. Wrijf ze in met een halve teen knoflook. Schep er fijngesneden tomaat met olijfolie, zout en basilicum op, vlak voordat je ze serveert.",
     perPerson: "2 stuks",
-    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "housewarming", "babyshower", "valentijn", "oud-en-nieuw"],
+    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "housewarming", "babyshower", "valentijn", "oud-en-nieuw", "borrelavond"],
   },
   {
     id: "komkommer-zalm",
@@ -444,7 +444,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Leg een plakje brie op elk toastje, een klein schepje vijgenjam erop en een stukje walnoot. Zoet en hartig tegelijk.",
     perPerson: "2 à 3 stuks",
-    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "jubileumfeest", "afscheidsfeest", "housewarming", "valentijn"],
+    parties: ["kerstfeest", "winterfeest", "oud-en-nieuw", "jubileumfeest", "afscheidsfeest", "housewarming", "valentijn", "borrelavond"],
     recipe: "brie vijgenjam",
   },
   {
@@ -461,7 +461,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Leg alles los op een grote plank of snijplank: ham opgerold, kaas in driehoekjes, olijven in een schaaltje en grissini in een glas. Vul halverwege het feest bij.",
     perPerson: "80 à 100 gram vlees en kaas",
-    parties: ["zomerfeest", "verjaardagsfeest", "vrijgezellenfeest", "housewarming", "afscheidsfeest", "themafeest", "valentijn", "oud-en-nieuw"],
+    parties: ["zomerfeest", "verjaardagsfeest", "vrijgezellenfeest", "housewarming", "afscheidsfeest", "themafeest", "valentijn", "oud-en-nieuw", "borrelavond"],
     recipe: "tapas",
   },
   {
@@ -476,7 +476,7 @@ export const SNACKS: Snack[] = [
       { name: "Paprikapoeder en olijfolie", search: "paprikapoeder" },
     ],
     how: "Schep de hummus in een schaal, maak er met de achterkant van een lepel een kuiltje in en giet er olijfolie in. Strooi er paprikapoeder over. Rooster het pitabrood kort en snijd het in punten.",
-    parties: ["zomerfeest", "verjaardagsfeest", "babyshower", "housewarming", "buurtfeest"],
+    parties: ["zomerfeest", "verjaardagsfeest", "babyshower", "housewarming", "buurtfeest", "borrelavond"],
   },
   {
     id: "mini-sandwiches",
@@ -507,7 +507,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Snijd de meloen in blokjes of partjes en wikkel er een plakje ham omheen. Zet er een prikker in en zet ze koel weg tot het feest begint.",
     perPerson: "2 à 3 stuks",
-    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "babyshower", "housewarming", "oud-en-nieuw"],
+    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "babyshower", "housewarming", "oud-en-nieuw", "borrelavond"],
   },
   {
     id: "griekse-spiesjes",
@@ -523,7 +523,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Rijg een blokje komkommer, een tomaatje, een blokje feta en een olijf aan een prikker. Besprenkel vlak voor het serveren met olijfolie en een beetje oregano.",
     perPerson: "2 spiesjes",
-    parties: ["zomerfeest", "verjaardagsfeest", "buurtfeest", "housewarming", "themafeest"],
+    parties: ["zomerfeest", "verjaardagsfeest", "buurtfeest", "housewarming", "themafeest", "borrelavond"],
     recipe: "griekse salade spiesjes",
   },
   {
@@ -556,7 +556,7 @@ export const SNACKS: Snack[] = [
     how: "Smelt chocolade en boter, klop er suiker en eieren door en spatel de bloem erdoor. Bak 20 tot 25 minuten op 180 °C: het midden mag nog smeuïg zijn. Laat afkoelen en snijd in kleine blokjes.",
     tip: "Een dag van tevoren bakken kan prima; ze worden er alleen maar lekkerder van.",
     perPerson: "1 à 2 blokjes",
-    parties: ["verjaardagsfeest", "kinderfeest", "tienerfeest", "afscheidsfeest", "housewarming", "vrijgezellenfeest"],
+    parties: ["verjaardagsfeest", "kinderfeest", "tienerfeest", "afscheidsfeest", "housewarming", "vrijgezellenfeest", "borrelavond"],
   },
   {
     id: "cupcakes",
@@ -633,7 +633,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Klop mascarpone met suiker en een beetje slagroom luchtig. Doop stukjes lange vinger kort in koude koffie en leg ze in de glaasjes, afgewisseld met de crème. Bestrooi met cacao en zet minstens 3 uur koel.",
     perPerson: "1 glaasje",
-    parties: ["bruiloft", "jubileumfeest", "kerstfeest", "afscheidsfeest", "housewarming", "valentijn", "oud-en-nieuw"],
+    parties: ["bruiloft", "jubileumfeest", "kerstfeest", "afscheidsfeest", "housewarming", "valentijn", "oud-en-nieuw", "borrelavond"],
   },
   {
     id: "blini-zalm",
@@ -703,7 +703,7 @@ export const SNACKS: Snack[] = [
     ],
     how: "Leg een plakje geitenkaas op elk toastje en zet ze 5 minuten onder de grill. Sprenkel er honing over en maak af met walnoot en tijm.",
     perPerson: "2 stuks",
-    parties: ["oud-en-nieuw", "kerstfeest", "winterfeest", "jubileumfeest", "housewarming"],
+    parties: ["oud-en-nieuw", "kerstfeest", "winterfeest", "jubileumfeest", "housewarming", "borrelavond"],
     recipe: "geitenkaas honing toastjes",
   },
 ];

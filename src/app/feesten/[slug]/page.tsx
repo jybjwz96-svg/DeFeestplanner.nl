@@ -20,13 +20,23 @@ import { VenueQuick } from "@/components/ideas/VenueFinder";
 import { Faq } from "@/components/Faq";
 import { Draaiboek } from "@/components/draaiboek/Draaiboek";
 import { partyFaq, partyHeading } from "@/lib/partySeo";
-import { GIFT_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/shopGuides";
+import { GIFT_GUIDES, SHOP_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/shopGuides";
 import { buildThemePacks } from "@/lib/themePacks";
+import { KidsThemePicker, type PickerTheme } from "@/components/kids/KidsThemePicker";
+import { finderGroups } from "@/data/kidsFinder";
+import { KIDS_THEME_META } from "@/data/kidsThemeMeta";
 
 /** Feesten waar een wenslijst voor de hand ligt: daar staat een knop bovenaan. */
 const WISHLIST_PARTIES = ["verjaardagsfeest", "kinderfeest", "babyshower", "bruiloft", "housewarming", "communie", "jubileumfeest", "tienerfeest", "genderreveal"];
-/** Kortere namen voor de themaknopjes op de kinderfeestpagina. */
-const CHIP_LABEL: Record<string, string> = { bakfeestje: "Bakken", "wetenschap-feestje": "Proefjes", "tovenaars-feestje": "Tovenaars", "sportdag-feestje": "Sportdag" };
+/** Kinderfeest-thema's voor de themakiezer op de kinderfeestpagina. */
+function pickerThemes(): PickerTheme[] {
+  return THEME_GUIDES.flatMap((t) => {
+    const m = KIDS_THEME_META[t.slug];
+    if (!m) return [];
+    const costume = m.costumeKids ? SHOP_GUIDES.find((g) => g.slug === m.costumeKids) : undefined;
+    return [{ slug: t.slug, href: shopGuidePath(t), short: t.short, emoji: t.emoji, group: t.group, age: m.age, invite: m.invite, costumeHref: costume ? shopGuidePath(costume) : null, costumeLabel: costume ? costume.short : null }];
+  });
+}
 /** Passende cadeau-pagina's per feest. */
 const GIFTS_FOR: Record<string, string[]> = {
   verjaardagsfeest: ["cadeau-21-jaar", "cadeau-30-jaar", "cadeau-40-jaar", "cadeau-abraham-sarah", "cadeau-60-jaar"],
@@ -191,18 +201,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
               </Link>
             )}
           </details>
-          {party.slug === "kinderfeest" && (
-            <div className="mt-4">
-              <p className="text-sm font-semibold">Kies een thema</p>
-              <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
-                {THEME_GUIDES.map((t) => (
-                  <Link key={t.slug} href={shopGuidePath(t)} className="shrink-0 whitespace-nowrap rounded-full border border-sand-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-soft transition hover:border-accent hover:text-accent">
-                    {t.emoji} {CHIP_LABEL[t.slug] ?? t.short.replace(/-?feestje$/i, "").replace(/-kinder$/i, "")}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
+          {party.slug === "kinderfeest" && <KidsThemePicker themes={pickerThemes()} groups={finderGroups()} />}
           {(GIFTS_FOR[party.slug] ?? []).length > 0 && (
             <div className="-mx-1 mt-3 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-sm sm:flex-wrap sm:overflow-visible">
               <span className="shrink-0 text-ink-muted">Cadeau nodig?</span>

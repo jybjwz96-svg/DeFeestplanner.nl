@@ -181,7 +181,7 @@ export const THEME_RULES: ThemeRule[] = [
   },
   {
     id: "borrel", label: "Borrel", keywords: ["borrel", "receptie", "aperitief", "netwerk"],
-    articles: [a("hapjes", "essentieel"), a("statafel", "essentieel"), a("wijn"), a("glazen-huur")], activities: [],
+    articles: [a("hapjes", "essentieel"), a("statafel", "essentieel"), a("wijn"), a("glazen-huur")], activities: [], baseParty: "borrelavond",
   },
   {
     id: "diner", label: "Diner", keywords: ["diner", "dineren", "etentje", "gourmet", "buffet"],
