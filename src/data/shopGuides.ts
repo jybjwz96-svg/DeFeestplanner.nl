@@ -1,4 +1,5 @@
 import { THEME_ACTIVITIES, THEME_GAMES, type ThemeActivity } from "./themePlay";
+import { NEW_THEME_ACTIVITIES } from "./kidsActivitiesNew";
 import { NEW_KIDS_THEMES } from "./kidsThemesNew";
 import { KIDS_COSTUMES } from "./kidsCostumes";
 
@@ -1122,7 +1123,7 @@ export const THEME_GUIDES: ShopGuide[] = [...BASE_THEMES, ...NEW_KIDS_THEMES].ma
   // Spelletjes en knutselsets om te kopen: bij de bestaande speelsectie, of een nieuwe.
   const extra = base ? { ...base, ideas: [...base.ideas, ...games] } : games.length ? { title: "Spelletjes en knutselsets", emoji: "🎲", ideas: games } : undefined;
   const sections = g.sections.map((s) => ({ ...s, emoji: s.emoji ?? SECTION_EMOJI[s.title] }));
-  const activities = THEME_ACTIVITIES[g.slug];
+  const activities = THEME_ACTIVITIES[g.slug] ?? NEW_THEME_ACTIVITIES[g.slug];
   return { ...g, sections: extra ? [...sections, extra] : sections, activities, tips: activities ? undefined : g.tips, note: g.note ?? (g.group === "Disney en Marvel" ? BRAND_NOTE : undefined) };
 });
 

@@ -28,6 +28,13 @@ describe("kinderfeest-thema's (uitbreiding 8 dec)", () => {
     }
   });
 
+  it("elk thema heeft 4 dingen om zelf te doen, met materiaal om te zoeken", () => {
+    for (const g of THEME_GUIDES) {
+      expect(g.activities?.length ?? 0, g.slug).toBe(4);
+      for (const x of g.activities ?? []) expect(x.search.trim().length, g.slug).toBeGreaterThan(2);
+    }
+  });
+
   it("elk thema heeft leeftijd, soort, taart, minstens 3 vragen en kloppende verwijzingen", () => {
     for (const g of THEME_GUIDES) {
       const m = KIDS_THEME_META[g.slug];
