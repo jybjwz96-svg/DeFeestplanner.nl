@@ -39,6 +39,7 @@ export interface Shop {
 }
 
 export const SHOPS: Shop[] = [
+  { id: "partypro", name: "PartyPro", domain: "partypro.nl", type: "shop", topics: ["versieren"], categories: [], blurb: "Ballonnen, ballonnenbogen, versiering en tafeldecoratie.", search: (q) => `https://www.partypro.nl/search?q=${encodeURIComponent(q)}` },
   { id: "hema", name: "HEMA", domain: "hema.nl", type: "shop", topics: ["versieren", "uitnodigen"], categories: ["decoratie", "servies", "verlichting"], blurb: "Ballonnen, slingers, servetten en feestservies.", search: (q) => `https://www.hema.nl/search?q=${encodeURIComponent(q)}` },
   { id: "action", name: "Action", domain: "action.com", type: "shop", topics: ["versieren"], categories: ["decoratie", "verlichting", "servies", "praktisch"], blurb: "Voordelige decoratie, lichtjes en wegwerpservies." },
   { id: "xenos", name: "Xenos", domain: "xenos.nl", type: "shop", topics: ["versieren"], categories: ["decoratie", "verlichting", "servies"], blurb: "Tafelaankleding, kaarsen en seizoensdecoratie." },
@@ -101,6 +102,18 @@ export function shopsForCategory(category: string): Shop[] {
 }
 
 export const shopsForTopic = (topic: ShopTopic) => SHOPS.filter((s) => s.topics.includes(topic));
+
+/**
+ * PartyPro (feestwinkel, via Awin) tonen we alleen bij versiering, ballonnen en tafeldecoratie,
+ * en alleen als de Awin-koppeling aan staat. Zo staat de knop alleen waar hij echt past.
+ */
+const PARTYPRO_WORDS = /ballon|bekers|kaarsjes|cake ?topper|tafeldecoratie|slinger|vlaggetjes|confetti|versiering|decoratie|banner|taarttopper|cijferkaars|verjaardagskaars|bordjes|servetten|rietjes|backdrop|folieballon|foliegordijn|fotowand|gender ?reveal|babyshower|sjerp|tafelloper|tafelkleed/i;
+
+export function partyProFits(query: string, category?: string): boolean {
+  if (!awinMid("partypro")) return false;
+  if (category && ["catering", "dranken"].includes(category)) return false;
+  return category === "decoratie" || PARTYPRO_WORDS.test(query);
+}
 
 export const ADULT_NOTICE = "Alcohol verkopen we niet en schenken we niet onder de 18. Drink met mate.";
 

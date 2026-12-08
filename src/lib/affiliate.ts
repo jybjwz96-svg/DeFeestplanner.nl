@@ -36,7 +36,8 @@ const bolTemplate = () => process.env.NEXT_PUBLIC_BOL_AFFILIATE_TEMPLATE || BOL_
  */
 export const AWIN_PUBLISHER_ID = "3180085";
 export const AWIN_ADVERTISERS: Record<string, { name: string; mid: number | null }> = {
-  deubaxxl: { name: "DeubaXXL", mid: null }, // aangevraagd 7 dec 2026, nog niet goedgekeurd
+  partypro: { name: "PartyPro", mid: 102231 }, // goedgekeurd 8 dec 2026 (ballonnen, versiering, tafeldecoratie)
+  deubaxxl: { name: "DeubaXXL", mid: null }, // aangevraagd 7 dec 2026, afgewezen (website ontbrak), opnieuw aanvragen
   hema: { name: "HEMA", mid: null },
   action: { name: "Action", mid: null },
 };
@@ -68,7 +69,7 @@ export const RENTAL_PROVIDERS: Provider[] = [
 ];
 
 /** Huiskleur per winkel (voor het kleine stipje op de knoppen). */
-export const PROVIDER_COLORS: Record<string, string> = { bol: "#0000a4", amazon: "#ff9900" };
+export const PROVIDER_COLORS: Record<string, string> = { bol: "#0000a4", amazon: "#ff9900", partypro: "#b8913a" };
 
 export const isRentalProvider = (id: string) => RENTAL_PROVIDERS.some((p) => p.id === id);
 

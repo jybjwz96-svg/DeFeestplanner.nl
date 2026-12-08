@@ -17,6 +17,7 @@ type GoatCounter = { count?: (o: { path: string; title?: string; referrer?: stri
 const SHOPS: { id: string; name: string; hosts: RegExp }[] = [
   { id: "bol", name: "Bol", hosts: /(^|\.)bol\.com$/ },
   { id: "amazon", name: "Amazon", hosts: /(^|\.)amazon\.(nl|com|de)$/ },
+  { id: "partypro", name: "PartyPro", hosts: /(^|\.)partypro\.nl$/ },
 ];
 
 /**
@@ -40,9 +41,17 @@ export function shopClick(href: string, label?: string, secret = false): { path:
       return null;
     }
   }
+  // Awin-partnerlink: de echte winkellink zit in ?ued=
+  if (/(^|\.)awin1\.com$/.test(u.hostname) && u.searchParams.get("ued")) {
+    try {
+      u = new URL(u.searchParams.get("ued")!);
+    } catch {
+      return null;
+    }
+  }
   const shop = SHOPS.find((s) => s.hosts.test(u.hostname));
   if (!shop) return null;
-  let term = label?.trim() || u.searchParams.get("searchtext") || u.searchParams.get("k") || "";
+  let term = label?.trim() || u.searchParams.get("searchtext") || u.searchParams.get("k") || u.searchParams.get("q") || "";
   if (!term) {
     // Productpagina: bol.com/nl/nl/p/<naam>/<id>/ of amazon.nl/<naam>/dp/<id>
     const parts = u.pathname.split("/").filter(Boolean);

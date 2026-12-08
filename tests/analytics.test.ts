@@ -40,3 +40,26 @@ describe("klikken naar winkels tellen", () => {
     expect(r.topClicks[0].title).toBe("Bol: ballonnen");
   });
 });
+
+describe("PartyPro via Awin", () => {
+  it("telt klikken op een Awin-link naar PartyPro", async () => {
+    const { shopClick } = await import("@/components/Analytics");
+    const { awinUrl } = await import("@/lib/affiliate");
+    expect(shopClick(awinUrl("https://www.partypro.nl/search?q=gouden%20ballonnen", 102231))?.title).toBe("PartyPro: gouden ballonnen");
+  });
+  it("toont PartyPro alleen bij versiering en ballonnen, met Awin-link", async () => {
+    const { partyProFits, shopById, shopSearchUrl } = await import("@/lib/shops");
+    expect(partyProFits("gouden ballonnen")).toBe(true);
+    expect(partyProFits("slinger", "decoratie")).toBe(true);
+    expect(partyProFits("iets", "decoratie")).toBe(true);
+    expect(partyProFits("bitterballen", "catering")).toBe(false);
+    expect(partyProFits("partytent")).toBe(false);
+    expect(partyProFits("dino bordjes bekers")).toBe(true);
+    expect(partyProFits("ballonnenboog kit")).toBe(true);
+    expect(partyProFits("dino kostuum kind")).toBe(false);
+    const url = shopSearchUrl(shopById("partypro")!, "ballonnen");
+    expect(url).toContain("awinmid=102231");
+    expect(url).toContain("awinaffid=3180085");
+    expect(decodeURIComponent(url)).toContain("https://www.partypro.nl/search?q=ballonnen");
+  });
+});

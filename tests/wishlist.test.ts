@@ -111,7 +111,8 @@ describe("winkels en cocktails", async () => {
     const cats = new Set(CATEGORIES.map((c) => c.slug));
     for (const s of SHOPS) {
       for (const c of s.categories) expect(cats.has(c), `${s.id} → ${c}`).toBe(true);
-      expect(shopHomeUrl(s)).toBe(`https://www.${s.domain}/`);
+      if (s.id === "partypro") expect(shopHomeUrl(s)).toContain("awinmid=102231");
+      else expect(shopHomeUrl(s)).toBe(`https://www.${s.domain}/`);
       const u = new URL(shopSearchUrl(s, "slinger goud"));
       expect(u.protocol).toBe("https:");
       if (!s.search) expect(u.searchParams.get("q")).toBe(`site:${s.domain} slinger goud`);
