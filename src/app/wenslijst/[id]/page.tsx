@@ -6,11 +6,13 @@ import { forNameOf, isBringList, isRsvpList, ownerView } from "@/lib/wishlist";
 import { isWishlistOwner } from "@/lib/wishlistApi";
 import { WishlistEditor } from "@/components/wishlist/WishlistEditor";
 import { RsvpHost } from "@/components/rsvp/RsvpHost";
+import { parseAge } from "@/lib/giftIdeas";
 
 export const metadata: Metadata = { title: "Wenslijst beheren", robots: { index: false } };
 
-export default async function WenslijstBeheerPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function WenslijstBeheerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ leeftijd?: string | string[] }> }) {
   const { id } = await params;
+  const { leeftijd } = await searchParams;
   const detail = await getWishlist(id);
   if (!detail || !(await isWishlistOwner(id))) notFound();
   const view = ownerView(detail);
@@ -39,7 +41,7 @@ export default async function WenslijstBeheerPage({ params }: { params: Promise<
       <p className="eyebrow mt-4">{bring ? "Wie neemt wat mee?" : `Wenslijst${forNameOf(view.list) ? ` voor ${forNameOf(view.list)}` : ""}`}</p>
       <h1 className="mt-2 text-4xl font-semibold">{view.list.title}</h1>
       <div className="mt-8">
-        <WishlistEditor initial={view} />
+        <WishlistEditor initial={view} initialAge={parseAge(typeof leeftijd === "string" ? leeftijd : null)} />
       </div>
     </div>
   );

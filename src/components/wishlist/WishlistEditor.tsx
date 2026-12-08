@@ -7,6 +7,8 @@ import { AlertTriangle, Check, EyeOff, Gift, Loader2, Mail, Pencil, Plus, Trash2
 import type { WishItem, WishlistDetail } from "@/lib/wishlist";
 import { BRING_SUGGESTIONS, WISHLIST_PATH, forNameOf, isBringList, linkLabel, listWords, nameFromUrl, safeUrl } from "@/lib/wishlist";
 import { WishShopLinks } from "./WishShopLinks";
+import { GiftIdeas } from "./GiftIdeas";
+import { ageFromText, type Age } from "@/lib/giftIdeas";
 import { ShareLink } from "./ShareLink";
 import { AffiliateNotice } from "@/components/ProductLinks";
 
@@ -14,7 +16,7 @@ type Draft = { name: string; url: string; note: string; qty: number };
 const EMPTY: Draft = { name: "", url: "", note: "", qty: 1 };
 
 /** Beheer van een wenslijst door de maker. */
-export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
+export function WishlistEditor({ initial, initialAge = null }: { initial: WishlistDetail; initialAge?: Age | null }) {
   const router = useRouter();
   const [detail, setDetail] = useState(initial);
   const [draft, setDraft] = useState<Draft>(EMPTY);
@@ -53,6 +55,13 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
       setDraft(EMPTY);
     }
     setBusy(null);
+  };
+
+  /** Cadeau-idee met één tik op de lijst (zie GiftIdeas). */
+  const addIdea = async (name: string, url: string | null): Promise<boolean> => {
+    const r = await call<{ item: WishItem }>(`${base}/items`, "POST", { name, url, note: "", qty: 1 });
+    if (r) setDetail((d) => ({ ...d, items: [...d.items, r.item] }));
+    return !!r;
   };
 
   const saveEdit = async () => {
@@ -95,7 +104,7 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <section className="card p-6">
           <h2 className="flex items-center gap-2 text-2xl font-semibold">
             <Plus className="h-5 w-5 text-accent" /> {w.add}
@@ -159,6 +168,15 @@ export function WishlistEditor({ initial }: { initial: WishlistDetail }) {
             </p>
           )}
         </section>
+
+        {!bring && (
+          <GiftIdeas
+            listId={list.id}
+            initialAge={initialAge ?? ageFromText(`${list.title} ${forNameOf(list)}`)}
+            taken={new Set(items.map((i) => i.name.toLowerCase()))}
+            onAdd={addIdea}
+          />
+        )}
 
         <section className="card p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

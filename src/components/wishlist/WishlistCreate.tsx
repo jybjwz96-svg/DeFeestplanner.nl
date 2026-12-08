@@ -5,12 +5,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Gift, Loader2, Users } from "lucide-react";
 import { BRING_MARKER } from "@/lib/wishlist";
+import { AGE_OPTIONS, ageLabel } from "@/lib/giftIdeas";
 
 export function WishlistCreate({ planId = null, defaultTitle = "", bring = false }: { planId?: string | null; defaultTitle?: string; bring?: boolean }) {
   const router = useRouter();
   const [title, setTitle] = useState(defaultTitle);
   const [forName, setForName] = useState("");
   const [surprise, setSurprise] = useState(false);
+  const [age, setAge] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +30,7 @@ export function WishlistCreate({ planId = null, defaultTitle = "", bring = false
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Aanmaken is niet gelukt. Probeer het opnieuw.");
       trackMade(bring ? "wie-neemt-wat-mee" : "wenslijst");
-      router.push(`/wenslijst/${data.list.id}`);
+      router.push(`/wenslijst/${data.list.id}${!bring && age !== "" ? `?leeftijd=${age}` : ""}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Aanmaken is niet gelukt.");
       setBusy(false);
@@ -48,12 +50,28 @@ export function WishlistCreate({ planId = null, defaultTitle = "", bring = false
       </div>
       {!bring && (
       <>
-      <div>
-        <label htmlFor="wl-voor" className="label">
-          Voor wie? <span className="font-normal text-ink-muted">(optioneel)</span>
-        </label>
-        <input id="wl-voor" className="input" value={forName} onChange={(e) => setForName(e.target.value)} maxLength={60} placeholder="Bijv. Sem" />
+      <div className="grid grid-cols-[1fr_8.5rem] gap-3">
+        <div>
+          <label htmlFor="wl-voor" className="label">
+            Voor wie? <span className="font-normal text-ink-muted">(optioneel)</span>
+          </label>
+          <input id="wl-voor" className="input" value={forName} onChange={(e) => setForName(e.target.value)} maxLength={60} placeholder="Bijv. Sem" />
+        </div>
+        <div>
+          <label htmlFor="wl-leeftijd" className="label">
+            Leeftijd
+          </label>
+          <select id="wl-leeftijd" className="input" value={age} onChange={(e) => setAge(e.target.value)}>
+            <option value="">Kies</option>
+            {AGE_OPTIONS.map((a) => (
+              <option key={a} value={a}>
+                {a === 0 ? "Baby" : ageLabel(a)}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
+      {age !== "" && <p className="-mt-2 text-xs text-ink-muted">Na het maken zie je meteen cadeau-ideeën voor deze leeftijd.</p>}
       <label className="flex items-start gap-3 rounded-2xl bg-sand-50 p-3 text-sm">
         <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-accent)]" checked={surprise} onChange={(e) => setSurprise(e.target.checked)} />
         <span>

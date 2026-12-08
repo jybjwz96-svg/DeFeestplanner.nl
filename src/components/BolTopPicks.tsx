@@ -11,7 +11,7 @@ const REL = "noopener noreferrer nofollow sponsored";
 /** Staat de bol-koppeling aan? (wordt bij het bouwen bepaald, zie next.config.ts) */
 export const bolTopEnabled = () => process.env.NEXT_PUBLIC_BOL_TOP === "1";
 
-interface Product {
+export interface Product {
   title: string;
   url: string;
   image: string | null;
@@ -19,6 +19,9 @@ interface Product {
 }
 
 const memo = new Map<string, Promise<Product[]>>();
+/** Toppers van bol voor een zoekterm (gedeeld geheugen per pagina, zodat elke term maar één keer wordt opgehaald). */
+export const loadBolTop = (q: string, voordelig = false) => load(q, voordelig);
+
 function load(q: string, voordelig: boolean): Promise<Product[]> {
   const key = `${voordelig ? "voordelig:" : ""}${q}`;
   let p = memo.get(key);
