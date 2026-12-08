@@ -2,7 +2,7 @@
 
 import Link from "@/components/SmartLink";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { PartyButton } from "./PartyButton";
@@ -97,6 +97,49 @@ export function SiteHeader() {
   /** Mobiel: welke groep staat open. */
   const [mobileGroup, setMobileGroup] = useState("plannen");
   const navRef = useRef<HTMLElement>(null);
+  /** Mobiel: richting van de laatste wissel (voor het schuif-effect) en veeg-startpunt. */
+  const [slideDir, setSlideDir] = useState<"links" | "rechts" | null>(null);
+  const swipe = useRef<{ x: number; y: number; horizontal: boolean | null } | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  /** Mobiel: wissel naar een groep en schuif het bijbehorende tabje in beeld. */
+  const showGroup = (id: string, dir: "links" | "rechts" | null = null) => {
+    setSlideDir(dir);
+    setMobileGroup(id);
+    requestAnimationFrame(() => {
+      tabsRef.current
+        ?.querySelector<HTMLElement>(`[data-groep="${id}"]`)
+        ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+  };
+  /** Mobiel: naar links/rechts vegen over het hele menu = vorige/volgende groep. */
+  const onSwipeStart = (e: TouchEvent) => {
+    // De tabjesbalk zelf blijft gewoon zijwaarts schuiven.
+    if (tabsRef.current?.contains(e.target as Node)) {
+      swipe.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    swipe.current = { x: t.clientX, y: t.clientY, horizontal: null };
+  };
+  const onSwipeMove = (e: TouchEvent) => {
+    const s = swipe.current;
+    if (!s || s.horizontal !== null) return;
+    const dx = Math.abs(e.touches[0].clientX - s.x);
+    const dy = Math.abs(e.touches[0].clientY - s.y);
+    if (dx > 10 || dy > 10) s.horizontal = dx > dy * 1.3;
+  };
+  const onSwipeEnd = (e: TouchEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s || !s.horizontal) return;
+    const dx = e.changedTouches[0].clientX - s.x;
+    if (Math.abs(dx) < 50) return;
+    const groups = NAV_GROUPS.filter((g) => !g.href);
+    const i = groups.findIndex((g) => g.id === mobileGroup);
+    const next = groups[i + (dx < 0 ? 1 : -1)];
+    if (next) showGroup(next.id, dx < 0 ? "links" : "rechts");
+  };
 
   // Via het logo naar home: altijd helemaal bovenaan beginnen (de sticky header liet de pagina anders iets te laag starten).
   const toTop = useRef(false);
@@ -209,7 +252,10 @@ export function SiteHeader() {
             aria-controls="mobiel-menu"
             aria-label={open ? "Menu sluiten" : "Menu openen"}
             onClick={() => {
-              if (!open) setMobileGroup(groupForPath(pathname));
+              if (!open) {
+                setSlideDir(null);
+                setMobileGroup(groupForPath(pathname));
+              }
               setOpen((o) => !o);
             }}
           >
@@ -219,8 +265,13 @@ export function SiteHeader() {
       </div>
       {open && (
         <nav id="mobiel-menu" aria-label="Mobiele navigatie" className="container-page animate-fade-up pb-5 xl:hidden">
-          <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto">
-            <div role="tablist" aria-label="Menugroepen" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          <div
+            className="max-h-[calc(100dvh-9rem)] overflow-y-auto overflow-x-hidden"
+            onTouchStart={onSwipeStart}
+            onTouchMove={onSwipeMove}
+            onTouchEnd={onSwipeEnd}
+          >
+            <div ref={tabsRef} role="tablist" aria-label="Menugroepen" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
               {NAV_GROUPS.map((g) =>
                 g.href ? (
                   <Link
@@ -235,8 +286,9 @@ export function SiteHeader() {
                     key={g.id}
                     type="button"
                     role="tab"
+                    data-groep={g.id}
                     aria-selected={mobileGroup === g.id}
-                    onClick={() => setMobileGroup(g.id)}
+                    onClick={() => showGroup(g.id)}
                     className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-semibold ${mobileGroup === g.id ? "border-ink bg-ink text-white" : "border-sand-200 bg-white text-ink"}`}
                   >
                     <span aria-hidden>{g.emoji}</span> {g.label}
@@ -245,7 +297,12 @@ export function SiteHeader() {
               )}
             </div>
             {NAV_GROUPS.filter((g) => g.id === mobileGroup).map((g) => (
-              <ul key={g.id} role="tabpanel" aria-label={g.label} className="mt-3 grid grid-cols-2 gap-2">
+              <ul
+                key={g.id}
+                role="tabpanel"
+                aria-label={g.label}
+                className={`mt-3 grid grid-cols-2 gap-2 ${slideDir === "links" ? "animate-menu-links" : slideDir === "rechts" ? "animate-menu-rechts" : ""}`}
+              >
                 {g.items.map(([emoji, href, label]) => (
                   <li key={href}>
                     <Link href={href} className={`flex h-full items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition ${active(href) ? "border-accent bg-accent-soft/60 text-accent" : "border-sand-200 bg-white text-ink hover:border-sand-400"}`}>
