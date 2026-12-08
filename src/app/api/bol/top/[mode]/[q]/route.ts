@@ -12,5 +12,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mode: s
   } catch {
     /* was al leesbaar */
   }
-  return bolTopResponse(term, mode === "voordelig");
+  // "~" in het pad scheidt stijl en artikel ("disco~ballonnen"), zie BolTopPicks.
+  return bolTopResponse(term.replace("~", "|"), mode === "voordelig");
 }

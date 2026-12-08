@@ -38,8 +38,15 @@ export default function OverOnsPage() {
           </li>
         ))}
       </ul>
-      <section className="mt-10">
-        <h2 className="text-2xl font-semibold">Hoe verdienen we geld?</h2>
+      <section id="geen-account" className="mt-10 scroll-mt-24">
+        <h2 className="text-2xl font-semibold">Waarom geen account?</h2>
+        <p className="mt-2 leading-relaxed text-ink-soft">
+          Je hoeft je niet aan te melden en we vragen nooit om je e-mailadres. Je planning wordt bewaard met een eigen, geheime link. Na het maken van je planning kun je die link met één tik naar
+          jezelf sturen via WhatsApp, de site op je beginscherm zetten of je taken in je agenda zetten. Zo vind je alles altijd terug, ook op een andere telefoon of laptop.
+        </p>
+      </section>
+      <section id="gratis" className="mt-10 scroll-mt-24">
+        <h2 className="text-2xl font-semibold">Waarom is het gratis? Zo verdienen we geld</h2>
         <p className="mt-2 leading-relaxed text-ink-soft">
           De site is gratis. Bij sommige artikelen staat een link naar een webshop. Koop je daar iets, dan krijgen wij soms een kleine vergoeding van die winkel. Jij betaalt daar niets extra voor, en
           het heeft geen invloed op welke artikelen we aanraden. We verkopen zelf niets.

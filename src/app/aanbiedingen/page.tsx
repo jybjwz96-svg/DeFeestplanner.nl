@@ -49,7 +49,7 @@ export default async function AanbiedingenPage({ searchParams }: { searchParams:
       </nav>
 
       <h2 className="mt-10 text-2xl font-semibold">Past bij: {party.name}</h2>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {list.map(({ article, priority }) => (
           <li key={article.slug} className="card flex flex-col p-5">
             <div className="flex items-start gap-3">

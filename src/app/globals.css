@@ -27,6 +27,18 @@
 
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+  --animate-menu-links: menu-links 0.25s ease-out both;
+  --animate-menu-rechts: menu-rechts 0.25s ease-out both;
+
+  /* Mobiel menu: groep schuift in vanaf de kant waarheen je veegt */
+  @keyframes menu-links {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-rechts {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: none; }
+  }
 
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(12px); }
@@ -68,7 +80,7 @@ a, button, summary {
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 xl:max-w-7xl 2xl:max-w-[90rem];
   }
   .card {
     @apply rounded-[var(--radius-card)] border border-sand-200/70 bg-white shadow-[var(--shadow-soft)];
@@ -228,6 +240,10 @@ a, button, summary {
 }
 @media (prefers-reduced-motion: reduce) {
   .disco-ball, .disco-laser, .disco-spots { animation: disco-fade 3s ease-in-out both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-menu-links, .animate-menu-rechts { animation: none; }
 }
 
 /* Laadbalkje bij het wisselen van pagina (NavProgress). */

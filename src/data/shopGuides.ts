@@ -26,6 +26,8 @@ export interface ShopGuide {
   cta: { href: string; label: string };
   /** Verkleedthema op /verkleden (id), als dat bestaat. */
   costume?: string;
+  /** Korte opmerking onder de partnerlinks, bijv. over merknamen. */
+  note?: string;
 }
 
 const i = (name: string, why: string, search: string): ShopIdea => ({ name, why, search });
@@ -947,6 +949,145 @@ const BASE_THEMES: ShopGuide[] = [
     faq: [{ q: "Voor welke leeftijd is een sportfeestje?", a: "Vanaf ongeveer 5 jaar. Pas de onderdelen aan op de leeftijd." }, { q: "Wat als het regent?", a: "Kies een plan B binnen, zoals een gymzaal, trampolinepark of binnenspeeltuin. Zie Locaties en uitjes op de kinderfeestpagina." }],
     cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
   },
+  {
+    slug: "frozen-feestje",
+    kind: "thema",
+    title: "Frozen-feestje: ijsversiering, verkleden en spelletjes",
+    short: "Frozen-feestje",
+    emoji: "❄️",
+    description: "Een Frozen-kinderfeestje organiseren? Ideeën voor ijsblauwe versiering, ijsprinsessenjurken, een sneeuwtaart, spelletjes en uitdeelcadeautjes.",
+    intro: "IJsblauw, zilver en sneeuwvlokken: een Frozen-feest is al jaren een van de populairste kinderfeestjes. Met een ijspaleis als fotohoek en een sneeuwballengevecht binnen wordt het een ijskoud succes.",
+    group: "Disney en Marvel",
+    sections: [
+      { title: "Versiering", emoji: "🎈", ideas: [i("Frozen-versieringsset", "Slingers, ballonnen en een banner in één keer.", "frozen versiering"), i("Sneeuwvlokken om op te hangen", "Laat het binnen sneeuwen.", "sneeuwvlokken decoratie hangend"), i("IJsblauwe en zilveren ballonnen", "De kleuren van het ijspaleis.", "ballonnen lichtblauw zilver")] },
+      { title: "Tafel", emoji: "🍰", ideas: [i("Frozen-bordjes en bekers", "Past meteen bij het thema.", "frozen bordjes bekers"), i("Sneeuwvlok-taarttopper", "Maak van elke taart een sneeuwtaart.", "sneeuwvlok taarttopper"), i("Blauw tafelkleed met glitter", "Een tafel als een bevroren meer.", "tafelkleed blauw glitter")] },
+      { title: "Verkleden", emoji: "👑", ideas: [i("IJsprinsessenjurk", "Voor de jarige.", "frozen jurk kind"), i("Tiara en lange vlecht", "Het kapsel maakt de look af.", "frozen tiara vlecht"), i("Sneeuwvlok-toverstaf", "Bevries alles wat je aanwijst.", "toverstaf sneeuwvlok")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Frozen-stickers", "Leuk voor in het uitdeelzakje.", "frozen stickers"), i("Sneeuwbol om te maken", "Knutselen en mee naar huis.", "sneeuwbol knutselen kind"), i("Glitterarmbandjes", "Glinsteren als ijs.", "glitter armbandjes kinderen")] },
+    ],
+    tips: ["Sneeuwballengevecht binnen: maak 'sneeuwballen' van verfrommeld wit papier of witte sokken.", "Bevroren! Een stopdans: als de muziek stopt, bevriest iedereen. Wie beweegt is af.", "Laat de kinderen een sneeuwpop bouwen van marshmallows en prikkers.", "Schatzoeken naar 'ijskristallen': verstop doorzichtige kraaltjes in een bak met water en ijs."],
+    faq: [{ q: "Voor welke leeftijd is een Frozen-feestje?", a: "Vooral voor kinderen van 3 tot 8 jaar. Ook jongens en oudere fans vinden het leuk, zeker met het sneeuwpop-figuurtje en de rendieren." }, { q: "Hoe maak ik het feest Frozen zonder veel uit te geven?", a: "Kies lichtblauw, wit en zilver. Met witte papieren sneeuwvlokken, blauwe ballonnen en een lichtsnoer heb je al een ijspaleis." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+    costume: "disney",
+  },
+  {
+    slug: "cars-feestje",
+    kind: "thema",
+    title: "Cars-feestje: racewagens, finishvlag en een eigen racebaan",
+    short: "Cars-feestje",
+    emoji: "🏎️",
+    description: "Een Cars- of racewagen-kinderfeestje? Ideeën voor geblokte versiering, een racebaan in de kamer, raceauto-spelletjes en uitdeelcadeautjes.",
+    intro: "Rood, zwart-wit geblokt en vol gas: een Cars-feest is perfect voor kleine racefans. Bouw een racebaan, deel rijbewijzen uit en eindig met een echte prijsuitreiking.",
+    group: "Disney en Marvel",
+    sections: [
+      { title: "Versiering", emoji: "🏁", ideas: [i("Cars-versieringsset", "Ballonnen, slinger en banner.", "cars versiering"), i("Geblokte finishvlaggetjes", "Een racecircuit in huis.", "finishvlag geblokt"), i("Rode en zwarte ballonnen", "Racekleuren.", "ballonnen rood zwart")] },
+      { title: "Tafel", emoji: "🍰", ideas: [i("Cars-bordjes en bekers", "Past bij het thema.", "cars bordjes bekers"), i("Racewagen-taarttopper", "Een racetaart in één keer.", "race auto taarttopper"), i("Geblokt tafelkleed", "Zwart-wit als een finishlijn.", "tafelkleed zwart wit geblokt")] },
+      { title: "Spelen", emoji: "🚗", ideas: [i("Speelkleed met wegen", "Racen op de vloer.", "speelkleed autobaan"), i("Raceautootjes", "Iedereen een eigen wagen.", "raceautos speelgoed set"), i("Pionnen", "Voor een parcours met de loopfiets.", "pionnen kinderen")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Cars-stickers", "Voor in het uitdeelzakje.", "cars stickers"), i("Kleine pull-back autootjes", "Trek terug en laat gaan.", "pull back auto klein"), i("Medailles", "Voor elke coureur.", "medailles kinderen")] },
+    ],
+    tips: ["Bouw een racebaan van schilderstape op de vloer en laat de kinderen met autootjes racen.", "Pitstop-spel: zo snel mogelijk 'banden' (hoepels) wisselen in teams.", "Maak rijbewijzen met een foto en naam van elke gast.", "Loopfiets- of stepparcours in de tuin met een finishvlag."],
+    faq: [{ q: "Wat doe je op een Cars-feestje?", a: "Racen met autootjes op een zelfgeplakte baan, een pitstop-spel, een parcours met loopfiets of step en een prijsuitreiking met medailles." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+  },
+  {
+    slug: "toy-story-feestje",
+    kind: "thema",
+    title: "Toy Story-feestje: cowboys, ruimtehelden en speelgoed",
+    short: "Toy Story-feestje",
+    emoji: "🤠",
+    description: "Een Toy Story-kinderfeestje? Ideeën voor versiering, cowboy- en ruimteheldenkostuums, spelletjes zoals blikgooien en uitdeelcadeautjes.",
+    intro: "Wat doet speelgoed als niemand kijkt? Bij een Toy Story-feest zijn de kinderen cowboys, cowgirls en ruimtehelden. Leuk omdat het twee werelden mixt: het Wilde Westen en de ruimte.",
+    group: "Disney en Marvel",
+    sections: [
+      { title: "Versiering", emoji: "🎈", ideas: [i("Toy Story-versieringsset", "Slinger, ballonnen en banner.", "toy story versiering"), i("Wolkenbehang-achtergrond", "Zoals de kamer uit de film.", "wolken achtergrond feest"), i("Gekleurde ballonnen", "Rood, geel, blauw en groen.", "ballonnen rood geel blauw groen")] },
+      { title: "Tafel", emoji: "🍰", ideas: [i("Toy Story-bordjes en bekers", "Past bij het thema.", "toy story bordjes"), i("Taarttopper", "Voor op de verjaardagstaart.", "toy story taarttopper"), i("Snoepzakjes met ster", "Sheriff-sterren voor iedereen.", "sheriff ster kinderen")] },
+      { title: "Verkleden", emoji: "🤠", ideas: [i("Cowboyhoed voor kinderen", "Yee-haw!", "cowboyhoed kind"), i("Cowboy- of cowgirlkostuum", "Voor de jarige.", "cowboy kostuum kind"), i("Ruimteheldkostuum", "Naar de sterren en verder.", "astronaut kostuum kind")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Toy Story-stickers", "Voor in het uitdeelzakje.", "toy story stickers"), i("Sheriffsterren", "Iedereen een badge.", "sheriff ster badge"), i("Groene speelgoedsoldaatjes", "Een klassieker.", "speelgoed soldaatjes groen")] },
+    ],
+    tips: ["Blikgooien zoals op de kermis, met de jarige als 'sheriff' die de punten bijhoudt.", "Paardje rijden: een estafette op stokpaardjes.", "Ruimtemissie: verstop groene 'aliens' (groene ballonnen of knuffels) die gered moeten worden.", "Speelgoed-stopdans: als de muziek stopt, val je stil als speelgoed."],
+    faq: [{ q: "Voor welke leeftijd is een Toy Story-feestje?", a: "Voor kinderen van ongeveer 3 tot 8 jaar. Het thema werkt goed voor jongens en meisjes samen." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+    costume: "disney-helden",
+  },
+  {
+    slug: "mickey-minnie-feestje",
+    kind: "thema",
+    title: "Mickey en Minnie-feestje: stippen, oortjes en feestjurkjes",
+    short: "Mickey en Minnie",
+    emoji: "🎀",
+    description: "Een Mickey- of Minnie-kinderfeestje? Ideeën voor rood-zwarte versiering met stippen, muizenoortjes, spelletjes en uitdeelcadeautjes. Leuk voor een eerste verjaardag.",
+    intro: "Rood, zwart, roze en witte stippen: een Mickey- en Minnie-feest is vrolijk en makkelijk te maken. Populair bij peuters en voor een eerste of tweede verjaardag.",
+    group: "Disney en Marvel",
+    sections: [
+      { title: "Versiering", emoji: "🎈", ideas: [i("Mickey- of Minnie-versieringsset", "Alles in één keer.", "mickey mouse versiering"), i("Ballonnen met stippen", "Rood of roze met witte stippen.", "ballonnen stippen rood"), i("Cijferballon", "De leeftijd van de jarige.", "folieballon cijfer rood")] },
+      { title: "Tafel", emoji: "🍰", ideas: [i("Bordjes en bekers", "Past bij het thema.", "minnie mouse bordjes"), i("Taarttopper met oortjes", "Voor op de taart.", "mickey taarttopper"), i("Gestippeld tafelkleed", "Vrolijk gedekte tafel.", "tafelkleed stippen")] },
+      { title: "Verkleden", emoji: "🐭", ideas: [i("Muizenoortjes-diadeem", "Een setje voor alle gasten.", "mickey oren diadeem"), i("Rode rok met witte stippen", "De Minnie-look.", "minnie mouse rokje kind"), i("Grote strik", "Voor in het haar.", "grote strik haar rood stippen")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Mickey- of Minnie-stickers", "Voor in het uitdeelzakje.", "minnie mouse stickers"), i("Bellenblaas", "Altijd raak bij peuters.", "bellenblaas uitdeel"), i("Kleurboekjes", "Voor thuis.", "mickey mouse kleurboek")] },
+    ],
+    tips: ["Laat de kinderen bij binnenkomst hun eigen muizenoortjes versieren.", "Kaasjes zoeken: verstop gele kartonnen kaasjes in huis of tuin.", "Speel muziekstoelen met vrolijke muziek.", "Maak muizenkoekjes: een rond koekje met twee kleine koekjes als oortjes."],
+    faq: [{ q: "Is een Mickey-feestje geschikt voor een eerste verjaardag?", a: "Ja, het is een van de meest gekozen thema's voor 1 en 2 jaar. Houd het simpel: versiering, oortjes voor de foto en een smash cake." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+    costume: "disney",
+  },
+  {
+    slug: "stitch-feestje",
+    kind: "thema",
+    title: "Stitch-feestje: Hawaii, blauw en aloha",
+    short: "Stitch-feestje",
+    emoji: "🌺",
+    description: "Een Stitch-kinderfeestje? Ideeën voor blauwe en tropische versiering, bloemenkransen, hula-spelletjes en uitdeelcadeautjes.",
+    intro: "Stitch is enorm populair, ook bij oudere kinderen. Combineer blauw met Hawaii: bloemenkransen, palmbladeren en een hula-wedstrijd. Aloha!",
+    group: "Disney en Marvel",
+    sections: [
+      { title: "Versiering", emoji: "🌴", ideas: [i("Stitch-versieringsset", "Ballonnen, slinger en banner.", "stitch versiering"), i("Hawaii-decoratie", "Palmbladeren en bloemen.", "hawaii decoratie"), i("Blauwe en roze ballonnen", "De kleuren van Stitch.", "ballonnen blauw roze")] },
+      { title: "Tafel", emoji: "🍰", ideas: [i("Stitch-bordjes en bekers", "Past bij het thema.", "stitch bordjes bekers"), i("Taarttopper", "Voor op de taart.", "stitch taarttopper"), i("Ananas-rietjes en -bekers", "Tropische limonade.", "ananas bekers kinderen")] },
+      { title: "Verkleden", emoji: "🌺", ideas: [i("Bloemenkransen", "Een krans voor elke gast.", "hawaii krans"), i("Stitch-onesie", "Voor de jarige.", "stitch onesie kind"), i("Hula-rokje", "Klaar om te dansen.", "hula rokje kind")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Stitch-stickers", "Voor in het uitdeelzakje.", "stitch stickers"), i("Stitch-knuffeltje", "Klein en schattig.", "stitch knuffel klein"), i("Sleutelhangers", "Leuk voor oudere kinderen.", "stitch sleutelhanger")] },
+    ],
+    tips: ["Hula-hoep wedstrijd: wie houdt de hoepel het langst draaiende?", "Limbo-dansen onder een stok of touw.", "Laat de kinderen hun eigen 'alien' tekenen of kleien.", "Tropische fruitspiesjes maken met ananas en meloen."],
+    faq: [{ q: "Voor welke leeftijd is een Stitch-feestje?", a: "Van ongeveer 4 tot 12 jaar. Stitch is ook populair bij tieners, dus het werkt goed voor een gemengde groep." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+    costume: "disney-helden",
+  },
+  {
+    slug: "leeuwenkoning-feestje",
+    kind: "thema",
+    title: "Leeuwenkoning-feestje: savanne, dieren en brullen",
+    short: "Leeuwenkoning",
+    emoji: "🦁",
+    description: "Een Leeuwenkoning- of savannefeestje voor kinderen? Ideeën voor versiering, dierenmaskers, spelletjes en uitdeelcadeautjes.",
+    intro: "Een savanne vol leeuwen, giraffen en zebra's. Een Leeuwenkoning-feest is warm van kleur (oranje, geel en groen) en zit vol dieren en avontuur.",
+    group: "Disney en Marvel",
+    sections: [
+      { title: "Versiering", emoji: "🌅", ideas: [i("Leeuwenkoning-versiering", "Ballonnen, slinger en banner.", "lion king versiering"), i("Jungle- en safaribladeren", "Groene bladeren aan de muur.", "jungle bladeren decoratie"), i("Oranje, gele en groene ballonnen", "Kleuren van de savanne.", "ballonnen oranje geel groen")] },
+      { title: "Tafel", emoji: "🍰", ideas: [i("Safari-bordjes en bekers", "Met dieren erop.", "safari bordjes bekers"), i("Leeuw-taarttopper", "Voor de koning van het feest.", "leeuw taarttopper"), i("Dierenprint-servetten", "Tijger, zebra en luipaard.", "servetten dierenprint")] },
+      { title: "Verkleden", emoji: "🦁", ideas: [i("Leeuwenmanen of -oortjes", "Een setje voor alle gasten.", "leeuw oren diadeem kind"), i("Dierenmaskers", "Leeuw, zebra en giraf.", "dierenmaskers kinderen"), i("Leeuwenkostuum", "Voor de jarige.", "leeuw kostuum kind")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Safaridieren-figuurtjes", "Klein en leuk.", "safari dieren figuren"), i("Dierenstickers", "Voor in het uitdeelzakje.", "dieren stickers kinderen"), i("Verrekijkertjes", "Op safari!", "verrekijker kind")] },
+    ],
+    tips: ["Brulwedstrijd: wie brult het hardst als een echte leeuw?", "Safari-speurtocht: verstop dierenknuffels in de tuin en laat de kinderen ze zoeken met een verrekijker.", "Dierenmaskers kleuren bij binnenkomst.", "Til de jarige op zoals de leeuwenwelp op de rots (een stoel of krukje)."],
+    faq: [{ q: "Wat is het verschil met een jungle-feestje?", a: "De Leeuwenkoning draait om de savanne en de leeuw als koning. Wil je meer jungle met apen en slangen, kijk dan ook bij het jungle-safarifeestje." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+    costume: "disney",
+  },
+  {
+    slug: "spiderman-marvel-feestje",
+    kind: "thema",
+    title: "Spider-Man en Marvel-feestje: spinnenwebben en heldenmissies",
+    short: "Spider-Man en Marvel",
+    emoji: "🕷️",
+    description: "Een Spider-Man- of Marvel-kinderfeestje? Ideeën voor spinnenweb-versiering, heldenkostuums, een web-parcours en uitdeelcadeautjes.",
+    intro: "Rood, blauw en overal spinnenwebben. Bij een Spider-Man- of Marvel-feest gaan de kinderen op missie, klimmen ze door een web en redden ze de stad.",
+    group: "Disney en Marvel",
+    sections: [
+      { title: "Versiering", emoji: "🕸️", ideas: [i("Spider-Man-versieringsset", "Ballonnen, slinger en banner.", "spiderman versiering"), i("Marvel-versiering", "Voor meer helden tegelijk.", "marvel versiering verjaardag"), i("Rode en blauwe ballonnen", "Heldenkleuren.", "ballonnen rood blauw")] },
+      { title: "Tafel", emoji: "🍰", ideas: [i("Spider-Man-bordjes en bekers", "Past bij het thema.", "spiderman bordjes bekers"), i("Taarttopper", "Voor op de taart.", "spiderman taarttopper"), i("Spinnenweb-tafelkleed", "Rood met web.", "tafelkleed spinnenweb")] },
+      { title: "Verkleden", emoji: "🦸", ideas: [i("Spider-Man-kostuum", "Voor de jarige.", "spiderman pak kind"), i("Heldenmaskers", "Een masker voor elke gast.", "marvel maskers kinderen"), i("Web-shooter (speelgoed)", "Schiet je eigen web.", "spiderman web shooter")] },
+      { title: "Uitdeelcadeautjes", emoji: "🎁", ideas: [i("Spider-Man-stickers", "Voor in het uitdeelzakje.", "spiderman stickers"), i("Plakspinnen en plakhandjes", "Plakken aan het raam.", "plakhandjes uitdeel"), i("Marvel-armbandjes", "Voor elke held.", "marvel armbandjes")] },
+    ],
+    tips: ["Web-parcours: span wol of touw kriskras door een gang en laat de kinderen erdoor kruipen zonder het web te raken.", "Gooi 'webballen' (witte sokken) naar bekers of blikken met boeven erop.", "Red de knuffels die vastzitten in een web van schilderstape op de muur.", "Ontwerp je eigen heldenmasker van vilt of karton."],
+    faq: [{ q: "Voor welke leeftijd is een Spider-Man-feestje?", a: "Vooral voor kinderen van 4 tot 10 jaar. Voor jongere kinderen kun je ook kijken bij het superheldenfeestje met zelfbedachte helden." }],
+    cta: { href: "/feesten/kinderfeest", label: "Maak je kinderfeest-checklist" },
+    costume: "disney-helden",
+  },
 ];
 
 /** Extra blok "Spelletjes en knutselen" voor de eerste acht thema's, zodat elk thema 4 blokken heeft. */
@@ -963,10 +1104,14 @@ const EXTRA_THEME_SECTIONS: Record<string, ShopGuide["sections"][number]> = {
 
 const SECTION_EMOJI: Record<string, string> = { Versiering: "🎈", Tafel: "🍰", Uitdeelcadeautjes: "🎁", Uitdelen: "🎁", Verkleden: "👑", "De schat": "💰", "Het toernooi": "🏆", "Prijzen en uitdelen": "🏅", "Tafel en uitdelen": "🍰" };
 
+/** Bij thema's met bekende figuren: wij zijn geen officiële partner, de namen zijn alleen zoekwoorden. */
+export const BRAND_NOTE =
+  "Disney, Frozen, Cars, Toy Story, Mickey en Minnie Mouse, Stitch, De Leeuwenkoning, Marvel en Spider-Man zijn merken van hun eigenaren. De Feestplanners is geen officiële partner. We noemen de namen alleen zodat je de juiste spullen vindt; de knoppen zoeken bij de winkel.";
+
 export const THEME_GUIDES: ShopGuide[] = BASE_THEMES.map((g) => {
   const extra = EXTRA_THEME_SECTIONS[g.slug];
   const sections = g.sections.map((s) => ({ ...s, emoji: s.emoji ?? SECTION_EMOJI[s.title] }));
-  return { ...g, sections: extra ? [...sections, extra] : sections };
+  return { ...g, sections: extra ? [...sections, extra] : sections, note: g.note ?? (g.group === "Disney en Marvel" ? BRAND_NOTE : undefined) };
 });
 
 

@@ -19,6 +19,13 @@ import {
   Sun,
   Trash2,
   Undo2,
+  ClipboardList,
+  House,
+  ShoppingCart,
+  PackageCheck,
+  KeyRound,
+  Ban,
+  type LucideIcon,
 } from "lucide-react";
 import type { Article, Category, ItemStatus, PartyType, PlanInput, PlanLine, ProductLink, Suggestion, Unit } from "@/lib/types";
 import { ITEM_STATUSES, UNIT_LABELS, unitLabel } from "@/lib/types";
@@ -157,6 +164,10 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
         </div>
       )}
 
+      {props.onAddArticle && (perms.edit || perms.status) && <DecorPicker {...props} />}
+
+      {/* Op een breed computerscherm staan de categorieën in twee kolommen: minder scrollen. */}
+      <div className="space-y-5 2xl:block 2xl:columns-2 2xl:gap-5 2xl:space-y-0">
       {catOrder.map((cat) => {
         const all = items.filter((i) => catOf(i) === cat);
         const list = all.filter((i) => matches(i, filter));
@@ -165,7 +176,7 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
         const needed = all.filter((i) => i.status !== "niet_nodig");
         const open = !collapsed[cat];
         return (
-          <section key={cat} className="card overflow-hidden">
+          <section key={cat} className="card overflow-hidden 2xl:mb-5 2xl:break-inside-avoid">
             <button
               type="button"
               onClick={() => setCollapsed((c) => ({ ...c, [cat]: !c[cat] }))}
@@ -218,6 +229,7 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
           </section>
         );
       })}
+      </div>
 
       {filter !== "alles" && counts[filter] === 0 && (
         <p className="card p-8 text-center text-sm text-ink-muted">Geen artikelen in deze weergave.</p>
@@ -414,21 +426,30 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
 
             {/* Status */}
             {perms.status && (
-              <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={`Status ${item.name}`}>
-                {statuses.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={item.status === s.id}
-                    onClick={() => setStatus(s.id)}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-                      item.status === s.id ? statusClass(s.id) : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"
-                    }`}
-                  >
-                    {s.short}
-                  </button>
-                ))}
+              // Keuzebalk: elke keuze heeft een eigen kleur en icoon; de gekozen knop is helemaal ingekleurd.
+              <div className="w-full sm:w-auto">
+                <div className="grid grid-cols-3 gap-0.5 rounded-2xl bg-sand-100 p-1 sm:inline-flex" role="radiogroup" aria-label={`Status ${item.name}`}>
+                  {statuses.map((s) => {
+                    const look = STATUS_LOOK[s.id];
+                    const on = item.status === s.id;
+                    const Ico = look.icon;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => setStatus(s.id)}
+                        className={`inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition sm:px-2.5 sm:py-1.5 ${
+                          on ? `${look.on} shadow-sm` : "text-ink-soft hover:bg-white hover:text-ink"
+                        }`}
+                      >
+                        <Ico className={`h-3.5 w-3.5 ${on ? "" : look.icon_color}`} strokeWidth={2.25} aria-hidden />
+                        {s.short}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
             {!perms.status && <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusClass(item.status)}`}>{ITEM_STATUSES.find((s) => s.id === item.status)?.label}</span>}
@@ -466,6 +487,141 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
     </li>
   );
 }
+
+/** Wat je in "Versiering & accessoires" los kunt aan- en uitvinken, per kopje. */
+const DECOR_SECTIONS: { title: string; slugs: string[] }[] = [
+  { title: "Ballonnen en slingers", slugs: ["ballonnen-mix", "cijferballon", "ballonnenboog", "heliumtank", "slinger-letters", "cijferslinger", "slinger-vlaggetjes", "persoonlijke-banner"] },
+  { title: "Accessoires", slugs: ["feesthoedjes", "taarttopper", "taartkaarsjes", "sjerp", "toeters", "fotoprops", "foliegordijn", "pompons"] },
+  { title: "Tafel", slugs: ["tafelkleed", "tafelloper", "tafeldecoratie-set", "confetti", "bloemstuk", "droogbloemen", "tafelnaamkaartjes"] },
+  { title: "Licht en sfeer", slugs: ["lichtsnoer", "lampionnen", "waxinelichtjes", "discolamp", "fotowand"] },
+];
+
+/** Korte namen voor de tegeltjes (de volledige naam staat in de checklist). */
+const PICK_LABEL: Record<string, string> = {
+  "ballonnen-mix": "Ballonnen", cijferballon: "Cijferballon", ballonnenboog: "Ballonnenboog", "slinger-letters": "Letterslinger", cijferslinger: "Cijferslinger",
+  "slinger-vlaggetjes": "Vlaggetjeslijn", "persoonlijke-banner": "Eigen banner", taartkaarsjes: "Taartkaarsjes", sjerp: "Sjerp of button", toeters: "Toeters & confetti",
+  fotoprops: "Fotoprops", foliegordijn: "Foliegordijn", pompons: "Pompons", "tafeldecoratie-set": "Tafeldecoratie", bloemstuk: "Bloemstuk", droogbloemen: "Droogbloemen",
+  tafelnaamkaartjes: "Naamkaartjes", lichtsnoer: "Lichtsnoer", waxinelichtjes: "Waxinelichtjes", discolamp: "Discolamp", fotowand: "Fotowand", cadeautafel: "Cadeautafel",
+};
+const pickLabel = (a: Article) => PICK_LABEL[a.slug] ?? a.name.replace(/\s*\(.*?\)/g, "");
+
+/**
+ * "Versiering & accessoires": alle versiering als tegeltjes die je aan- of uitvinkt.
+ * Aan = staat op je lijst; uit = "Niet nodig" (of nog niet toegevoegd).
+ */
+function DecorPicker({ items, articles, perms, input, links, onPatch, onAddArticle }: ChecklistBoardProps) {
+  const [open, setOpen] = useState(false);
+  /** Net aangevinkt: daarvan tonen we meteen de beste producten met foto. */
+  const [fresh, setFresh] = useState<string | null>(null);
+  const styleWord = styleById(input.style)?.searchWord;
+  const bySlug = new Map(articles.map((a) => [a.slug, a]));
+  const listed = new Set(DECOR_SECTIONS.flatMap((x) => x.slugs));
+  // Versiering die bij dit feest hoort (bijv. kerstversiering) maar niet in de vaste lijst staat.
+  const own = items.filter((i) => i.articleSlug && !listed.has(i.articleSlug) && bySlug.get(i.articleSlug)?.category === "decoratie").map((i) => i.articleSlug!);
+  const sections = [...(own.length ? [{ title: "Bij dit feest", slugs: [...new Set(own)] }] : []), ...DECOR_SECTIONS]
+    .map((x) => ({ ...x, list: x.slugs.map((sl) => bySlug.get(sl)).filter((a): a is Article => !!a) }))
+    .filter((x) => x.list.length);
+  const lineOf = (slug: string) => items.find((i) => i.articleSlug === slug);
+  const isOn = (slug: string) => {
+    const l = lineOf(slug);
+    return !!l && l.status !== "niet_nodig";
+  };
+  const chosen = sections.flatMap((x) => x.list).filter((a, i, arr) => arr.indexOf(a) === i && isOn(a.slug)).length;
+  const toggle = (a: Article) => {
+    const l = lineOf(a.slug);
+    const turnOn = !l || l.status === "niet_nodig";
+    if (l) onPatch(l.key, turnOn ? { status: defaultStatus(a, input.acquire), done: false } : { status: "niet_nodig", done: false });
+    else if (perms.edit) onAddArticle?.(a.slug);
+    if (turnOn) setFresh(a.slug);
+    else setFresh((f) => (f === a.slug ? null : f));
+  };
+
+  return (
+    <section className="card overflow-hidden" aria-labelledby="versiering-kiezen">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 bg-gradient-to-r from-accent-soft/70 via-[#fbf3e2] to-sage-soft/60 px-4 py-3.5 text-left sm:px-5">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-sm" aria-hidden>
+          🎈
+        </span>
+        <span className="min-w-0 flex-1">
+          <span id="versiering-kiezen" className="block font-semibold">
+            Versiering &amp; accessoires
+          </span>
+          <span className="block text-xs text-ink-soft sm:text-sm">Vink aan wat je leuk vindt<span className="hidden sm:inline">, dan komt het op je lijst</span></span>
+        </span>
+        <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-accent shadow-sm">{chosen} gekozen</span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-ink-muted transition ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+      {open && (
+        <div className="animate-fade-up space-y-4 px-4 py-4 sm:px-5">
+          {sections.map((sec) => (
+            <div key={sec.title}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{sec.title}</p>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                {sec.list.map((a) => {
+                  const on = isOn(a.slug);
+                  const can = !!lineOf(a.slug) || perms.edit;
+                  return (
+                    <li key={a.slug}>
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={on}
+                        disabled={!can}
+                        onClick={() => toggle(a)}
+                        className={`flex h-full w-full items-center gap-2.5 rounded-2xl border-2 px-2.5 py-2 text-left text-sm transition disabled:opacity-50 ${
+                          on ? "border-accent bg-accent-soft/50 text-ink" : "border-sand-200 bg-white text-ink-soft hover:border-sand-400 hover:text-ink"
+                        }`}
+                      >
+                        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${on ? "bg-accent text-white" : "bg-sand-100 text-accent"}`}>
+                          {on ? <Check className="h-4 w-4" strokeWidth={3} /> : <Icon name={a.icon} className="h-4 w-4" />}
+                        </span>
+                        <span className="min-w-0 hyphens-auto text-[13px] font-medium leading-tight [overflow-wrap:break-word] sm:text-sm">{pickLabel(a)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {fresh && sec.list.some((a) => a.slug === fresh) && (() => {
+                const a = sec.list.find((x) => x.slug === fresh)!;
+                const styled = !!styleWord;
+                const query = styled ? `${styleWord} ${a.searchQuery}` : a.searchQuery;
+                return (
+                  <div className="animate-fade-up mt-3 rounded-2xl border border-sand-200 bg-sand-50 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold">
+                        <span aria-hidden>✨ </span>Mooie keuzes voor {pickLabel(a).toLowerCase()}
+                      </p>
+                      <button type="button" onClick={() => setFresh(null)} className="rounded-full px-2 py-1 text-xs font-medium text-ink-muted hover:bg-white hover:text-ink">
+                        Sluiten
+                      </button>
+                    </div>
+                    {bolTopEnabled() ? (
+                      <BolTopPicks query={styled ? `${styleWord}|${a.searchQuery}` : a.searchQuery} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />
+                    ) : (
+                      <div className="mt-2">
+                        <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={styleWord} mode="kopen" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Kleur en icoon per keuze in de keuzebalk. */
+const STATUS_LOOK: Record<ItemStatus, { icon: LucideIcon; on: string; icon_color: string }> = {
+  regelen: { icon: ClipboardList, on: "bg-[#a9792a] text-white", icon_color: "text-[#a9792a]" },
+  in_bezit: { icon: House, on: "bg-sage text-white", icon_color: "text-sage" },
+  kopen: { icon: ShoppingCart, on: "bg-accent text-white", icon_color: "text-accent" },
+  besteld: { icon: PackageCheck, on: "bg-[#7a5ea3] text-white", icon_color: "text-[#7a5ea3]" },
+  huren: { icon: KeyRound, on: "bg-[#4f7092] text-white", icon_color: "text-[#4f7092]" },
+  niet_nodig: { icon: Ban, on: "bg-ink-muted text-white", icon_color: "text-ink-muted" },
+};
 
 function statusClass(s: ItemStatus): string {
   return {

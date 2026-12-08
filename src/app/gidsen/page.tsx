@@ -35,7 +35,7 @@ function GuideGroup({ title, guides }: { title: string; guides: Guide[] }) {
   return (
     <section className="mt-8">
       <h2 className="text-xl font-semibold">{title}</h2>
-      <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-4">
         {guides.map((g) => (
           <li key={g.slug}>
             <Link href={`/gidsen/${g.slug}`} className="card flex h-full items-start gap-3 p-3 transition hover:-translate-y-0.5 sm:p-4">

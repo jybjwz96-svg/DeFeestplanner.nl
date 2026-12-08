@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, ExternalLink, Info, Search, ShoppingBasket, Star, Truck } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, Info, Search, ShoppingBag, ShoppingBasket, Star, Truck } from "lucide-react";
 import { BolFeatured, BolTopPicks, FEATURED_ARTICLES, bolTopEnabled } from "./BolTopPicks";
 import { shopSearchUrl, shopsForCategory } from "@/lib/shops";
 import type { Article, ProductLink } from "@/lib/types";
@@ -52,7 +52,10 @@ export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "c
 }
 
 export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent"> & { slug?: string }; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean }) {
-  const query = article.category === "decoratie" && styleWord ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
+  const styled = article.category === "decoratie" && !!styleWord;
+  const query = styled ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
+  // Voor de bol-toppers stijl en artikel apart ("disco|ballonnen"): het product moet over het artikel gaan.
+  const bolQuery = styled ? `${styleWord}|${article.searchQuery}` : article.searchQuery;
   const food = noWebshop(article, custom);
   const service = article.slug ? SERVICE_ARTICLES[article.slug] : undefined;
   const buy = mode !== "huren";
@@ -68,7 +71,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
   const featured = shops && !compact && !custom && !links.length && bolTopEnabled() && !!article.slug && FEATURED_ARTICLES.has(article.slug);
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {featured && !bolOpen && <BolFeatured query={query} klik={klik} />}
+      {featured && !bolOpen && <BolFeatured query={bolQuery} klik={klik} />}
       {/* Uitgelichte producten (met foto of omschrijving) als kaartje met duidelijke knop */}
       {links
         .filter((l) => l.imageUrl || l.label)
@@ -128,10 +131,12 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
             href={p.search(article.searchQuery)}
             target="_blank"
             rel={REL}
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-full border border-sand-200 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-ink shadow-sm transition hover:-translate-y-px hover:border-sand-400 hover:shadow"
             title={`Zoek verhuurders voor "${article.searchQuery}" (opent in nieuw tabblad)`}
           >
-            <Truck className="h-3 w-3" /> {mode === "kopen" ? "Of huren" : `Zoek ${p.name} in de buurt`}
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#4f7092] text-white" aria-hidden>
+              <Truck className="h-3 w-3" />
+            </span> {mode === "kopen" ? "Of huren" : `Zoek ${p.name} in de buurt`}
           </a>
         ))}
       {service && (
@@ -156,10 +161,13 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
             type="button"
             onClick={() => setBolOpen((v) => !v)}
             aria-expanded={bolOpen}
-            className="inline-flex items-center gap-1 rounded-full bg-sand-100 px-2.5 py-1 text-xs font-semibold text-ink transition hover:bg-sand-200"
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 py-1 pl-1 pr-3 text-xs font-semibold text-ink shadow-sm transition hover:-translate-y-px hover:shadow"
             title={`De best beoordeelde en populairste producten voor "${query}" bij bol`}
           >
-            <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {links.length ? "Alternatieven bij bol" : "Beste bij bol"}
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-amber-400 text-white" aria-hidden>
+              <Star className="h-3 w-3 fill-white" />
+            </span>
+            {links.length ? "Alternatieven bij bol" : "Beste bij bol"}
             {bolOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
         ) : (
@@ -169,16 +177,26 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
           data-klik={klik}
           target="_blank"
           rel={REL}
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-sand-100 hover:text-ink ${compact ? "" : "border border-transparent"}`}
+          className="inline-flex items-center gap-1.5 rounded-full border border-sand-200 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-ink shadow-sm transition hover:-translate-y-px hover:border-sand-400 hover:shadow"
           title={`Zoek "${query}" bij ${p.name} (opent in nieuw tabblad)`}
         >
-          <ProviderDot id={p.id} /> {links.length ? "Alternatieven bij" : <span className="hidden sm:inline">Zoek bij</span>} {p.name}
+          <ProviderBadge id={p.id} /> {links.length ? "Alternatieven bij" : <span className="hidden sm:inline">Zoek bij</span>} {p.name}
         </a>
         ),
       )}
       {shops && <MoreShops category={article.category} query={query} />}
-      {shops && bolOpen && <BolTopPicks query={query} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
+      {shops && bolOpen && <BolTopPicks query={bolQuery} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
     </div>
+  );
+}
+
+/** Rond knopje in de huiskleur van de winkel met een winkeltasje erin. */
+function ProviderBadge({ id }: { id: string }) {
+  const c = PROVIDER_COLORS[id];
+  return (
+    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink-muted text-white" style={c ? { background: c } : undefined} aria-hidden>
+      <ShoppingBag className="h-3 w-3" />
+    </span>
   );
 }
 
@@ -195,7 +213,7 @@ function MoreShops({ category, query }: { category: string; query: string }) {
   if (!shops.length) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-sand-100 hover:text-ink" aria-expanded={false}>
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-sand-300 px-2.5 py-1 text-xs font-semibold text-ink-soft transition hover:border-sand-400 hover:bg-white hover:text-ink" aria-expanded={false}>
         <ChevronDown className="h-3 w-3" /> Meer<span className="hidden sm:inline"> winkels</span>
       </button>
     );

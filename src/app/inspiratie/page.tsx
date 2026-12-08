@@ -69,7 +69,7 @@ export default async function InspiratiePage() {
           <ChevronDown className="h-5 w-5 shrink-0 text-ink-muted transition group-open/s:rotate-180" />
         </summary>
         <div className="p-4 sm:p-6">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {GENERAL_TIPS.map((t) => (
             <article key={t.t} className="card p-6">
               <Lightbulb className="h-6 w-6 text-gold" strokeWidth={1.6} />
@@ -88,7 +88,7 @@ export default async function InspiratiePage() {
         </summary>
         <div className="p-4 sm:p-6">
         <p className="mt-2 text-ink-soft">Noem een van deze thema&apos;s bij &lsquo;Eigen feest maken&rsquo; en de assistent zoekt er de juiste benodigdheden bij.</p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {themes.map((t) => (
             <article key={t.id} className="card p-5">
               <h3 className="flex items-center gap-2 font-sans text-base font-semibold tracking-normal">
