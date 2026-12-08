@@ -3,6 +3,7 @@ import { ArrowRight, Gift, Lightbulb } from "lucide-react";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { Faq } from "@/components/Faq";
 import { ShopButtons } from "@/components/ShopButtons";
+import { BolThumb } from "@/components/BolTopPicks";
 import { IdeaGroup } from "@/components/ideas/IdeaGroup";
 import { SHOP_GUIDES, shopGuidePath, type ShopGuide } from "@/data/shopGuides";
 import { abs } from "@/lib/site";
@@ -54,12 +55,13 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
       <div className="mt-8 space-y-3">
         <IdeaGroup id="alles" title="Alles in één lijst" emoji="🛒" count={ideas.length}>
           <ul className="px-5 py-2">
-            {ideas.map((x) => (
+            {ideas.map((x, n) => (
               <li key={x.name} className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-100 py-2 last:border-0">
-                <label className="flex min-w-0 items-center gap-2 text-sm">
-                  <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--color-accent)]" />
-                  <span className="leading-tight">{x.name}</span>
-                </label>
+                <span className="flex min-w-0 items-center gap-2 text-sm">
+                  <input id={`alles-${n}`} type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--color-accent)]" />
+                  <BolThumb query={x.search} />
+                  <label htmlFor={`alles-${n}`} className="leading-tight">{x.name}</label>
+                </span>
                 <ShopButtons query={x.search} />
               </li>
             ))}
@@ -69,8 +71,11 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
           <IdeaGroup key={sec.title} id={`deel-${n + 1}`} title={sec.title} emoji={sec.emoji ?? g.emoji} count={sec.ideas.length} open={n === 0}>
             {sec.ideas.map((x) => (
               <div key={x.name} className="px-5 py-3">
-                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                  <h3 className="font-semibold">{x.name}</h3>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <BolThumb query={x.search} />
+                    <h3 className="font-semibold">{x.name}</h3>
+                  </span>
                   <ShopButtons query={x.search} />
                 </div>
                 <p className="mt-0.5 text-sm text-ink-soft">{x.why}</p>

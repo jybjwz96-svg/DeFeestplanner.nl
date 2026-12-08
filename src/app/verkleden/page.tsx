@@ -6,7 +6,7 @@ import { SWIPE_ITEM } from "@/components/ideas/PartyExtras";
 import { COSTUME_THEMES } from "@/data/costumes";
 import { unsplash } from "@/data/styles";
 import { providerById } from "@/lib/affiliate";
-import { ShopButtons } from "@/components/ShopButtons";
+import { ShopButtons, ThumbName } from "@/components/ShopButtons";
 
 export const metadata: Metadata = {
   title: "Verkleedideeën en outfits voor een themafeest",
@@ -74,7 +74,7 @@ export default function VerkledenPage() {
                         <ul className="mt-1 space-y-1 text-sm">
                           {o.buy.map((b) => (
                             <li key={b.name} className="flex flex-wrap items-center justify-between gap-2">
-                              <span>{b.name}</span>
+                              <ThumbName name={b.name} query={b.search} />
                               <ShopButtons query={b.search} />
                             </li>
                           ))}

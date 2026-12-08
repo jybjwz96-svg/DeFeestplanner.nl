@@ -5,7 +5,7 @@ import { TREATS, TREAT_KINDS } from "@/data/treats";
 import { shopById, shopSearchUrl } from "@/lib/shops";
 import { unsplash } from "@/data/styles";
 import { TREAT_GEAR, isGear } from "@/lib/gear";
-import { GearBlock, ShopButtons } from "@/components/ShopButtons";
+import { GearBlock, ShopButtons, ThumbName } from "@/components/ShopButtons";
 
 export const metadata: Metadata = {
   title: "Traktatie-ideeën voor school",
@@ -56,7 +56,7 @@ export default function TraktatiesPage() {
                   <ul className="mt-1 divide-y divide-sand-100 text-sm">
                     {t.needs.map((n) => (
                       <li key={n.name} className="flex items-center justify-between gap-2 py-1.5">
-                        <span>{n.name}</span>
+                        {isGear(n.search) ? <ThumbName name={n.name} query={n.search} /> : <span>{n.name}</span>}
                         {isGear(n.search) ? (
                           <ShopButtons query={n.search} />
                         ) : (
