@@ -184,8 +184,13 @@ export const THEME_RULES: ThemeRule[] = [
   },
   {
     id: "oudnieuw", label: "Oud en nieuw", keywords: ["oud en nieuw", "oud & nieuw", "oudjaar", "oudejaar", "jaarwisseling", "nieuwjaar", "nye"],
-    articles: [a("bubbels", "essentieel"), a("hapjes", "essentieel"), a("confetti"), a("lichtsnoer"), a("bittergarnituur")],
+    articles: [a("bubbels", "essentieel"), a("hapjes", "essentieel"), a("confetti"), a("nieuwjaarsdecoratie"), a("bittergarnituur")],
     activities: ["Aftellen naar middernacht met bubbels", "Terugblik-quiz over het afgelopen jaar"], baseParty: "oud-en-nieuw",
+  },
+  {
+    id: "valentijn", label: "Valentijn", keywords: ["valentijn", "valentijnsdag", "galentine", "romantisch diner", "diner voor twee"],
+    articles: [a("rode-rozen", "essentieel"), a("rozenblaadjes"), a("valentijn-decoratie"), a("waxinelichtjes"), a("bonbons"), a("bubbels")],
+    activities: ["Samen koken bij kaarslicht", "Playlist met jullie eigen nummers"], baseParty: "valentijn",
   },
   {
     id: "geslaagd", label: "Geslaagd / afstuderen", keywords: ["geslaagd", "diploma", "afstuderen", "afstudeer", "examenfeest", "slagen"],

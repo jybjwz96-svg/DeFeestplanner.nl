@@ -1,5 +1,6 @@
 "use client";
 
+import { shopWordFor } from "@/lib/partyShopWord";
 import { ClipboardList, PackageCheck, Printer, ShoppingBag, ShoppingCart, Truck } from "lucide-react";
 import type { PlanItem } from "@/lib/types";
 import { unitLabel } from "@/lib/types";
@@ -83,7 +84,7 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
                             )}
                             {a && s.key !== "regelen" && s.key !== "besteld" && (
                               <div className="ml-7 mt-1">
-                                <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={styleWord} compact mode={s.key === "huren" ? "huren" : "kopen"} />
+                                <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={shopWordFor(a.slug, detail.plan.partyType, styleWord)} compact mode={s.key === "huren" ? "huren" : "kopen"} />
                               </div>
                             )}
                           </li>
