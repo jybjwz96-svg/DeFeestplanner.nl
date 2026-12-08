@@ -81,6 +81,7 @@ const PROFILES: Record<string, Profile> = {
   vrijgezellenfeest: { who: ["vrienden"], size: ["klein", "middel"], vibe: ["uitbundig", "verkleden"], occasion: true },
   afscheidsfeest: { who: ["buren", "vrienden"], size: ["middel"], vibe: ["gezellig", "chic"], occasion: true },
   housewarming: { who: ["vrienden", "familie", "buren"], size: ["klein", "middel"], vibe: ["gezellig"] },
+  borrelavond: { who: ["vrienden", "buren", "familie"], size: ["klein", "middel"], vibe: ["gezellig"] },
   tienerfeest: { who: ["tieners"], size: ["middel"], vibe: ["uitbundig", "verkleden"] },
   communie: { who: ["familie", "kinderen"], size: ["middel"], vibe: ["chic", "gezellig"], occasion: true },
 };

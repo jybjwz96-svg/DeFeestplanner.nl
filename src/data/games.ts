@@ -136,7 +136,7 @@ export const GAMES: Game[] = [
     duration: "20 minuten",
     needs: ["Post-its of plakbriefjes", "Pennen"],
     how: "Iedereen krijgt een briefje op zijn voorhoofd met een bekend persoon. Stel om de beurt ja/nee-vragen om te raden wie je bent.",
-    parties: ["verjaardagsfeest", "themafeest", "afscheidsfeest", "housewarming", "tienerfeest", "valentijn"],
+    parties: ["verjaardagsfeest", "themafeest", "afscheidsfeest", "housewarming", "tienerfeest", "valentijn", "borrelavond"],
   },
   {
     id: "pubquiz",
@@ -234,7 +234,7 @@ export const GAMES: Game[] = [
     duration: "Zo lang je wilt",
     needs: ["Jeu-de-boulesset", "Een vlak stuk grind of gras"],
     how: "Gooi het kleine balletje weg. Om de beurt gooien de teams hun ballen zo dicht mogelijk ernaartoe. Het team dat het dichtst ligt, scoort.",
-    parties: ["zomerfeest", "buurtfeest", "jubileumfeest", "housewarming"],
+    parties: ["zomerfeest", "buurtfeest", "jubileumfeest", "housewarming", "borrelavond"],
   },
   {
     id: "karaoke",

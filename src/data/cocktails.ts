@@ -58,7 +58,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Snijd de limoen in partjes en doe ze met de suiker in het glas.", "Kneus de munt licht met een stamper; niet fijnmalen.", "Vul het glas met crushed ijs en schenk de rum erbij.", "Vul aan met bruiswater, roer even door en garneer met een takje munt."],
     batchTip: "Zet een 'mojitobar' neer: kommen met gesneden limoen, munt en suiker, zodat gasten zelf hun glas maken.",
     colors: ["#D9F2D0", "#4C9A2A"],
-    parties: ["zomerfeest", "verjaardagsfeest", "themafeest", "vrijgezellenfeest", "housewarming"],
+    parties: ["zomerfeest", "verjaardagsfeest", "themafeest", "vrijgezellenfeest", "housewarming", "borrelavond"],
   },
   {
     id: "spritz",
@@ -77,7 +77,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Vul het glas met ijs.", "Schenk eerst de prosecco, dan de bitter, en maak af met een scheutje bruiswater.", "Garneer met een halve schijf sinaasappel."],
     batchTip: "Reken op ongeveer 1 fles prosecco per 8 glazen.",
     colors: ["#FFB36B", "#F26B1D"],
-    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "housewarming", "afscheidsfeest", "koningsdag"],
+    parties: ["zomerfeest", "bruiloft", "jubileumfeest", "housewarming", "afscheidsfeest", "koningsdag", "borrelavond"],
   },
   {
     id: "moscow-mule",
@@ -94,7 +94,7 @@ export const COCKTAILS: Cocktail[] = [
     ],
     steps: ["Vul de beker met ijs.", "Schenk wodka en limoensap erin.", "Vul aan met ginger beer en garneer met een partje limoen."],
     colors: ["#F4E2B8", "#B5832C"],
-    parties: ["winterfeest", "oud-en-nieuw", "verjaardagsfeest", "afscheidsfeest", "housewarming"],
+    parties: ["winterfeest", "oud-en-nieuw", "verjaardagsfeest", "afscheidsfeest", "housewarming", "borrelavond"],
   },
   {
     id: "gin-tonic",
@@ -148,7 +148,7 @@ export const COCKTAILS: Cocktail[] = [
     ],
     steps: ["Kneus limoen, suiker en munt licht in het glas.", "Vul met crushed ijs en vul aan met bruiswater.", "Roer door en garneer met munt."],
     colors: ["#E3F6DA", "#5DAA3A"],
-    parties: ["zomerfeest", "verjaardagsfeest", "tienerfeest", "babyshower", "buurtfeest", "housewarming", "afscheidsfeest", "vrijgezellenfeest"],
+    parties: ["zomerfeest", "verjaardagsfeest", "tienerfeest", "babyshower", "buurtfeest", "housewarming", "afscheidsfeest", "vrijgezellenfeest", "borrelavond"],
   },
   {
     id: "pink-lemonade",
@@ -326,7 +326,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Snijd de aardbeien in stukjes.", "Doe ze in de bowl met de wijn en laat een uur trekken in de koelkast.", "Vul vlak voor het serveren aan met bruiswater en munt."],
     batchTip: "Voor 12 glazen: 2 flessen witte wijn, 500 gram aardbeien en 1 liter bruiswater. Maak een tweede bowl met appelsap in plaats van wijn.",
     colors: ["#F8C8C8", "#D7263D"],
-    parties: ["zomerfeest", "buurtfeest", "jubileumfeest", "bruiloft", "housewarming"],
+    parties: ["zomerfeest", "buurtfeest", "jubileumfeest", "bruiloft", "housewarming", "borrelavond"],
   },
   {
     id: "babyshower-punch",
@@ -524,7 +524,7 @@ export const COCKTAILS: Cocktail[] = [
     steps: ["Zet sterke thee, roer de honing erdoor en laat afkoelen.", "Doe er partjes perzik en munt bij en zet minstens een uur in de koelkast.", "Schenk uit over veel ijs."],
     batchTip: "Maak het in een grote kan of drankdispenser, dan kan iedereen zelf tappen.",
     colors: ["#F6D2A2", "#D98A3D"],
-    parties: ["zomerfeest", "buurtfeest", "kinderfeest", "tienerfeest", "koningsdag", "housewarming"],
+    parties: ["zomerfeest", "buurtfeest", "kinderfeest", "tienerfeest", "koningsdag", "housewarming", "borrelavond"],
   },
   {
     id: "komkommer-limonade",

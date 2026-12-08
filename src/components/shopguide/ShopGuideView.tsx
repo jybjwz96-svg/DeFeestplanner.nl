@@ -29,7 +29,11 @@ const EYEBROW = { cadeau: "Cadeau-ideeën", thema: "Kinderfeest-thema", feestdag
 const bySlug = (kind: ShopGuide["kind"], slug: string) => SHOP_GUIDES.find((x) => x.kind === kind && x.slug === slug);
 
 /** Kinderfeest-thema: link naar de checklist, met het thema erbij zodat de themaspullen er meteen in staan. */
-export const themeChecklistHref = (slug: string) => `/feesten/kinderfeest?thema=${slug}#checklist`;
+/** Kinderfeest-checklist met de themaspullen en de passende feeststijl van het thema. */
+export const themeChecklistHref = (slug: string) => {
+  const style = kidsMeta(slug)?.invite;
+  return `/feesten/kinderfeest?thema=${slug}${style ? `&stijl=${style}` : ""}#checklist`;
+};
 
 /** Pagina met ideeën en knoppen naar bol en Amazon (partnerlinks). */
 export function ShopGuideView({ g }: { g: ShopGuide }) {

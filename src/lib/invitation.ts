@@ -180,6 +180,7 @@ export function defaultsFor(partyType: string, partyName = ""): Pick<InvitationD
     vrijgezellenfeest: { intro: "Sssst, het is een verrassing!", title: "Vrijgezellenfeest", note: "Niets verklappen!" },
     afscheidsfeest: { intro: "Kom je afscheid nemen?", title: "Afscheidsborrel", note: "Laat je even weten of je komt?" },
     housewarming: { intro: "We zijn verhuisd!", title: "Housewarming", note: "Kom ons nieuwe huis bekijken" },
+    borrelavond: { intro: "Zin in een borrel?", title: "Borrelavond", note: "Laat je even weten of je komt?" },
     tienerfeest: { intro: "Kom je ook?", title: "Mijn feest!", note: "Ophalen om 23.00 uur" },
     communie: { intro: "Vier je het met ons?", title: "Mijn communiefeest", note: "Laat je even weten of je komt?" },
     "oud-en-nieuw": { intro: "Proost op het nieuwe jaar!", title: "Oud en Nieuw", note: "Samen aftellen naar middernacht" },
@@ -198,6 +199,7 @@ export function thankYouDefaults(partyType: string): Pick<InvitationData, "intro
     jubileumfeest: { intro: "Dank je wel!", title: "Wat een jubileum!", note: "Bedankt dat je dit met ons hebt gevierd. We hebben ervan genoten." },
     afscheidsfeest: { intro: "Dank jullie wel", title: "Voor een mooi afscheid", note: "Bedankt voor de fijne jaren, de lieve woorden en het gezellige afscheid." },
     housewarming: { intro: "Dank je wel!", title: "Welkom in ons huis", note: "Bedankt voor je komst en het leuke cadeau. Je bent altijd welkom!" },
+    borrelavond: { intro: "Dank je wel!", title: "Wat een gezellige borrel", note: "Bedankt voor je komst. Op naar de volgende!" },
     communie: { intro: "Dank je wel!", title: "Voor mijn communiefeest", note: "Bedankt dat je erbij was en voor het mooie cadeau." },
   };
   return map[partyType] ?? { intro: "Dank je wel!", title: "Wat was het een feest!", note: "Bedankt dat je erbij was. Het was een onvergetelijke dag." };
@@ -255,6 +257,10 @@ const IDEAS: Record<string, InviteIdea[]> = {
   jubileumfeest: [
     { intro: "Vier het met ons", title: "25 jaar getrouwd!", note: "Laat je even weten of je komt?", sticker: "🥂" },
     { intro: "Wat vliegt de tijd", title: "40 jaar samen", note: "Een feest om nooit te vergeten", dresscode: "Feestelijk", sticker: "💛" },
+  ],
+  borrelavond: [
+    { intro: "Zin in een borrel?", title: "Borrelavond", note: "Laat je even weten of je komt?", sticker: "🥂" },
+    { intro: "Proost!", title: "Vrijdagmiddagborrel", note: "Inloop vanaf 17.00 uur", sticker: "🍻" },
   ],
   housewarming: [
     { intro: "We zijn verhuisd!", title: "Housewarming", note: "Kom ons nieuwe huis bekijken", sticker: "🏡" },

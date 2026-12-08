@@ -29,6 +29,7 @@ const HEADINGS: Record<string, string> = {
   vrijgezellenfeest: "Vrijgezellenfeest organiseren",
   afscheidsfeest: "Afscheidsfeest organiseren",
   housewarming: "Housewarming organiseren",
+  borrelavond: "Borrelavond organiseren",
   tienerfeest: "Tienerfeest organiseren",
   communie: "Communiefeest organiseren",
 };

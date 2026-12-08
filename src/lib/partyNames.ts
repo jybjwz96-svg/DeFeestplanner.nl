@@ -39,6 +39,7 @@ const SETS: NameSet[] = [
   { keywords: ["vrijgezellen"], names: ["Last Fling before the Ring", "Laatste Vrijheid", "Bride Squad"] },
   { keywords: ["afscheid", "pensioen"], names: ["Tot Ziens & Proost", "Een Nieuw Hoofdstuk", "Bedankt & Tot Gauw"] },
   { keywords: ["housewarming", "verhuis", "nieuwe huis"], names: ["Welkom Thuis Feest", "Sleutel & Sekt", "Home Sweet Party"] },
+  { keywords: ["borrel"], names: ["Proost & Praat", "Borrel met Bubbels", "Hapje Drankje Avond"] },
   { keywords: ["quiz", "pubquiz"], names: ["Quiz & Quatsch", "Breinbrekers Borrel", "Wie Weet Het Wint"] },
   { keywords: ["karaoke", "zingen"], names: ["Zing-Along Soirée", "Sterren van de Microfoon", "Vals Maar Vrolijk"] },
   { keywords: ["dansen", "dj", "dansfeest"], names: ["Dancing Queen Night", "Dansvloer Vol", "Beats & Bubbels"] },

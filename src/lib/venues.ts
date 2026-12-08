@@ -64,6 +64,7 @@ const BY_PARTY: Record<string, string[]> = {
   vrijgezellenfeest: ["kartbaan", "karaoke", "irishpub", "workshop", "escaperoom", "sloep", "lasergame", "vakantiehuis", "restaurant", "strand"],
   afscheidsfeest: ["cafe", "restaurant", "vergaderruimte", "feestzaal", "sloep", "workshop"],
   housewarming: ["cafe", "buurthuis"],
+  borrelavond: ["cafe", "irishpub", "restaurant", "sloep"],
   tienerfeest: ["lasergame", "trampolinepark", "bowling", "escaperoom", "karaoke", "midgetgolf", "kartbaan", "partycentrum"],
   communie: ["restaurant", "vergaderruimte", "boerderij"],
 };
