@@ -17,6 +17,9 @@ function Thumb({ slug, className, sizes, eager = false }: { slug: string; classN
   return <img src={ph.src} srcSet={unsplashSrcSet(ph.src, [320, 640, 1000, 1400])} sizes={sizes} alt={ph.alt} className={className} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} />;
 }
 
+/** Activiteiten waarvoor je niets hoeft te kopen: geen productfoto en geen winkelknoppen. */
+const NO_BUY = new Set(["Niets nodig", "Muziek", "Even bellen"]);
+
 const SECTION = { cadeau: ["Cadeau-ideeën", "/cadeau-ideeen"], thema: ["Kinderfeest-thema's", "/kinderfeest-thema"], feestdag: ["Feestdagen thuis vieren", "/feestdagen-thuis"] } as const;
 
 /** Pagina met ideeën en knoppen naar bol en Amazon (partnerlinks). */
@@ -83,6 +86,47 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
             ))}
           </IdeaGroup>
         ))}
+        {g.activities && g.activities.length > 0 && (
+          <IdeaGroup id="zelf-doen" title="Zelf doen: spelletjes en knutselen" emoji="🎨" count={g.activities.length}>
+            {g.activities.map((x) => {
+              const buy = !NO_BUY.has(x.needs);
+              return (
+                <div key={x.name} className="px-5 py-3">
+                  <div className="flex gap-2.5">
+                    {buy ? (
+                      <BolThumb query={x.search} className="mt-0.5" />
+                    ) : (
+                      <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-sand-100 text-xl" aria-hidden>
+                        {x.emoji}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="font-semibold">
+                        {buy && <span aria-hidden>{x.emoji} </span>}
+                        {x.name}
+                      </h3>
+                      <p className="mt-0.5 text-sm text-ink-soft">{x.how}</p>
+                    </div>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-xs text-ink-muted">Nodig: {x.needs}</span>
+                    {buy && <ShopButtons query={x.search} />}
+                  </div>
+                </div>
+              );
+            })}
+            <div className="flex flex-wrap gap-x-4 gap-y-1 px-5 pb-4 pt-1">
+              <Link href="/spelletjes" className="text-sm font-semibold text-accent hover:underline">
+                Meer spelletjes voor kinderfeestjes →
+              </Link>
+              {g.costume && (
+                <Link href={`/verkleden#${g.costume}`} className="text-sm font-semibold text-accent hover:underline">
+                  Verkleedideeën in dit thema →
+                </Link>
+              )}
+            </div>
+          </IdeaGroup>
+        )}
         {g.tips && g.tips.length > 0 && (
           <IdeaGroup id="spelletjes" title={g.kind === "thema" ? "Spelletjes en ideeën" : "Tips"} emoji="💡" count={g.tips.length}>
             <ul className="space-y-2 px-5 py-4">
