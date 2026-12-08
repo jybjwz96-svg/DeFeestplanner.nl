@@ -19,6 +19,13 @@ import {
   Sun,
   Trash2,
   Undo2,
+  ClipboardList,
+  House,
+  ShoppingCart,
+  PackageCheck,
+  KeyRound,
+  Ban,
+  type LucideIcon,
 } from "lucide-react";
 import type { Article, Category, ItemStatus, PartyType, PlanInput, PlanLine, ProductLink, Suggestion, Unit } from "@/lib/types";
 import { ITEM_STATUSES, UNIT_LABELS, unitLabel } from "@/lib/types";
@@ -417,21 +424,30 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
 
             {/* Status */}
             {perms.status && (
-              <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={`Status ${item.name}`}>
-                {statuses.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={item.status === s.id}
-                    onClick={() => setStatus(s.id)}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-                      item.status === s.id ? statusClass(s.id) : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"
-                    }`}
-                  >
-                    {s.short}
-                  </button>
-                ))}
+              // Keuzebalk: elke keuze heeft een eigen kleur en icoon; de gekozen knop is helemaal ingekleurd.
+              <div className="w-full sm:w-auto">
+                <div className="grid grid-cols-3 gap-0.5 rounded-2xl bg-sand-100 p-1 sm:inline-flex" role="radiogroup" aria-label={`Status ${item.name}`}>
+                  {statuses.map((s) => {
+                    const look = STATUS_LOOK[s.id];
+                    const on = item.status === s.id;
+                    const Ico = look.icon;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => setStatus(s.id)}
+                        className={`inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition sm:px-2.5 sm:py-1.5 ${
+                          on ? `${look.on} shadow-sm` : "text-ink-soft hover:bg-white hover:text-ink"
+                        }`}
+                      >
+                        <Ico className={`h-3.5 w-3.5 ${on ? "" : look.icon_color}`} strokeWidth={2.25} aria-hidden />
+                        {s.short}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
             {!perms.status && <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusClass(item.status)}`}>{ITEM_STATUSES.find((s) => s.id === item.status)?.label}</span>}
@@ -469,6 +485,16 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
     </li>
   );
 }
+
+/** Kleur en icoon per keuze in de keuzebalk. */
+const STATUS_LOOK: Record<ItemStatus, { icon: LucideIcon; on: string; icon_color: string }> = {
+  regelen: { icon: ClipboardList, on: "bg-[#a9792a] text-white", icon_color: "text-[#a9792a]" },
+  in_bezit: { icon: House, on: "bg-sage text-white", icon_color: "text-sage" },
+  kopen: { icon: ShoppingCart, on: "bg-accent text-white", icon_color: "text-accent" },
+  besteld: { icon: PackageCheck, on: "bg-[#7a5ea3] text-white", icon_color: "text-[#7a5ea3]" },
+  huren: { icon: KeyRound, on: "bg-[#4f7092] text-white", icon_color: "text-[#4f7092]" },
+  niet_nodig: { icon: Ban, on: "bg-ink-muted text-white", icon_color: "text-ink-muted" },
+};
 
 function statusClass(s: ItemStatus): string {
   return {
