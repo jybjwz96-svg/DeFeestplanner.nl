@@ -36,8 +36,8 @@ import { shopWordFor } from "@/lib/partyShopWord";
 import { styleById } from "@/data/styles";
 import { activeGroups, displayCategory, groupLines, type ArticleGroup } from "@/data/articleGroups";
 import { Icon } from "@/components/Icon";
-import { ProductLinks, linkModeFor } from "@/components/ProductLinks";
-import { BolTopPicks, bolTopEnabled } from "@/components/BolTopPicks";
+import { ProductLinks, SERVICE_ARTICLES, linkModeFor, noWebshop } from "@/components/ProductLinks";
+import { BolThumb, BolTopPicks, bolTopEnabled } from "@/components/BolTopPicks";
 import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
 
 export interface BoardItem extends PlanLine {
@@ -335,6 +335,12 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
     );
   }
 
+  // Zoekwoord voor het productfotootje: alleen bij spullen die je in een webwinkel koopt of huurt (geen eten of diensten).
+  const shoppable = (item.status === "kopen" || item.status === "regelen" || item.status === "huren") &&
+    (article ? !noWebshop(article) && !SERVICE_ARTICLES[article.slug] : item.category !== "catering");
+  const baseQuery = article ? article.searchQuery : item.name;
+  const thumbQuery = shoppable ? ((article?.category ?? item.category) === "decoratie" && styleWord ? `${styleWord}|${baseQuery}` : baseQuery) : null;
+
   return (
     <li className={`relative px-4 py-3 transition sm:px-5 sm:py-4 ${isSettled ? "bg-sage-soft/40" : "bg-white"}`}>
       {isSettled && <span className="absolute inset-y-0 left-0 w-1 bg-sage" aria-hidden />}
@@ -353,14 +359,19 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
           {isSettled && <Check className="h-4 w-4" strokeWidth={3} />}
         </button>
 
-        <div className="hidden h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-sand-100 sm:grid sm:place-items-center">
-          {article?.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
+        {article?.imageUrl ? (
+          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-sand-100 sm:h-14 sm:w-14 sm:rounded-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={article.imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
-          ) : (
+          </div>
+        ) : thumbQuery ? (
+          // Klein productfotootje van bol (ook op de telefoon), net als in de andere lijsten.
+          <BolThumb query={thumbQuery} className="sm:h-14 sm:w-14 sm:rounded-xl" />
+        ) : (
+          <div className="hidden h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-sand-100 sm:grid sm:place-items-center">
             <Icon name={article?.icon ?? "Package"} className="h-6 w-6 text-accent" />
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="min-w-0 flex-1 space-y-2.5">
           <div className="flex items-start justify-between gap-3">
@@ -475,12 +486,13 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
             </div>
           )}
 
-          {(item.status === "kopen" || item.status === "regelen" || item.status === "huren") && !item.done && (
+          {/* Winkelknoppen blijven ook na afvinken staan (dan compact, zonder grote fotokaart), zodat je het later nog terugvindt. */}
+          {(item.status === "kopen" || item.status === "regelen" || item.status === "huren") && (
             article ? (
-              <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} mode={linkModeFor(item.status, article)} />
+              <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} mode={linkModeFor(item.status, article)} compact={item.done} />
             ) : (
               // Eigen of voorgesteld artikel zonder catalogusartikel: zoeklinks op de naam.
-              <ProductLinks article={{ category: item.category, searchQuery: item.name, canRent: false }} links={[]} styleWord={styleWord} mode="kopen" custom />
+              <ProductLinks article={{ category: item.category, searchQuery: item.name, canRent: false }} links={[]} styleWord={styleWord} mode="kopen" custom compact={item.done} />
             )
           )}
         </div>

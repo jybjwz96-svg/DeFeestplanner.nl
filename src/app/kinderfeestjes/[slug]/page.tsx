@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/SmartLink";
+import { BolThumb } from "@/components/BolTopPicks";
+import { ShopButtons } from "@/components/ShopButtons";
+import { AffiliateNotice } from "@/components/ProductLinks";
 import { ArrowRight, Clock, Lightbulb, UserCheck, Users } from "lucide-react";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { Faq } from "@/components/Faq";
@@ -77,9 +80,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <li key={g.name} className="card p-4">
               <h3 className="font-semibold">{g.name}</h3>
               <p className="mt-1 text-sm text-ink-soft">{g.how}</p>
+              {g.search && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <BolThumb query={g.search} />
+                  <ShopButtons query={g.search} />
+                </div>
+              )}
             </li>
           ))}
         </ul>
+        <AffiliateNotice always className="mt-3" />
         <Link href="/spelletjes" className="mt-3 inline-block text-sm font-semibold text-accent hover:underline">
           Meer spelletjes voor kinderfeestjes →
         </Link>
