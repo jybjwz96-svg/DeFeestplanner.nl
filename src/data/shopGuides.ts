@@ -1,3 +1,5 @@
+import { THEME_ACTIVITIES, THEME_GAMES, type ThemeActivity } from "./themePlay";
+
 /**
  * Cadeau-ideeën en kinderfeest-thema's: pagina's met een lijst ideeën, elk met een zoekknop naar
  * bol en Amazon (partnerlinks). Geen prijzen en geen verzonnen producten: alleen zoekopdrachten.
@@ -20,6 +22,8 @@ export interface ShopGuide {
   /** Groep op de overzichtspagina, bijv. "Verjaardagen". */
   group: string;
   sections: { title: string; emoji?: string; ideas: ShopIdea[] }[];
+  /** Activiteiten om zelf te doen (kinderfeest-thema's), met uitleg en materiaal. */
+  activities?: ThemeActivity[];
   /** Extra tips zonder winkel (bijv. spelletjes bij een thema). */
   tips?: string[];
   faq: { q: string; a: string }[];
@@ -1109,9 +1113,13 @@ export const BRAND_NOTE =
   "Disney, Frozen, Cars, Toy Story, Mickey en Minnie Mouse, Stitch, De Leeuwenkoning, Marvel en Spider-Man zijn merken van hun eigenaren. De Feestplanners is geen officiële partner. We noemen de namen alleen zodat je de juiste spullen vindt; de knoppen zoeken bij de winkel.";
 
 export const THEME_GUIDES: ShopGuide[] = BASE_THEMES.map((g) => {
-  const extra = EXTRA_THEME_SECTIONS[g.slug];
+  const games = THEME_GAMES[g.slug] ?? [];
+  const base = EXTRA_THEME_SECTIONS[g.slug];
+  // Spelletjes en knutselsets om te kopen: bij de bestaande speelsectie, of een nieuwe.
+  const extra = base ? { ...base, ideas: [...base.ideas, ...games] } : games.length ? { title: "Spelletjes en knutselsets", emoji: "🎲", ideas: games } : undefined;
   const sections = g.sections.map((s) => ({ ...s, emoji: s.emoji ?? SECTION_EMOJI[s.title] }));
-  return { ...g, sections: extra ? [...sections, extra] : sections, note: g.note ?? (g.group === "Disney en Marvel" ? BRAND_NOTE : undefined) };
+  const activities = THEME_ACTIVITIES[g.slug];
+  return { ...g, sections: extra ? [...sections, extra] : sections, activities, tips: activities ? undefined : g.tips, note: g.note ?? (g.group === "Disney en Marvel" ? BRAND_NOTE : undefined) };
 });
 
 
