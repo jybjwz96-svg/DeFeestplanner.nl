@@ -115,6 +115,11 @@ export const THEME_RULES: ThemeRule[] = [
     activities: ["Verkleden als je favoriete figuur en samen op de foto", "Stopdans op filmliedjes", "Speurtocht in het thema (sneeuwvlokken, sheriffsterren of spinnenwebben zoeken)"], baseParty: "kinderfeest",
   },
   {
+    id: "kinderthema", label: "Kinderfeest-thema", keywords: ["minecraft", "pokemon", "pokémon", "pikachu", "k-pop", "kpop", "demon hunters", "paw patrol", "super mario", "mario", "roblox", "harry potter", "zweinstein", "glow in the dark", "bluey", "paardenfeest", "pony", "slijm", "slime", "popster", "fortnite", "sonic", "brawl stars", "lego", "ninjago", "encanto", "minions", "wednesday", "batman", "superman", "wonder woman", "politie en boeven", "survival", "expeditie robinson", "beautyfeest", "spafeest", "knutselfeest", "sieradenfeest"],
+    articles: [a("themadecoratie", "essentieel"), a("verkleedkist"), a("kinderspellen", "essentieel"), a("taart"), a("uitdeelcadeautjes"), a("fotowand", "optioneel"), a("ehbo", "essentieel")],
+    activities: ["Speurtocht of parcours in het thema", "Knutselen in het thema bij binnenkomst", "Fotohoek met verkleedspullen"], baseParty: "kinderfeest",
+  },
+  {
     id: "dansen", label: "Dansfeest", keywords: ["dansen", "dansfeest", "dj", "dansvloer", "discoavond", "tot in de late uurtjes"],
     articles: [a("geluidsset", "essentieel"), a("dj"), a("discolamp"), a("dansvloer", "optioneel")],
     activities: ["Openingsdans of dansinstructie", "Verzoeknummers via een gedeelde playlist"],

@@ -109,6 +109,18 @@ export function useLocalPlan(storageKey: string, initial: () => LocalPlanState, 
     [state.lines, update],
   );
 
+  /** Meerdere eigen regels tegelijk toevoegen (bijv. de spullen van een kinderfeest-thema); bestaande namen worden overgeslagen. */
+  const addLines = useCallback(
+    (add: PlanLine[]) =>
+      update((s) => {
+        const have = new Set(s.lines.map((l) => l.name.trim().toLowerCase()));
+        const fresh = add.filter((l) => !have.has(l.name.trim().toLowerCase()));
+        if (!fresh.length) return s;
+        return { ...s, lines: [...s.lines, ...fresh.map((l, n) => ({ ...l, key: `c:${Date.now()}:${n}:${l.name}` }))] };
+      }),
+    [update],
+  );
+
   const addCategory = useCallback((name: string) => update((s) => ({ ...s, customCategories: [...new Set([...s.customCategories, name])] })), [update]);
 
   const reset = useCallback(() => {
@@ -123,7 +135,7 @@ export function useLocalPlan(storageKey: string, initial: () => LocalPlanState, 
 
   const replace = useCallback((next: LocalPlanState) => setState(next), []);
 
-  return { state, restored, setInput, patchLine, removeLine, addArticle, addCustom, addCategory, reset, replace };
+  return { state, restored, setInput, patchLine, removeLine, addArticle, addCustom, addLines, addCategory, reset, replace };
 }
 
 /**

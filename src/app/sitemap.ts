@@ -5,8 +5,9 @@ import { HOLIDAY_GUIDES } from "@/data/holidayGuides";
 import { abs } from "@/lib/site";
 import { SHOP_GUIDES, shopGuidePath } from "@/data/shopGuides";
 import { STYLES } from "@/data/styles";
+import { KIDS_AGES } from "@/data/kidsAges";
 
-const SITE_UPDATED = "2026-12-06";
+const SITE_UPDATED = "2026-12-08";
 
 /** Openbare pagina's voor Google. Persoonlijke links (planning, wenslijst, helperlink) staan er bewust niet in. */
 const PAGES: [string, number][] = [
@@ -35,6 +36,7 @@ const PAGES: [string, number][] = [
   ["/aanbiedingen", 0.5],
   ["/locatie-huren", 0.6],
   ["/cadeau-ideeen", 0.7],
+  ["/kinderfeestjes", 0.8],
   ["/kinderfeest-thema", 0.7],
   ["/feestdagen-thuis", 0.7],
   ["/over-ons", 0.3],
@@ -53,6 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PARTY_TYPES.map((p) => ({ url: abs(`/feesten/${p.slug}`), lastModified: now, priority: 0.8 })),
     ...GUIDES.map((g) => ({ url: abs(`/gidsen/${g.slug}`), lastModified: guides, priority: 0.7 })),
     ...SHOP_GUIDES.map((g) => ({ url: abs(shopGuidePath(g)), lastModified: now, priority: 0.7 })),
+    ...KIDS_AGES.map((a) => ({ url: abs(`/kinderfeestjes/${a.slug}`), lastModified: now, priority: 0.7 })),
     ...STYLES.map((s) => ({ url: abs(`/inspiratie/${s.id}`), lastModified: now, priority: 0.6 })),
     ...HOLIDAY_GUIDES.map((g) => ({ url: abs(`/feestkalender/${g.id}`), lastModified: now, priority: 0.7 })),
   ];

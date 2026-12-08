@@ -1,4 +1,6 @@
 import { THEME_ACTIVITIES, THEME_GAMES, type ThemeActivity } from "./themePlay";
+import { NEW_KIDS_THEMES } from "./kidsThemesNew";
+import { KIDS_COSTUMES } from "./kidsCostumes";
 
 /**
  * Cadeau-ideeën en kinderfeest-thema's: pagina's met een lijst ideeën, elk met een zoekknop naar
@@ -12,7 +14,7 @@ export interface ShopIdea {
 
 export interface ShopGuide {
   slug: string;
-  kind: "cadeau" | "thema" | "feestdag";
+  kind: "cadeau" | "thema" | "feestdag" | "verkleden";
   title: string;
   /** Korte naam voor tegels en kruimelpad. */
   short: string;
@@ -32,6 +34,8 @@ export interface ShopGuide {
   costume?: string;
   /** Korte opmerking onder de partnerlinks, bijv. over merknamen. */
   note?: string;
+  /** Verkleedpagina's: kinderfeest-thema's die erbij passen (slugs). */
+  themes?: string[];
 }
 
 const i = (name: string, why: string, search: string): ShopIdea => ({ name, why, search });
@@ -1112,7 +1116,7 @@ const SECTION_EMOJI: Record<string, string> = { Versiering: "🎈", Tafel: "🍰
 export const BRAND_NOTE =
   "Disney, Frozen, Cars, Toy Story, Mickey en Minnie Mouse, Stitch, De Leeuwenkoning, Marvel en Spider-Man zijn merken van hun eigenaren. De Feestplanners is geen officiële partner. We noemen de namen alleen zodat je de juiste spullen vindt; de knoppen zoeken bij de winkel.";
 
-export const THEME_GUIDES: ShopGuide[] = BASE_THEMES.map((g) => {
+export const THEME_GUIDES: ShopGuide[] = [...BASE_THEMES, ...NEW_KIDS_THEMES].map((g) => {
   const games = THEME_GAMES[g.slug] ?? [];
   const base = EXTRA_THEME_SECTIONS[g.slug];
   // Spelletjes en knutselsets om te kopen: bij de bestaande speelsectie, of een nieuwe.
@@ -1203,7 +1207,7 @@ export const HOLIDAY_GUIDES: ShopGuide[] = [
   },
 ];
 
-export const SHOP_GUIDES = [...GIFT_GUIDES, ...THEME_GUIDES, ...HOLIDAY_GUIDES];
+export const SHOP_GUIDES = [...GIFT_GUIDES, ...THEME_GUIDES, ...HOLIDAY_GUIDES, ...KIDS_COSTUMES];
 export const shopGuideBySlug = (kind: ShopGuide["kind"], slug: string) => SHOP_GUIDES.find((g) => g.kind === kind && g.slug === slug) ?? null;
 /** Webadres van de pagina. */
-export const shopGuidePath = (g: Pick<ShopGuide, "kind" | "slug">) => (g.kind === "cadeau" ? `/cadeau-ideeen/${g.slug}` : g.kind === "thema" ? `/kinderfeest-thema/${g.slug}` : `/feestdagen-thuis/${g.slug}`);
+export const shopGuidePath = (g: Pick<ShopGuide, "kind" | "slug">) => (g.kind === "cadeau" ? `/cadeau-ideeen/${g.slug}` : g.kind === "thema" ? `/kinderfeest-thema/${g.slug}` : g.kind === "verkleden" ? `/verkleden/${g.slug}` : `/feestdagen-thuis/${g.slug}`);

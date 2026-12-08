@@ -96,6 +96,9 @@ export function InvitationMaker({
     // Komt de bezoeker vanuit de planner? Dan staat de feestdatum er alvast in.
     const datum = new URLSearchParams(window.location.search).get("datum");
     if (datum && /^\d{4}-\d{2}-\d{2}$/.test(datum)) setData((d) => ({ ...d, date: datum }));
+    // Komt de bezoeker vanaf een kinderfeest-thema? Dan staat de passende stijl alvast klaar.
+    const stijl = new URLSearchParams(window.location.search).get("stijl");
+    if (stijl && STYLES.some((x) => x.id === stijl)) setData((d) => ({ ...d, styleId: stijl }));
     // Komt de bezoeker vanaf een wenslijst? Dan zetten we die link er alvast in.
     if (wishlistToken) setData((d) => ({ ...d, wishlistUrl: `${window.location.origin}/cadeaulijst/${wishlistToken}` }));
     loaded.current = true;
