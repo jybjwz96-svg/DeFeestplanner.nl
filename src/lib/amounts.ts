@@ -16,6 +16,8 @@ export interface AmountInput {
 export interface AmountLine {
   group: "Drinken" | "Eten" | "Spullen";
   what: string;
+  /** Zoekwoord voor de winkelknoppen (alleen bij spullen die je online koopt). */
+  search?: string;
   amount: string;
   hint?: string;
 }
@@ -59,10 +61,10 @@ export function calculateAmounts(raw: AmountInput): AmountLine[] {
   if (raw.food === "taart" || kids > 0) lines.push({ group: "Eten", what: "Taart", amount: `${up(guests / 10)} ${up(guests / 10) === 1 ? "taart" : "taarten"}`, hint: "Een gewone taart is genoeg voor 10 à 12 punten." });
   lines.push({ group: "Eten", what: "Chips en nootjes", amount: `${up(guests / 5)} zakken` });
 
-  lines.push({ group: "Spullen", what: "Bekers of glazen", amount: `${up(guests * 2.5)} stuks`, hint: "Mensen pakken vaak een nieuwe." });
-  lines.push({ group: "Spullen", what: "Bordjes", amount: `${up(guests * (raw.food === "borrel" ? 1.5 : 2))} stuks` });
-  lines.push({ group: "Spullen", what: "Servetten", amount: `${up(guests * 3)} stuks` });
-  if (raw.food !== "borrel") lines.push({ group: "Spullen", what: "Bestek", amount: `${up(guests * 1.2)} sets` });
-  lines.push({ group: "Spullen", what: "Vuilniszakken", amount: `${up(guests / 15) + 1} stuks` });
+  lines.push({ group: "Spullen", what: "Bekers of glazen", search: "wegwerpbekers feest", amount: `${up(guests * 2.5)} stuks`, hint: "Mensen pakken vaak een nieuwe." });
+  lines.push({ group: "Spullen", what: "Bordjes", search: "bordjes wegwerp feest", amount: `${up(guests * (raw.food === "borrel" ? 1.5 : 2))} stuks` });
+  lines.push({ group: "Spullen", what: "Servetten", search: "servetten feest", amount: `${up(guests * 3)} stuks` });
+  if (raw.food !== "borrel") lines.push({ group: "Spullen", what: "Bestek", search: "wegwerpbestek", amount: `${up(guests * 1.2)} sets` });
+  lines.push({ group: "Spullen", what: "Vuilniszakken", search: "vuilniszakken 60 liter", amount: `${up(guests / 15) + 1} stuks` });
   return lines;
 }

@@ -14,7 +14,8 @@ export interface KidsAgePage {
   facts: { duration: string; kids: string; helpers: string };
   /** Een voorbeeldprogramma. */
   program: { time: string; what: string }[];
-  games: { name: string; how: string }[];
+  /** search: zoekwoord voor het materiaal (fotootje en winkelknoppen). */
+  games: { name: string; how: string; search?: string }[];
   tips: string[];
   faq: { q: string; a: string }[];
   photo: { id: string; alt: string };
@@ -37,10 +38,10 @@ export const KIDS_AGES: KidsAgePage[] = [
       { time: "1:00", what: "Cadeautjes uitpakken en een klein uitdeelcadeautje mee" },
     ],
     games: [
-      { name: "Bellen blazen", how: "Peuters kunnen er geen genoeg van krijgen. Een bellenblaasmachine doet het werk voor je." },
-      { name: "Ballonnen in de lucht", how: "Gooi een stel ballonnen omhoog en probeer ze samen in de lucht te houden." },
-      { name: "Dansen met stoppen", how: "Zet een vrolijk liedje op en stop af en toe. Niemand is af, iedereen bevriest even." },
-      { name: "Schatkist", how: "Laat de kinderen een klein cadeautje uit een doos met papiersnippers vissen." },
+      { name: "Bellen blazen", how: "Peuters kunnen er geen genoeg van krijgen. Een bellenblaasmachine doet het werk voor je.", search: "bellenblaasmachine" },
+      { name: "Ballonnen in de lucht", how: "Gooi een stel ballonnen omhoog en probeer ze samen in de lucht te houden.", search: "ballonnen 100 stuks" },
+      { name: "Dansen met stoppen", how: "Zet een vrolijk liedje op en stop af en toe. Niemand is af, iedereen bevriest even.", search: "bluetooth speaker kinderen" },
+      { name: "Schatkist", how: "Laat de kinderen een klein cadeautje uit een doos met papiersnippers vissen.", search: "uitdeelcadeautjes peuters" },
     ],
     tips: ["Plan het feestje na het middagslaapje, bijvoorbeeld van 15.30 tot 17.00 uur.", "Haal kleine en scherpe spullen weg en zet de trap dicht.", "Kies cupcakes of een kleine taart: de meeste peuters eten maar een paar happen.", "Laat ouders weten dat ze erbij mogen blijven."],
     faq: [
@@ -67,10 +68,10 @@ export const KIDS_AGES: KidsAgePage[] = [
       { time: "1:30", what: "Rustig afsluiten: voorlezen of een kort filmpje, uitdeelcadeautjes" },
     ],
     games: [
-      { name: "Stoelendans", how: "Een stoel minder dan kinderen; wie geen stoel heeft, helpt met de muziek." },
-      { name: "Spijkerpoepen", how: "Een spijker aan een touw om je middel en mikken in een fles. Altijd lachen." },
-      { name: "Schatzoeken", how: "Volg plaatjes of pijlen naar de schat. Lezen is nog niet nodig." },
-      { name: "Zaklopen", how: "Een race in een zak of kussensloop over het gras." },
+      { name: "Stoelendans", how: "Een stoel minder dan kinderen; wie geen stoel heeft, helpt met de muziek.", search: "bluetooth speaker kinderen" },
+      { name: "Spijkerpoepen", how: "Een spijker aan een touw om je middel en mikken in een fles. Altijd lachen.", search: "spijkerpoepen spel" },
+      { name: "Schatzoeken", how: "Volg plaatjes of pijlen naar de schat. Lezen is nog niet nodig.", search: "schatkist speelgoed" },
+      { name: "Zaklopen", how: "Een race in een zak of kussensloop over het gras.", search: "zaklopen zakken kinderen" },
     ],
     tips: ["Houd elk spel kort, ongeveer tien minuten. Stop als het nog leuk is.", "Zorg dat iedereen iets wint, of geef iedereen een stempel per spel.", "Vraag een extra ouder als je meer dan zes kleuters hebt.", "Zet naamstickers op de bekers, dat scheelt verwarring."],
     faq: [
@@ -97,10 +98,10 @@ export const KIDS_AGES: KidsAgePage[] = [
       { time: "2:00", what: "Uitdeelcadeautjes en ophalen" },
     ],
     games: [
-      { name: "Speurtocht", how: "Raadsels of opdrachten op briefjes die naar de schat leiden." },
-      { name: "Pinata", how: "Om de beurt slaan met een blinddoek; zorg dat iedereen evenveel snoep krijgt." },
-      { name: "Levend Stratego of verstoppertje", how: "Buiten in twee teams, met duidelijke grenzen." },
-      { name: "Ballonnen stampen", how: "Een ballon om je enkel en proberen die van anderen kapot te stappen." },
+      { name: "Speurtocht", how: "Raadsels of opdrachten op briefjes die naar de schat leiden.", search: "speurtocht kaarten kinderen" },
+      { name: "Pinata", how: "Om de beurt slaan met een blinddoek; zorg dat iedereen evenveel snoep krijgt.", search: "pinata kinderfeest" },
+      { name: "Levend Stratego of verstoppertje", how: "Buiten in twee teams, met duidelijke grenzen.", search: "levend stratego" },
+      { name: "Ballonnen stampen", how: "Een ballon om je enkel en proberen die van anderen kapot te stappen.", search: "ballonnen 100 stuks" },
     ],
     tips: ["Plan één knutselactiviteit en één actief spel; dat is genoeg voor twee uur.", "Verdeel de kinderen bij teamspellen zelf, zo voelt niemand zich buitengesloten.", "Een pinata is leuk, maar maak van tevoren zakjes zodat iedereen evenveel krijgt.", "Leg een plan B klaar voor binnen als het regent."],
     faq: [
@@ -127,10 +128,10 @@ export const KIDS_AGES: KidsAgePage[] = [
       { time: "2:30", what: "Prijsuitreiking en uitdeelcadeautjes" },
     ],
     games: [
-      { name: "Escape room thuis", how: "Raadsels, codes en een slotje. Er zijn kant-en-klare spellen, of maak er zelf een." },
-      { name: "Levend Stratego", how: "Twee teams met kaartjes, het liefst in een bos of grote tuin." },
-      { name: "Quiz over de jarige", how: "Hoe goed kennen de vrienden de jarige?" },
-      { name: "Bouwwedstrijd", how: "Wie bouwt de hoogste toren van spaghetti en marshmallows?" },
+      { name: "Escape room thuis", how: "Raadsels, codes en een slotje. Er zijn kant-en-klare spellen, of maak er zelf een.", search: "escape room spel kinderen" },
+      { name: "Levend Stratego", how: "Twee teams met kaartjes, het liefst in een bos of grote tuin.", search: "levend stratego" },
+      { name: "Quiz over de jarige", how: "Hoe goed kennen de vrienden de jarige?", search: "quiz buzzers" },
+      { name: "Bouwwedstrijd", how: "Wie bouwt de hoogste toren van spaghetti en marshmallows?", search: "bouwstenen bulk kinderen" },
     ],
     tips: ["Laat de jarige meedenken over het programma; dat vinden ze op deze leeftijd belangrijk.", "Werk met punten en een prijsuitreiking, dat houdt het spannend.", "Plan het eten als pauze tussen twee grote activiteiten.", "Een uitje (zwemmen, klimmen, lasergamen) is een goed alternatief voor thuis."],
     faq: [
@@ -157,10 +158,10 @@ export const KIDS_AGES: KidsAgePage[] = [
       { time: "3:00", what: "Ophalen, of door als logeerfeest" },
     ],
     games: [
-      { name: "Karaoke of danswedstrijd", how: "Met een karaokemicrofoon en de favoriete nummers van de groep." },
-      { name: "Weerwolven", how: "Een spannend praatspel voor 8 of meer spelers, met een spelleider." },
-      { name: "Bakwedstrijd", how: "Twee teams versieren cupcakes; de ouders zijn de jury." },
-      { name: "Escape room", how: "Een kant-en-klaar spel voor thuis of een echte escape room in de buurt." },
+      { name: "Karaoke of danswedstrijd", how: "Met een karaokemicrofoon en de favoriete nummers van de groep.", search: "karaoke microfoon kind bluetooth" },
+      { name: "Weerwolven", how: "Een spannend praatspel voor 8 of meer spelers, met een spelleider.", search: "weerwolven van wakkerdam" },
+      { name: "Bakwedstrijd", how: "Twee teams versieren cupcakes; de ouders zijn de jury.", search: "cupcake versierset" },
+      { name: "Escape room", how: "Een kant-en-klaar spel voor thuis of een echte escape room in de buurt.", search: "escape room spel tieners" },
     ],
     tips: ["Laat de jarige het programma grotendeels zelf kiezen.", "Geef de groep ruimte en houd je als ouder wat op de achtergrond.", "Maak samen eten, zoals pizza of tacos: dat is meteen een activiteit.", "Spreek bij een logeerfeest vooraf af hoe laat het licht uit gaat."],
     faq: [

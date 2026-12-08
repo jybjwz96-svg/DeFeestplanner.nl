@@ -7,7 +7,7 @@ import { unitLabel } from "@/lib/types";
 import { smartShoppingList } from "@/lib/planner/insights";
 import { ShareShopping } from "@/components/checklist/ShareShopping";
 import { styleById } from "@/data/styles";
-import { ProductLinks } from "@/components/ProductLinks";
+import { ProductLinks, linkModeFor } from "@/components/ProductLinks";
 import { useDashboard } from "./context";
 
 export function ShoppingPanel({ exportBase }: { exportBase: string }) {
@@ -82,9 +82,14 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
                                 ✓ Besteld
                               </button>
                             )}
-                            {a && s.key !== "regelen" && s.key !== "besteld" && (
+                            {s.key !== "besteld" && (a || (s.key !== "supermarkt" && i.category !== "catering")) && (
+                              // Ook bij "Nog beslissen of regelen" en bij eigen artikelen: dan zoeken we op de naam.
                               <div className="ml-7 mt-1">
-                                <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={shopWordFor(a.slug, detail.plan.partyType, styleWord)} compact mode={s.key === "huren" ? "huren" : "kopen"} />
+                                {a ? (
+                                  <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={shopWordFor(a.slug, detail.plan.partyType, styleWord)} compact mode={s.key === "huren" ? "huren" : s.key === "regelen" ? linkModeFor("regelen", a) : "kopen"} />
+                                ) : (
+                                  <ProductLinks article={{ category: i.category, searchQuery: i.name, canRent: false }} links={[]} compact mode="kopen" custom />
+                                )}
                               </div>
                             )}
                           </li>

@@ -1,5 +1,8 @@
 "use client";
 
+import { BolThumb } from "@/components/BolTopPicks";
+import { ShopButtons } from "@/components/ShopButtons";
+import { AffiliateNotice } from "@/components/ProductLinks";
 import { useEffect, useState } from "react";
 import { Check, Copy, CupSoda, Minus, Plus, Utensils, Package } from "lucide-react";
 import { calculateAmounts, type AmountInput, type FoodKind } from "@/lib/amounts";
@@ -130,6 +133,12 @@ export function AmountCalculator({ initialGuests }: { initialGuests?: number }) 
                             <span className="text-right font-semibold tabular-nums">{l.amount}</span>
                           </p>
                           {l.hint && <p className="text-xs text-ink-muted">{l.hint}</p>}
+                          {l.search && (
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              <BolThumb query={l.search} className="h-8 w-8" />
+                              <ShopButtons query={l.search} />
+                            </div>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -140,6 +149,7 @@ export function AmountCalculator({ initialGuests }: { initialGuests?: number }) 
             <button type="button" className="btn btn-secondary" onClick={copy}>
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Gekopieerd" : "Kopieer als boodschappenlijst"}
             </button>
+            <AffiliateNotice />
             <p className="text-xs text-ink-muted">Dit zijn vuistregels voor een gemiddeld feest. Liever iets te veel drinken dan te weinig: ongeopende flessen kun je bewaren.</p>
           </>
         )}
