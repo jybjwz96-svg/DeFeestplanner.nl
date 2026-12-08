@@ -1,4 +1,5 @@
 import "server-only";
+import { PREFIXES, dupKey, isMedia, keyWords, matchCount, required, splitStyled } from "@/lib/bolMatch";
 
 /**
  * Beste producten van bol via de bol Marketing Catalog API (voor partners).
@@ -19,6 +20,8 @@ export interface BolProduct {
 }
 
 interface ApiProduct {
+  ean?: string;
+  gpc?: { level?: number; name?: string }[];
   title?: string;
   url?: string;
   image?: { url?: string };
@@ -55,34 +58,39 @@ export function normalizeRating(r: unknown): number | null {
   return Math.round(Math.min(5, v) * 10) / 10;
 }
 
-/** Woordstam om te kijken of een titel echt over de zoekterm gaat ("ballonnen" past bij "Ballon"). */
-const stem = (w: string) => w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, 5);
-
 /**
  * Kies de beste producten uit de populairste zoekresultaten:
- * 1. alleen producten waarvan de titel een (belangrijk) woord uit de zoekterm bevat,
- * 2. geen producten met een slechte beoordeling (onder 3,5 ster),
- * 3. goed beoordeelde producten (4+ sterren) eerst, verder de volgorde van populariteit.
+ * 1. geen boeken, muziek, films of games (bij "ballonnen" geen boek),
+ * 2. alleen producten waarvan de titel over het artikel gaat (bij meerdere woorden: bijna alle),
+ * 3. geen bijna-dubbele producten (zelfde artikel in een andere kleur),
+ * 4. geen producten met een slechte beoordeling (onder 3,5 ster),
+ * 5. beste match en goed beoordeelde producten (4+ sterren) eerst, verder populariteit.
  * Met voordelig = true (bezoeker heeft een budget ingevuld): alleen de goedkoopste helft van
  * de goede producten, goedkoopste eerst. De prijs zelf tonen we nooit.
+ * `match` is de zoekterm van het artikel zelf (zonder stijl), standaard gelijk aan `query`.
  */
-export function pickBest(items: ApiProduct[], query: string, max = 4, voordelig = false, strict = false): BolProduct[] {
-  const words = query.split(/[\s-]+/).filter((w) => w.length >= 4).map(stem);
+export function pickBest(items: ApiProduct[], query: string, max = 4, voordelig = false, strict = false, match = query): BolProduct[] {
+  const words = keyWords(match);
+  const need = required(words.length);
+  const allowBooks = words.some((w) => w.endsWith("boek"));
   const price = new Map<string, number>();
-  const products: BolProduct[] = items
-    .filter((p) => p.title && p.url)
-    .map((p) => {
-      if (typeof p.offer?.price === "number" && p.offer.price > 0) price.set(p.url!, p.offer.price);
-      return { title: p.title!, url: p.url!, image: p.image?.url ?? null, rating: normalizeRating(p.rating) };
-    });
-  const onTopic = (p: BolProduct) => {
-    if (!words.length) return true;
-    const title = p.title.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    return words.some((w) => title.includes(w));
-  };
-  const relevant = products.filter(onTopic);
+  const score = new Map<string, number>();
+  const seen = new Set<string>();
+  const products: BolProduct[] = [];
+  for (const p of items) {
+    if (!p.title || !p.url || isMedia(p, allowBooks)) continue;
+    const key = dupKey(p.title);
+    if (key && seen.has(key)) continue;
+    if (key) seen.add(key);
+    if (typeof p.offer?.price === "number" && p.offer.price > 0) price.set(p.url, p.offer.price);
+    score.set(p.url, matchCount(p.title, words));
+    products.push({ title: p.title, url: p.url, image: p.image?.url ?? null, rating: normalizeRating(p.rating) });
+  }
+  const relevant = products.filter((p) => score.get(p.url)! >= need);
   // strict: nooit producten die niet over de zoekterm gaan (dan liever niets of een bredere zoekterm)
   const pool = (strict || relevant.length >= 2 ? relevant : products).filter((p) => p.rating === null || p.rating >= 3.5);
+  // Beste match eerst (sort is stabiel: verder blijft de volgorde van bol staan).
+  const byMatch = (list: BolProduct[]) => [...list].sort((a, b) => score.get(b.url)! - score.get(a.url)!);
   if (voordelig) {
     const priced = pool.filter((p) => price.has(p.url)).sort((a, b) => price.get(a.url)! - price.get(b.url)!);
     if (priced.length >= 2) {
@@ -94,7 +102,7 @@ export function pickBest(items: ApiProduct[], query: string, max = 4, voordelig 
   }
   const good = pool.filter((p) => (p.rating ?? 0) >= 4);
   const rest = pool.filter((p) => (p.rating ?? 0) < 4);
-  return [...good, ...rest].slice(0, max);
+  return byMatch([...good, ...rest]).slice(0, max);
 }
 
 /**
@@ -124,9 +132,6 @@ export async function bolStatus(): Promise<Record<string, string>> {
   return out;
 }
 
-/** Voorvoegsels die bol-zoeken vaak te smal maken: "tafelconfetti" -> "confetti". */
-const PREFIXES = ["verjaardags", "verjaardag", "kinderfeest", "huwelijks", "bruiloft", "wegwerp", "papieren", "kinder", "tafel", "feest", "party", "kerst", "mini", "led"];
-
 /**
  * Zoektermen om achter elkaar te proberen als de eerste te weinig goede producten geeft:
  * eerst de zoekterm zelf, dan zonder voorvoegsel, dan het langste losse woord.
@@ -153,31 +158,47 @@ export function queryVariants(query: string): string[] {
 const cache = new Map<string, { at: number; products: BolProduct[] }>();
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Zoek de beste bol-producten voor een zoekterm (één dag bewaard per serverinstantie). */
-export async function bestBolProducts(query: string, voordelig = false): Promise<BolProduct[]> {
-  const key = `${voordelig ? "voordelig:" : ""}${query.trim().toLowerCase()}`;
+/** Hoeveel producten de server teruggeeft: genoeg om op de pagina dubbele te kunnen overslaan. */
+const RETURN = 8;
+
+/**
+ * Zoek de beste bol-producten voor een zoekterm (één dag bewaard per serverinstantie).
+ * Een zoekterm met stijl ziet er zo uit: "disco|ballonnen mix". Dan eerst in die stijl zoeken,
+ * maar het product moet altijd over het artikel zelf gaan (nooit alleen over de stijl), en
+ * bredere zoektermen worden alleen van het artikel gemaakt. Zo krijgen alle versieringen
+ * van een thema niet allemaal dezelfde producten.
+ */
+export async function bestBolProducts(rawQuery: string, voordelig = false): Promise<BolProduct[]> {
+  const { style, base } = splitStyled(rawQuery);
+  const key = `${voordelig ? "voordelig:" : ""}${style.toLowerCase()}|${base.toLowerCase()}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < DAY) return hit.products;
 
-  // Probeer de zoekterm; geeft die te weinig goede producten, dan een bredere variant.
+  const variants = [...new Set([...(style ? [`${style} ${base}`.toLowerCase()] : []), ...queryVariants(base)])].slice(0, 5);
   let products: BolProduct[] = [];
-  for (const variant of queryVariants(query)) {
-    const found = await searchBol(variant, voordelig);
-    for (const p of found) if (!products.some((x) => x.url === p.url)) products.push(p);
-    if (products.length >= 3) break;
+  const keys = new Set<string>();
+  for (const variant of variants) {
+    const found = await searchBol(variant, voordelig, base);
+    for (const p of found) {
+      const k = dupKey(p.title) || p.url;
+      if (keys.has(k)) continue;
+      keys.add(k);
+      products.push(p);
+    }
+    if (products.length >= 6) break;
   }
-  products = products.slice(0, 4);
+  products = products.slice(0, RETURN);
   if (cache.size > 500) cache.clear();
   cache.set(key, { at: Date.now(), products });
   return products;
 }
 
-async function searchBol(query: string, voordelig: boolean): Promise<BolProduct[]> {
+async function searchBol(query: string, voordelig: boolean, match: string): Promise<BolProduct[]> {
   const params = new URLSearchParams({
     "search-term": query,
     "country-code": "NL",
     sort: "POPULARITY",
-    "page-size": "24",
+    "page-size": "50",
     "include-image": "true",
     "include-rating": "true",
     ...(voordelig ? { "include-offer": "true" } : {}),
@@ -189,5 +210,5 @@ async function searchBol(query: string, voordelig: boolean): Promise<BolProduct[
   if (res.status === 401) token = null;
   if (!res.ok) throw new Error(`bol zoeken: ${res.status}`);
   const data = (await res.json()) as { results?: ApiProduct[] };
-  return pickBest(data.results ?? [], query, 4, voordelig, true);
+  return pickBest(data.results ?? [], query, RETURN, voordelig, true, match);
 }
