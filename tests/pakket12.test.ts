@@ -62,8 +62,11 @@ describe("pakket 12: budget", () => {
 });
 
 describe("pakket 12: Awin", () => {
-  it("zet nog geen enkele winkel via Awin zolang er geen goedkeuring is", () => {
+  it("zet alleen goedgekeurde winkels via Awin (PartyPro), de rest blijft een gewone link", () => {
+    expect(AWIN_ADVERTISERS.partypro.mid).toBe(102231);
+    expect(hasAffiliate("partypro")).toBe(true);
     for (const [id, a] of Object.entries(AWIN_ADVERTISERS)) {
+      if (id === "partypro") continue;
       expect(a.mid, id).toBeNull();
       expect(hasAffiliate(id)).toBe(false);
       expect(affiliateUrl("https://www.deubaxxl.nl/partytent", id)).toBe("https://www.deubaxxl.nl/partytent");

@@ -5,8 +5,27 @@ import { ChevronDown, ChevronUp, ShoppingBag, Star } from "lucide-react";
 import { PROVIDER_COLORS, PROVIDERS, affiliateUrl } from "@/lib/affiliate";
 import { BolTopPicks, bolTopEnabled } from "@/components/BolTopPicks";
 import type { Gear } from "@/lib/gear";
+import { partyProFits, shopById, shopSearchUrl } from "@/lib/shops";
 
 const REL = "noopener noreferrer nofollow sponsored";
+
+/** Knop naar PartyPro (via Awin), alleen bij versiering en ballonnen en als de koppeling aan staat. */
+export function PartyProButton({ query, category, className = "" }: { query: string; category?: string; className?: string }) {
+  const shop = shopById("partypro");
+  if (!shop || !partyProFits(query, category)) return null;
+  return (
+    <a
+      href={shopSearchUrl(shop, query)}
+      data-klik={query}
+      target="_blank"
+      rel={REL}
+      className={className || "inline-flex items-center gap-1.5 rounded-full border border-sand-200 bg-white px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:border-accent hover:text-accent"}
+      title={`Zoek "${query}" bij PartyPro (opent in nieuw tabblad)`}
+    >
+      <span className="h-2 w-2 rounded-full" style={{ background: PROVIDER_COLORS.partypro }} aria-hidden /> PartyPro
+    </a>
+  );
+}
 
 /**
  * Kleine knoppen naar bol en Amazon met onze partnerlink (klikken worden geteld).
@@ -45,6 +64,7 @@ export function ShopButtons({ query }: { query: string }) {
             </a>
           ),
         )}
+        <PartyProButton query={query} />
       </span>
       {open && (
         <div className="mt-1.5 w-full basis-full">

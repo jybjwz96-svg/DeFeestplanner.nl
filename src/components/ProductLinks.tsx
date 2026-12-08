@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ExternalLink, Info, Search, ShoppingBag, ShoppingBasket, Star, Truck } from "lucide-react";
 import { BolFeatured, BolTopPicks, FEATURED_ARTICLES, bolTopEnabled } from "./BolTopPicks";
+import { PartyProButton } from "./ShopButtons";
 import { shopSearchUrl, shopsForCategory } from "@/lib/shops";
 import type { Article, ProductLink } from "@/lib/types";
 import { AFFILIATE_DISCLAIMER, PROVIDER_COLORS, PROVIDERS, RENTAL_PROVIDERS, affiliateUrl, hasAffiliate, isRentalProvider, providerName } from "@/lib/affiliate";
@@ -183,6 +184,13 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
           <ProviderBadge id={p.id} /> {links.length ? "Alternatieven bij" : <span className="hidden sm:inline">Zoek bij</span>} {p.name}
         </a>
         ),
+      )}
+      {shops && (
+        <PartyProButton
+          query={query}
+          category={article.category}
+          className="inline-flex items-center gap-1.5 rounded-full border border-sand-200 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-ink shadow-sm transition hover:-translate-y-px hover:border-sand-400 hover:shadow"
+        />
       )}
       {shops && <MoreShops category={article.category} query={query} />}
       {shops && bolOpen && <BolTopPicks query={bolQuery} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
