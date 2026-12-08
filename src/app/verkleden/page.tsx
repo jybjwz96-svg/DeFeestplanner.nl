@@ -6,17 +6,20 @@ import { SWIPE_ITEM } from "@/components/ideas/PartyExtras";
 import { COSTUME_THEMES } from "@/data/costumes";
 import { unsplash } from "@/data/styles";
 import { providerById } from "@/lib/affiliate";
-import { ShopButtons } from "@/components/ShopButtons";
+import { ShopButtons, ThumbName } from "@/components/ShopButtons";
+import { SHOP_GUIDES, shopGuidePath } from "@/data/shopGuides";
+import { shopGuidePhoto } from "@/data/shopGuidePhotos";
 
 export const metadata: Metadata = {
-  title: "Verkleedideeën en outfits voor een themafeest",
-  description: "Makkelijke verkleedideeën voor jaren 80, disco, Halloween, Oranje, carnaval, Hawaii, Gatsby en meer. Met wat je thuis al hebt en wat je nog mist.",
+  title: "Verkleedideeën en verkleedkleding voor kinderen en volwassenen",
+  description: "Verkleedkleding voor kinderen (superhelden, prinsessen, dieren) en makkelijke outfits voor jaren 80, disco, Halloween, carnaval, Gatsby en meer.",
   alternates: { canonical: "/verkleden" },
 };
 
 
 export default function VerkledenPage() {
   const bol = providerById("bol");
+  const kids = SHOP_GUIDES.filter((g) => g.kind === "verkleden");
   return (
     <div className="container-page pt-8 pb-12 sm:pt-12">
       <p className="eyebrow">Themafeest</p>
@@ -24,7 +27,30 @@ export default function VerkledenPage() {
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">
         Per thema drie makkelijke outfits. Kijk eerst wat je thuis al hebt; voor wat je mist staat er een zoekknop bij.
       </p>
-      <nav className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Thema's">
+      <section aria-labelledby="kinderen" className="mt-6">
+        <h2 id="kinderen" className="text-xl font-semibold sm:text-2xl">Verkleden voor kinderen</h2>
+        <ul className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
+          {kids.map((g) => {
+            const ph = shopGuidePhoto(g.slug, 400);
+            return (
+              <li key={g.slug} className="w-32 shrink-0 snap-start sm:w-auto">
+                <Link href={shopGuidePath(g)} className="card block h-full overflow-hidden transition hover:-translate-y-0.5">
+                  {ph && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={ph.src} alt={ph.alt} className="h-20 w-full object-cover" loading="lazy" />
+                  )}
+                  <span className="block p-2.5 text-sm font-semibold leading-tight">
+                    {g.emoji} {g.short}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <h2 className="mt-8 text-xl font-semibold sm:text-2xl">Verkleden voor een themafeest</h2>
+      <nav className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Thema's">
         {COSTUME_THEMES.map((t) => (
           <a key={t.id} href={`#${t.id}`} className="shrink-0 whitespace-nowrap rounded-full border border-sand-200 bg-white px-3.5 py-1.5 text-sm font-medium text-ink-soft transition hover:border-sand-400">
             {t.emoji} {t.name}
@@ -74,7 +100,7 @@ export default function VerkledenPage() {
                         <ul className="mt-1 space-y-1 text-sm">
                           {o.buy.map((b) => (
                             <li key={b.name} className="flex flex-wrap items-center justify-between gap-2">
-                              <span>{b.name}</span>
+                              <ThumbName name={b.name} query={b.search} />
                               <ShopButtons query={b.search} />
                             </li>
                           ))}

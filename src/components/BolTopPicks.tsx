@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ExternalLink, PiggyBank, Star } from "lucide-react";
+import { ExternalLink, PiggyBank, ShoppingBag, Star } from "lucide-react";
 import { hasBudgetHere } from "@/lib/budgetSignal";
 import { affiliateUrl } from "@/lib/affiliate";
 import { dupKey } from "@/lib/bolMatch";
@@ -11,7 +11,7 @@ const REL = "noopener noreferrer nofollow sponsored";
 /** Staat de bol-koppeling aan? (wordt bij het bouwen bepaald, zie next.config.ts) */
 export const bolTopEnabled = () => process.env.NEXT_PUBLIC_BOL_TOP === "1";
 
-interface Product {
+export interface Product {
   title: string;
   url: string;
   image: string | null;
@@ -19,6 +19,9 @@ interface Product {
 }
 
 const memo = new Map<string, Promise<Product[]>>();
+/** Toppers van bol voor een zoekterm (gedeeld geheugen per pagina, zodat elke term maar één keer wordt opgehaald). */
+export const loadBolTop = (q: string, voordelig = false) => load(q, voordelig);
+
 function load(q: string, voordelig: boolean): Promise<Product[]> {
   const key = `${voordelig ? "voordelig:" : ""}${q}`;
   let p = memo.get(key);
@@ -206,5 +209,58 @@ export function BolFeatured({ query, klik }: { query: string; klik: string }) {
         </a>
       )}
     </div>
+  );
+}
+
+/**
+ * Klein productfotootje naast een artikel in een lijst (themapagina's, verkleden, gidsen).
+ * Toont de foto van het best passende bol-product en linkt daarheen. Laadt pas als de regel
+ * bijna in beeld komt; dezelfde zoekterm wordt maar één keer opgehaald (en door het CDN bewaard).
+ * Het vakje heeft altijd dezelfde maat, zodat de lijst niet verspringt.
+ */
+export function BolThumb({ query, className = "" }: { query: string; className?: string }) {
+  const [product, setProduct] = useState<Product | null | undefined>(undefined);
+  const [el, setEl] = useState<HTMLSpanElement | null>(null);
+  const enabled = bolTopEnabled();
+  useEffect(() => {
+    if (!el || !enabled) return;
+    let alive = true;
+    const start = () => load(query, hasBudgetHere()).then((p) => alive && setProduct(p.find((x) => x.image) ?? null));
+    if (typeof IntersectionObserver === "undefined") {
+      start();
+      return () => {
+        alive = false;
+      };
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          start();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => {
+      alive = false;
+      io.disconnect();
+    };
+  }, [el, query, enabled]);
+
+  if (!enabled) return null;
+  const box = `grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-sand-200 bg-white ${className}`;
+  if (!product?.image) {
+    return (
+      <span ref={setEl} className={`${box} ${product === undefined ? "animate-pulse bg-sand-100" : "bg-sand-50"}`} aria-hidden>
+        {product === null && <ShoppingBag className="h-4 w-4 text-sand-400" />}
+      </span>
+    );
+  }
+  return (
+    <a href={affiliateUrl(product.url, "bol")} data-klik={query} target="_blank" rel={REL} className={`${box} transition hover:border-accent`} title={product.title}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={product.image} alt={product.title} loading="lazy" decoding="async" width={40} height={40} className="h-full w-full object-contain p-0.5" />
+    </a>
   );
 }

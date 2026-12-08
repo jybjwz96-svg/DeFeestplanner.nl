@@ -1,7 +1,7 @@
 import { BookOpen, ChevronDown, Search, ShoppingBasket } from "lucide-react";
 import { recipeUrl } from "@/lib/recipes";
 import { SNACK_GEAR, isGear } from "@/lib/gear";
-import { GearList, ShopButtons } from "@/components/ShopButtons";
+import { GearList, ShopButtons, ThumbName } from "@/components/ShopButtons";
 import type { Snack } from "@/data/snacks";
 import { shopById, shopSearchUrl } from "@/lib/shops";
 
@@ -18,7 +18,7 @@ export function SnackDetails({ s, showHow = true }: { s: Snack; showHow?: boolea
       <ul className="mt-1 divide-y divide-sand-100 text-sm">
         {s.needs.map((n) => (
           <li key={n.name} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
-            <span>{n.name}</span>
+            {isGear(n.search) ? <ThumbName name={n.name} query={n.search} /> : <span>{n.name}</span>}
             {isGear(n.search) ? (
               <ShopButtons query={n.search} />
             ) : (

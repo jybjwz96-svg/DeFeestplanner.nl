@@ -16,13 +16,14 @@ import { STYLES, styleById } from "@/data/styles";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
 import { holidayDate, longDate } from "@/lib/holidayDate";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./useLocalPlan";
+import type { ThemePack } from "@/lib/themePacks";
 
 /**
  * Interactieve checklist op een standaardfeestpagina. Alles wat je aanpast
  * (gasten, stijl, statussen, aantallen, eigen artikelen) wordt automatisch in
  * je browser bewaard; met één klik maak je er een gedeelde planning van.
  */
-export function PartyPlanner({ party, articles, categories, links }: { party: PartyType; articles: Article[]; categories: Category[]; links: Record<string, ProductLink[]> }) {
+export function PartyPlanner({ party, articles, categories, links, themePacks }: { party: PartyType; articles: Article[]; categories: Category[]; links: Record<string, ProductLink[]>; themePacks?: Record<string, ThemePack> }) {
   const initial = useCallback((): LocalPlanState => {
     const input: PlanInput = {
       partyType: party.slug,
@@ -44,7 +45,9 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
 
   // Snelstart: ?gasten=40&datum=2027-06-12 vult aantal gasten en datum in (na het terugzetten van bewaarde keuzes).
   const quickApplied = useRef(false);
-  const { setInput } = plan;
+  const { setInput, addLines } = plan;
+  // Vanaf een kinderfeest-thema (?thema=dino-feestje): de themaspullen komen er meteen bij.
+  const [themeAdded, setThemeAdded] = useState<string | null>(null);
   // "Stem af" staat open bij een eerste bezoek; via Snelstart of met bewaarde keuzes klapt het in tot één regel.
   const [tuneOpen, setTuneOpen] = useState(true);
   useEffect(() => {
@@ -62,11 +65,22 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
     // Vanuit de keuzehulp ("Verras me"): de gekozen feeststijl staat al vast.
     const st = q.get("stijl");
     if (st && STYLES.some((x) => x.id === st)) patch.style = st;
+    const th = q.get("thema");
+    const pack = th ? themePacks?.[th] : undefined;
+    if (pack) {
+      addLines(
+        pack.items.map((it) => ({
+          articleSlug: null, name: it.name, category: it.category, qty: 1, qtyManual: true, unit: "set" as const,
+          status: "regelen" as const, done: false, priority: "aanbevolen" as const, note: `Thema: ${pack.label}`, source: "stijl" as const,
+        })),
+      );
+      setThemeAdded(pack.label);
+    }
     if (Object.keys(patch).length) {
       setInput(patch);
       setTuneOpen(false);
     }
-  }, [setInput]);
+  }, [setInput, addLines, themePacks]);
 
   const stats = planStats(lines);
   const quickSave = useSavePlan({ input, lines, customCategories });
@@ -84,6 +98,11 @@ export function PartyPlanner({ party, articles, categories, links }: { party: Pa
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-6">
+        {themeAdded && (
+          <p className="rounded-2xl border border-accent/20 bg-accent-soft/60 px-4 py-3 text-sm font-medium text-ink" role="status">
+            🎉 De spullen voor je {themeAdded.toLowerCase()} staan in je checklist, met de opmerking &quot;Thema: {themeAdded}&quot;.
+          </p>
+        )}
         {/* Instellingen */}
         <section className={`card p-5 sm:p-6 ${tuneOpen ? "space-y-6" : ""}`} aria-labelledby="instellingen">
           <button type="button" className="flex w-full items-center justify-between gap-3 text-left" aria-expanded={tuneOpen} aria-controls="afstemmen" onClick={() => setTuneOpen((o) => !o)}>

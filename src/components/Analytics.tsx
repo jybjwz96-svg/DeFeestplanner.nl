@@ -18,6 +18,7 @@ const SHOPS: { id: string; name: string; hosts: RegExp }[] = [
   { id: "bol", name: "Bol", hosts: /(^|\.)bol\.com$/ },
   { id: "amazon", name: "Amazon", hosts: /(^|\.)amazon\.(nl|com|de)$/ },
   { id: "partypro", name: "PartyPro", hosts: /(^|\.)partypro\.nl$/ },
+  { id: "intertoys", name: "Intertoys", hosts: /(^|\.)intertoys\.nl$/ },
 ];
 
 /**

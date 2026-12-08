@@ -21,6 +21,7 @@ import { Faq } from "@/components/Faq";
 import { Draaiboek } from "@/components/draaiboek/Draaiboek";
 import { partyFaq, partyHeading } from "@/lib/partySeo";
 import { GIFT_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/shopGuides";
+import { buildThemePacks } from "@/lib/themePacks";
 
 /** Feesten waar een wenslijst voor de hand ligt: daar staat een knop bovenaan. */
 const WISHLIST_PARTIES = ["verjaardagsfeest", "kinderfeest", "babyshower", "bruiloft", "housewarming", "communie", "jubileumfeest", "tienerfeest", "genderreveal"];
@@ -241,7 +242,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       {gamesFirst && gamesBlock}
 
       <div id="checklist" className="container-page mt-12 scroll-mt-24">
-        <PartyPlanner party={party} articles={articles} categories={categories} links={links} />
+        <PartyPlanner party={party} articles={articles} categories={categories} links={links} themePacks={party.slug === "kinderfeest" ? buildThemePacks() : undefined} />
       </div>
 
       <section id="extras" className="container-page mt-12 scroll-mt-24">

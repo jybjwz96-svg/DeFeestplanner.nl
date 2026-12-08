@@ -12,6 +12,7 @@ import { PARTY_TYPES } from "@/data/partyTypes";
 import { IdeaGroup, IdeaRow } from "@/components/ideas/IdeaGroup";
 import { SnackDetails, EFFORT } from "@/components/ideas/SnackCard";
 import { ShopButtons } from "@/components/ShopButtons";
+import { BolThumb } from "@/components/BolTopPicks";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 
 export function generateStaticParams() {
@@ -72,9 +73,12 @@ export default async function StijlPage({ params }: { params: Promise<{ stijl: s
           <IdeaGroup id="versiering" title="Versiering" emoji="🎈" count={decor.length} open>
             {decor.map((a) => (
               <div key={a.slug} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 px-5 py-3">
-                <div>
+                <div className="flex min-w-0 gap-2.5">
+                  <BolThumb query={`${a.searchQuery} ${s.searchWord}`} className="mt-0.5" />
+                  <div>
                   <h3 className="font-semibold">{a.name.replace(/\s*\(.*?\)/g, "")}</h3>
                   <p className="text-sm text-ink-soft">{a.description}</p>
+                  </div>
                 </div>
                 <ShopButtons query={`${a.searchQuery} ${s.searchWord}`} />
               </div>

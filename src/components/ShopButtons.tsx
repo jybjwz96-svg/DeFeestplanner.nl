@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ShoppingBag, Star } from "lucide-react";
 import { PROVIDER_COLORS, PROVIDERS, affiliateUrl } from "@/lib/affiliate";
-import { BolTopPicks, bolTopEnabled } from "@/components/BolTopPicks";
+import { BolThumb, BolTopPicks, bolTopEnabled } from "@/components/BolTopPicks";
 import type { Gear } from "@/lib/gear";
 import { partyProFits, shopById, shopSearchUrl } from "@/lib/shops";
 
@@ -75,6 +75,16 @@ export function ShopButtons({ query }: { query: string }) {
   );
 }
 
+/** Naam van een artikel met links een klein productfotootje van bol. */
+export function ThumbName({ name, query, className = "" }: { name: string; query: string; className?: string }) {
+  return (
+    <span className={`flex min-w-0 items-center gap-2 ${className}`}>
+      <BolThumb query={query} />
+      <span>{name}</span>
+    </span>
+  );
+}
+
 /** Lijstje "Handig om te hebben" met knoppen naar bol en Amazon. */
 export function GearList({ items, title = "Handig om te hebben", className = "" }: { items: Gear[]; title?: string; className?: string }) {
   if (!items.length) return null;
@@ -88,7 +98,7 @@ export function GearList({ items, title = "Handig om te hebben", className = "" 
       <ul className="mt-1 divide-y divide-sand-100 text-sm">
         {items.map((g) => (
           <li key={g.search} className="flex flex-wrap items-center justify-between gap-x-2 py-1.5">
-            <span>{g.name}</span>
+            <ThumbName name={g.name} query={g.search} />
             <ShopButtons query={g.search} />
           </li>
         ))}

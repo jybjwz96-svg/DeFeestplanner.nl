@@ -1,6 +1,6 @@
 import Link from "@/components/SmartLink";
 import { ArrowRight } from "lucide-react";
-import { ShopButtons } from "@/components/ShopButtons";
+import { ShopButtons, ThumbName } from "@/components/ShopButtons";
 import { seasonShopFor } from "@/data/seasonShop";
 
 /** "Nu nodig": vier dingen die bij het seizoen horen, met knoppen naar bol en Amazon. */
@@ -19,7 +19,7 @@ export function SeasonShopBlock({ today = new Date() }: { today?: Date }) {
       <ul className="card mt-4 divide-y divide-sand-100">
         {s.items.map((g) => (
           <li key={g.search} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-5">
-            <span className="font-medium">{g.name}</span>
+            <ThumbName name={g.name} query={g.search} className="font-medium" />
             <ShopButtons query={g.search} />
           </li>
         ))}
