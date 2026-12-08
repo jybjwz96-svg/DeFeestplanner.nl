@@ -16,7 +16,8 @@ export interface ArticleGroup {
 export const ARTICLE_GROUPS: ArticleGroup[] = [
   { id: "kerstboom", name: "Kerstboom & versiering", icon: "TreePine", category: "decoratie", members: ["kerstboom", "kerstdecoratie", "kerstverlichting", "winterdecoratie"] },
   { id: "ballonnen", name: "Ballonnen", icon: "Circle", category: "decoratie", members: ["ballonnen-mix", "ballonnenboog", "cijferballon", "heliumtank"] },
-  { id: "slingers", name: "Slingers & banners", icon: "Flag", category: "decoratie", members: ["slinger-vlaggetjes", "slinger-letters", "persoonlijke-banner", "welkomstbord"] },
+  { id: "slingers", name: "Slingers & banners", icon: "Flag", category: "decoratie", members: ["slinger-vlaggetjes", "slinger-letters", "cijferslinger", "persoonlijke-banner", "welkomstbord"] },
+  { id: "accessoires", name: "Feestaccessoires", icon: "PartyPopper", category: "decoratie", members: ["feesthoedjes", "taarttopper", "taartkaarsjes", "fotoprops", "sjerp", "pompons", "foliegordijn"] },
   { id: "tafel", name: "Tafel aankleden", icon: "Table", category: "decoratie", members: ["tafelloper", "tafelkleed", "tafeldecoratie-set", "bloemstuk", "droogbloemen", "tafelnaamkaartjes", "confetti"] },
   {
     id: "themadecoratie",

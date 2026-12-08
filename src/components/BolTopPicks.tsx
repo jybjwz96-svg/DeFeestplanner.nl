@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ExternalLink, PiggyBank, Star } from "lucide-react";
 import { hasBudgetHere } from "@/lib/budgetSignal";
 import { affiliateUrl } from "@/lib/affiliate";
+import { dupKey } from "@/lib/bolMatch";
 
 const REL = "noopener noreferrer nofollow sponsored";
 
@@ -22,7 +23,8 @@ function load(q: string, voordelig: boolean): Promise<Product[]> {
   const key = `${voordelig ? "voordelig:" : ""}${q}`;
   let p = memo.get(key);
   if (!p) {
-    p = fetch(`/api/bol/top/${voordelig ? "voordelig" : "beste"}/${encodeURIComponent(q.toLowerCase())}`)
+    // "|" scheidt stijl en artikel; in het pad als "~" zodat het webadres netjes blijft.
+    p = fetch(`/api/bol/top/${voordelig ? "voordelig" : "beste"}/${encodeURIComponent(q.toLowerCase().replace("|", "~"))}`)
       .then((r) => (r.ok ? r.json() : { products: [] }))
       .then((d: { products?: Product[] }) => d.products ?? [])
       .catch(() => []);
@@ -42,7 +44,7 @@ export function BolTopPicks({ query, searchUrl, klik }: { query: string; searchU
   useEffect(() => {
     let alive = true;
     setProducts(null);
-    load(query, voordelig).then((p) => alive && setProducts(p));
+    load(query, voordelig).then((p) => alive && setProducts(p.slice(0, 4)));
     return () => {
       alive = false;
     };
@@ -115,6 +117,26 @@ export const FEATURED_ARTICLES = new Set([
 ]);
 
 /**
+ * Welke producten al als "Onze keuze" op de pagina staan (product -> kaartje), zodat twee
+ * artikelen nooit hetzelfde (of bijna hetzelfde) product aanraden.
+ */
+const claimed = new Map<string, string>();
+function claim(products: Product[], owner: string): Product | null {
+  for (const p of products) {
+    const k = dupKey(p.title) || p.url;
+    const by = claimed.get(k);
+    if (by === undefined || by === owner) {
+      claimed.set(k, owner);
+      return p;
+    }
+  }
+  return null;
+}
+function release(owner: string) {
+  for (const [k, by] of claimed) if (by === owner) claimed.delete(k);
+}
+
+/**
  * Eén uitgelicht product ("Onze keuze bij bol") met foto en duidelijke knop. Laadt pas als het
  * kaartje in beeld komt, zodat een lange checklist niet tientallen verzoeken tegelijk doet.
  * Geen geschikt product gevonden? Dan tonen we niets (de gewone knoppen staan er al).
@@ -122,14 +144,16 @@ export const FEATURED_ARTICLES = new Set([
 export function BolFeatured({ query, klik }: { query: string; klik: string }) {
   const [product, setProduct] = useState<Product | null | undefined>(undefined);
   const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const owner = useId();
   useEffect(() => {
     if (!el) return;
     let alive = true;
-    const start = () => load(query, hasBudgetHere()).then((p) => alive && setProduct(p[0] ?? null));
+    const start = () => load(query, hasBudgetHere()).then((p) => alive && setProduct(claim(p, owner)));
     if (typeof IntersectionObserver === "undefined") {
       start();
       return () => {
         alive = false;
+        release(owner);
       };
     }
     const io = new IntersectionObserver(
@@ -145,8 +169,9 @@ export function BolFeatured({ query, klik }: { query: string; klik: string }) {
     return () => {
       alive = false;
       io.disconnect();
+      release(owner);
     };
-  }, [el, query]);
+  }, [el, query, owner]);
 
   if (product === null) return null;
   return (
