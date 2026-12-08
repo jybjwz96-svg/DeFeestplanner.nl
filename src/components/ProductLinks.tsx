@@ -52,7 +52,10 @@ export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "c
 }
 
 export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent"> & { slug?: string }; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean }) {
-  const query = article.category === "decoratie" && styleWord ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
+  const styled = article.category === "decoratie" && !!styleWord;
+  const query = styled ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
+  // Voor de bol-toppers stijl en artikel apart ("disco|ballonnen"): het product moet over het artikel gaan.
+  const bolQuery = styled ? `${styleWord}|${article.searchQuery}` : article.searchQuery;
   const food = noWebshop(article, custom);
   const service = article.slug ? SERVICE_ARTICLES[article.slug] : undefined;
   const buy = mode !== "huren";
@@ -68,7 +71,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
   const featured = shops && !compact && !custom && !links.length && bolTopEnabled() && !!article.slug && FEATURED_ARTICLES.has(article.slug);
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {featured && !bolOpen && <BolFeatured query={query} klik={klik} />}
+      {featured && !bolOpen && <BolFeatured query={bolQuery} klik={klik} />}
       {/* Uitgelichte producten (met foto of omschrijving) als kaartje met duidelijke knop */}
       {links
         .filter((l) => l.imageUrl || l.label)
@@ -177,7 +180,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
         ),
       )}
       {shops && <MoreShops category={article.category} query={query} />}
-      {shops && bolOpen && <BolTopPicks query={query} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
+      {shops && bolOpen && <BolTopPicks query={bolQuery} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
     </div>
   );
 }
