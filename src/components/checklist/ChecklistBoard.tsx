@@ -32,6 +32,7 @@ import { ITEM_STATUSES, UNIT_LABELS, unitLabel } from "@/lib/types";
 import { computeQty } from "@/lib/planner/quantity";
 import { defaultStatus, effectiveGuests, explainFor, ruleFor } from "@/lib/planner/generate";
 import { findDuplicates, planStats } from "@/lib/planner/insights";
+import { shopWordFor } from "@/lib/partyShopWord";
 import { styleById } from "@/data/styles";
 import { activeGroups, displayCategory, groupLines, type ArticleGroup } from "@/data/articleGroups";
 import { Icon } from "@/components/Icon";
@@ -206,7 +207,7 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
                 {list.length === 0 && <li className="px-5 py-4 text-sm text-ink-muted">Nog geen artikelen in deze categorie.</li>}
                 {groupLines(list, items).map((e) =>
                   e.kind === "los" ? (
-                    <ItemCard key={e.line.key} item={e.line} article={e.line.articleSlug ? bySlug.get(e.line.articleSlug) : undefined} styleWord={style?.searchWord} {...props} />
+                    <ItemCard key={e.line.key} item={e.line} article={e.line.articleSlug ? bySlug.get(e.line.articleSlug) : undefined} styleWord={shopWordFor(e.line.articleSlug, props.input.partyType, style?.searchWord)} {...props} />
                   ) : (
                     <GroupRow
                       key={`g:${e.group.id}`}
@@ -219,7 +220,7 @@ export function ChecklistBoard(props: ChecklistBoardProps) {
                       onPatch={props.onPatch}
                     >
                       {e.lines.map((i) => (
-                        <ItemCard key={i.key} item={i} article={i.articleSlug ? bySlug.get(i.articleSlug) : undefined} styleWord={style?.searchWord} {...props} />
+                        <ItemCard key={i.key} item={i} article={i.articleSlug ? bySlug.get(i.articleSlug) : undefined} styleWord={shopWordFor(i.articleSlug, props.input.partyType, style?.searchWord)} {...props} />
                       ))}
                     </GroupRow>
                   ),
@@ -583,8 +584,9 @@ function DecorPicker({ items, articles, perms, input, links, onPatch, onAddArtic
               </ul>
               {fresh && sec.list.some((a) => a.slug === fresh) && (() => {
                 const a = sec.list.find((x) => x.slug === fresh)!;
-                const styled = !!styleWord;
-                const query = styled ? `${styleWord} ${a.searchQuery}` : a.searchQuery;
+                const word = shopWordFor(a.slug, input.partyType, styleWord);
+                const styled = !!word;
+                const query = styled ? `${word} ${a.searchQuery}` : a.searchQuery;
                 return (
                   <div className="animate-fade-up mt-3 rounded-2xl border border-sand-200 bg-sand-50 p-3">
                     <div className="flex items-center justify-between gap-2">
@@ -596,10 +598,10 @@ function DecorPicker({ items, articles, perms, input, links, onPatch, onAddArtic
                       </button>
                     </div>
                     {bolTopEnabled() ? (
-                      <BolTopPicks query={styled ? `${styleWord}|${a.searchQuery}` : a.searchQuery} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />
+                      <BolTopPicks query={styled ? `${word}|${a.searchQuery}` : a.searchQuery} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />
                     ) : (
                       <div className="mt-2">
-                        <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={styleWord} mode="kopen" />
+                        <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={word} mode="kopen" />
                       </div>
                     )}
                   </div>

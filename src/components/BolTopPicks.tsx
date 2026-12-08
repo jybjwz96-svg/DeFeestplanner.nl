@@ -114,6 +114,7 @@ export const FEATURED_ARTICLES = new Set([
   "sinterklaas-decoratie", "lichtsnoer", "lichtgordijn", "led-kaarsen", "waxinelichtjes", "discolamp",
   "bluetooth-speaker", "fotowand", "polaroid", "gastenboek", "feestservies", "bekers-herbruikbaar", "borden-bio",
   "servetten", "champagneglazen", "statafel", "klapstoel", "partytent-3x6", "pinata", "uitdeelcadeautjes",
+  "valentijn-decoratie", "hartjesballonnen", "rozenblaadjes", "nieuwjaarsdecoratie", "lichtsnoer-binnen", "vuurwerkbrillen",
 ]);
 
 /**

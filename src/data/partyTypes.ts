@@ -101,7 +101,7 @@ export const PARTY_TYPES: PartyType[] = [
       E("traktaties"), E("snoep"), E("taart"), A("mocktails"),
       E("feestservies"), A("bekers-herbruikbaar"), E("servetten"), E("frisdrank"), A("warme-dranken"),
       E("uitdeelcadeautjes"), A("kindertafel"), E("bluetooth-speaker"), A("playlist"),
-      E("ehbo"), E("vuilniszakken"), A("keukenrol"), A("led-kaarsen"),
+      E("ehbo"), E("vuilniszakken"), A("keukenrol"), A("feesthoedjes"), A("taartkaarsjes"),
     ],
     tasks: [
       T("voorbereiding", -28, "Uitnodigingen maken en uitdelen (met ophaaltijd!)"),
@@ -229,7 +229,7 @@ export const PARTY_TYPES: PartyType[] = [
       { title: "Goede voornemens", text: "Laat iedereen een voornemen op een briefje schrijven; volgend jaar lees je ze samen terug." },
     ],
     items: [
-      E("slinger-letters"), A("ballonnen-mix"), A("confetti"), E("toeters"), E("lichtsnoer"), A("led-kaarsen"), O("discolamp"), O("fotowand"),
+      E("nieuwjaarsdecoratie"), A("slinger-letters"), A("cijferballon", undefined, "Met het nieuwe jaartal"), A("confetti"), E("toeters"), A("foliegordijn"), A("lichtgordijn"), O("lichtsnoer", BUITEN), O("discolamp"), O("fotowand"), E("vuurwerkbrillen"),
       E("champagneglazen"), E("servetten"), A("borden-bio"),
       E("oliebollen"), E("hapjes"), A("bittergarnituur"), O("gourmetset"),
       E("bubbels"), E("frisdrank"), A("bier"), A("wijn"),
@@ -406,7 +406,7 @@ export const PARTY_TYPES: PartyType[] = [
       { title: "Oranje borreltafel", text: "Bitterballen, oranjebitter en oranje tompoucen maken het af." },
     ],
     items: [
-      E("oranje-decoratie"), E("slinger-vlaggetjes"), E("oranje-accessoires"), A("ballonnen-mix"),
+      E("oranje-decoratie"), E("slinger-vlaggetjes"), E("oranje-accessoires"),
       E("oudhollandse-spellen"), A("sjoelbak"), A("kinderspellen"), O("springkussen", BUITEN), O("vrijmarkt-kleedje"),
       E("bittergarnituur"), A("hapjes"), A("gebak"), E("frisdrank"), E("bier"), A("ijs"),
       E("bekers-herbruikbaar"), E("servetten"), A("biertafelset"), A("partytent-3x6", BUITEN),
@@ -472,7 +472,7 @@ export const PARTY_TYPES: PartyType[] = [
       { title: "Voor de kleintjes", text: "Zet een paar avonden de schoen met een wortel; kleine schoencadeautjes maken het spannend." },
     ],
     items: [
-      E("sinterklaas-decoratie"), A("slinger-vlaggetjes"), A("waxinelichtjes"),
+      E("sinterklaas-decoratie"), A("waxinelichtjes"),
       E("surprisepakket"), A("schoencadeautjes"),
       E("pepernoten"), E("chocoladeletters"), A("snoep"), A("gebak"), E("warme-dranken"), E("frisdrank"), A("wijn"),
       E("feestservies"), E("servetten"), A("playlist"), A("bluetooth-speaker"),
@@ -505,7 +505,7 @@ export const PARTY_TYPES: PartyType[] = [
       { title: "Plan de terugweg", text: "Spreek vooraf af wie rijdt of regel een taxi; zo komt iedereen veilig thuis." },
     ],
     items: [
-      E("carnaval-decoratie"), A("slinger-vlaggetjes"), A("confetti"), E("carnavalskostuums"), A("schminken"), E("toeters"),
+      E("carnaval-decoratie"), A("confetti"), E("carnavalskostuums"), A("schminken"), E("toeters"),
       E("geluidsset"), A("discolamp"), A("playlist"), O("dj", { minGuests: 40 }),
       E("bittergarnituur"), E("hapjes"), E("bier"), E("frisdrank"), A("bar-meubel"), A("biertap", { minGuests: 40 }), E("ijs"),
       E("bekers-herbruikbaar"), E("servetten"), A("statafel"),
@@ -567,16 +567,16 @@ export const PARTY_TYPES: PartyType[] = [
       { title: "Kleine verrassing", text: "Een briefje onder het bord of een playlist met jullie nummers maakt het persoonlijk." },
     ],
     items: [
-      E("waxinelichtjes"), A("led-kaarsen"), E("bloemstuk"), A("tafelloper"), A("tafelkleed"), O("ballonnen-mix"), O("lichtsnoer"),
-      E("zelf-koken"), A("hapjes"), A("gebak"), E("bubbels"), A("wijn"), A("mocktails"),
-      E("champagneglazen"), E("servetten"),
-      E("playlist"), A("bluetooth-speaker"), O("polaroid"),
+      E("waxinelichtjes"), A("led-kaarsen"), E("rode-rozen"), E("rozenblaadjes"), A("valentijn-decoratie"), A("hartjesballonnen"), A("lichtsnoer-binnen"), A("tafelloper"),
+      E("zelf-koken"), A("hapjes"), E("bonbons"), E("bubbels"), A("wijn"), O("mocktails"),
+      E("champagneglazen"), A("servetten"),
+      E("playlist"), A("bluetooth-speaker"), O("valentijnscadeau"),
     ],
     tasks: [
       T("voorbereiding", -14, "Restaurant reserveren of menu kiezen om zelf te koken"),
       T("catering", -2, "Boodschappen doen en bubbels koud zetten", undefined, { ifArticles: ["bubbels"] }),
-      T("decoratie", -1, "Bloemen halen", undefined, { ifArticles: ["bloemstuk"] }),
-      T("opbouw", 0, "Tafel dekken en kaarsjes aansteken"),
+      T("decoratie", -1, "Rozen halen", undefined, { ifArticles: ["rode-rozen"] }),
+      T("opbouw", 0, "Tafel dekken, rozenblaadjes strooien en kaarsjes aansteken"),
     ],
     sortOrder: 15,
   },
