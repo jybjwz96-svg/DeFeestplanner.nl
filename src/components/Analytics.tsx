@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { CLICK_SHOPS } from "@/lib/clickShops";
 
 /**
  * Bezoekers tellen met GoatCounter: zonder cookies en zonder persoonsgegevens.
@@ -13,13 +14,8 @@ const ENDPOINT = "https://defeestplanner.goatcounter.com/count";
 
 type GoatCounter = { count?: (o: { path: string; title?: string; referrer?: string; event?: boolean }) => void };
 
-/** Webshops waarvan we klikken tellen (bol en Amazon, ook via de partnerlink van bol). */
-const SHOPS: { id: string; name: string; hosts: RegExp }[] = [
-  { id: "bol", name: "Bol", hosts: /(^|\.)bol\.com$/ },
-  { id: "amazon", name: "Amazon", hosts: /(^|\.)amazon\.(nl|com|de)$/ },
-  { id: "partypro", name: "PartyPro", hosts: /(^|\.)partypro\.nl$/ },
-  { id: "intertoys", name: "Intertoys", hosts: /(^|\.)intertoys\.nl$/ },
-];
+/** Webshops waarvan we klikken tellen: bol, Amazon en alle winkels uit onze winkellijst. */
+const SHOPS = CLICK_SHOPS;
 
 /**
  * Klik op een winkelknop omzetten naar een GoatCounter-gebeurtenis, bijv.
@@ -50,13 +46,25 @@ export function shopClick(href: string, label?: string, secret = false): { path:
       return null;
     }
   }
+  // Winkels zonder eigen zoekadres zoeken via Google: "site:hema.nl ballonnen"
+  let googleTerm = "";
+  if (/(^|\.)google\.[a-z.]+$/.test(u.hostname)) {
+    const m = (u.searchParams.get("q") ?? "").match(/site:(\S+)\s*(.*)/);
+    if (!m) return null;
+    googleTerm = m[2];
+    try {
+      u = new URL(`https://${m[1].replace(/^https?:\/\//, "")}`);
+    } catch {
+      return null;
+    }
+  }
   const shop = SHOPS.find((s) => s.hosts.test(u.hostname));
   if (!shop) return null;
-  let term = label?.trim() || u.searchParams.get("searchtext") || u.searchParams.get("k") || u.searchParams.get("q") || "";
+  let term = label?.trim() || googleTerm || u.searchParams.get("searchtext") || u.searchParams.get("k") || u.searchParams.get("q") || u.searchParams.get("query") || u.searchParams.get("searchTerms") || "";
   if (!term) {
     // Productpagina: bol.com/nl/nl/p/<naam>/<id>/ of amazon.nl/<naam>/dp/<id>
     const parts = u.pathname.split("/").filter(Boolean);
-    const i = parts.indexOf(shop.id === "bol" ? "p" : "dp");
+    const i = shop.id === "bol" ? parts.indexOf("p") : shop.id === "amazon" ? parts.indexOf("dp") : -1;
     const slug = shop.id === "bol" ? parts[i + 1] : parts[i - 1];
     term = i >= 0 && slug ? decodeURIComponent(slug).replace(/-/g, " ") : "overig";
   }

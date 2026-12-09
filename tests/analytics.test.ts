@@ -63,3 +63,32 @@ describe("PartyPro via Awin", () => {
     expect(decodeURIComponent(url)).toContain("https://www.partypro.nl/search?q=ballonnen");
   });
 });
+
+describe("klikken per winkel", () => {
+  it("telt ook andere winkels en Google-zoeklinks binnen een winkel", async () => {
+    const { shopClick } = await import("@/components/Analytics");
+    expect(shopClick("https://www.ah.nl/zoeken?query=chips")?.path).toBe("klik-ah/chips");
+    expect(shopClick("https://www.google.com/search?q=" + encodeURIComponent("site:hema.nl ballonnen goud"))).toEqual({ path: "klik-hema/ballonnen-goud", title: "HEMA: ballonnen goud" });
+    expect(shopClick("https://www.google.com/search?q=taart")).toBeNull();
+    const awin = "https://www.awin1.com/cread.php?awinmid=102231&awinaffid=3180085&ued=" + encodeURIComponent("https://www.partypro.nl/search?q=slinger");
+    expect(shopClick(awin)?.path).toBe("klik-partypro/slinger");
+  });
+  it("telt op per winkel voor vandaag, 7 en 30 dagen", async () => {
+    const { sumPerShop, shopClickRows } = await import("@/lib/goatcounter");
+    const m30 = sumPerShop([
+      { path: "klik-bol/ballonnen", count: 5 },
+      { path: "klik-bol/slingers", count: 3 },
+      { path: "klik-amazon/confetti", count: 2 },
+      { path: "klik-partypro/ballonboog", count: 9 },
+      { path: "/feesten/kinderfeest", count: 100 },
+      { path: "maak-planning/kerst", count: 4 },
+    ]);
+    const m7 = sumPerShop([{ path: "klik-bol/ballonnen", count: 2 }]);
+    const rows = shopClickRows(new Map(), m7, m30);
+    expect(rows.map((r) => [r.name, r.today, r.week, r.month])).toEqual([
+      ["PartyPro", 0, 0, 9],
+      ["Bol", 0, 2, 8],
+      ["Amazon", 0, 0, 2],
+    ]);
+  });
+});
