@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countPath } from "@/components/Analytics";
+import { countPath, shopClick } from "@/components/Analytics";
 import { startOfTodayNL } from "@/lib/goatcounter";
 import { todayInNL } from "@/lib/today";
 
@@ -61,5 +61,47 @@ describe("PartyPro via Awin", () => {
     expect(url).toContain("awinmid=102231");
     expect(url).toContain("awinaffid=3180085");
     expect(decodeURIComponent(url)).toContain("https://www.partypro.nl/search?q=ballonnen");
+  });
+});
+
+describe("klikken per winkel", () => {
+  it("telt ook andere winkels en Google-zoeklinks binnen een winkel", async () => {
+    const { shopClick } = await import("@/components/Analytics");
+    expect(shopClick("https://www.ah.nl/zoeken?query=chips")?.path).toBe("klik-ah/chips");
+    expect(shopClick("https://www.google.com/search?q=" + encodeURIComponent("site:hema.nl ballonnen goud"))).toEqual({ path: "klik-hema/ballonnen-goud", title: "HEMA: ballonnen goud" });
+    expect(shopClick("https://www.google.com/search?q=taart")).toBeNull();
+    const awin = "https://www.awin1.com/cread.php?awinmid=102231&awinaffid=3180085&ued=" + encodeURIComponent("https://www.partypro.nl/search?q=slinger");
+    expect(shopClick(awin)?.path).toBe("klik-partypro/slinger");
+  });
+  it("telt op per winkel voor vandaag, 7 en 30 dagen", async () => {
+    const { sumPerShop, shopClickRows } = await import("@/lib/goatcounter");
+    const m30 = sumPerShop([
+      { path: "klik-bol/ballonnen", count: 5 },
+      { path: "klik-bol/slingers", count: 3 },
+      { path: "klik-amazon/confetti", count: 2 },
+      { path: "klik-partypro/ballonboog", count: 9 },
+      { path: "/feesten/kinderfeest", count: 100 },
+      { path: "maak-planning/kerst", count: 4 },
+    ]);
+    const m7 = sumPerShop([{ path: "klik-bol/ballonnen", count: 2 }]);
+    const rows = shopClickRows(new Map(), m7, m30);
+    expect(rows.map((r) => [r.name, r.today, r.week, r.month])).toEqual([
+      ["PartyPro", 0, 0, 9],
+      ["Bol", 0, 2, 8],
+      ["Amazon", 0, 0, 2],
+    ]);
+  });
+});
+
+describe("vrij zoeken (/zoeken)", () => {
+  it("telt zoekknoppen naar bol en Amazon met partnercode als klik per winkel", async () => {
+    const { freeSearchUrl } = await import("@/components/FreeSearch");
+    const bol = freeSearchUrl("bol", "koptelefoon");
+    const amazon = freeSearchUrl("amazon", "koptelefoon");
+    expect(bol).toContain("partner.bol.com");
+    expect(new URL(amazon).searchParams.get("tag")).toBe("defeestplanne-21");
+    expect(new URL(amazon).searchParams.get("k")).toBe("koptelefoon");
+    expect(shopClick(bol, "zoeken koptelefoon")?.path).toBe("klik-bol/zoeken-koptelefoon");
+    expect(shopClick(amazon, "zoeken koptelefoon")?.path).toBe("klik-amazon/zoeken-koptelefoon");
   });
 });

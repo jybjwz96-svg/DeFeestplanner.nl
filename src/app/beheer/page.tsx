@@ -122,7 +122,52 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
             ) : (
               <p className="mt-1 text-sm text-ink-muted">Nog niets geteld. Hier zie je straks hoeveel planningen, uitnodigingen en lijsten er gemaakt zijn.</p>
             )}
-            <h3 className="mt-6 text-sm font-semibold">Klikken naar bol en Amazon (30 dagen)</h3>
+            <h3 className="mt-6 text-sm font-semibold">Klikken per winkel</h3>
+            {visitors.stats.shopClicks === null ? (
+              <p className="mt-1 text-sm text-ink-muted">De klikken per winkel konden nu niet worden opgehaald. Probeer het later nog eens.</p>
+            ) : visitors.stats.shopClicks.length > 0 ? (
+              <>
+                <table className="mt-2 w-full text-sm">
+                  <thead>
+                    <tr className="text-xs text-ink-muted">
+                      <th className="py-1 text-left font-normal">Winkel</th>
+                      <th className="py-1 text-right font-normal">Vandaag</th>
+                      <th className="py-1 text-right font-normal">7 dagen</th>
+                      <th className="py-1 text-right font-normal">30 dagen</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-sand-100">
+                    {visitors.stats.shopClicks.map((c) => (
+                      <tr key={c.id}>
+                        <td className="max-w-0 truncate py-1.5 pr-2">{c.name}</td>
+                        <td className="py-1.5 pl-2 text-right tabular-nums">{c.today.toLocaleString("nl-NL")}</td>
+                        <td className="py-1.5 pl-2 text-right tabular-nums">{c.week.toLocaleString("nl-NL")}</td>
+                        <td className="py-1.5 pl-2 text-right font-semibold tabular-nums">{c.month.toLocaleString("nl-NL")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  {visitors.stats.shopClicks.length > 1 && (
+                    <tfoot>
+                      <tr className="border-t border-sand-200 font-semibold">
+                        <td className="py-1.5 pr-2">Totaal</td>
+                        {(["today", "week", "month"] as const).map((k) => (
+                          <td key={k} className="py-1.5 pl-2 text-right tabular-nums">
+                            {visitors.stats.shopClicks!.reduce((n, c) => n + c[k], 0).toLocaleString("nl-NL")}
+                          </td>
+                        ))}
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Aantal keer dat bezoekers op een winkelknop tikten. Bestellingen zie je in je overzicht bij bol, Amazon en Awin.
+                  {visitors.stats.shopClicksPartial && " Heel veel verschillende klikken: de cijfers zijn minimaal deze aantallen."}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-ink-muted">Nog geen klikken. Ze verschijnen hier zodra iemand op een winkelknop tikt.</p>
+            )}
+            <h3 className="mt-6 text-sm font-semibold">Meest aangeklikte artikelen (30 dagen)</h3>
             {visitors.stats.topClicks.length > 0 ? (
               <ol className="mt-2 divide-y divide-sand-100 text-sm">
                 {visitors.stats.topClicks.map((p) => (

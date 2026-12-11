@@ -59,6 +59,7 @@ export const NAV_GROUPS: NavGroup[] = [
     emoji: "🛍️",
     hint: "Spullen, cadeaus en locaties vinden",
     items: [
+      ["🔎", "/zoeken", "Zelf zoeken", "Zoek alles bij bol en Amazon"],
       ["🛍️", "/alles-voor-je-feest", "Alles voor je feest", "Alle spullen per categorie"],
       ["🏷️", "/aanbiedingen", "Shoppen per feest", "Boodschappen per soort feest"],
       ["🥂", "/feestdagen-thuis", "Feestdagen thuis", "Kerst, Pasen en meer thuis"],

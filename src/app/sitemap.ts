@@ -33,6 +33,7 @@ const PAGES: [string, number][] = [
   ["/inspiratie", 0.6],
   ["/suggesties", 0.6],
   ["/alles-voor-je-feest", 0.6],
+  ["/zoeken", 0.5],
   ["/aanbiedingen", 0.5],
   ["/locatie-huren", 0.6],
   ["/cadeau-ideeen", 0.7],
