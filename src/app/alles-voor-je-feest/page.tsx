@@ -107,6 +107,9 @@ export default function HubPage() {
           Start met plannen <ArrowRight className="h-4 w-4" />
         </Link>
         <nav aria-label="Onderwerpen" className="flex flex-wrap gap-2">
+          <Link href="/zoeken" className="chip !border-accent/40 font-semibold text-accent">
+            <Search className="h-3.5 w-3.5" /> Zelf zoeken
+          </Link>
           {SECTIONS.map((s) => (
             <a key={s.topic} href={`#${s.topic}`} className="chip">
               {s.title}

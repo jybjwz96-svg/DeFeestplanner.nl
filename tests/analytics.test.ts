@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countPath } from "@/components/Analytics";
+import { countPath, shopClick } from "@/components/Analytics";
 import { startOfTodayNL } from "@/lib/goatcounter";
 import { todayInNL } from "@/lib/today";
 
@@ -90,5 +90,18 @@ describe("klikken per winkel", () => {
       ["Bol", 0, 2, 8],
       ["Amazon", 0, 0, 2],
     ]);
+  });
+});
+
+describe("vrij zoeken (/zoeken)", () => {
+  it("telt zoekknoppen naar bol en Amazon met partnercode als klik per winkel", async () => {
+    const { freeSearchUrl } = await import("@/components/FreeSearch");
+    const bol = freeSearchUrl("bol", "koptelefoon");
+    const amazon = freeSearchUrl("amazon", "koptelefoon");
+    expect(bol).toContain("partner.bol.com");
+    expect(new URL(amazon).searchParams.get("tag")).toBe("defeestplanne-21");
+    expect(new URL(amazon).searchParams.get("k")).toBe("koptelefoon");
+    expect(shopClick(bol, "zoeken koptelefoon")?.path).toBe("klik-bol/zoeken-koptelefoon");
+    expect(shopClick(amazon, "zoeken koptelefoon")?.path).toBe("klik-amazon/zoeken-koptelefoon");
   });
 });
