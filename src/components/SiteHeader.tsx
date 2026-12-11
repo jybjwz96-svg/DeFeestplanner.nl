@@ -39,7 +39,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "hulpmiddelen",
-    label: "Hulpmiddelen",
+    label: "Feesthulpjes",
     emoji: "🧰",
     hint: "Handige rekenhulpen en lijstjes",
     items: [

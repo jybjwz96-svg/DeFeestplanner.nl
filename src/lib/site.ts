@@ -9,3 +9,8 @@ export const SOCIAL = {
   instagram: "defeestplanners.nl",
   tiktok: "defeestplanners.nl",
 };
+/**
+ * Pinterest-claimcode (de "content"-waarde uit de meta-tag die Pinterest geeft bij "Website claimen").
+ * Leeg = nog niet geclaimd. Kan ook via de Netlify-variabele NEXT_PUBLIC_PINTEREST_VERIFY.
+ */
+export const PINTEREST_VERIFY = (process.env.NEXT_PUBLIC_PINTEREST_VERIFY || "").trim();

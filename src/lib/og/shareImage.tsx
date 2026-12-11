@@ -25,7 +25,7 @@ const C = {
 
 const fontDir = join(process.cwd(), "assets/fonts");
 let fontsPromise: Promise<NonNullable<ConstructorParameters<typeof ImageResponse>[1]>["fonts"]> | null = null;
-function loadFonts() {
+export function loadFonts() {
   fontsPromise ??= Promise.all([
     readFile(join(fontDir, "Fraunces-SemiBold.ttf")),
     readFile(join(fontDir, "Inter-Regular.ttf")),
@@ -78,7 +78,7 @@ export function planShareDescription(plan: Plan, access: "kijker" | "helper"): s
     : `${facts}Bekijk de checklist, boodschappen en takenlijst van dit feest.`;
 }
 
-function Mark({ size }: { size: number }) {
+export function Mark({ size }: { size: number }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={`data:image/svg+xml;base64,${Buffer.from(LOGO_ROUND_SVG).toString("base64")}`} width={size} height={size} alt="" />;
 }

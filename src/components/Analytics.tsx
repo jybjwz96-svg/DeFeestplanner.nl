@@ -106,7 +106,7 @@ export function Analytics() {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a) return;
-      const click = shopClick(a.href, a.dataset.klik, path !== pathname);
+      const click = a.dataset.pin ? { path: `pinterest/${a.dataset.pin}`, title: `Pinterest: ${a.dataset.pin}` } : shopClick(a.href, a.dataset.klik, path !== pathname);
       const gc = (window as unknown as { goatcounter?: GoatCounter }).goatcounter;
       if (click && gc?.count) gc.count({ ...click, event: true });
     };

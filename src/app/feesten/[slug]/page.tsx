@@ -17,6 +17,7 @@ import { drinksForParty } from "@/data/cocktails";
 import { SnackCard } from "@/components/ideas/SnackCard";
 import { CostumeStrip, QuickNav, SWIPE_ITEM, SWIPE_ROW, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
+import { PinButton } from "@/components/PinButton";
 import { Faq } from "@/components/Faq";
 import { Draaiboek } from "@/components/draaiboek/Draaiboek";
 import { partyFaq, partyHeading } from "@/lib/partySeo";
@@ -170,6 +171,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
                 🎁 Lootjes trekken
               </Link>
             )}
+            <PinButton kind="feest" slug={party.slug} className="!border-transparent !bg-white/95 !py-1" />
           </div>
         </div>
       </section>

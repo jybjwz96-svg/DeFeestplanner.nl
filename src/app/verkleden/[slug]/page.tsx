@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const g = shopGuideBySlug("verkleden", (await params).slug);
   if (!g) return {};
   const ph = shopGuidePhoto(g.slug);
-  return { title: g.title, description: g.description, alternates: { canonical: shopGuidePath(g) }, openGraph: { title: g.title, description: g.description, type: "article", ...(ph ? { images: [{ url: ph.src, alt: ph.alt }] } : {}) } };
+  return { title: g.title, description: g.description, alternates: { canonical: shopGuidePath(g) }, openGraph: { title: g.title, description: g.description, type: "article", siteName: "De Feestplanners", locale: "nl_NL", ...(ph ? { images: [{ url: ph.src, alt: ph.alt }] } : {}) } };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
