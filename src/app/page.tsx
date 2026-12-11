@@ -193,7 +193,7 @@ export default async function HomePage() {
       {/* HULPMIDDELEN: compacte tegels, drie per rij op de telefoon (minder scrollen) */}
       <section className="container-page pt-12">
         <h2 className="text-2xl font-semibold sm:text-3xl">Handig voor je feest</h2>
-        <p className="mt-1 text-sm text-ink-soft">Gratis hulpmiddelen, los te gebruiken of bij je planning.</p>
+        <p className="mt-1 text-sm text-ink-soft">Gratis feesthulpjes, los te gebruiken of bij je planning.</p>
         <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-6">
           {TOOLS.map(([emoji, href, label]) => (
             <Link key={href} href={href} className="card flex flex-col items-center gap-1.5 px-1.5 py-3 text-center text-xs font-semibold leading-tight hover:text-accent sm:flex-row sm:gap-2.5 sm:px-3.5 sm:text-left sm:text-sm">
@@ -205,7 +205,7 @@ export default async function HomePage() {
           ))}
         </div>
         <Link href="/alles-voor-je-feest" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
-          Alle hulpmiddelen (cocktails, verkleden, teksten en meer) <ArrowRight className="h-3.5 w-3.5" />
+          Alle feesthulpjes (cocktails, verkleden, teksten en meer) <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </section>
 

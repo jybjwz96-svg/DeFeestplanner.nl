@@ -16,7 +16,7 @@ const line = (name: string, status: PlanLine["status"], done = false): PlanLine 
 
 describe("pakket 12: menu", () => {
   it("heeft vijf hoofdgroepen en houdt alle bestaande pagina's bereikbaar", () => {
-    expect(NAV_GROUPS.map((g) => g.label)).toEqual(["Feest plannen", "Hulpmiddelen", "Shoppen", "Inspiratie", "Feestkalender"]);
+    expect(NAV_GROUPS.map((g) => g.label)).toEqual(["Feest plannen", "Feesthulpjes", "Shoppen", "Inspiratie", "Feestkalender"]);
     const hrefs = NAV_GROUPS.flatMap((g) => [g.href, ...g.items.map((i) => i[1])]).filter(Boolean) as string[];
     for (const dir of fs.readdirSync("src/app", { withFileTypes: true })) {
       if (!dir.isDirectory() || !fs.existsSync(`src/app/${dir.name}/page.tsx`)) continue;
