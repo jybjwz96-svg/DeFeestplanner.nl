@@ -17,7 +17,7 @@ const SITE_DESCRIPTION =
   "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.";
 
 /** Volledig webadres van de site; nodig voor voorbeeldplaatjes in WhatsApp en sociale media. */
-import { SITE_URL } from "@/lib/site";
+import { PINTEREST_VERIFY, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -35,6 +35,8 @@ export const metadata: Metadata = {
   appleWebApp: { title: "Feestplanners", capable: true, statusBarStyle: "default" },
   // Twee tags: de oude (netlify.app-property) en de nieuwe (www.defeestplanners.nl-property).
   verification: { google: ["KJjve9yEXsU5cLzWsO1sHS_jpNRvfZfjTlMZ7Os7-DU", "E5rti2V05QLsSz4c6t9chXxvBYfK0IpCDl2LgwrdAn0"] },
+  // Pinterest: code om de website te claimen (Pinterest > Instellingen > Geclaimd). Komt uit site.ts.
+  ...(PINTEREST_VERIFY ? { other: { "p:domain_verify": PINTEREST_VERIFY } } : {}),
 };
 
 export const viewport: Viewport = { themeColor: "#fcfaf6" };

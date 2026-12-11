@@ -13,6 +13,7 @@ import { IdeaGroup, IdeaRow } from "@/components/ideas/IdeaGroup";
 import { SnackDetails, EFFORT } from "@/components/ideas/SnackCard";
 import { ShopButtons } from "@/components/ShopButtons";
 import { BolThumb } from "@/components/BolTopPicks";
+import { PinButton } from "@/components/PinButton";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 
 export function generateStaticParams() {
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ stijl: st
   if (!s) return {};
   const title = `${s.name} feest: versiering, hapjes, cocktails en sfeer`;
   const description = `Een feest in ${s.name.toLowerCase()}-stijl? ${s.tagline}. Sfeerbeelden, versiering, hapjes, cocktails en outfits die erbij passen.`.slice(0, 170);
-  return { title, description, alternates: { canonical: `/inspiratie/${s.id}` }, openGraph: { title, description, images: s.photos[0] ? [{ url: unsplash(s.photos[0].id, 1200, 630), alt: s.photos[0].alt }] : undefined } };
+  return { title, description, alternates: { canonical: `/inspiratie/${s.id}` }, openGraph: { title, description, siteName: "De Feestplanners", locale: "nl_NL", images: s.photos[0] ? [{ url: unsplash(s.photos[0].id, 1200, 630), alt: s.photos[0].alt }] : undefined } };
 }
 
 export default async function StijlPage({ params }: { params: Promise<{ stijl: string }> }) {
@@ -48,6 +49,7 @@ export default async function StijlPage({ params }: { params: Promise<{ stijl: s
       <p className="eyebrow mt-4">Feeststijl</p>
       <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">{s.name}</h1>
       <p className="mt-2 text-lg text-ink-soft">{s.tagline}</p>
+      <PinButton kind="stijl" slug={s.id} className="mt-3" />
 
       {first && (
         <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
