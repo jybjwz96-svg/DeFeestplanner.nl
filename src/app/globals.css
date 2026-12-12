@@ -269,3 +269,11 @@ a, button, summary {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
+
+/* Op telefoon/tablet is de kop hoger (menubalk altijd in beeld): sprongen naar #ankers niet onder de kop laten vallen. */
+@media (max-width: 1023px) {
+  .scroll-mt-20,
+  .scroll-mt-24 {
+    scroll-margin-top: 7.5rem;
+  }
+}
