@@ -12,6 +12,11 @@ import { JsonLd, siteLd } from "@/components/JsonLd";
 import { Faq } from "@/components/Faq";
 import { InvitationTeaser } from "@/components/invitation/InvitationTeaser";
 import { popularNow } from "@/lib/seasonal";
+import { GUIDES } from "@/data/guides";
+import { guideHero } from "@/data/guideMore";
+
+/** Gidsen op de homepage: de meest gezochte eerst. */
+const HOME_GUIDES = ["kinderfeestje-organiseren", "verjaardagsfeest-organiseren", "50-jaar-feest-organiseren", "babyshower-organiseren", "hoeveel-eten-en-drinken-per-persoon", "tuinfeest-organiseren", "vrijgezellenfeest-organiseren", "bruiloft-organiseren", "18-jaar-feest-organiseren", "feest-organiseren-checklist"];
 
 /** Twee keer per dag opnieuw opbouwen, zodat de feesten bij het seizoen blijven passen. */
 export const revalidate = 43200;
@@ -104,6 +109,35 @@ export default async function HomePage() {
       <UpcomingOccasions />
 
       <SeasonShopBlock />
+
+      {/* GIDSEN: veegrij met sfeerfoto's; elke gids bundelt tips, hapjes, spelletjes en cadeaus */}
+      <section className="cv-auto container-page pt-12">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold sm:text-3xl">Feestgidsen</h2>
+            <p className="mt-1 text-sm text-ink-soft">Alles over jouw feest op één pagina: stappenplan, voorbeelden, hapjes, spelletjes en cadeaus.</p>
+          </div>
+          <Link href="/gidsen" className="shrink-0 text-sm font-semibold text-accent hover:underline">
+            Alle gidsen <ArrowRight className="inline h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+          {HOME_GUIDES.map((slug) => GUIDES.find((g) => g.slug === slug))
+            .filter((g): g is (typeof GUIDES)[number] => !!g)
+            .map((g) => {
+              const ph = guideHero(g, 400);
+              return (
+                <Link key={g.slug} href={`/gidsen/${g.slug}`} className="card group relative h-44 w-40 shrink-0 snap-start overflow-hidden sm:h-56 sm:w-52">
+                  {ph && <LazyImg src={ph.src.replace(/&q=\d+/, "&h=500&q=55")} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />}
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f1813]/90 to-transparent p-3 pt-12 text-white">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-white/80">📖 Gids</p>
+                    <p className="font-display text-base font-semibold leading-tight">{g.short}</p>
+                  </div>
+                </Link>
+              );
+            })}
+        </div>
+      </section>
 
       {/* HULPMIDDELEN: compacte tegels, drie per rij op de telefoon (minder scrollen) */}
       <section className="cv-auto container-page pt-12">

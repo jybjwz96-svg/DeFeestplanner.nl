@@ -21,12 +21,12 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       ["🎉", "/feesten", "Feest kiezen", "24 feesten met kant-en-klare checklist"],
       ["🧒", "/feesten/kinderfeest", "Kinderfeestje plannen", "Kies thema en leeftijd, krijg je checklist"],
+      ["📖", "/gidsen", "Feestgidsen", "Complete gids per feest: tips, hapjes en spelletjes"],
       ["✨", "/eigen-feest", "Eigen feest maken", "Beschrijf je feest, wij maken de lijst"],
       ["📋", "/mijn-planning", "Mijn planning", "Je opgeslagen feesten terugvinden"],
       ["👤", "/account", "Mijn account", "Fotomuur, verjaardagen en favorieten"],
       ["💌", "/uitnodiging", "Uitnodiging", "Mooie uitnodiging om te delen"],
       ["🤔", "/welk-feest", "Welk feest past?", "Een paar vragen, wij geven advies"],
-      ["📖", "/gidsen", "Gidsen", "Stappenplannen en tips"],
     ],
   },
   {

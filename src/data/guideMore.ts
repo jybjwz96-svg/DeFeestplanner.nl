@@ -8,6 +8,7 @@
  */
 import type { Guide } from "./guides";
 import { PARTY_TYPES } from "./partyTypes";
+import { GUIDE_MORE_2 } from "./guideMore2";
 
 export interface GuidePhoto {
   /** Unsplash-id met "photo-" ervoor. */
@@ -110,6 +111,7 @@ export const GUIDE_MORE: Record<string, GuideMore> = {
     treats: true,
     wishlist: true,
   },
+  ...GUIDE_MORE_2,
 };
 
 /** Feest (partyTypes-slug) dat bij een gids hoort: expliciet, of af te leiden uit de knop. */

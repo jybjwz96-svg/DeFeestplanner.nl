@@ -17,11 +17,11 @@ export default function GidsenPage() {
   return (
     <div className="container-page pt-8 pb-12 sm:pt-12">
       <JsonLd data={breadcrumbLd([["Gidsen", "/gidsen"]])} />
-      <p className="eyebrow">Gidsen</p>
-      <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Zo organiseer je een feest</h1>
+      <p className="eyebrow">Feestgidsen</p>
+      <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Feestgidsen: zo organiseer je elk feest</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-soft">Complete gidsen met stappenplan, voorbeelden, hapjes, spelletjes en cadeau-ideeën. Klaar met lezen? Maak er met één klik je eigen checklist van.</p>
-      <GuideGroup title="Handig om te weten" guides={handig} />
       <GuideGroup title="Per feest" guides={perFeest} />
+      <GuideGroup title="Handig om te weten" guides={handig} />
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         <Link href="/kinderfeest-thema" className="card p-4 font-semibold transition hover:-translate-y-0.5">🦖 Kinderfeest-thema&apos;s: dino, eenhoorn, piraten en meer</Link>
         <Link href="/cadeau-ideeen" className="card p-4 font-semibold transition hover:-translate-y-0.5">🎀 Cadeau-ideeën: 30, 40, Abraham, kraamcadeau en meer</Link>

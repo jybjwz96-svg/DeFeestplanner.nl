@@ -106,6 +106,10 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
     ...faq.map((f) => f.a),
     ...(more.schedule ?? []).map((s) => s.what),
     ...(more.examples ?? []).map((e) => e.text),
+    ...(more.timeline ?? []).flatMap((t) => t.todo),
+    more.invite ?? "",
+    ...snacks.map((x) => x.how),
+    ...games.map((x) => x.how),
   ]);
   const images = [hero?.src, ...(more.gallery ?? []).map((p) => guidePhotoUrl(p.id, 1200))].filter(Boolean) as string[];
 
@@ -207,7 +211,7 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
           {more.gallery && more.gallery.length > 0 && (
             <section id="inspiratie" className="mt-12 scroll-mt-24">
               <Head eyebrow="Inspiratie" title="Zo ziet het eruit" />
-              <div className={`${SWIPE_ROW} sm:grid-cols-2`}>
+              <div className={`${SWIPE_ROW} ${more.gallery.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                 {more.gallery.map((p) => (
                   <figure key={p.id} className={`overflow-hidden rounded-2xl bg-sand-50 ${SWIPE_ITEM}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -236,7 +240,7 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
           {more.timeline && more.timeline.length > 0 && (
             <section id="planning" className="mt-12 scroll-mt-24">
               <Head eyebrow="Planning" title="Wat doe je wanneer?" />
-              <ol className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ol className={`mt-5 grid gap-3 sm:grid-cols-2 ${more.timeline.length % 2 ? "xl:grid-cols-3" : ""}`}>
                 {more.timeline.map((t) => (
                   <li key={t.when} className="card p-4">
                     <p className="font-semibold">{t.when}</p>

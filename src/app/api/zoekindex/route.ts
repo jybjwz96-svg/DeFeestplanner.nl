@@ -18,7 +18,7 @@ export function GET() {
     ...PARTY_TYPES.map((p) => ({ t: p.name, h: `/feesten/${p.slug}`, e: "🎉", k: "Feest", w: cut(`${p.tagline} ${p.slug}`) })),
     ...NAV_GROUPS.flatMap((g) => g.items.map(([e, h, t, d]) => ({ t, h, e, k: g.label, w: d }))),
     ...SHOP_GUIDES.map((g) => ({ t: g.short, h: shopGuidePath(g), e: g.emoji, k: KIND[g.kind] ?? "Ideeën", w: cut(`${g.title} ${g.group} ${g.description}`) })),
-    ...GUIDES.map((g) => ({ t: g.short, h: `/gidsen/${g.slug}`, e: g.emoji, k: "Gids", w: cut(`${g.title} ${g.description}`) })),
+    ...GUIDES.map((g) => ({ t: g.short, h: `/gidsen/${g.slug}`, e: g.emoji, k: "Gids", w: cut(`gids feestgids stappenplan tips ${g.title} ${g.description}`) })),
     ...KIDS_AGES.map((a) => ({ t: a.title, h: `/kinderfeestjes/${a.slug}`, e: "🎈", k: "Kinderfeestje", w: cut(`kinderfeest ${a.h1}`) })),
     ...HOLIDAY_GUIDES.map((g) => ({ t: g.seoTitle, h: `/feestkalender/${g.id}`, e: "📅", k: "Feestdag", w: cut(g.description) })),
     ...STYLES.map((s) => ({ t: s.name, h: `/inspiratie/${s.id}`, e: "🎨", k: "Stijl", w: cut(`stijl decoratie ${s.tagline}`) })),

@@ -73,6 +73,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
   const gamesFirst = party.slug === "kinderfeest";
   // Kleine extra's per feest, als één rij "Handig:" (in plaats van losse knoppen in de kop).
   const handy: [string, string][] = [
+    ...(guide ? ([[`/gidsen/${guide.slug}`, "📖 Complete gids"]] as [string, string][]) : []),
     ...(WISHLIST_PARTIES.includes(party.slug) ? ([["/wenslijst", "🎁 Wenslijst"]] as [string, string][]) : []),
     ...(party.slug === "sinterklaas" ? ([["/teksten?soort=sinterklaasgedicht", "✍️ Gedicht"]] as [string, string][]) : []),
     ...(party.slug === "sinterklaas" || party.slug === "kerstfeest" ? ([["/lootjes", "🎟️ Lootjes"]] as [string, string][]) : []),
@@ -176,7 +177,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
                   {label}
                 </Link>
               ))}
-              {GIFTS_FOR[party.slug].map((slug) => {
+              {(GIFTS_FOR[party.slug] ?? []).map((slug) => {
                 const g = GIFT_GUIDES.find((x) => x.slug === slug);
                 return g ? (
                   <Link key={slug} href={shopGuidePath(g)} className="shrink-0 whitespace-nowrap rounded-full bg-accent-soft/60 px-3 py-1 font-semibold text-accent hover:bg-accent-soft">
