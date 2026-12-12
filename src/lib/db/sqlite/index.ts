@@ -319,9 +319,15 @@ CREATE TABLE IF NOT EXISTS plan_messages (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS plan_messages_plan ON plan_messages(plan_id, created_at);
+
+CREATE TABLE IF NOT EXISTS device_links (
+  owner_id TEXT PRIMARY KEY,
+  version INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);
 `;
 
-const ALL_TABLES = ["plan_messages", "plan_members", "account_friends", "friend_invites", "account_profiles", "photos", "photo_walls", "party_pages", "account_wishes", "account_reminders", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
+const ALL_TABLES = ["device_links", "plan_messages", "plan_members", "account_friends", "friend_invites", "account_profiles", "photos", "photo_walls", "party_pages", "account_wishes", "account_reminders", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
 
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");

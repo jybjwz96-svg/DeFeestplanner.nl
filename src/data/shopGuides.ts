@@ -1133,7 +1133,7 @@ export const HOLIDAY_GUIDES: ShopGuide[] = [
   {
     slug: "oud-en-nieuw-thuis-vieren",
     kind: "feestdag",
-    title: "Oud en nieuw thuis vieren: versiering, hapjes, outfits en spelletjes",
+    title: "Oud en nieuw thuis vieren: versiering, hapjes en spelletjes",
     short: "Oud en nieuw thuis",
     emoji: "🥂",
     description: "Oud en nieuw thuis vieren? Ideeën voor versiering in goud en zilver, een bubbelbar, feestoutfits, spelletjes en het aftellen naar middernacht.",

@@ -18,7 +18,7 @@ export function DeviceConnect() {
     done.current = true;
     const key = window.location.hash.replace("#", "").trim();
     history.replaceState(null, "", "/overzetten");
-    if (!/^[a-f0-9-]{36}$/.test(key)) {
+    if (key.length < 36) {
       setState("fout");
       setMsg("Deze link is niet compleet. Kopieer hem nog eens helemaal.");
       return;

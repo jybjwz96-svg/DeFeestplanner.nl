@@ -36,7 +36,7 @@ const TOOLS: [string, string, string][] = [
 ];
 
 export const metadata: Metadata = {
-  title: { absolute: "Feest organiseren? Gratis feestplanner met checklist · De Feestplanners" },
+  title: { absolute: "Feest organiseren? Gratis feestplanner · De Feestplanners" },
   description:
     "Organiseer je feest zonder stress: kies je feest en krijg direct een gratis checklist, takenlijst en planning. Met uitnodiging, wenslijst en aanmeldlijst. Zonder account.",
   alternates: { canonical: "/" },
@@ -191,7 +191,7 @@ export default async function HomePage() {
       <SeasonShopBlock />
 
       {/* HULPMIDDELEN: compacte tegels, drie per rij op de telefoon (minder scrollen) */}
-      <section className="container-page pt-12">
+      <section className="cv-auto container-page pt-12">
         <h2 className="text-2xl font-semibold sm:text-3xl">Handig voor je feest</h2>
         <p className="mt-1 text-sm text-ink-soft">Gratis feesthulpjes, los te gebruiken of bij je planning.</p>
         <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-6">
@@ -210,7 +210,7 @@ export default async function HomePage() {
       </section>
 
       {/* INSPIRATIE: veegrij met sfeerfoto's per stijl */}
-      <section className="container-page pt-12">
+      <section className="cv-auto container-page pt-12">
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-semibold sm:text-3xl">Inspiratie voor de sfeer</h2>
@@ -237,7 +237,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="hoe-werkt-het" className="container-page scroll-mt-20 py-12">
+      <section id="hoe-werkt-het" className="cv-auto container-page scroll-mt-20 py-12">
         <Faq items={HOME_FAQ} />
       </section>
     </>

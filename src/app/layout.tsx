@@ -22,7 +22,8 @@ import { PINTEREST_VERIFY, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "De Feestplanners – Jouw feest. Onze planning.", template: "%s · De Feestplanners" },
+  // Geen merknaam achter elke titel: Google kapte lange titels af en toont de sitenaam (WebSite-gegevens) al zelf.
+  title: { default: "De Feestplanners – Jouw feest. Onze planning.", template: "%s" },
   description: SITE_DESCRIPTION,
   openGraph: {
     title: "De Feestplanners – Jouw feest. Onze planning.",

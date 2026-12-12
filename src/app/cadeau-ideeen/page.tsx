@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ShopGuideIndex } from "@/components/shopguide/ShopGuideView";
 
 export const metadata: Metadata = {
-  title: "Cadeau-ideeën voor elk feest: 30, 40, Abraham, kraamcadeau en meer",
+  title: "Cadeau-ideeën voor elk feest: 30, 40, Abraham en kraamcadeau",
   description: "Op zoek naar een cadeau? Ideeën voor een 18e, 30e, 40e of 50e verjaardag, een kraamcadeau, pensioen, housewarming of kinderfeestje.",
   alternates: { canonical: "/cadeau-ideeen" },
 };

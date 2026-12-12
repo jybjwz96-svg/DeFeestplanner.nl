@@ -16,7 +16,7 @@ export interface PageTheme {
 }
 
 export const PAGE_THEMES: PageTheme[] = [
-  { id: "feest", name: "Feestelijk", from: "#F6E1D4", to: "#E3EADB", accent: "#B85A33", text: "#B85A33", soft: "#FBEFE7", ink: "#2B2420" },
+  { id: "feest", name: "Feestelijk", from: "#F6E1D4", to: "#E3EADB", accent: "#B85A33", text: "#A44F2C", soft: "#FBEFE7", ink: "#2B2420" },
   { id: "roze", name: "Roze", from: "#FDE2EA", to: "#F9D3E6", accent: "#C2416B", text: "#C2416B", soft: "#FDF0F4", ink: "#3A1F2A" },
   { id: "blauw", name: "Blauw", from: "#DCEBFB", to: "#E3F4F1", accent: "#2F6DB5", text: "#2F6DB5", soft: "#EEF5FD", ink: "#1C2A3D" },
   { id: "groen", name: "Groen", from: "#E3EADB", to: "#D4E9DE", accent: "#4F7A4A", text: "#4F7A4A", soft: "#F0F5EC", ink: "#1F2B1E" },

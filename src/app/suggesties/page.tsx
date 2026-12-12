@@ -34,6 +34,9 @@ function photosFor(styles: string[], used: Set<string>, first?: { src: string; a
   return out;
 }
 
+/** Per onderdeel eerst zes kaarten; de rest klapt open (minder scrollen op de telefoon). */
+const SHOW = 6;
+
 export default function SuggestiesPage() {
   const used = new Set<string>();
   const parties = PARTY_TYPES.map((p) => ({
@@ -77,7 +80,7 @@ export default function SuggestiesPage() {
         <section key={block.id} id={block.id} className="mt-12 scroll-mt-24">
           <h2 className="text-3xl font-semibold">{block.title}</h2>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {block.list.map((x) => (
+            {block.list.slice(0, SHOW).map((x) => (
               <article key={x.id} className="card overflow-hidden">
                 <div className={`grid gap-1 ${x.photos.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}>
                   {x.photos.map((p) => (
@@ -104,6 +107,39 @@ export default function SuggestiesPage() {
               </article>
             ))}
           </div>
+          {block.list.length > SHOW && (
+            <details className="group mt-6">
+              <summary className="btn btn-secondary cursor-pointer list-none group-open:hidden">Toon alle {block.list.length} {block.id === "feesten" ? "feesten" : "ideeën"}</summary>
+              <div className="grid gap-6 md:grid-cols-2">
+                {block.list.slice(SHOW).map((x) => (
+                  <article key={x.id} className="card overflow-hidden">
+                    <div className={`grid gap-1 ${x.photos.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+                      {x.photos.map((p) => (
+                        <figure key={p.src} className="relative">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={p.src} alt={p.alt} className="h-36 w-full object-cover sm:h-44" loading="lazy" />
+                          {p.caption && (
+                            <figcaption className="absolute bottom-1 left-1 rounded-full bg-black/50 px-2 py-0.5 text-[11px] text-white">
+                              <Link href={p.href}>{p.caption}</Link>
+                            </figcaption>
+                          )}
+                        </figure>
+                      ))}
+                    </div>
+                    <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-end sm:justify-between">
+                      <div>
+                        <h3 className="font-display text-xl font-semibold">{x.name}</h3>
+                        <p className="mt-1 text-sm text-ink-soft">{x.tagline}</p>
+                      </div>
+                      <Link href={x.href} className="btn btn-secondary btn-sm shrink-0 self-start sm:self-auto">
+                        {x.cta} <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </details>
+          )}
         </section>
       ))}
     </div>

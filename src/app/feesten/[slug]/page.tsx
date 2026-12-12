@@ -248,7 +248,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         <PartyPlanner party={party} articles={articles} categories={categories} links={links} themePacks={party.slug === "kinderfeest" ? buildThemePacks() : undefined} />
       </div>
 
-      <section id="extras" className="container-page mt-12 scroll-mt-24">
+      <section id="extras" className="cv-auto container-page mt-12 scroll-mt-24">
         <ExtrasTabs
           tabs={[
             { id: "muziek", label: "🎵 Muziek", content: <MusicLinks slug={party.slug} name={party.name} /> },
@@ -389,7 +389,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
         />
       </section>
 
-      <div id="vragen" className="container-page mt-12 max-w-3xl scroll-mt-24">
+      <div id="vragen" className="cv-auto container-page mt-12 max-w-3xl scroll-mt-24">
         <Faq items={partyFaq(party, articles)} />
       </div>
     </div>
