@@ -220,6 +220,42 @@ CREATE TABLE IF NOT EXISTS plan_reviews (
   updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS account_reminders (
+  id TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  plan_id TEXT REFERENCES plans(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'overig',
+  date TEXT NOT NULL,
+  time TEXT NOT NULL DEFAULT '',
+  alert_days INTEGER NOT NULL DEFAULT 1,
+  done INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS account_reminders_account ON account_reminders(account_id, date);
+
+CREATE TABLE IF NOT EXISTS account_wishes (
+  id TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  plan_id TEXT REFERENCES plans(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  url TEXT,
+  image_url TEXT,
+  note TEXT NOT NULL DEFAULT '',
+  bought INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS account_wishes_account ON account_wishes(account_id);
+
+CREATE TABLE IF NOT EXISTS party_pages (
+  plan_id TEXT PRIMARY KEY REFERENCES plans(id) ON DELETE CASCADE,
+  token TEXT NOT NULL UNIQUE,
+  published INTEGER NOT NULL DEFAULT 1,
+  data TEXT NOT NULL DEFAULT '{}',
+  cover_path TEXT,
+  updated_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS photo_walls (
   plan_id TEXT PRIMARY KEY REFERENCES plans(id) ON DELETE CASCADE,
   token TEXT NOT NULL UNIQUE,
@@ -240,7 +276,7 @@ CREATE TABLE IF NOT EXISTS photos (
 CREATE INDEX IF NOT EXISTS photos_plan ON photos(plan_id, created_at);
 `;
 
-const ALL_TABLES = ["photos", "photo_walls", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
+const ALL_TABLES = ["photos", "photo_walls", "party_pages", "account_wishes", "account_reminders", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
 
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");

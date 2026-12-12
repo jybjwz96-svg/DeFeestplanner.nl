@@ -70,10 +70,10 @@ export function planPartyHref(b: UpcomingBirthday, partySlugs: Set<string>): str
 
 const escapeIcs = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 
-/** Eén agenda-bestand met alle verjaardagen, elk jaar terug, met herinnering 7 dagen vooraf. */
-export function birthdaysIcs(people: Person[], now = new Date()): string {
+/** Agenda-regels (VEVENT) voor alle verjaardagen: elk jaar terug, herinnering 7 dagen vooraf. */
+export function birthdayEvents(people: Person[], now = new Date()): string[] {
   const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DeFeestplanners.nl//Verjaardagen//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Verjaardagen (De Feestplanners)"];
+  const lines: string[] = [];
   for (const p of people) {
     if (!p.birthDay || !p.birthMonth || !validDayMonth(p.birthDay, p.birthMonth)) continue;
     // Startjaar: geboortejaar als bekend (agenda toont dan geen dubbele), anders dit jaar.
@@ -98,6 +98,14 @@ export function birthdaysIcs(people: Person[], now = new Date()): string {
       "END:VEVENT",
     );
   }
-  lines.push("END:VCALENDAR");
-  return `${lines.join("\r\n")}\r\n`;
+  return lines;
 }
+
+export const ICS_HEAD = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DeFeestplanners.nl//Feestagenda//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Mijn feestagenda (De Feestplanners)"];
+
+/** Eén agenda-bestand met alle verjaardagen. */
+export function birthdaysIcs(people: Person[], now = new Date()): string {
+  return `${[...ICS_HEAD, ...birthdayEvents(people, now), "END:VCALENDAR"].join("\r\n")}\r\n`;
+}
+
+export { escapeIcs };

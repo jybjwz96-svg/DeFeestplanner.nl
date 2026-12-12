@@ -46,6 +46,10 @@ export interface Review {
   rating: number | null;
   good: string;
   better: string;
+  /** Bijzonderheden en herinneringen voor het archief (optioneel). */
+  notes?: string;
+  /** Door de organisator als afgerond gemarkeerd (komt in het feestarchief). */
+  finished?: boolean;
 }
 
 export interface PhotoWall {
@@ -302,8 +306,27 @@ export async function getReview(planId: string): Promise<Review | null> {
     raw = ((await lite()).prepare("SELECT data FROM plan_reviews WHERE plan_id = ?").get(planId) as Row | undefined)?.data;
   }
   if (raw == null) return null;
+  return toReview(raw);
+}
+
+function toReview(raw: unknown): Review {
   const d = parseJson<Partial<Review>>(raw, {});
-  return { rating: typeof d.rating === "number" ? d.rating : null, good: str(d.good), better: str(d.better) };
+  return { rating: typeof d.rating === "number" ? d.rating : null, good: str(d.good), better: str(d.better), notes: str(d.notes), finished: d.finished === true };
+}
+
+/** Terugblikken van meerdere feesten (voor dashboard, archief en statistieken). */
+export async function listReviews(planIds: string[]): Promise<Record<string, Review>> {
+  const out: Record<string, Review> = {};
+  if (!planIds.length) return out;
+  let rows: Row[];
+  if (usingSupabase()) {
+    const { db, check } = await sb();
+    rows = check(await db.from("plan_reviews").select("plan_id, data").in("plan_id", planIds), "terugblikken lezen") as Row[];
+  } else {
+    rows = (await lite()).prepare(`SELECT plan_id, data FROM plan_reviews WHERE plan_id IN (${planIds.map(() => "?").join(",")})`).all(...planIds) as Row[];
+  }
+  for (const r of rows) out[str(r.plan_id)] = toReview(r.data);
+  return out;
 }
 
 export async function setReview(planId: string, review: Review): Promise<void> {

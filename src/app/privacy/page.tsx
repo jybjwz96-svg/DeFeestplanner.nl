@@ -60,8 +60,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           wachtwoord en geen toegang tot je mail, agenda of andere Google-gegevens.
         </p>
         <p className="mt-2">
-          Bij je account bewaren we wat je zelf invult: je planningen en lijsten, &lsquo;Mijn mensen&rsquo; (namen, verjaardagen, cadeau-ideeën en notities zoals maten), je favorieten en je terugblik
-          op een feest. Dit is alleen voor jou zichtbaar. Vul bij Mijn mensen alleen in wat nodig is en geen gevoelige gegevens over anderen.
+          Bij je account bewaren we wat je zelf invult: je planningen en lijsten, &lsquo;Mijn mensen&rsquo; (namen, verjaardagen, cadeau-ideeën en notities zoals maten), je favorieten, je
+          herinneringen, je verlanglijstje en je terugblik op een feest. Dit is alleen voor jou zichtbaar. Vul bij Mijn mensen alleen in wat nodig is en geen gevoelige gegevens over anderen.
         </p>
         <p className="mt-2">
           Waarom: om de extra functies van je account te kunnen leveren (grondslag: uitvoering van de overeenkomst, artikel 6 lid 1 sub b AVG). Hoe lang: tot je je account verwijdert. Een account
@@ -91,6 +91,16 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           toestemming. Sta je op een foto en wil je dat die weg gaat? Vraag het de organisator, of neem contact met ons op.
         </p>
       </>
+    ),
+  },
+  {
+    title: "Feestpagina",
+    body: (
+      <p>
+        Maak je met je account een feestpagina, dan kan iedereen met de link die pagina zien: de titel, omslagfoto, datum, tijd, locatie, omschrijving, het programma en de praktische informatie die
+        jij invult. De pagina staat niet in Google. Deel de link alleen met je gasten en zet er geen gegevens op die niet iedereen mag zien. Je kunt de pagina altijd verbergen of verwijderen; de
+        omslagfoto verdwijnt dan ook.
+      </p>
     ),
   },
   {

@@ -52,3 +52,4 @@ desktop.ini
 # lokale database
 /data/*.db
 /data/*.db-*
+/data/fotos/

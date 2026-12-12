@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { usingSupabase } from "./db/backend";
 import { deletePhotoRows, deleteWallRows, photosOlderThan } from "./db/account";
+import { deletePartyPage } from "./db/accountExtra";
 import { PHOTO_KEEP_DAYS } from "./photoRules";
 
 /**
@@ -101,4 +102,19 @@ export async function purgeExpiredPhotos(nowMs = Date.now()): Promise<number> {
 export async function deleteWall(planId: string): Promise<void> {
   const paths = await deleteWallRows(planId);
   await removeFiles(paths);
+}
+
+/** Alle bestanden van een feest weghalen: fotomuur en omslagfoto van de feestpagina. */
+export async function deletePlanMedia(planId: string): Promise<void> {
+  await deleteWall(planId);
+  const cover = await deletePartyPage(planId);
+  if (cover) await removeFiles([cover]);
+}
+
+/** Tijdelijke link voor één bestand (Supabase), of null lokaal. */
+export async function signedUrl(filePath: string, seconds = 3600): Promise<string | null> {
+  if (!usingSupabase()) return null;
+  const r = await (await storage()).createSignedUrl(filePath, seconds);
+  if (r.error) throw new Error(`Opslag (link maken): ${r.error.message}`);
+  return r.data.signedUrl;
 }

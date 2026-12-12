@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/SmartLink";
-import { Camera, Check, ChevronDown, Loader2, Repeat, Star } from "lucide-react";
+import { AlarmClock, Camera, Check, ChevronDown, Globe, Loader2, Repeat, Star } from "lucide-react";
 import type { Review } from "@/lib/db/account";
 import { nextYearDate, nextYearName } from "@/lib/repeatPlan";
 import { formatDate } from "@/lib/planner/tasks";
@@ -13,6 +13,8 @@ export interface AccountExtrasData {
   photoCount: number;
   hasWall: boolean;
   review: Review | null;
+  hasPage?: boolean;
+  reminderCount?: number;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface AccountExtrasData {
 export function AccountExtras({ planId, planName, date, data }: { planId: string; planName: string; date: string | null; data: AccountExtrasData }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [review, setReview] = useState<Review>(data.review ?? { rating: null, good: "", better: "" });
+  const [review, setReview] = useState<Review>(data.review ?? { rating: null, good: "", better: "", notes: "", finished: false });
   const [saved, setSaved] = useState(!!data.review);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
@@ -121,11 +123,41 @@ export function AccountExtras({ planId, planName, date, data }: { planId: string
                 <textarea id="tb-beter" className="input min-h-16" maxLength={1000} value={review.better} onChange={(e) => setReview((r) => ({ ...r, better: e.target.value }))} placeholder="Bijv. meer stoelen, minder chips, eerder beginnen" />
                 <p className="mt-1 text-xs text-ink-muted">Herhaal je dit feest, dan staan deze tips er meteen bij.</p>
               </div>
+              <div>
+                <label htmlFor="tb-notes" className="label">
+                  Herinneringen en bijzonderheden (optioneel)
+                </label>
+                <textarea id="tb-notes" className="input min-h-16" maxLength={2000} value={review.notes ?? ""} onChange={(e) => setReview((r) => ({ ...r, notes: e.target.value }))} placeholder="Bijv. oma hield een speech, Sem kreeg zijn eerste fiets" />
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" className="h-5 w-5 accent-accent" checked={!!review.finished} onChange={(e) => setReview((r) => ({ ...r, finished: e.target.checked }))} />
+                Feest is afgerond: zet het in mijn feestarchief
+              </label>
               <button type="button" onClick={saveReview} disabled={busy === "review"} className="btn btn-primary btn-sm">
                 {busy === "review" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Bewaren
               </button>
             </div>
           )}
+        </li>
+        <li className="flex items-center gap-3 py-3">
+          <Globe className="h-5 w-5 shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Feestpagina</span>
+            <span className="block text-sm text-ink-soft">{data.hasPage ? "Je eigen pagina voor gasten staat klaar" : "Eigen pagina met programma, info en aftelklok"}</span>
+          </span>
+          <Link href={`/planning/${planId}/feestpagina`} className="btn btn-secondary btn-sm shrink-0">
+            {data.hasPage ? "Bewerk" : "Maak"}
+          </Link>
+        </li>
+        <li className="flex items-center gap-3 py-3">
+          <AlarmClock className="h-5 w-5 shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Herinneringen</span>
+            <span className="block text-sm text-ink-soft">{data.reminderCount ? `${data.reminderCount} ingesteld voor dit feest` : "Inkopen, uitnodigen, reserveren: op tijd een seintje"}</span>
+          </span>
+          <Link href={`/account/herinneringen?feest=${planId}`} className="btn btn-secondary btn-sm shrink-0">
+            {data.reminderCount ? "Bekijk" : "Instellen"}
+          </Link>
         </li>
         <li className="flex items-center gap-3 py-3">
           <Repeat className="h-5 w-5 shrink-0 text-accent" />

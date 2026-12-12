@@ -186,3 +186,11 @@ export async function requireAccountId(): Promise<string> {
   if (!id) throw new ApiError(401, "Log eerst in om dit te gebruiken. Inloggen is gratis en niet verplicht.");
   return id;
 }
+
+/** Hoort deze planning bij het ingelogde account? (voor koppelingen zoals herinneringen en verlanglijst) */
+export async function ownsPlan(accountId: string, planId: string | null): Promise<boolean> {
+  if (!planId) return true;
+  const { getPlanAccess } = await import("./db/plans");
+  const a = await getPlanAccess(planId);
+  return !!a && a.ownerId === accountId;
+}

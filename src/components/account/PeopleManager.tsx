@@ -69,7 +69,7 @@ export function PeopleManager({ initial, partySlugs }: { initial: Person[]; part
         </button>
         {people.some((p) => p.birthDay) && (
           <a href="/api/account/agenda" className="btn btn-secondary">
-            <CalendarPlus className="h-4 w-4" /> Alle verjaardagen in mijn agenda
+            <CalendarPlus className="h-4 w-4" /> Zet in mijn agenda
           </a>
         )}
       </div>

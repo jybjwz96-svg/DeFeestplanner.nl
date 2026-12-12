@@ -2,37 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Camera, Check, Loader2 } from "lucide-react";
-import { PHOTO_MAX_SIDE } from "@/lib/photoRules";
-
-/** Foto verkleinen in de browser tot een JPEG. Daarmee verdwijnen ook locatiegegevens (EXIF). */
-async function shrink(file: File): Promise<{ blob: Blob; w: number; h: number }> {
-  let source: ImageBitmap | HTMLImageElement;
-  try {
-    source = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    source = await new Promise<HTMLImageElement>((ok, fail) => {
-      const img = new Image();
-      img.onload = () => ok(img);
-      img.onerror = () => fail(new Error("Deze foto kunnen we niet openen."));
-      img.src = URL.createObjectURL(file);
-    });
-  }
-  const sw = "naturalWidth" in source ? source.naturalWidth : source.width;
-  const sh = "naturalHeight" in source ? source.naturalHeight : source.height;
-  const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(sw, sh));
-  const w = Math.max(1, Math.round(sw * scale));
-  const h = Math.max(1, Math.round(sh * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Je browser kan deze foto niet verwerken.");
-  ctx.drawImage(source, 0, 0, w, h);
-  if ("close" in source) source.close();
-  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.82));
-  if (!blob) throw new Error("Deze foto kunnen we niet verwerken.");
-  return { blob, w, h };
-}
+import { shrinkPhoto as shrink } from "@/lib/shrinkPhoto";
 
 /** Uploaden voor gasten: foto's kiezen of maken, optioneel je naam. Geen account nodig. */
 export function GuestUpload({ token, left: initialLeft }: { token: string; left: number }) {

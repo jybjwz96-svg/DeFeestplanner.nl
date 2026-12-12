@@ -1,4 +1,5 @@
--- De Feestplanners – account (niet verplicht), fotomuur en extra's voor ingelogde gebruikers.
+-- De Feestplanners – account (niet verplicht), fotomuur en extra's voor ingelogde gebruikers
+-- (dashboard, archief, herinneringen, verlanglijstje, feestpagina, verjaardagen, favorieten).
 --
 -- Uitvoeren: Supabase-dashboard > SQL Editor > New query > dit hele bestand plakken > Run.
 -- Veilig om meerdere keren uit te voeren. Er gaan geen bestaande gegevens verloren:
@@ -53,6 +54,45 @@ create table if not exists plan_reviews (
   updated_at timestamptz not null default now()
 );
 
+-- Slimme herinneringen (zelf ingesteld, eventueel gekoppeld aan een feest)
+create table if not exists account_reminders (
+  id uuid primary key,
+  account_id uuid not null references accounts(id) on delete cascade,
+  plan_id uuid references plans(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 120),
+  kind text not null default 'overig' check (kind in ('inkopen', 'uitnodigingen', 'reserveren', 'voorbereiden', 'overig')),
+  date date not null,
+  time text not null default '' check (time = '' or time ~ '^[0-2][0-9]:[0-5][0-9]$'),
+  alert_days smallint not null default 1 check (alert_days between 0 and 30),
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists account_reminders_account on account_reminders(account_id, date);
+
+-- Mijn verlanglijstje (eigen producten, per feest, gekocht ja/nee)
+create table if not exists account_wishes (
+  id uuid primary key,
+  account_id uuid not null references accounts(id) on delete cascade,
+  plan_id uuid references plans(id) on delete set null,
+  title text not null check (char_length(title) between 1 and 160),
+  url text check (url is null or url like 'https://%'),
+  image_url text check (image_url is null or image_url like 'https://%'),
+  note text not null default '' check (char_length(note) <= 300),
+  bought boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists account_wishes_account on account_wishes(account_id);
+
+-- Persoonlijke feestpagina (deelbaar via geheime link; alleen wat de organisator invult)
+create table if not exists party_pages (
+  plan_id uuid primary key references plans(id) on delete cascade,
+  token text not null unique,
+  published boolean not null default true,
+  data jsonb not null default '{}'::jsonb,
+  cover_path text,
+  updated_at timestamptz not null default now()
+);
+
 -- ---------- Fotomuur ----------
 -- Eén fotomuur per feest. Gasten uploaden via de geheime link/QR-code (token), zonder account.
 -- Alleen de ingelogde organisator ziet de foto's. Foto's worden na 30 dagen automatisch verwijderd.
@@ -81,18 +121,21 @@ alter table accounts enable row level security;
 alter table account_people enable row level security;
 alter table account_favorites enable row level security;
 alter table plan_reviews enable row level security;
+alter table account_reminders enable row level security;
+alter table account_wishes enable row level security;
+alter table party_pages enable row level security;
 alter table photo_walls enable row level security;
 alter table photos enable row level security;
 
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then
-    execute 'grant all privileges on table accounts, account_people, account_favorites, plan_reviews, photo_walls, photos to service_role';
+    execute 'grant all privileges on table accounts, account_people, account_favorites, plan_reviews, account_reminders, account_wishes, party_pages, photo_walls, photos to service_role';
   end if;
 end $$;
 
 -- ---------- Privé opslagmap voor foto's (Supabase Storage) ----------
 -- Niet openbaar: foto's zijn alleen te zien via tijdelijke links die de server maakt voor de organisator.
--- Max. 3 MB per foto (de site verkleint foto's vooraf tot ca. 0,3 MB).
+-- Max. 3 MB per foto (de site verkleint foto's vooraf tot ca. 0,3 MB). Ook de omslagfoto's van feestpagina's staan hier (map pagina/).
 do $$ begin
   if to_regclass('storage.buckets') is not null then
     insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

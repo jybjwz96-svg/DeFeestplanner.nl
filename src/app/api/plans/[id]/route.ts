@@ -1,7 +1,7 @@
 import { planPatchSchema } from "@/lib/validation";
 import { ApiError, handle, json, parseBody, requireAccess } from "@/lib/api";
 import { deletePlan, getPlan, updatePlan } from "@/lib/db/plans";
-import { deleteWall } from "@/lib/photoStore";
+import { deletePlanMedia } from "@/lib/photoStore";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -28,7 +28,7 @@ export const DELETE = handle(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
   await requireAccess(id, req, "eigenaar");
   // Foto's van de fotomuur gaan mee weg (bestaat er geen fotomuur, dan gebeurt er niets).
-  await deleteWall(id).catch((e) => console.error("[fotomuur] weghalen bij verwijderen planning", e));
+  await deletePlanMedia(id).catch((e) => console.error("[fotomuur] weghalen bij verwijderen planning", e));
   await deletePlan(id);
   return json({ ok: true });
 });

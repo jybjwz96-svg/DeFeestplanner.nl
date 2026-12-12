@@ -12,11 +12,15 @@ const SECTIONS: { title: string; text: React.ReactNode }[] = [
   { title: "Gratis te gebruiken", text: "De Feestplanners is gratis. Je hebt geen account nodig. Door de site te gebruiken ga je akkoord met deze voorwaarden." },
   {
     title: "Account (niet verplicht)",
-    text: "Je kunt gratis een account maken door in te loggen met Google. Daarmee krijg je extra functies, zoals de fotomuur, feest herhalen, terugblik, verjaardagskalender, cadeau-geheugen en favorieten. Je bent zelf verantwoordelijk voor wat je in je account zet. Je kunt je account altijd zelf verwijderen. We mogen accounts opheffen die misbruikt worden of 2 jaar niet zijn gebruikt. De gratis functies kunnen veranderen; komt er ooit een betaalde versie, dan blijft wat nu gratis is niet ongemerkt achter een betaalmuur: we laten het je vooraf weten.",
+    text: "Je kunt gratis een account maken door in te loggen met Google. Daarmee krijg je extra functies, zoals een persoonlijk dashboard, de fotomuur, een eigen feestpagina, herinneringen, een verlanglijstje, het feestarchief met feest herhalen, de verjaardagskalender met cadeau-geheugen, de feestassistent, statistieken en favorieten. Je bent zelf verantwoordelijk voor wat je in je account zet. Je kunt je account altijd zelf verwijderen. We mogen accounts opheffen die misbruikt worden of 2 jaar niet zijn gebruikt. De gratis functies kunnen veranderen; komt er ooit een betaalde versie, dan blijft wat nu gratis is niet ongemerkt achter een betaalmuur: we laten het je vooraf weten.",
   },
   {
     title: "Fotomuur",
     text: `Met de fotomuur kunnen gasten foto's sturen naar de organisator. Er passen max. ${MAX_PHOTOS_PER_PARTY} foto's op een fotomuur en foto's worden na ${PHOTO_KEEP_DAYS} dagen automatisch verwijderd. Download foto's die je wilt houden dus op tijd; daarna zijn ze echt weg. Stuur alleen foto's die je zelf hebt gemaakt en waarvan je denkt dat de mensen erop het goed vinden. Geen naaktfoto's, geweld, of foto's die iemand kwetsen. De organisator gaat zorgvuldig om met de foto's, zeker als er kinderen op staan, en deelt ze niet openbaar zonder toestemming. We mogen foto's die hier niet aan voldoen verwijderen. Wij zijn niet aansprakelijk voor foto's die gasten sturen of voor het verloren gaan van foto's.`,
+  },
+  {
+    title: "Feestpagina",
+    text: "Een feestpagina is zichtbaar voor iedereen met de link. Jij bepaalt wat erop staat en met wie je de link deelt. Zet er geen inhoud op die kwetsend of onwettig is of waar je geen rechten op hebt (zoals foto's van anderen zonder toestemming).",
   },
   {
     title: "Nieuwsbrief",

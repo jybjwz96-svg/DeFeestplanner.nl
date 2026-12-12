@@ -3,7 +3,7 @@ import { handle, json, parseBody } from "@/lib/api";
 import { clearAccountCookies, requireAccountId } from "@/lib/auth";
 import { deleteAccount, setNewsletter } from "@/lib/db/account";
 import { listPlansForOwner } from "@/lib/db/plans";
-import { deleteWall } from "@/lib/photoStore";
+import { deletePlanMedia } from "@/lib/photoStore";
 
 const patch = z.object({ newsletter: z.boolean() });
 
@@ -22,7 +22,7 @@ export const PATCH = handle(async (req: Request) => {
 export const DELETE = handle(async () => {
   const id = await requireAccountId();
   const plans = await listPlansForOwner(id).catch(() => []);
-  for (const p of plans) await deleteWall(p.plan.id).catch((e) => console.error("[account] fotomuur weghalen", e));
+  for (const p of plans) await deletePlanMedia(p.plan.id).catch((e) => console.error("[account] fotomuur weghalen", e));
   await deleteAccount(id);
   await clearAccountCookies();
   return json({ ok: true });

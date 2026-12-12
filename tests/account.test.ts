@@ -156,7 +156,7 @@ describe("account: opslag", () => {
     );
     await setReview(plan.id, { rating: 8, good: "Taart", better: "Meer stoelen" });
     const review = await getReview(plan.id);
-    expect(review).toEqual({ rating: 8, good: "Taart", better: "Meer stoelen" });
+    expect(review).toEqual({ rating: 8, good: "Taart", better: "Meer stoelen", notes: "", finished: false });
     const detail = (await getPlan(plan.id))!;
     const r = repeatPlan(detail, review);
     expect(r.input.name).toBe("Sem wordt 7");
@@ -237,5 +237,103 @@ describe("fotomuur: regels en zip", () => {
     expect(v.getUint32(0, true)).toBe(0x04034b50);
     expect(v.getUint32(zip.length - 22, true)).toBe(0x06054b50);
     expect(v.getUint16(zip.length - 22 + 10, true)).toBe(1);
+  });
+});
+
+import { createReminder, createWish, deletePartyPage, getPartyPage, getPartyPageByToken, listReminders, listWishes, savePartyPage, updateReminder, updateWish, EMPTY_PAGE } from "@/lib/db/accountExtra";
+import { accountIcs, agendaItems, shiftDate } from "@/lib/accountAgenda";
+import { budgetSpent, partyStats, splitPlans } from "@/lib/accountOverview";
+import { ageFromName, assistantIdeas } from "@/lib/partyAssistant";
+import { partyPageSchema, reminderSchema, wishSchema } from "@/lib/accountValidation";
+import { getPartyType, listArticles } from "@/lib/db/catalog";
+import type { Plan } from "@/lib/types";
+
+const ACC = "aaaaaaaa-0000-0000-0000-000000000001";
+const OTHER = "bbbbbbbb-0000-0000-0000-000000000002";
+
+describe("account: herinneringen, verlanglijst en feestpagina (opslag)", () => {
+  it("herinneringen alleen voor het eigen account", async () => {
+    const r = await createReminder(ACC, { planId: null, title: "Taart bestellen", kind: "inkopen", date: "2027-01-10", time: "", alertDays: 1, done: false });
+    expect(await updateReminder(OTHER, r.id, { ...r, done: true })).toBe(false);
+    expect(await updateReminder(ACC, r.id, { ...r, done: true })).toBe(true);
+    expect((await listReminders(ACC)).find((x) => x.id === r.id)?.done).toBe(true);
+    expect(await listReminders(OTHER)).toHaveLength(0);
+  });
+  it("verlanglijst: gekocht afvinken", async () => {
+    const w = await createWish(ACC, { planId: null, title: "Heliumtank", url: "https://www.bol.com/nl/p/x/1", imageUrl: null, note: "", bought: false });
+    expect(await updateWish(OTHER, w.id, { ...w, bought: true })).toBe(false);
+    expect(await updateWish(ACC, w.id, { ...w, bought: true })).toBe(true);
+    expect((await listWishes(ACC))[0].bought).toBe(true);
+  });
+  it("feestpagina: bewaren, geheime link, verbergen, verwijderen", async () => {
+    const plan = await createPlan(ACC, { partyType: null, name: "Tuinfeest", description: "", date: "2027-06-01", guests: 20, location: "buiten", areaM2: null, style: "", wishes: "" }, [], []);
+    const p = await savePartyPage(plan.id, { ...EMPTY_PAGE, title: "Zomer!", program: [{ time: "15:00", text: "Start" }] }, true);
+    expect(p.token.length).toBeGreaterThan(16);
+    expect((await getPartyPageByToken(p.token))?.data.title).toBe("Zomer!");
+    const p2 = await savePartyPage(plan.id, { ...p.data, title: "Zomerfeest" }, false);
+    expect(p2.token).toBe(p.token);
+    expect(p2.published).toBe(false);
+    await deletePartyPage(plan.id);
+    expect(await getPartyPage(plan.id)).toBeNull();
+  });
+  it("controleert invoer", () => {
+    expect(reminderSchema.safeParse({ title: "x", date: "2027-01-01", time: "25:99" }).success).toBe(false);
+    expect(reminderSchema.safeParse({ title: "x", date: "2027-01-01" }).success).toBe(true);
+    expect(wishSchema.parse({ title: "x", url: "bol.com/nl/p/1" }).url).toBe("https://bol.com/nl/p/1");
+    expect(wishSchema.safeParse({ title: "x", url: "javascript:alert(1)" }).success).toBe(false);
+    expect(partyPageSchema.safeParse({ data: { program: Array.from({ length: 21 }, () => ({ text: "a" })) } }).success).toBe(false);
+  });
+});
+
+describe("account: agenda, dashboard, statistieken en assistent (rekenwerk)", () => {
+  const today = new Date(2026, 11, 12);
+  const plan = (p: Partial<Plan>): Plan => ({ id: "p", shareToken: "s", editToken: null, createdAt: "2026-01-01", updatedAt: "2026-01-01", partyType: "kinderfeest", name: "Feest", description: "", date: null, guests: 10, location: "binnen", areaM2: null, style: "", wishes: "", ...p });
+
+  it("zet feesten, herinneringen en verjaardagen op één tijdlijn en in één agenda-bestand", () => {
+    const items = agendaItems(
+      [{ id: "f1", name: "Sem wordt 7", date: "2027-04-03" }, { id: "f0", name: "Oud", date: "2025-01-01" }],
+      [{ id: "r1", planId: "f1", title: "Uitnodigingen", kind: "uitnodigingen", date: "2027-03-13", time: "", alertDays: 7, done: false }],
+      [person({ id: "v1", name: "Oma", birthDay: 20, birthMonth: 12, birthYear: 1950 })],
+      today,
+    );
+    expect(items.map((i) => i.kind)).toEqual(["verjaardag", "herinnering", "feest"]);
+    expect(items[0].title).toBe("Oma wordt 76");
+    expect(items[1].planName).toBe("Sem wordt 7");
+    const ics = accountIcs([{ id: "f1", name: "Sem wordt 7", date: "2027-04-03" }], [{ id: "r1", planId: "f1", title: "Uitnodigingen", kind: "uitnodigingen", date: "2027-03-13", time: "19:00", alertDays: 7, done: false }], [], "https://x.nl");
+    expect(ics).toContain("UID:feest-f1@defeestplanners.nl");
+    expect(ics).toContain("DTSTART;TZID=Europe/Amsterdam:20270313T190000");
+    expect(ics).toContain("TRIGGER:-P7D");
+    expect(shiftDate("2027-04-03", -21)).toBe("2027-03-13");
+  });
+
+  it("deelt feesten in als komend of afgerond en rekent statistieken uit", () => {
+    const plans = [
+      { plan: plan({ id: "a", date: "2026-05-01", guests: 12, style: "boho" }), items: { needed: 10, settled: 10 }, taskCount: 5, tasksDone: 5 },
+      { plan: plan({ id: "b", date: "2027-05-01", guests: 30, partyType: "verjaardagsfeest" }), items: { needed: 10, settled: 2 }, taskCount: 5, tasksDone: 1 },
+      { plan: plan({ id: "c", date: null, guests: 8 }), items: { needed: 0, settled: 0 }, taskCount: 0, tasksDone: 0 },
+    ];
+    const reviews = { c: { rating: 9, good: "", better: "", finished: true }, a: { rating: 7, good: "", better: "" } };
+    const { upcoming, finished } = splitPlans(plans, reviews, "2026-12-12");
+    expect(upcoming.map((p) => p.plan.id)).toEqual(["b"]);
+    expect(finished.map((p) => p.plan.id).sort()).toEqual(["a", "c"]);
+    expect(budgetSpent({ entries: [{ amount: 10.5 }, { amount: -3 }, { amount: "x" }] })).toBe(10.5);
+    const s = partyStats(plans, reviews, { a: { entries: [{ amount: 100 }] }, b: null }, "2026-12-12");
+    expect(s).toMatchObject({ total: 3, finished: 2, upcoming: 1, guests: 20, spent: 100, avgRating: 8, tasksDone: 6 });
+    expect(s.topTypes[0]).toEqual({ slug: "kinderfeest", count: 2 });
+  });
+
+  it("assistent geeft echte ideeën uit de site (thema's op leeftijd, vergeten spullen)", async () => {
+    expect(ageFromName("Sem wordt 6")).toBe(6);
+    expect(ageFromName("Lisa 30 jaar")).toBe(30);
+    expect(ageFromName("Tuinfeest")).toBeNull();
+    const party = (await getPartyType("kinderfeest"))!;
+    const articles = new Map((await listArticles()).map((a) => [a.slug, a]));
+    const r = assistantIdeas({ plan: { id: "x", name: "Sem wordt 6", partyType: "kinderfeest", style: "", guests: 10, articleSlugs: [] }, party, articles, past: [{ id: "old", name: "Sem wordt 5", partyType: "kinderfeest", style: "", rating: 8, better: "Meer stoelen" }], favoritePaths: [] });
+    expect(r.themes.length).toBeGreaterThan(0);
+    expect(r.themes.every((t) => t.href?.startsWith("/"))).toBe(true);
+    expect(r.forgotten.length).toBeGreaterThan(0);
+    expect(r.forgotten.every((f) => articles.has(f.addArticle!))).toBe(true);
+    expect(r.fromPast[0].text).toBe("Meer stoelen");
+    expect(r.activities.length).toBeGreaterThan(0);
   });
 });
