@@ -44,6 +44,7 @@ export function InvitationMaker({
   wishlistToken = "",
   planId = "",
   kind = "uitnodiging",
+  backHref = "",
 }: {
   parties: PartyOption[];
   initialParty: string;
@@ -52,6 +53,8 @@ export function InvitationMaker({
   planId?: string;
   /** "bedankt" maakt een bedankkaartje: zonder datum, plaats en wenslijst. */
   kind?: CardKind;
+  /** Kom je uit een planning? Dan staat er onder de knoppen een weg terug. */
+  backHref?: string;
 }) {
   const thanks = kind === "bedankt";
   const DRAFT_KEY = thanks ? "fp_bedankkaartje" : "fp_uitnodiging";
@@ -320,6 +323,11 @@ export function InvitationMaker({
             {copied ? <Check className="h-4 w-4 text-sage" /> : <Copy className="h-4 w-4" />} {copied ? "Gekopieerd" : "Tekst kopiëren"}
           </button>
         </div>
+        {backHref && (
+          <a href={backHref} className="flex items-center justify-center gap-1.5 text-sm font-semibold text-accent underline">
+            Klaar? Terug naar je planning →
+          </a>
+        )}
         <div className="hidden space-y-3 lg:block">
           <PrintAndTip thanks={thanks} partyType={data.partyType} kind={kind} />
         </div>

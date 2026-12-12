@@ -91,7 +91,7 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
   const acquireLabel = ACQUIRE_PREFS.find((p) => p.id === (input.acquire ?? "mix"))?.label ?? "Een mix";
   const styleName = styleById(input.style)?.name;
   const holiday = holidayDate(party.slug);
-  const inviteHref = `/uitnodiging?feest=${party.slug}${input.date ? `&datum=${input.date}` : ""}`;
+  const inviteHref = `/uitnodiging?feest=${party.slug}${input.date ? `&datum=${input.date}` : ""}&terug=${encodeURIComponent(`/feesten/${party.slug}`)}`;
 
   const suggestions = useMemo(() => {
     const generated = generateProposal(input, party, articles).suggestions.filter((s) => s.kind === "weer" || s.kind === "ruimte");
