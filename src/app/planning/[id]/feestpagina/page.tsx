@@ -31,7 +31,7 @@ export default async function FeestpaginaEditPage({ params }: { params: Promise<
         <ArrowLeft className="h-4 w-4" /> Terug naar {detail.plan.name}
       </Link>
       <h1 className="mt-3 text-3xl font-semibold">🌐 Feestpagina</h1>
-      <p className="mt-1 max-w-2xl text-ink-soft">Eén pagina met alles voor je gasten: omslagfoto, datum, tijd, locatie, programma, praktische info en een aftelklok. Deel hem via WhatsApp.</p>
+      <p className="mt-1 max-w-2xl text-ink-soft">Een mooie pagina met alles over je feest, om te delen in de groepsapp. Kies een stijl, vul de basis in en klaar.</p>
       <div className="mt-5">
         <PartyPageEditor
           planId={id}
@@ -41,6 +41,7 @@ export default async function FeestpaginaEditPage({ params }: { params: Promise<
           pageUrl={pageUrl}
           coverUrl={page?.coverPath ? `/api/feestpagina/${page.token}/omslag?v=${encodeURIComponent(page.updatedAt)}` : null}
           has={{ rsvp: !!links.rsvpToken, wishlist: !!links.wishToken, wall: !!links.wallToken }}
+          date={detail.plan.date}
         />
       </div>
     </div>

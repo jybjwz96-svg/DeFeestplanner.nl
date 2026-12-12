@@ -44,6 +44,9 @@ export interface PartyPageData {
   showRsvp: boolean;
   showWishlist: boolean;
   showPhotoWall: boolean;
+  /** Kleurstijl (zie partyPageTheme.ts) en groot plaatje bovenaan als er geen omslagfoto is. */
+  theme: string;
+  emoji: string;
 }
 export interface PartyPage {
   planId: string;
@@ -214,6 +217,8 @@ export const EMPTY_PAGE: PartyPageData = {
   showRsvp: true,
   showWishlist: true,
   showPhotoWall: false,
+  theme: "feest",
+  emoji: "🎉",
 };
 
 const toPage = (r: Row): PartyPage => ({
