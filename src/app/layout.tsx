@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Fraunces } from "next/font/google";
 import Link from "@/components/SmartLink";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InstallApp } from "@/components/InstallApp";
 import { Analytics } from "@/components/Analytics";
 import { NavProgress } from "@/components/NavProgress";
 import { OfflineBar } from "@/components/OfflineBar";
+import { ErrorReporter } from "@/components/ErrorReporter";
 import { preconnect } from "react-dom";
 import { Logo } from "@/components/Logo";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
+// Sneller laden: de gewone tekst gebruikt het lettertype van de telefoon zelf (geen download),
+// alleen de koppen hebben een eigen lettertype, zonder extra "opsz"-variant (kleiner bestand).
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 
 const SITE_DESCRIPTION =
   "Plan elk feest van begin tot eind: kies een standaardfeest of stel je eigen feest samen en krijg direct een interactieve checklist, takenlijst en tijdsplanning.";
@@ -56,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // Alvast verbinding maken met de fotoserver, zodat de grote kopfoto sneller binnen is.
   preconnect("https://images.unsplash.com");
   return (
-    <html lang="nl" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="nl" className={fraunces.variable}>
       <body className="flex min-h-dvh flex-col font-sans">
         <a href="#inhoud" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:shadow">
           Naar de inhoud
@@ -106,6 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </footer>
         <NavProgress />
         <OfflineBar />
+        <ErrorReporter />
         <Analytics />
       </body>
     </html>

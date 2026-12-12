@@ -64,7 +64,7 @@ export default async function HomePage() {
       {/* HERO: één duidelijke hoofdknop, de rest als kleine links */}
       <section className="relative isolate overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={heroUrl} srcSet={heroSrcSet} sizes="(min-width: 640px) 100vw, 220px" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
+        <img src={heroUrl} srcSet={heroSrcSet} sizes="(min-width: 640px) 100vw, 150px" alt={HERO_PHOTO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f1813]/85 via-[#1f1813]/60 to-[#1f1813]/20" />
         <div className="container-page grid items-center gap-10 pt-8 pb-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
           <div className="animate-fade-up min-w-0 space-y-4 text-white sm:space-y-5">

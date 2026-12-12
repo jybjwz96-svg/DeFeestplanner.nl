@@ -134,7 +134,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       />
       <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10">
-          <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl?.replace("q=70", "q=40")} name={party.name} className="h-full w-full" size="lg" iconAlign="end" priority sizes="(min-width: 640px) 100vw, 220px" />
+          <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl?.replace("q=70", "q=40")} name={party.name} className="h-full w-full" size="lg" iconAlign="end" priority sizes="(min-width: 640px) 100vw, 150px" />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
         <div className="container-page flex min-h-64 flex-col justify-end pt-12 pb-6 text-white sm:min-h-96 sm:pb-10">

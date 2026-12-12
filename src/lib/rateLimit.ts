@@ -39,6 +39,7 @@ export const LIMITS = {
   chat: [30, 60_000],
   foto: [60, 10 * 60_000],
   inloggen: [20, 10 * 60_000],
+  fout: [20, 10 * 60_000],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export function limit(req: Request, kind: keyof typeof LIMITS): void {

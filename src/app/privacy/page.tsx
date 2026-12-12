@@ -152,6 +152,15 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
+    title: "Foutmeldingen",
+    body: (
+      <p>
+        Gaat er op de site iets mis, dan slaan we automatisch een korte foutmelding op: wat er misging, op welke pagina (zonder de rest van het webadres) en het soort browser, zoals
+        &quot;Safari op iPhone&quot;. Geen IP-adres, geen namen en niets van wat je zelf typt. Dat blijft bij ons (niet bij een ander bedrijf) en wordt na 30 dagen gewist. Zo kunnen we fouten snel oplossen.
+      </p>
+    ),
+  },
+  {
     title: "Hosting en links naar winkels",
     body: (
       <>

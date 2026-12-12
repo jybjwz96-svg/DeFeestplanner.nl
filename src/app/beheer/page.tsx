@@ -12,6 +12,7 @@ import { visitorStats } from "@/lib/goatcounter";
 import { accountStats, countPhotos } from "@/lib/db/account";
 import { googleEnabled } from "@/lib/auth";
 import { SITE_PHOTO_CAP } from "@/lib/photoRules";
+import { listErrors } from "@/lib/db/errors";
 
 export const metadata: Metadata = { title: "Beheer", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -62,6 +63,7 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
   // Accounts (niet verplicht) en nieuwsbrief. null = tabellen nog niet aangemaakt (SQL-script nog niet gedaan).
   const accounts = await accountStats().catch(() => null);
   const photoTotal = await countPhotos().catch(() => null);
+  const errors = await listErrors(30);
   const articleName = new Map(articles.map((a) => [a.slug, a.name]));
   const partyName = new Map(parties.map((p) => [p.slug, p.name]));
   const named = plans.filter((p) => p.organizer).length;
@@ -196,6 +198,48 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
           </p>
         ) : (
           <p className="mt-2 text-sm text-danger">De cijfers konden niet worden opgehaald. {visitors.message}</p>
+        )}
+      </section>
+
+      {/* FOUTMELDER: fouten die bezoekers tegenkwamen (zonder persoonsgegevens) */}
+      <section id="fouten" className="card mt-6 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold">Foutmelder</h2>
+          {errors && errors.length > 0 && (
+            <form action="/api/beheer/fouten" method="post">
+              <button className="btn btn-secondary btn-sm">Alles gezien, wissen</button>
+            </form>
+          )}
+        </div>
+        {errors === null ? (
+          <p className="mt-2 text-sm text-accent-dark">Nog niet aan: voer het SQL-script voor de foutmelder uit in Supabase.</p>
+        ) : errors.length === 0 ? (
+          <p className="mt-2 text-sm text-sage">Geen fouten in de afgelopen 30 dagen. 🎉</p>
+        ) : (
+          <>
+            <p className="mt-1 text-sm text-ink-soft">
+              {errors.length} {errors.length === 1 ? "soort fout" : "soorten fouten"}, nieuwste bovenaan. Stuur een schermafbeelding naar Claude, dan lossen we het op.
+            </p>
+            <ul className="mt-3 divide-y divide-sand-100 text-sm">
+              {errors.map((e) => (
+                <li key={e.key} className="py-3">
+                  <details>
+                    <summary className="cursor-pointer list-none">
+                      <span className="font-semibold">{e.message}</span>
+                      <span className="mt-0.5 block text-xs text-ink-muted">
+                        {e.count}× · {e.page} · {e.source === "server" ? "server" : e.browser} · laatst {madeAt(e.lastSeen)}
+                      </span>
+                    </summary>
+                    {e.stack && <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-sand-100 p-3 text-[11px] leading-snug">{e.stack}</pre>}
+                    <form action="/api/beheer/fouten" method="post" className="mt-2">
+                      <input type="hidden" name="key" value={e.key} />
+                      <button className="text-xs font-semibold text-accent hover:underline">Deze wissen</button>
+                    </form>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
 
