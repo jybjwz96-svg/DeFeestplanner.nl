@@ -35,7 +35,7 @@ export function QuickStart({ parties }: { parties: { slug: string; name: string;
   const placeholder = parties.find((p) => p.slug === slug)?.defaultGuests ?? 25;
 
   return (
-    <form onSubmit={go} className="card grid grid-cols-2 gap-3 p-5 sm:grid-cols-[1.3fr_1fr_0.8fr_auto] sm:items-end sm:gap-4 sm:p-6">
+    <form onSubmit={go} className="card grid grid-cols-2 gap-3 p-5 sm:grid-cols-[1.3fr_1fr_1fr_auto] sm:items-end sm:gap-4 sm:p-6">
       <div className="col-span-2 sm:col-span-4">
         <p className="flex items-center gap-2 font-semibold">
           <Zap className="h-4 w-4 text-accent" /> Snelstart in 3 keuzes

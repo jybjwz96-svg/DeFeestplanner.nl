@@ -41,7 +41,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          Klik je op &lsquo;Maak er mijn planning van&rsquo;, dan bewaren we die planning in onze database (Supabase), zodat je hem terugvindt en kunt delen. Daarin staan de naam van het feest, de
+          Klik je op &lsquo;Bewaar mijn feest&rsquo;, dan bewaren we die planning in onze database (Supabase), zodat je hem terugvindt en kunt delen. Daarin staan de naam van het feest, de
           datum, het aantal gasten, de plek, de stijl, je artikelen en taken, en als je die invult: jouw naam als organisator en de namen van helpers bij taken.
         </p>
         <p className="mt-2">
@@ -148,6 +148,15 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
       <p>
         We tellen hoeveel mensen de site bezoeken en welke pagina&apos;s populair zijn, met GoatCounter. Dat werkt zonder cookies en zonder je te volgen over andere websites. We zien geen
         namen of IP-adressen, alleen totalen, zoals het aantal bezoeken per pagina, het soort apparaat en het land. We tellen ook hoe vaak er op een knop naar een webshop wordt geklikt (bijvoorbeeld &quot;ballonnen bij bol&quot;), zonder te weten wie dat was. Wat je zelf typt op je wenslijst of in je planning tellen we nooit. Zo weten we wat we kunnen verbeteren.
+      </p>
+    ),
+  },
+  {
+    title: "Foutmeldingen",
+    body: (
+      <p>
+        Gaat er op de site iets mis, dan slaan we automatisch een korte foutmelding op: wat er misging, op welke pagina (zonder de rest van het webadres) en het soort browser, zoals
+        &quot;Safari op iPhone&quot;. Geen IP-adres, geen namen en niets van wat je zelf typt. Dat blijft bij ons (niet bij een ander bedrijf) en wordt na 30 dagen gewist. Zo kunnen we fouten snel oplossen.
       </p>
     ),
   },

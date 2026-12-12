@@ -2,11 +2,13 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { reportClientError } from "@/lib/reportClientError";
 
 /** Nette foutpagina als er onderweg iets misgaat (bijv. de database hapert even). */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error("[pagina]", error);
+    if (!(typeof navigator !== "undefined" && navigator.onLine === false)) reportClientError(error, "pagina");
   }, [error]);
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   return (

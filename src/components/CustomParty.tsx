@@ -367,7 +367,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
                   <Mail className="h-4 w-4" /> Maak je uitnodiging
                 </a>
                 <a href="#opslaan" className="btn btn-secondary">
-                  <Save className="h-4 w-4" /> Opslaan en delen
+                  <Save className="h-4 w-4" /> Bewaar mijn feest
                 </a>
               </div>
             </section>

@@ -121,9 +121,8 @@ describe("cadeau- en themapagina's en seizoenswinkeltje", () => {
     }
   });
   it("elk cadeau-linkje op een feestpagina bestaat", async () => {
-    const src = (await import("node:fs")).readFileSync("src/app/feesten/[slug]/page.tsx", "utf8");
-    const block = src.slice(src.indexOf("const GIFTS_FOR"), src.indexOf("};", src.indexOf("const GIFTS_FOR")));
-    const slugs = [...block.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+    const { GIFTS_FOR } = await import("@/data/partyGifts");
+    const slugs = Object.values(GIFTS_FOR).flat();
     expect(slugs.length).toBeGreaterThan(15);
     for (const s of slugs) expect(GIFT_GUIDES.some((g) => g.slug === s), s).toBe(true);
   });

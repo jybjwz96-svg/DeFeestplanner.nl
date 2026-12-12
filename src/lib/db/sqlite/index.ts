@@ -325,9 +325,21 @@ CREATE TABLE IF NOT EXISTS device_links (
   version INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS error_log (
+  key TEXT PRIMARY KEY,
+  source TEXT NOT NULL,
+  message TEXT NOT NULL,
+  stack TEXT NOT NULL DEFAULT '',
+  page TEXT NOT NULL,
+  browser TEXT NOT NULL DEFAULT '',
+  count INTEGER NOT NULL DEFAULT 1,
+  first_seen TEXT NOT NULL,
+  last_seen TEXT NOT NULL
+);
 `;
 
-const ALL_TABLES = ["device_links", "plan_messages", "plan_members", "account_friends", "friend_invites", "account_profiles", "photos", "photo_walls", "party_pages", "account_wishes", "account_reminders", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
+const ALL_TABLES = ["error_log", "device_links", "plan_messages", "plan_members", "account_friends", "friend_invites", "account_profiles", "photos", "photo_walls", "party_pages", "account_wishes", "account_reminders", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
 
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");

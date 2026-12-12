@@ -48,11 +48,8 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
   const { setInput, addLines } = plan;
   // Vanaf een kinderfeest-thema (?thema=dino-feestje): de themaspullen komen er meteen bij.
   const [themeAdded, setThemeAdded] = useState<string | null>(null);
-  // "Stem af" staat open bij een eerste bezoek; via Snelstart of met bewaarde keuzes klapt het in tot één regel.
-  const [tuneOpen, setTuneOpen] = useState(true);
-  useEffect(() => {
-    if (plan.restored) setTuneOpen(false);
-  }, [plan.restored]);
+  // Gasten en datum staan altijd in beeld; plek, kopen/huren en stijl zitten achter "Meer keuzes" (minder scrollen).
+  const [tuneOpen, setTuneOpen] = useState(false);
   useEffect(() => {
     if (quickApplied.current) return;
     quickApplied.current = true;
@@ -107,21 +104,37 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
           </p>
         )}
         {/* Instellingen */}
-        <section className={`card p-5 sm:p-6 ${tuneOpen ? "space-y-6" : ""}`} aria-labelledby="instellingen">
-          <button type="button" className="flex w-full items-center justify-between gap-3 text-left" aria-expanded={tuneOpen} aria-controls="afstemmen" onClick={() => setTuneOpen((o) => !o)}>
-            <span className="min-w-0">
-              <span id="instellingen" className="block font-display text-xl font-semibold sm:text-2xl">
-                Stem af op jouw feest
-              </span>
-              {!tuneOpen && (
-                <span className="mt-1 block text-sm text-ink-soft">
-                  {input.guests} gasten · {locationLabel} · {acquireLabel}
-                  {styleName ? ` · ${styleName}` : ""}
-                </span>
-              )}
+        <section className="card space-y-4 p-4 sm:p-6" aria-labelledby="instellingen">
+          <h2 id="instellingen" className="sr-only">
+            Stem af op jouw feest
+          </h2>
+          <div className="grid grid-cols-[auto_1fr] items-end gap-3 sm:gap-6">
+            <div>
+              <p className="label flex items-center gap-1.5">
+                <Users className="h-4 w-4 text-ink-muted" /> Gasten
+              </p>
+              <NumberStepper id="pp-gasten" label="Aantal gasten" value={input.guests} min={1} max={2000} onChange={(n) => plan.setInput({ guests: n })} />
+            </div>
+            <div className="min-w-0">
+              <label htmlFor="pp-datum" className="label flex items-center gap-1.5">
+                <CalendarDays className="h-4 w-4 text-ink-muted" /> Wanneer?
+              </label>
+              <input id="pp-datum" type="date" className="input" value={input.date ?? ""} onChange={(e) => plan.setInput({ date: e.target.value || null })} />
+            </div>
+          </div>
+          {holiday && !input.date && (
+            <button type="button" className="text-sm font-semibold text-accent hover:underline" onClick={() => plan.setInput({ date: holiday.date })}>
+              📅 {holiday.label}: {longDate(holiday.date)}
+            </button>
+          )}
+          {input.date && <Countdown date={input.date} />}
+          <button type="button" className="flex w-full items-center justify-between gap-3 rounded-xl bg-sand-100/70 px-3 py-2 text-left text-sm" aria-expanded={tuneOpen} aria-controls="afstemmen" onClick={() => setTuneOpen((o) => !o)}>
+            <span className="min-w-0 truncate text-ink-soft">
+              {locationLabel} · {acquireLabel}
+              {styleName ? ` · ${styleName}` : " · geen stijl"}
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent">
-              {tuneOpen ? "Inklappen" : "Wijzig"} <ChevronDown className={`h-4 w-4 transition ${tuneOpen ? "rotate-180" : ""}`} />
+            <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-accent">
+              {tuneOpen ? "Sluiten" : "Meer keuzes"} <ChevronDown className={`h-4 w-4 transition ${tuneOpen ? "rotate-180" : ""}`} />
             </span>
           </button>
           {tuneOpen && (
@@ -131,13 +144,7 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
               <Save className="h-3 w-3" /> Je eerdere keuzes zijn teruggezet
             </span>
           )}
-          <div className="grid gap-6 md:grid-cols-[auto_1fr]">
-            <div>
-              <p className="label flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-ink-muted" /> Aantal gasten
-              </p>
-              <NumberStepper id="pp-gasten" label="Aantal gasten" value={input.guests} min={1} max={2000} onChange={(n) => plan.setInput({ guests: n })} />
-            </div>
+          <div>
             <div>
               <p className="label">Waar vindt het plaats?</p>
               <ChoiceGroup
@@ -226,24 +233,12 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
             <p className="eyebrow">Volgende stap</p>
             <h2 className="mt-1 text-2xl font-semibold">Lijst klaar? Nodig je gasten uit</h2>
             <p className="mt-1 text-sm text-ink-soft">
-              {stats.settled} van {stats.needed} geregeld. Maak nu je uitnodiging, of bewaar je planning om hem te delen.
+              {stats.settled} van {stats.needed} geregeld. Maak nu je uitnodiging, of tik onderin op "Bewaar mijn feest" om je planning te bewaren en te delen.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <a href={inviteHref} className="btn btn-primary">
               <Mail className="h-4 w-4" /> Maak je uitnodiging
-            </a>
-            <a href="#opslaan" className="btn btn-secondary">
-              <Save className="h-4 w-4" /> Opslaan en delen
-            </a>
-            <a href="#muziek" className="btn btn-secondary">
-              🎵 Muziek
-            </a>
-            <a href="#hapjes" className="btn btn-secondary">
-              🍢 Hapjes en drankjes
-            </a>
-            <a href="#extras" className="btn btn-secondary">
-              Meer handigs
             </a>
           </div>
           <div>
@@ -254,23 +249,7 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
         </section>
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <div className="card p-5">
-          <label htmlFor="pp-datum" className="label flex items-center gap-1.5">
-            <CalendarDays className="h-4 w-4 text-ink-muted" /> Wanneer is het feest?
-          </label>
-          <input id="pp-datum" type="date" className="input" value={input.date ?? ""} onChange={(e) => plan.setInput({ date: e.target.value || null })} />
-          {holiday && input.date === holiday.date && <p className="mt-2 text-xs text-ink-muted">Alvast ingevuld: {holiday.label}. Vier je het op een andere dag? Pas de datum gewoon aan.</p>}
-          {holiday && !input.date && (
-            <button type="button" className="btn btn-ghost mt-2 w-full text-sm" onClick={() => plan.setInput({ date: holiday.date })}>
-              📅 {holiday.label}: {longDate(holiday.date)}
-            </button>
-          )}
-          {input.date ? <Countdown date={input.date} className="mt-3" /> : <p className="mt-2 text-xs text-ink-muted">Vul de datum in en zie hoeveel dagen je nog hebt.</p>}
-          <a href={`/hoeveel-heb-ik-nodig?gasten=${input.guests}`} className="mt-3 block text-sm font-medium text-accent hover:underline">
-            🧮 Hoeveel eten en drinken voor {input.guests} gasten? →
-          </a>
-        </div>
+      <aside className="hidden space-y-4 lg:sticky lg:top-24 lg:block lg:self-start">
         {/* Op de telefoon staat de voortgang al in de zwevende balk */}
         <div className="card hidden p-5 lg:block">
           <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Jouw voortgang</p>
@@ -279,13 +258,13 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
           </div>
           <p className="mt-4 text-xs text-ink-muted">Wordt automatisch bewaard in deze browser.</p>
         </div>
-        <div id="opslaan" className="card scroll-mt-24 p-5">
+        <div id="opslaan" className="card hidden scroll-mt-24 p-5 lg:block">
           <SavePlanPanel input={input} lines={lines} customCategories={customCategories} />
         </div>
       </aside>
 
-      {/* Mobiel: altijd binnen handbereik. Zwevend boven de hoek rechtsonder, waar Netlify een badge kan tonen. */}
-      <div className="no-print fixed inset-x-3 bottom-[4.5rem] z-30 rounded-2xl border border-sand-200 bg-white/95 px-4 py-2.5 shadow-[var(--shadow-lift)] backdrop-blur lg:hidden">
+      {/* Mobiel: één vaste knop om je feest te bewaren, net boven de menubalk onderin. */}
+      <div className="no-print fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-sand-200 bg-white/95 px-4 py-2.5 shadow-[var(--shadow-lift)] backdrop-blur lg:hidden">
         {quickSave.error && (
           <p role="alert" className="mb-2 text-xs text-danger">
             {quickSave.error}
@@ -301,11 +280,8 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
               <span className="block h-full rounded-full bg-gradient-to-r from-sage to-[#93a67f] transition-all duration-500" style={{ width: `${stats.needed ? Math.round((stats.settled / stats.needed) * 100) : 0}%` }} />
             </span>
           </span>
-          <a href={inviteHref} className="btn btn-secondary btn-sm">
-            <Mail className="h-3.5 w-3.5" /> Uitnodiging
-          </a>
-          <button type="button" className="btn btn-primary btn-sm" disabled={quickSave.saving} onClick={() => quickSave.save()}>
-            {quickSave.saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Opslaan
+          <button type="button" className="btn btn-primary" disabled={quickSave.saving} onClick={() => quickSave.save()}>
+            {quickSave.saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Bewaar mijn feest
           </button>
         </div>
       </div>

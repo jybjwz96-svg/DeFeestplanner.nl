@@ -1,7 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportClientError } from "@/lib/reportClientError";
+
 /** Laatste vangnet als zelfs de opmaak van de site niet laadt. Bewust zonder externe stijlen. */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => reportClientError(error, "pagina"), [error]);
   return (
     <html lang="nl">
       <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#FCF8F3", color: "#2B2420" }}>

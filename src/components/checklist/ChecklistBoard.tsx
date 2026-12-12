@@ -489,10 +489,10 @@ function ItemCard({ item, article, styleWord, perms, links, input, partyType, on
           {/* Winkelknoppen blijven ook na afvinken staan (dan compact, zonder grote fotokaart), zodat je het later nog terugvindt. */}
           {(item.status === "kopen" || item.status === "regelen" || item.status === "huren") && (
             article ? (
-              <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} mode={linkModeFor(item.status, article)} compact={item.done} />
+              <ProductLinks article={article} links={links[article.slug] ?? []} styleWord={styleWord} mode={linkModeFor(item.status, article)} compact={item.done} simple />
             ) : (
               // Eigen of voorgesteld artikel zonder catalogusartikel: zoeklinks op de naam.
-              <ProductLinks article={{ category: item.category, searchQuery: item.name, canRent: false }} links={[]} styleWord={styleWord} mode="kopen" custom compact={item.done} />
+              <ProductLinks article={{ category: item.category, searchQuery: item.name, canRent: false }} links={[]} styleWord={styleWord} mode="kopen" custom compact={item.done} simple />
             )
           )}
         </div>

@@ -86,9 +86,9 @@ export function ShoppingPanel({ exportBase }: { exportBase: string }) {
                               // Ook bij "Nog beslissen of regelen" en bij eigen artikelen: dan zoeken we op de naam.
                               <div className="ml-7 mt-1">
                                 {a ? (
-                                  <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={shopWordFor(a.slug, detail.plan.partyType, styleWord)} compact mode={s.key === "huren" ? "huren" : s.key === "regelen" ? linkModeFor("regelen", a) : "kopen"} />
+                                  <ProductLinks article={a} links={links[a.slug] ?? []} styleWord={shopWordFor(a.slug, detail.plan.partyType, styleWord)} compact mode={s.key === "huren" ? "huren" : s.key === "regelen" ? linkModeFor("regelen", a) : "kopen"} simple />
                                 ) : (
-                                  <ProductLinks article={{ category: i.category, searchQuery: i.name, canRent: false }} links={[]} compact mode="kopen" custom />
+                                  <ProductLinks article={{ category: i.category, searchQuery: i.name, canRent: false }} links={[]} compact mode="kopen" custom simple />
                                 )}
                               </div>
                             )}

@@ -17,8 +17,6 @@ import { drinksForParty } from "@/data/cocktails";
 import { SnackCard } from "@/components/ideas/SnackCard";
 import { CostumeStrip, QuickNav, SWIPE_ITEM, SWIPE_ROW, TreatStrip, costumesFor, treatsFor } from "@/components/ideas/PartyExtras";
 import { VenueQuick } from "@/components/ideas/VenueFinder";
-import { PinButton } from "@/components/PinButton";
-import { FavoriteButton } from "@/components/account/FavoriteButton";
 import { Faq } from "@/components/Faq";
 import { Draaiboek } from "@/components/draaiboek/Draaiboek";
 import { partyFaq, partyHeading } from "@/lib/partySeo";
@@ -26,6 +24,7 @@ import { GIFT_GUIDES, SHOP_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/sh
 import { buildThemePacks } from "@/lib/themePacks";
 import { KidsThemePicker, type PickerTheme } from "@/components/kids/KidsThemePicker";
 import { finderGroups } from "@/data/kidsFinder";
+import { GIFTS_FOR } from "@/data/partyGifts";
 import { KIDS_THEME_META } from "@/data/kidsThemeMeta";
 
 /** Feesten waar een wenslijst voor de hand ligt: daar staat een knop bovenaan. */
@@ -39,26 +38,6 @@ function pickerThemes(): PickerTheme[] {
     return [{ slug: t.slug, href: shopGuidePath(t), short: t.short, emoji: t.emoji, group: t.group, age: m.age, invite: m.invite, costumeHref: costume ? shopGuidePath(costume) : null, costumeLabel: costume ? costume.short : null }];
   });
 }
-/** Passende cadeau-pagina's per feest. */
-const GIFTS_FOR: Record<string, string[]> = {
-  verjaardagsfeest: ["cadeau-21-jaar", "cadeau-30-jaar", "cadeau-40-jaar", "cadeau-abraham-sarah", "cadeau-60-jaar"],
-  kinderfeest: ["cadeau-kinderfeestje", "cadeau-eerste-verjaardag"],
-  tienerfeest: ["cadeau-tiener", "cadeau-18-jaar"],
-  babyshower: ["kraamcadeau"],
-  genderreveal: ["kraamcadeau"],
-  bruiloft: ["huwelijkscadeau"],
-  jubileumfeest: ["cadeau-huwelijksjubileum", "cadeau-abraham-sarah", "cadeau-pensioen"],
-  vrijgezellenfeest: ["cadeau-vrijgezellenfeest"],
-  communie: ["cadeau-communie"],
-  afscheidsfeest: ["cadeau-pensioen", "cadeau-geslaagd"],
-  housewarming: ["housewarming-cadeau"],
-  sinterklaas: ["schoencadeautjes-sinterklaas"],
-  kerstfeest: ["kerstcadeau"],
-  winterfeest: ["kerstcadeau"],
-  themafeest: ["cadeau-30-jaar", "cadeau-40-jaar"],
-  zomerfeest: ["cadeau-geslaagd"],
-};
-
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
 export const revalidate = 300;
 
@@ -92,6 +71,13 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
   // Bij kinderfeest en verkleedfeesten horen spelletjes, kostuums en traktaties bovenaan, vóór de checklist.
   const extrasFirst = hasCostumes || hasTreats;
   const gamesFirst = party.slug === "kinderfeest";
+  // Kleine extra's per feest, als één rij "Handig:" (in plaats van losse knoppen in de kop).
+  const handy: [string, string][] = [
+    ...(guide ? ([[`/gidsen/${guide.slug}`, "📖 Complete gids"]] as [string, string][]) : []),
+    ...(WISHLIST_PARTIES.includes(party.slug) ? ([["/wenslijst", "🎁 Wenslijst"]] as [string, string][]) : []),
+    ...(party.slug === "sinterklaas" ? ([["/teksten?soort=sinterklaasgedicht", "✍️ Gedicht"]] as [string, string][]) : []),
+    ...(party.slug === "sinterklaas" || party.slug === "kerstfeest" ? ([["/lootjes", "🎟️ Lootjes"]] as [string, string][]) : []),
+  ];
   const nav = [
     hasCostumes && { href: "#verkleden", label: "🎭 Kostuums" },
     hasTreats && { href: "#traktaties", label: "🍓 Traktaties" },
@@ -134,7 +120,7 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
       />
       <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10">
-          <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl?.replace("q=70", "q=40")} name={party.name} className="h-full w-full" size="lg" iconAlign="end" priority sizes="(min-width: 640px) 100vw, 220px" />
+          <PartyVisual theme={party.theme} icon={party.icon} imageUrl={party.imageUrl?.replace("q=70", "q=40")} name={party.name} className="h-full w-full" size="lg" iconAlign="end" priority sizes="(min-width: 640px) 100vw, 150px" />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
         <div className="container-page flex min-h-64 flex-col justify-end pt-12 pb-6 text-white sm:min-h-96 sm:pb-10">
@@ -143,37 +129,14 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
           </Link>
           <h1 className="mt-2 text-3xl font-semibold leading-tight drop-shadow sm:text-6xl">{partyHeading(party)}</h1>
           <p className="mt-2 max-w-2xl text-base text-white/90 sm:text-lg">{party.tagline}</p>
-          <p className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold sm:text-sm">
-            {[`👥 Voor ${party.defaultGuests} gasten (aan te passen)`, "✅ Complete checklist", "📅 Takenlijst"].map((t) => (
-              <span key={t} className="rounded-full bg-white/15 px-2.5 py-1 ring-1 ring-white/25 backdrop-blur-sm">
-                {t}
-              </span>
-            ))}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <a href="#checklist" className="btn btn-primary btn-sm">
+          {/* Eén duidelijke hoofdknop; de rest staat verderop (minder keuzes = sneller op weg) */}
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href="#checklist" className="btn btn-primary">
               Start je checklist <ArrowDown className="h-4 w-4" />
             </a>
-            <Link href={`/uitnodiging?feest=${party.slug}`} className="btn btn-sm bg-white/95 text-ink hover:bg-white">
-              <Mail className="h-4 w-4" /> Maak een uitnodiging
+            <Link href={`/uitnodiging?feest=${party.slug}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-white underline underline-offset-4 hover:text-[#F2B796]">
+              <Mail className="h-4 w-4" /> of maak een uitnodiging
             </Link>
-            {WISHLIST_PARTIES.includes(party.slug) && (
-              <Link href="/wenslijst" className="btn btn-sm bg-white/95 text-ink hover:bg-white">
-                🎁 Wenslijst maken
-              </Link>
-            )}
-            {party.slug === "sinterklaas" && (
-              <Link href="/teksten?soort=sinterklaasgedicht" className="btn btn-sm bg-white/95 text-ink hover:bg-white">
-                ✍️ Hulp bij je gedicht
-              </Link>
-            )}
-            {(party.slug === "sinterklaas" || party.slug === "kerstfeest") && (
-              <Link href="/lootjes" className="btn btn-sm bg-white/95 text-ink hover:bg-white">
-                🎁 Lootjes trekken
-              </Link>
-            )}
-            <PinButton kind="feest" slug={party.slug} className="!border-transparent !bg-white/95 !py-1" />
-            <FavoriteButton path={`/feesten/${party.slug}`} title={party.name} kind="Feest" className="[&>button]:!border-transparent [&>button]:!bg-white/95 [&>button]:!py-1" />
           </div>
         </div>
       </section>
@@ -206,10 +169,15 @@ export default async function FeestPage({ params }: { params: Promise<{ slug: st
             )}
           </details>
           {party.slug === "kinderfeest" && <KidsThemePicker themes={pickerThemes()} groups={finderGroups()} />}
-          {(GIFTS_FOR[party.slug] ?? []).length > 0 && (
+          {(handy.length > 0 || (GIFTS_FOR[party.slug] ?? []).length > 0) && (
             <div className="-mx-1 mt-3 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-sm sm:flex-wrap sm:overflow-visible">
-              <span className="shrink-0 text-ink-muted">Cadeau nodig?</span>
-              {GIFTS_FOR[party.slug].map((slug) => {
+              <span className="shrink-0 text-ink-muted">Handig:</span>
+              {handy.map(([href, label]) => (
+                <Link key={href} href={href} className="shrink-0 whitespace-nowrap rounded-full bg-accent-soft/60 px-3 py-1 font-semibold text-accent hover:bg-accent-soft">
+                  {label}
+                </Link>
+              ))}
+              {(GIFTS_FOR[party.slug] ?? []).map((slug) => {
                 const g = GIFT_GUIDES.find((x) => x.slug === slug);
                 return g ? (
                   <Link key={slug} href={shopGuidePath(g)} className="shrink-0 whitespace-nowrap rounded-full bg-accent-soft/60 px-3 py-1 font-semibold text-accent hover:bg-accent-soft">
