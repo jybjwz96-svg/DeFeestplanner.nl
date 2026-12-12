@@ -17,7 +17,7 @@ export function finderThemes(): FinderTheme[] {
   return sorted.flatMap((g) => {
     const m = KIDS_THEME_META[g.slug];
     if (!m) return [];
-    const ph = shopGuidePhoto(g.slug, 480);
+    const ph = shopGuidePhoto(g.slug, 400, 240);
     return [{ slug: g.slug, href: shopGuidePath(g), short: g.short, emoji: g.emoji, group: g.group, age: m.age, tags: m.tags, photo: ph }];
   });
 }

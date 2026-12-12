@@ -100,7 +100,7 @@ describe("pakket 12: herinneringen zonder e-mail", () => {
     expect(ics).toContain("BEGIN:VALARM");
     expect(ics).toContain("TRIGGER:PT9H");
     expect(ics).toContain("DTSTART;VALUE=DATE:20270110");
-    expect(ics).toContain("Bestel nu voor Tuinfeest");
+    expect(ics).toContain("Spullen bestellen en reserveren voor Tuinfeest");
   });
 });
 

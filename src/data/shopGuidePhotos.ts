@@ -88,7 +88,9 @@ export const SHOP_GUIDE_PHOTOS: Record<string, { id: string; alt: string }> = {
 };
 
 /** Unsplash-adres van de foto in de gevraagde breedte. */
-export function shopGuidePhoto(slug: string, w = 1200): { src: string; alt: string } | null {
+export function shopGuidePhoto(slug: string, w = 1200, h?: number): { src: string; alt: string } | null {
   const p = SHOP_GUIDE_PHOTOS[slug];
-  return p ? { src: `https://images.unsplash.com/photo-${p.id}?auto=format&fit=crop&w=${w}&q=60`, alt: p.alt } : null;
+  // Met hoogte: bijgesneden miniatuur (veel lichter dan een staande foto op volle hoogte).
+  const size = h ? `w=${w}&h=${h}&q=50` : `w=${w}&q=60`;
+  return p ? { src: `https://images.unsplash.com/photo-${p.id}?auto=format&fit=crop&${size}`, alt: p.alt } : null;
 }

@@ -6,6 +6,7 @@ import { AlertTriangle, CalendarDays, CloudUpload, Loader2, Pencil, Users } from
 import type { PlanInput } from "@/lib/types";
 import type { BoardItem } from "./ChecklistBoard";
 import { longDate } from "@/lib/holidayDate";
+import { errorText } from "@/lib/errorText";
 
 type SaveArgs = {
   input: PlanInput;
@@ -48,7 +49,7 @@ export function useSavePlan({ input, lines, customCategories, activities = [], o
         onSaved?.();
         router.push(`/planning/${data.id}?nieuw=1`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Opslaan is niet gelukt.");
+        setError(errorText(err, "Opslaan is niet gelukt."));
         setSaving(false);
       }
     },

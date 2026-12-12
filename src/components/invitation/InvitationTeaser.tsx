@@ -3,8 +3,11 @@
 import Link from "@/components/SmartLink";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { CARD_H, CARD_W, drawInvitation, siteFonts } from "./drawInvitation";
 import type { InvitationData } from "@/lib/invitation";
+
+/** Zelfde maten als in drawInvitation (vast), zodat de tekencode pas geladen wordt als de kaart in beeld komt. */
+const CARD_W = 1080;
+const CARD_H = 1350;
 
 const DEMO: InvitationData = {
   intro: "Proost op het nieuwe jaar!",
@@ -27,17 +30,39 @@ export function InvitationTeaser() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let cancelled = false;
-    const draw = () => {
-      const ctx = ref.current?.getContext("2d");
-      if (ctx && !cancelled) drawInvitation(ctx, DEMO, ["#141217", "#2E2820", "#D4AF37", "#F6ECD6"], siteFonts());
+    // Pas tekenen als de kaart bijna in beeld is: scheelt rekenwerk en code bij het openen van de homepage.
+    const start = async () => {
+      const { drawInvitation, siteFonts } = await import("./drawInvitation");
+      const draw = () => {
+        const ctx = ref.current?.getContext("2d");
+        if (ctx && !cancelled) drawInvitation(ctx, DEMO, ["#141217", "#2E2820", "#D4AF37", "#F6ECD6"], siteFonts());
+      };
+      draw();
+      const f = siteFonts();
+      Promise.all([document.fonts.load(`600 80px ${f.display}`), document.fonts.load(`500 40px ${f.sans}`)])
+        .catch(() => undefined)
+        .then(draw);
     };
-    draw();
-    const f = siteFonts();
-    Promise.all([document.fonts.load(`600 80px ${f.display}`), document.fonts.load(`500 40px ${f.sans}`)])
-      .catch(() => undefined)
-      .then(draw);
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      void start();
+      return () => {
+        cancelled = true;
+      };
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          void start();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    io.observe(el);
     return () => {
       cancelled = true;
+      io.disconnect();
     };
   }, []);
 

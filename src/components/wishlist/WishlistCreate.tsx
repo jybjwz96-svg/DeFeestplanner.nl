@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, Gift, Loader2, Users } from "lucide-react";
 import { BRING_MARKER } from "@/lib/wishlist";
 import { AGE_OPTIONS, ageLabel } from "@/lib/giftIdeas";
+import { errorText } from "@/lib/errorText";
 
 export function WishlistCreate({ planId = null, defaultTitle = "", bring = false }: { planId?: string | null; defaultTitle?: string; bring?: boolean }) {
   const router = useRouter();
@@ -32,7 +33,7 @@ export function WishlistCreate({ planId = null, defaultTitle = "", bring = false
       trackMade(bring ? "wie-neemt-wat-mee" : "wenslijst");
       router.push(`/wenslijst/${data.list.id}${!bring && age !== "" ? `?leeftijd=${age}` : ""}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Aanmaken is niet gelukt.");
+      setError(errorText(err, "Aanmaken is niet gelukt."));
       setBusy(false);
     }
   };

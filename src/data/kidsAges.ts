@@ -145,7 +145,7 @@ export const KIDS_AGES: KidsAgePage[] = [
     slug: "10-12-jaar",
     min: 10,
     max: 12,
-    title: "Kinderfeestje 10, 11 of 12 jaar: ideeën die niet kinderachtig zijn",
+    title: "Kinderfeestje 10, 11 of 12 jaar: niet kinderachtige ideeën",
     h1: "Kinderfeestje voor 10 tot 12 jaar",
     description: "Een kinderfeestje voor 10, 11 of 12 jaar dat niet kinderachtig is? Ideeën voor een filmavond, logeerfeest, escape room, eten en thema's.",
     intro: "Tussen 10 en 12 jaar willen kinderen vooral samen met vrienden iets leuks doen, zonder dat het kinderachtig voelt. Een logeerfeest, filmavond, karaoke of een spannende uitdaging werkt beter dan klassieke spelletjes.",

@@ -400,13 +400,13 @@ export function CalendarButton() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast("Agendabestand gedownload. Open het: je taken komen in je agenda, met een melding om 9 uur op de dag zelf.");
+      toast("Agendabestand gedownload. Open het: de belangrijkste momenten komen in je agenda, met een melding om 9 uur op de dag zelf.");
     } catch {
       toast("Downloaden lukte niet. Probeer het in een andere browser.", "fout");
     }
   };
   return (
-    <button type="button" onClick={download} className="btn btn-secondary btn-sm" title="Download de taken als agenda-afspraken">
+    <button type="button" onClick={download} className="btn btn-secondary btn-sm" title="Zet de belangrijkste momenten in je agenda">
       <CalendarPlus className="h-3.5 w-3.5" /> In mijn agenda
     </button>
   );

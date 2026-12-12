@@ -5,6 +5,7 @@ import { AlertTriangle, Check, Gift, Loader2, Undo2 } from "lucide-react";
 import { type PublicWishlist, isBringList, listWords } from "@/lib/wishlist";
 import { WishShopLinks } from "./WishShopLinks";
 import { AffiliateNotice } from "@/components/ProductLinks";
+import { errorText } from "@/lib/errorText";
 
 /** Sleutels waarmee deze gast zijn eigen afstreping ongedaan kan maken; alleen in deze browser. */
 const storageKey = (token: string) => `fp_wens_${token}`;
@@ -71,7 +72,7 @@ export function WishlistGuest({ token, initial }: { token: string; initial: Publ
         // geen opslag
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Dat lukte niet.");
+      setError(errorText(e, "Dat lukte niet."));
     }
     setBusy(null);
   };
@@ -89,7 +90,7 @@ export function WishlistGuest({ token, initial }: { token: string; initial: Publ
       writeKeys(token, next);
       setList(data.list);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Dat lukte niet.");
+      setError(errorText(e, "Dat lukte niet."));
     }
     setBusy(null);
   };

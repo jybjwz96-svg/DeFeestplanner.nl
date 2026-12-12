@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ShopGuideIndex } from "@/components/shopguide/ShopGuideView";
 
 export const metadata: Metadata = {
-  title: "Feestdagen thuis vieren: oud en nieuw, kerst, Valentijn en nieuwjaarsborrel",
+  title: "Feestdagen thuis vieren: oud en nieuw, kerst en Valentijn",
   description: "Oud en nieuw, kerst of Valentijn thuis vieren? Ideeën voor versiering, hapjes, drankjes, outfits en spelletjes, met alles wat je nodig hebt.",
   alternates: { canonical: "/feestdagen-thuis" },
 };

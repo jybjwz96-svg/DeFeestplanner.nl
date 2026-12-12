@@ -23,7 +23,7 @@ export function SnackDetails({ s, showHow = true }: { s: Snack; showHow?: boolea
               <ShopButtons query={n.search} />
             ) : (
               ah && (
-                <a href={shopSearchUrl(ah, n.search)} target="_blank" rel={REL} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink">
+                <a href={shopSearchUrl(ah, n.search)} target="_blank" rel={REL} className="-my-1 inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink">
                   <Search className="h-3 w-3" /> {ah.name}
                 </a>
               )
@@ -76,7 +76,7 @@ export function SnackCard({ s, compact = false }: { s: Snack; compact?: boolean 
               <li key={n.name} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
                 <span>{n.name}</span>
                 {ah && (
-                  <a href={shopSearchUrl(ah, n.search)} target="_blank" rel={REL} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink">
+                  <a href={shopSearchUrl(ah, n.search)} target="_blank" rel={REL} className="-my-1 inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink">
                     <Search className="h-3 w-3" /> {ah.name}
                   </a>
                 )}

@@ -305,6 +305,40 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
+      {/* Telefoon en tablet: de menugroepen altijd in beeld (Joey: niet eerst op ☰ hoeven tikken). Tik = groep openklappen. */}
+      <div ref={tabsRef} role="tablist" aria-label="Menu" className="container-page -mt-1 flex gap-1.5 overflow-x-auto pb-2 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
+        {NAV_GROUPS.map((g) =>
+          g.href ? (
+            <Link
+              key={g.id}
+              href={g.href}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold ${active(g.href) ? "border-accent bg-accent-soft/60 text-accent" : "border-sand-200 bg-white text-ink"}`}
+            >
+              <span aria-hidden>{g.emoji}</span> {g.label}
+            </Link>
+          ) : (
+            <button
+              key={g.id}
+              type="button"
+              role="tab"
+              data-groep={g.id}
+              aria-selected={open && mobileGroup === g.id}
+              aria-controls="mobiel-menu"
+              onClick={() => {
+                if (open && mobileGroup === g.id) return setOpen(false);
+                showGroup(g.id);
+                setOpen(true);
+              }}
+              className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold transition ${
+                open && mobileGroup === g.id ? "border-ink bg-ink text-white" : groupActive(g) ? "border-accent bg-accent-soft/60 text-accent" : "border-sand-200 bg-white text-ink"
+              }`}
+            >
+              <span aria-hidden>{g.emoji}</span> {g.label}
+              <ChevronDown className={`h-3 w-3 opacity-60 transition ${open && mobileGroup === g.id ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+          ),
+        )}
+      </div>
       {open && (
         <nav id="mobiel-menu" aria-label="Mobiele navigatie" className="container-page animate-fade-up pb-5 lg:hidden">
           <div
@@ -313,37 +347,12 @@ export function SiteHeader() {
             onTouchMove={onSwipeMove}
             onTouchEnd={onSwipeEnd}
           >
-            <div ref={tabsRef} role="tablist" aria-label="Menugroepen" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-              {NAV_GROUPS.map((g) =>
-                g.href ? (
-                  <Link
-                    key={g.id}
-                    href={g.href}
-                    className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-semibold ${active(g.href) ? "border-accent bg-accent-soft/60 text-accent" : "border-sand-200 bg-white text-ink"}`}
-                  >
-                    <span aria-hidden>{g.emoji}</span> {g.label}
-                  </Link>
-                ) : (
-                  <button
-                    key={g.id}
-                    type="button"
-                    role="tab"
-                    data-groep={g.id}
-                    aria-selected={mobileGroup === g.id}
-                    onClick={() => showGroup(g.id)}
-                    className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-semibold ${mobileGroup === g.id ? "border-ink bg-ink text-white" : "border-sand-200 bg-white text-ink"}`}
-                  >
-                    <span aria-hidden>{g.emoji}</span> {g.label}
-                  </button>
-                ),
-              )}
-            </div>
             {NAV_GROUPS.filter((g) => g.id === mobileGroup).map((g) => (
               <ul
                 key={g.id}
                 role="tabpanel"
                 aria-label={g.label}
-                className={`mt-3 grid grid-cols-2 gap-2 ${slideDir === "links" ? "animate-menu-links" : slideDir === "rechts" ? "animate-menu-rechts" : ""}`}
+                className={`grid grid-cols-2 gap-2 ${slideDir === "links" ? "animate-menu-links" : slideDir === "rechts" ? "animate-menu-rechts" : ""}`}
               >
                 {g.items.map(([emoji, href, label]) => (
                   <li key={href}>

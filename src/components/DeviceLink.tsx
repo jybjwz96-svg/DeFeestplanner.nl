@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Loader2, Smartphone } from "lucide-react";
+import { Check, Copy, Loader2, RefreshCw, Smartphone } from "lucide-react";
+import { errorText } from "@/lib/errorText";
 
 /**
  * "Stuur jezelf je link": open je planningen en lijsten ook op je laptop of een nieuwe telefoon.
@@ -12,6 +13,24 @@ export function DeviceLink({ className = "" }: { className?: string }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [renewed, setRenewed] = useState(false);
+
+  /** Alle oude links intrekken en een nieuwe maken (bijv. als je de link per ongeluk hebt doorgestuurd). */
+  const renew = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/eigenaar/nieuw", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Dat lukte niet. Probeer het opnieuw.");
+      setLink(`${window.location.origin}/overzetten#${data.key}`);
+      setRenewed(true);
+    } catch (e) {
+      setError(errorText(e, "Dat lukte niet."));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const load = async () => {
     if (link) return link;
@@ -25,7 +44,7 @@ export function DeviceLink({ className = "" }: { className?: string }) {
       setLink(url);
       return url;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Dat lukte niet.");
+      setError(errorText(e, "Dat lukte niet."));
       return null;
     } finally {
       setBusy(false);
@@ -39,7 +58,7 @@ export function DeviceLink({ className = "" }: { className?: string }) {
       <p className="flex items-center gap-2 text-sm font-semibold">
         <Smartphone className="h-4 w-4 text-accent" /> Ook op je laptop of een andere telefoon?
       </p>
-      <p className="mt-1 text-xs text-ink-soft">Stuur jezelf je persoonlijke link. Open hem op het andere apparaat en je planningen en lijsten staan er ook. Niet doorsturen: wie de link heeft, kan alles aanpassen.</p>
+      <p className="mt-1 text-xs text-ink-soft">Stuur jezelf je persoonlijke link. Open hem op het andere apparaat en je planningen en lijsten staan er ook. Niet doorsturen: wie de link heeft, kan alles aanpassen. De link werkt 30 dagen.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
@@ -67,6 +86,13 @@ export function DeviceLink({ className = "" }: { className?: string }) {
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? "Gekopieerd" : "Kopieer link"}
         </button>
       </div>
+      {renewed ? (
+        <p className="mt-2 text-xs font-semibold text-sage">Klaar: oude links werken niet meer. Stuur jezelf de nieuwe link als je hem nodig hebt.</p>
+      ) : (
+        <button type="button" onClick={renew} disabled={busy} className="mt-2 inline-flex items-center gap-1 text-xs text-ink-muted underline underline-offset-2 hover:text-ink">
+          <RefreshCw className="h-3 w-3" /> Link per ongeluk gedeeld? Maak een nieuwe (oude werken dan niet meer)
+        </button>
+      )}
       {error && <p className="mt-2 text-xs text-danger">{error}</p>}
     </div>
   );

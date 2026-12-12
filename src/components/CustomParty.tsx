@@ -18,6 +18,7 @@ import { SavePlanPanel } from "./checklist/SavePlanPanel";
 import { BudgetCounter } from "./budget/BudgetCounter";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./checklist/useLocalPlan";
 import { holidayDate } from "@/lib/holidayDate";
+import { errorText } from "@/lib/errorText";
 
 /** Voorbeelden: korte knop, met één tik staat de hele omschrijving erin. */
 const EXAMPLES = [
@@ -135,7 +136,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
       setActivities(r?.activities ?? []);
       plan.replace({ v: 2, input: next, lines: withKeys([...generated, ...custom]), customCategories, updatedAt: new Date().toISOString() });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Er ging iets mis.");
+      setError(errorText(e, "Er ging iets mis."));
     } finally {
       setLoading(false);
     }
@@ -362,7 +363,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
                 <p className="mt-1 text-sm text-ink-soft">Maak nu je uitnodiging, of bewaar je planning om hem te delen.</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <a href={`/uitnodiging${input.date ? `?datum=${input.date}` : ""}`} className="btn btn-primary">
+                <a href={`/uitnodiging?terug=%2Feigen-feest${input.date ? `&datum=${input.date}` : ""}`} className="btn btn-primary">
                   <Mail className="h-4 w-4" /> Maak je uitnodiging
                 </a>
                 <a href="#opslaan" className="btn btn-secondary">

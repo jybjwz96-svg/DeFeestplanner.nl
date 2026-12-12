@@ -4,11 +4,13 @@ import { createPlan, getPlan } from "@/lib/db/plans";
 import { getReview } from "@/lib/db/account";
 import { nextYearDate, repeatPlan } from "@/lib/repeatPlan";
 import { createReminder, listReminders } from "@/lib/db/accountExtra";
+import { limit } from "@/lib/rateLimit";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 /** Feest herhalen: nieuwe planning voor volgend jaar, met alles van dit jaar, de lessen uit de terugblik en de herinneringen. */
 export const POST = handle(async (req: Request, ctx: Ctx) => {
+  limit(req, "planMaken");
   const owner = await requireAccountId();
   const { id } = await ctx.params;
   await requireAccess(id, req, "eigenaar");

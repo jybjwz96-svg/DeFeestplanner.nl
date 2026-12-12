@@ -50,6 +50,11 @@ export function json(data: unknown, status = 200) {
 export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response>) {
   return async (...args: A): Promise<Response> => {
     try {
+      const req = args[0];
+      if (req instanceof Request && req.method !== "GET" && req.method !== "HEAD") {
+        const { limit } = await import("./rateLimit");
+        limit(req, "schrijven");
+      }
       return await fn(...args);
     } catch (e) {
       if (e instanceof ApiError) return json({ error: e.message }, e.status);

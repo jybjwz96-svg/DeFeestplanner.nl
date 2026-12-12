@@ -3,6 +3,7 @@ import { ApiError, handle, json } from "@/lib/api";
 import { addPhoto, countPhotos, getWallByToken } from "@/lib/db/account";
 import { putPhoto, purgeExpiredPhotos, removeFiles } from "@/lib/photoStore";
 import { MAX_PHOTOS_PER_PARTY, MAX_PHOTO_BYTES, SITE_PHOTO_CAP, cleanGuestName, isJpeg } from "@/lib/photoRules";
+import { limit } from "@/lib/rateLimit";
 
 type Ctx = { params: Promise<{ token: string }> };
 
@@ -12,6 +13,7 @@ type Ctx = { params: Promise<{ token: string }> };
  * Gasten zien elkaars foto's niet; alleen de ingelogde organisator.
  */
 export const POST = handle(async (req: Request, ctx: Ctx) => {
+  limit(req, "foto");
   const { token } = await ctx.params;
   await purgeExpiredPhotos().catch((e) => console.error("[fotomuur] opruimen", e));
   const wall = await getWallByToken(token);

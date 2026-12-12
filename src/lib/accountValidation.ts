@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { validDayMonth } from "./birthdays";
+import { PAGE_EMOJIS, PAGE_THEMES } from "./partyPageTheme";
 
 /** Invoer voor "Mijn mensen" (verjaardag + cadeau-geheugen). */
 const idea = z.object({
@@ -83,6 +84,8 @@ export const partyPageSchema = z.object({
     showRsvp: z.boolean().default(true),
     showWishlist: z.boolean().default(true),
     showPhotoWall: z.boolean().default(false),
+    theme: z.enum(PAGE_THEMES.map((t) => t.id) as [string, ...string[]]).default("feest"),
+    emoji: z.union([z.enum(PAGE_EMOJIS), z.literal("")]).default("🎉"),
   }),
 });
 

@@ -23,7 +23,7 @@ const SESSION_DAYS = 90;
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
-function secret(): string | null {
+export function secret(): string | null {
   return process.env.AUTH_SECRET || process.env.GOOGLE_CLIENT_SECRET || null;
 }
 

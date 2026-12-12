@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { PlanItem, PlanLine } from "@/lib/types";
 import { generateProposal, recalcLines } from "@/lib/planner/generate";
-import { missingSuggestions } from "@/lib/planner/insights";
+import { missingSuggestions, planStats } from "@/lib/planner/insights";
 import { ChecklistBoard, type BoardItem } from "@/components/checklist/ChecklistBoard";
 import { AffiliateNotice } from "@/components/ProductLinks";
 import { useDashboard } from "./context";
@@ -64,6 +64,16 @@ export function ItemsPanel() {
     toast(`${line.name} toegevoegd`);
   };
 
+  const stats = planStats(items);
+  /** Alles in huis: alle openstaande spullen afvinken. Het totaal telt de taken nog gewoon mee. */
+  const allDone = async () => {
+    const before = items;
+    setDetail((d) => ({ ...d, items: d.items.map((i) => (i.status !== "niet_nodig" && i.status !== "in_bezit" ? { ...i, done: true } : i)) }));
+    const r = await call<{ ids: number[] }>(`/api/plans/${plan.id}/items/alles-geregeld`, "POST");
+    if (!r) setDetail((d) => ({ ...d, items: before }));
+    else toast("Top! Alle spullen staan op geregeld. 🎉");
+  };
+
   const onAddCategory = async (name: string) => {
     const r = await call<{ name: string }>(`/api/plans/${plan.id}/categories`, "POST", { name });
     if (r) setDetail((d) => ({ ...d, customCategories: [...new Set([...d.customCategories, r.name])] }));
@@ -97,6 +107,19 @@ export function ItemsPanel() {
         onAddCustom={owner ? onAddCustom : undefined}
         onAddCategory={owner ? onAddCategory : undefined}
       />
+      {access !== "kijker" && stats.needed > 0 && (
+        stats.open > 0 ? (
+          <div className="flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-sage/50 bg-sage-soft/50 p-5 text-center">
+            <p className="font-semibold">Heb je alle spullen in huis?</p>
+            <p className="text-sm text-ink-soft">Nog {stats.open} {stats.open === 1 ? "ding" : "dingen"} open. Klaar met shoppen? Vink alles in één keer af.</p>
+            <button type="button" onClick={allDone} className="btn btn-primary mt-1">
+              ✓ Alles geregeld
+            </button>
+          </div>
+        ) : (
+          <p className="rounded-[var(--radius-card)] bg-sage-soft p-4 text-center text-sm font-semibold text-sage">🎉 Alle spullen zijn geregeld. Je uitnodiging en taken vind je in het overzicht.</p>
+        )
+      )}
       <AffiliateNotice always />
     </div>
   );

@@ -12,8 +12,8 @@
   --color-ink: #2b2420;
   --color-ink-soft: #5f544b;
   --color-ink-muted: #74675c; /* donkerder voor beter leesbare kleine tekst (was #8a7d72) */
-  --color-accent: #b85a33; /* iets dieper terracotta: witte knoptekst goed leesbaar (logo houdt #c2643c) */
-  --color-accent-dark: #974527;
+  --color-accent: #a44f2c; /* dieper terracotta: tekst haalt de leesbaarheidsnorm (4,5:1) op crème en lichte vlakjes (logo houdt #c2643c) */
+  --color-accent-dark: #8a4123;
   --color-accent-soft: #f6e1d4;
   --color-sage: #6f8560;
   --color-sage-soft: #e3eadb;
@@ -262,4 +262,18 @@ a, button, summary {
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-progress { animation: none; width: 100%; opacity: 0.6; }
+}
+
+/* Onderdelen ver onder de vouw pas opbouwen als ze bijna in beeld komen (sneller openen op mobiel). */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* Op telefoon/tablet is de kop hoger (menubalk altijd in beeld): sprongen naar #ankers niet onder de kop laten vallen. */
+@media (max-width: 1023px) {
+  .scroll-mt-20,
+  .scroll-mt-24 {
+    scroll-margin-top: 7.5rem;
+  }
 }
