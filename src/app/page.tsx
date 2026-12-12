@@ -65,7 +65,7 @@ export default async function HomePage() {
             {tiles.map((p, i) => (
               <li key={p.slug} className={i >= 5 ? "hidden lg:block" : undefined}>
                 <Link href={`/feesten/${p.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] sm:aspect-[16/10]">
-                  <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl} name={p.name} className="absolute inset-0 h-full w-full transition duration-500 group-hover:scale-[1.04]" size="sm" priority={i < 2} defer={i >= 4} sizes="(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw" />
+                  <PartyVisual theme={p.theme} icon={p.icon} imageUrl={p.imageUrl?.replace("q=70", "q=45")} name={p.name} className="absolute inset-0 h-full w-full transition duration-500 group-hover:scale-[1.04]" size="sm" priority={i < 2} defer={i >= 4} sizes="(min-width: 1024px) 300px, (min-width: 640px) 33vw, 45vw" />
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f1813]/85 via-[#1f1813]/40 to-transparent p-2.5 pt-8 text-white sm:p-3.5">
                     <span className="block font-display text-base font-semibold leading-tight sm:text-xl">{p.name}</span>
                     {i === 0 && <span className="mt-1 inline-block rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent-dark">Nu populair</span>}
