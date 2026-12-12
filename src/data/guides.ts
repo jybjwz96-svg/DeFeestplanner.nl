@@ -878,4 +878,4 @@ export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug)
 export const guideForParty = (partySlug: string) => GUIDES.find((g) => g.cta.href === `/feesten/${partySlug}`) ?? null;
 
 /** Datum waarop de gidsen voor het laatst zijn bijgewerkt (voor Google en de sitemap). */
-export const GUIDES_UPDATED = "2026-12-06";
+export const GUIDES_UPDATED = "2026-12-12";

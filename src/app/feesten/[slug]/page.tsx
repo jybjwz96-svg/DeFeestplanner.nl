@@ -24,6 +24,7 @@ import { GIFT_GUIDES, SHOP_GUIDES, THEME_GUIDES, shopGuidePath } from "@/data/sh
 import { buildThemePacks } from "@/lib/themePacks";
 import { KidsThemePicker, type PickerTheme } from "@/components/kids/KidsThemePicker";
 import { finderGroups } from "@/data/kidsFinder";
+import { GIFTS_FOR } from "@/data/partyGifts";
 import { KIDS_THEME_META } from "@/data/kidsThemeMeta";
 
 /** Feesten waar een wenslijst voor de hand ligt: daar staat een knop bovenaan. */
@@ -37,26 +38,6 @@ function pickerThemes(): PickerTheme[] {
     return [{ slug: t.slug, href: shopGuidePath(t), short: t.short, emoji: t.emoji, group: t.group, age: m.age, invite: m.invite, costumeHref: costume ? shopGuidePath(costume) : null, costumeLabel: costume ? costume.short : null }];
   });
 }
-/** Passende cadeau-pagina's per feest. */
-const GIFTS_FOR: Record<string, string[]> = {
-  verjaardagsfeest: ["cadeau-21-jaar", "cadeau-30-jaar", "cadeau-40-jaar", "cadeau-abraham-sarah", "cadeau-60-jaar"],
-  kinderfeest: ["cadeau-kinderfeestje", "cadeau-eerste-verjaardag"],
-  tienerfeest: ["cadeau-tiener", "cadeau-18-jaar"],
-  babyshower: ["kraamcadeau"],
-  genderreveal: ["kraamcadeau"],
-  bruiloft: ["huwelijkscadeau"],
-  jubileumfeest: ["cadeau-huwelijksjubileum", "cadeau-abraham-sarah", "cadeau-pensioen"],
-  vrijgezellenfeest: ["cadeau-vrijgezellenfeest"],
-  communie: ["cadeau-communie"],
-  afscheidsfeest: ["cadeau-pensioen", "cadeau-geslaagd"],
-  housewarming: ["housewarming-cadeau"],
-  sinterklaas: ["schoencadeautjes-sinterklaas"],
-  kerstfeest: ["kerstcadeau"],
-  winterfeest: ["kerstcadeau"],
-  themafeest: ["cadeau-30-jaar", "cadeau-40-jaar"],
-  zomerfeest: ["cadeau-geslaagd"],
-};
-
 /** Productlinks worden in de database beheerd; elke 5 minuten opnieuw ophalen. */
 export const revalidate = 300;
 
