@@ -274,9 +274,54 @@ CREATE TABLE IF NOT EXISTS photos (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS photos_plan ON photos(plan_id, created_at);
+
+CREATE TABLE IF NOT EXISTS account_profiles (
+  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+  display_name TEXT NOT NULL DEFAULT '',
+  avatar TEXT NOT NULL DEFAULT '',
+  city TEXT NOT NULL DEFAULT '',
+  birth_day INTEGER,
+  birth_month INTEGER,
+  birth_year INTEGER,
+  about TEXT NOT NULL DEFAULT '',
+  favorite_party TEXT NOT NULL DEFAULT '',
+  share_city INTEGER NOT NULL DEFAULT 0,
+  share_birthday INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS friend_invites (
+  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+  token TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS account_friends (
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  friend_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (account_id, friend_id)
+);
+
+CREATE TABLE IF NOT EXISTS plan_members (
+  plan_id TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (plan_id, account_id)
+);
+CREATE INDEX IF NOT EXISTS plan_members_account ON plan_members(account_id);
+
+CREATE TABLE IF NOT EXISTS plan_messages (
+  id TEXT PRIMARY KEY,
+  plan_id TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS plan_messages_plan ON plan_messages(plan_id, created_at);
 `;
 
-const ALL_TABLES = ["photos", "photo_walls", "party_pages", "account_wishes", "account_reminders", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
+const ALL_TABLES = ["plan_messages", "plan_members", "account_friends", "friend_invites", "account_profiles", "photos", "photo_walls", "party_pages", "account_wishes", "account_reminders", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
 
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");

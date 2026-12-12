@@ -11,6 +11,10 @@ import { todayInNL } from "@/lib/today";
 import { PartyVisual } from "@/components/Visuals";
 import { AccountHeader } from "@/components/account/AccountNav";
 import { RepeatButton } from "@/components/account/RepeatButton";
+import { FriendsPanel } from "@/components/account/FriendsPanel";
+import { loadFriends } from "@/lib/friendsData";
+import { getPlan, getPlanAccess } from "@/lib/db/plans";
+import { memberPlanIds, personCards } from "@/lib/db/social";
 
 export const metadata: Metadata = { title: "Mijn feesten en feestarchief", robots: { index: false } };
 
@@ -23,6 +27,18 @@ export default async function MijnFeestenPage() {
   const { plans, reviews, parties } = await loadAccountPlans(id);
   const { upcoming, finished } = splitPlans(plans, reviews, iso(todayInNL()));
   const counts = await photoCounts(finished.map((p) => p.plan.id)).catch(() => ({}) as Record<string, number>);
+  // Feesten van vrienden waar jij aan meeplant
+  const sharedIds = (await memberPlanIds(id).catch(() => [] as string[])).slice(0, 30);
+  const shared = (
+    await Promise.all(
+      sharedIds.map(async (pid) => {
+        const [d, a] = await Promise.all([getPlan(pid).catch(() => null), getPlanAccess(pid).catch(() => null)]);
+        return d && a ? { plan: d.plan, ownerId: a.ownerId } : null;
+      }),
+    )
+  ).filter((x) => x !== null);
+  const owners = new Map((await personCards(shared.map((s) => s.ownerId)).catch(() => [])).map((p) => [p.id, p]));
+  const friends = await loadFriends(id);
 
   return (
     <div className="container-page max-w-5xl pt-8 pb-12 sm:pt-12">
@@ -51,6 +67,35 @@ export default async function MijnFeestenPage() {
               Plan een feest
             </Link>
           </p>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="font-sans text-lg font-semibold tracking-normal">👋 Samen met vrienden ({shared.length})</h2>
+        {shared.length ? (
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {shared.map(({ plan, ownerId }) => {
+              const o = owners.get(ownerId);
+              return (
+                <li key={plan.id} className="card flex items-center gap-3 p-4">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent-soft to-sage-soft text-lg" aria-hidden>
+                    {o?.avatar || "🙂"}
+                  </span>
+                  <Link href={`/planning/${plan.id}`} className="min-w-0 flex-1 hover:text-accent">
+                    <span className="block truncate font-semibold">{plan.name}</span>
+                    <span className="text-xs text-ink-muted">
+                      van {o?.name ?? "een vriend"} · {plan.date ? formatDate(plan.date, { day: "numeric", month: "long" }) : "nog geen datum"}
+                    </span>
+                  </Link>
+                  <Link href={`/planning/${plan.id}/chat`} className="btn btn-secondary btn-sm shrink-0">
+                    💬 Chat
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-ink-soft">Nog geen gedeelde feesten. Voeg een vriend toe aan je feest via &lsquo;Samen plannen en chat&rsquo; in je planning, of vraag een vriend om jou toe te voegen.</p>
         )}
       </section>
 
@@ -129,6 +174,12 @@ export default async function MijnFeestenPage() {
         )}
         <p className="mt-3 text-xs text-ink-muted">Foto&apos;s van de fotomuur blijven 30 dagen bewaard. Download ze op tijd als je ze wilt houden.</p>
       </section>
+
+      {friends && (
+        <div className="mt-8">
+          <FriendsPanel inviteUrl={friends.inviteUrl} friends={friends.friends} intro="Nodig vrienden uit om samen feesten te plannen. Daarna voeg je ze met één tik toe aan een feest." />
+        </div>
+      )}
     </div>
   );
 }

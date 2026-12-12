@@ -104,6 +104,26 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
+    title: "Profiel, vrienden en chat",
+    body: (
+      <>
+        <p>
+          In <strong>Mijn profiel</strong> kun je vrijwillig een naam, plaatje, woonplaats, verjaardag, favoriete feest en een korte tekst over jezelf invullen. Alleen je vrienden op De
+          Feestplanners zien je profiel. Je naam en plaatje zien ze altijd; je verjaardag (dag en maand) en woonplaats alleen als je dat aanvinkt. Je e-mailadres en geboortejaar zien ze nooit.
+        </p>
+        <p>
+          <strong>Vrienden</strong> word je via een persoonlijke uitnodigingslink: pas als de ander op de knop tikt, zijn jullie vrienden. Je kunt een vriend altijd weer weghalen en een nieuwe link
+          maken; de oude werkt dan niet meer.
+        </p>
+        <p>
+          Bij <strong>samen plannen</strong> ziet een vriend die je aan een feest toevoegt de planning van dat feest en kan hij of zij meehelpen en meechatten. De berichten in de chat van een feest
+          zijn alleen te zien voor de organisator en de mede-planners. Je kunt je eigen berichten altijd verwijderen. Verwijder je het feest of je account, dan verdwijnen ook de berichten en het
+          profiel (grondslag: uitvoering van de dienst die je zelf gebruikt).
+        </p>
+      </>
+    ),
+  },
+  {
     title: "Nieuwsbrief",
     body: (
       <p>

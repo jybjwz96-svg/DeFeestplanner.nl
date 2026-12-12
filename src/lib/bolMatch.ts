@@ -70,3 +70,22 @@ export function splitStyled(raw: string): { style: string; base: string } {
   if (i < 0) return { style: "", base: raw.trim() };
   return { style: raw.slice(0, i).trim(), base: raw.slice(i + 1).trim() };
 }
+
+/**
+ * Seizoensproducten: in december geeft bol bij "tafeldecoratie" vooral kerstspullen. Die tonen we
+ * alleen als het feest of de zoekterm er zelf om vraagt (bij een verjaardag dus geen kerstboompjes).
+ */
+const SEASONS: [RegExp, RegExp][] = [
+  [/kerst|christmas|xmas|x-mas|kerstman|rendier|winter/, /kerst|christmas|xmas|x-mas|kerstman|rendier|sneeuwpop/],
+  [/sinterklaas|sint|piet/, /sinterklaas|\bsint\b|pieten|zwarte piet|schoencadeau/],
+  [/halloween|griezel/, /halloween|griezel|pompoen/],
+  [/pasen|paas/, /pasen|paas/],
+  [/valentijn/, /valentijn/],
+  [/carnaval/, /carnaval/],
+  [/oud en nieuw|oudjaar|nieuwjaar|oliebol/, /oud en nieuw|oud & nieuw|oudjaar|nieuwjaar|happy new year/],
+];
+export function isOffSeason(title: string, query: string): boolean {
+  const t = plain(title);
+  const q = plain(query);
+  return SEASONS.some(([asked, product]) => product.test(t) && !asked.test(q));
+}

@@ -2,6 +2,7 @@
 export const ACCOUNT_PERKS: { emoji: string; title: string; text: string }[] = [
   { emoji: "🏠", title: "Persoonlijk feestdashboard", text: "Je komende feesten, open taken en herinneringen in één overzicht, op elke telefoon." },
   { emoji: "📸", title: "Fotomuur met QR-code", text: "Gasten sturen foto's zonder app of account. Jij ziet alles in één album en downloadt het in één keer." },
+  { emoji: "👋", title: "Samen plannen en chatten", text: "Nodig vrienden uit, plan samen een feest en overleg in de chat van dat feest." },
   { emoji: "🌐", title: "Eigen feestpagina", text: "Omslagfoto, programma, locatie en aftelklok op één mooie pagina om te delen." },
   { emoji: "⏰", title: "Herinneringen en agenda", text: "Stel zelf herinneringen in per feest en zet alles met één tik in je agenda." },
   { emoji: "🔁", title: "Feestarchief en herhalen", text: "Je feesten met cijfer, tips en herinneringen. Volgend jaar weer? Eén tik en alles staat klaar." },
@@ -9,6 +10,7 @@ export const ACCOUNT_PERKS: { emoji: string; title: string; text: string }[] = [
   { emoji: "🛍️", title: "Mijn verlanglijstje", text: "Bewaar producten met een hartje, per feest, en vink af wat je kocht." },
   { emoji: "💡", title: "Persoonlijke feestassistent", text: "Thema's, decoratie, spelletjes en wat je vergeten bent, op maat van jouw feest." },
   { emoji: "❤️", title: "Favorieten", text: "Bewaar feesten, thema's, stijlen en gidsen en vind ze altijd terug." },
+  { emoji: "🙂", title: "Mijn profiel", text: "Je naam, plaatje, woonplaats en verjaardag. Jij kiest wat vrienden zien." },
   { emoji: "📊", title: "Feeststatistieken", text: "Hoeveel feesten, gasten en uitgaven: een leuk overzicht van alles wat je organiseerde." },
 ];
 

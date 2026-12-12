@@ -85,3 +85,25 @@ export const partyPageSchema = z.object({
     showPhotoWall: z.boolean().default(false),
   }),
 });
+
+/** Mijn profiel: alles vrijwillig. */
+export const PROFILE_AVATARS = ["🎉", "🥳", "🎈", "🎂", "🍰", "🎁", "🪅", "🦄", "🦖", "🌸", "🌻", "⭐", "🐶", "🐱", "🦊", "🐼", "🍕", "🎸", "⚽", "🏖️"] as const;
+
+export const profileSchema = z
+  .object({
+    displayName: z.string().trim().max(40).default(""),
+    avatar: z.union([z.enum(PROFILE_AVATARS), z.literal("")]).default(""),
+    city: z.string().trim().max(60).default(""),
+    birthDay: z.number().int().min(1).max(31).nullable().default(null),
+    birthMonth: z.number().int().min(1).max(12).nullable().default(null),
+    birthYear: z.number().int().min(1900).max(2100).nullable().default(null),
+    about: z.string().trim().max(300).default(""),
+    favoriteParty: z.string().trim().max(60).default(""),
+    shareCity: z.boolean().default(false),
+    shareBirthday: z.boolean().default(true),
+  })
+  .refine((p) => (p.birthDay === null) === (p.birthMonth === null), { message: "Vul zowel dag als maand in (of allebei leeg)." })
+  .refine((p) => p.birthDay === null || p.birthMonth === null || validDayMonth(p.birthDay, p.birthMonth), { message: "Deze datum bestaat niet." });
+
+/** Chatbericht in een feest. */
+export const messageSchema = z.object({ text: z.string().trim().min(1, "Typ eerst een bericht.").max(1000, "Maximaal 1000 tekens.") });

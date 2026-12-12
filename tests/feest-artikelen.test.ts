@@ -24,6 +24,7 @@ describe("artikelen per feest", () => {
     expect(shopWordFor("ballonnen-mix", "babyshower")).toBe("babyshower");
     expect(shopWordFor("ballonnen-mix", "babyshower", "disco")).toBe("disco");
     expect(shopWordFor("kerstdecoratie", "kerstfeest")).toBeUndefined();
-    expect(shopWordFor("ballonnen-mix", "verjaardagsfeest")).toBeUndefined();
+    expect(shopWordFor("ballonnen-mix", "verjaardagsfeest")).toBe("verjaardag");
+    expect(shopWordFor("ballonnen-mix", "borrelavond")).toBeUndefined();
   });
 });

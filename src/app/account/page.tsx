@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Camera, Globe, ListChecks } from "lucide-reac
 import { currentAccount, googleEnabled, safeBack } from "@/lib/auth";
 import { listFavorites, listPeople, listWallsFor, photoCounts } from "@/lib/db/account";
 import { listReminders, listWishes } from "@/lib/db/accountExtra";
+import { EMPTY_PROFILE, getProfile } from "@/lib/db/social";
 import { getPlan } from "@/lib/db/plans";
 import { loadAccountPlans } from "@/lib/accountData";
 import { daysLabel, planPartyHref, upcomingBirthdays } from "@/lib/birthdays";
@@ -50,6 +51,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     listReminders(account.id).catch(() => []),
     listWishes(account.id).catch(() => []),
   ]);
+  const profile = await getProfile(account.id).catch(() => ({ ...EMPTY_PROFILE }));
   const { upcoming, finished } = splitPlans(plans, reviews, todayStr);
   const planIds = plans.map((p) => p.plan.id);
   const [walls, counts] = await Promise.all([listWallsFor(planIds).catch(() => []), photoCounts(planIds).catch(() => ({}) as Record<string, number>)]);
@@ -70,19 +72,21 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
   const tiles: [string, string, string, string][] = [
     ["🎉", "/account/feesten", "Mijn feesten", `${upcoming.length} komend · ${finished.length} afgerond`],
+    ["📸", "/account/fotomuur", "Fotomuur", walls.length ? `${walls.length} aan · ${Object.values(counts).reduce((a, b) => a + b, 0)} foto's` : "Foto's van je gasten"],
     ["⏰", "/account/herinneringen", "Herinneringen", openReminders ? `${openReminders} open` : "Zelf instellen"],
     ["🛍️", "/account/verlanglijst", "Verlanglijst", toBuy ? `${toBuy} nog te kopen` : "Producten bewaren"],
     ["🎂", "/account/mensen", "Mijn mensen", birthdays[0] ? `${birthdays[0].person.name}: ${daysLabel(birthdays[0].daysAway).toLowerCase()}` : "Verjaardagen en cadeaus"],
     ["📅", "/account/agenda", "Agenda", "Alles op een rij"],
     ["❤️", "/account/favorieten", "Favorieten", `${favorites.length} bewaard`],
     ["💡", "/account/assistent", "Feestassistent", "Ideeën voor jouw feest"],
+    ["🙂", "/account/profiel", "Mijn profiel", profile.displayName || profile.city ? "Bekijk en bewerk" : "Vul je profiel in"],
     ["📊", "/account/statistieken", "Statistieken", `${plans.length} ${plans.length === 1 ? "feest" : "feesten"} gepland`],
   ];
 
   return (
     <div className="container-page max-w-5xl pt-8 pb-12 sm:pt-12">
       <p className="eyebrow">Mijn account</p>
-      <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Hoi{account.name ? ` ${account.name}` : ""} 👋</h1>
+      <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Hoi{profile.displayName || account.name ? ` ${profile.displayName || account.name.split(/\s+/)[0]}` : ""} {profile.avatar || "👋"}</h1>
       {q.welkom ? (
         <div className="mt-4 rounded-2xl bg-sage-soft px-4 py-3 text-sm text-sage">
           <p className="font-semibold">Welkom! Je account is klaar.</p>

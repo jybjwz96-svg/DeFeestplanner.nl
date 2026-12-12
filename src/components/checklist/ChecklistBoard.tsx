@@ -543,6 +543,12 @@ function DecorPicker({ items, articles, perms, input, links, onPatch, onAddArtic
   const toggle = (a: Article) => {
     const l = lineOf(a.slug);
     const turnOn = !l || l.status === "niet_nodig";
+    // Al aangevinkt (bijv. standaard bij dit feest) maar nog niet bekeken: eerst de producten tonen.
+    // Pas bij de tweede tik (terwijl de producten open staan) vink je hem uit.
+    if (!turnOn && fresh !== a.slug) {
+      setFresh(a.slug);
+      return;
+    }
     if (l) onPatch(l.key, turnOn ? { status: defaultStatus(a, input.acquire), done: false } : { status: "niet_nodig", done: false });
     else if (perms.edit) onAddArticle?.(a.slug);
     if (turnOn) setFresh(a.slug);
@@ -559,7 +565,7 @@ function DecorPicker({ items, articles, perms, input, links, onPatch, onAddArtic
           <span id="versiering-kiezen" className="block font-semibold">
             Versiering &amp; accessoires
           </span>
-          <span className="block text-xs text-ink-soft sm:text-sm">Vink aan wat je leuk vindt<span className="hidden sm:inline">, dan komt het op je lijst</span></span>
+          <span className="block text-xs text-ink-soft sm:text-sm">Tik op iets om meteen mooie producten te zien</span>
         </span>
         <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-accent shadow-sm">{chosen} gekozen</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-ink-muted transition ${open ? "rotate-180" : ""}`} aria-hidden />
@@ -605,9 +611,16 @@ function DecorPicker({ items, articles, perms, input, links, onPatch, onAddArtic
                       <p className="text-sm font-semibold">
                         <span aria-hidden>✨ </span>Mooie keuzes voor {pickLabel(a).toLowerCase()}
                       </p>
-                      <button type="button" onClick={() => setFresh(null)} className="rounded-full px-2 py-1 text-xs font-medium text-ink-muted hover:bg-white hover:text-ink">
-                        Sluiten
-                      </button>
+                      <span className="flex shrink-0 items-center gap-1">
+                        {(perms.edit || !!lineOf(a.slug)) && (
+                          <button type="button" onClick={() => toggle(a)} className="rounded-full px-2 py-1 text-xs font-medium text-ink-muted hover:bg-white hover:text-ink">
+                            Niet nodig
+                          </button>
+                        )}
+                        <button type="button" onClick={() => setFresh(null)} className="rounded-full px-2 py-1 text-xs font-medium text-ink-muted hover:bg-white hover:text-ink">
+                          Sluiten
+                        </button>
+                      </span>
                     </div>
                     {bolTopEnabled() ? (
                       <BolTopPicks query={styled ? `${word}|${a.searchQuery}` : a.searchQuery} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />
