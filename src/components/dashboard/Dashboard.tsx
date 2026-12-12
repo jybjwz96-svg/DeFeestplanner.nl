@@ -51,6 +51,7 @@ import { CalendarButton, ChecklistPanel, TaskCheckbox, TimelinePanel } from "./T
 import { smartReminders } from "@/lib/reminders";
 import { PlanYourOwn } from "@/components/PlanYourOwn";
 import { ShoppingPanel } from "./ShoppingPanel";
+import { AccountExtras, type AccountExtrasData } from "@/components/account/AccountExtras";
 
 const TABS = [
   { id: "overzicht", label: "Overzicht", icon: LayoutDashboard },
@@ -75,15 +76,17 @@ export function Dashboard(props: {
   isNew?: boolean;
   /** Wenslijst, meeneemlijst en aanmeldingen bij dit feest (alleen voor de organisator). */
   lists?: PlanLists;
+  /** Extra's met account (fotomuur, terugblik, herhalen). Alleen voor de organisator. */
+  account?: AccountExtrasData;
 }) {
   return (
     <DashboardProvider initial={props.initial} access={props.access} linkToken={props.linkToken} articles={props.articles} categories={props.categories} links={props.links} party={props.party}>
-      <DashboardInner isNew={props.isNew} lists={props.lists} />
+      <DashboardInner isNew={props.isNew} lists={props.lists} account={props.account} />
     </DashboardProvider>
   );
 }
 
-function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }) {
+function DashboardInner({ isNew, lists, account }: { isNew?: boolean; lists?: PlanLists; account?: AccountExtrasData }) {
   const { detail, access, party, toast, linkToken } = useDashboard();
   const tabs = access === "eigenaar" ? TABS : TABS.filter((t) => t.id !== "instellingen" && t.id !== "draaiboek");
   const [tab, setTab] = useState<TabId>("overzicht");
@@ -166,7 +169,7 @@ function DashboardInner({ isNew, lists }: { isNew?: boolean; lists?: PlanLists }
       </header>
 
       <div key={tab} className="animate-fade-up mt-8">
-        {tab === "overzicht" && <Overview go={go} lists={lists} />}
+        {tab === "overzicht" && <Overview go={go} lists={lists} account={account} />}
         {tab === "artikelen" && <ItemsPanel />}
         {tab === "taken" && <ChecklistPanel exportBase={exportBase} />}
         {tab === "tijdlijn" && <TimelinePanel />}
@@ -206,7 +209,7 @@ function TotalProgress() {
   );
 }
 
-function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) {
+function Overview({ go, lists, account }: { go: (t: TabId) => void; lists?: PlanLists; account?: AccountExtrasData }) {
   const { detail, access, linkToken } = useDashboard();
   const [origin, setOrigin] = useState("");
   const [today, setToday] = useState("");
@@ -322,6 +325,7 @@ function Overview({ go, lists }: { go: (t: TabId) => void; lists?: PlanLists }) 
           </ul>
         </section>
       )}
+      {access === "eigenaar" && account && <AccountExtras planId={plan.id} planName={plan.name} date={plan.date} data={account} />}
       {plan.style && styleById(plan.style) && (
         <section className="lg:col-span-3">
           <StyleInspiration styleId={plan.style} />

@@ -42,6 +42,7 @@ const PAGES: [string, number][] = [
   ["/feestdagen-thuis", 0.7],
   ["/over-ons", 0.3],
   ["/contact", 0.3],
+  ["/inloggen", 0.4],
   ["/privacy", 0.2],
   ["/voorwaarden", 0.2],
 ];

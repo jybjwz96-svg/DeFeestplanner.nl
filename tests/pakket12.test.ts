@@ -20,7 +20,7 @@ describe("pakket 12: menu", () => {
     const hrefs = NAV_GROUPS.flatMap((g) => [g.href, ...g.items.map((i) => i[1])]).filter(Boolean) as string[];
     for (const dir of fs.readdirSync("src/app", { withFileTypes: true })) {
       if (!dir.isDirectory() || !fs.existsSync(`src/app/${dir.name}/page.tsx`)) continue;
-      if (["beheer", "catalogus", "contact", "over-ons", "privacy", "voorwaarden", "aanmelden", "overzetten"].includes(dir.name)) continue;
+      if (["beheer", "catalogus", "contact", "over-ons", "privacy", "voorwaarden", "aanmelden", "overzetten", "inloggen"].includes(dir.name)) continue;
       expect(hrefs, dir.name).toContain(`/${dir.name}`);
     }
     expect(new Set(hrefs).size).toBe(hrefs.length);

@@ -7,12 +7,14 @@ import { listPartyTypes } from "@/lib/db/catalog";
 import { formatDate } from "@/lib/planner/tasks";
 import { PartyVisual } from "@/components/Visuals";
 import { DeviceLink } from "@/components/DeviceLink";
+import { getAccountId } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Mijn planning", robots: { index: false } };
 
 export default async function MijnPlanningPage({ searchParams }: { searchParams: Promise<{ gekoppeld?: string }> }) {
   const { gekoppeld } = await searchParams;
   const owner = await getOwnerId();
+  const loggedIn = !!(await getAccountId());
   const plans = owner ? (await listPlansForOwner(owner)) : [];
   const parties = new Map((await listPartyTypes()).map((p) => [p.slug, p]));
 
@@ -22,7 +24,19 @@ export default async function MijnPlanningPage({ searchParams }: { searchParams:
         <div>
           <p className="eyebrow">Mijn planning</p>
           <h1 className="mt-2 text-4xl font-semibold">Mijn feesten</h1>
-          <p className="mt-2 max-w-xl text-ink-soft">Al je planningen op één plek. Ze worden bewaard in deze browser. Op een ander apparaat verder? Stuur jezelf je link.</p>
+          <p className="mt-2 max-w-xl text-ink-soft">
+            {loggedIn ? (
+              "Al je planningen op één plek, veilig in je account. Log op een ander apparaat in en ze staan daar ook."
+            ) : (
+              <>
+                Al je planningen op één plek. Ze worden bewaard in deze browser. Op een ander apparaat verder? Stuur jezelf je link, of{" "}
+                <Link href="/inloggen?terug=/mijn-planning" className="font-semibold text-accent underline">
+                  log gratis in
+                </Link>{" "}
+                (niet verplicht).
+              </>
+            )}
+          </p>
           {gekoppeld && <p className="mt-3 inline-flex rounded-xl bg-sage-soft px-3 py-2 text-sm font-medium text-sage">Gelukt: je planningen staan nu ook op dit apparaat.</p>}
         </div>
         <Link href="/feesten" className="btn btn-primary self-start">

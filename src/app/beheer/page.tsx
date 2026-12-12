@@ -9,6 +9,9 @@ import { aiProvider } from "@/lib/assistant";
 import { formatDate } from "@/lib/planner/tasks";
 import { DeleteButton } from "./DeleteButton";
 import { visitorStats } from "@/lib/goatcounter";
+import { accountStats, countPhotos } from "@/lib/db/account";
+import { googleEnabled } from "@/lib/auth";
+import { SITE_PHOTO_CAP } from "@/lib/photoRules";
 
 export const metadata: Metadata = { title: "Beheer", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -56,6 +59,9 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
   }
 
   const [plans, parties, visitors, articles, productLinks] = await Promise.all([listAllPlans(500), listPartyTypes(), visitorStats(), listArticles(), listProductLinks()]);
+  // Accounts (niet verplicht) en nieuwsbrief. null = tabellen nog niet aangemaakt (SQL-script nog niet gedaan).
+  const accounts = await accountStats().catch(() => null);
+  const photoTotal = await countPhotos().catch(() => null);
   const articleName = new Map(articles.map((a) => [a.slug, a.name]));
   const partyName = new Map(parties.map((p) => [p.slug, p.name]));
   const named = plans.filter((p) => p.organizer).length;
@@ -202,6 +208,11 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
             {aiProvider() ? <span className="text-sage">aan ({aiProvider() === "gemini" ? "Gemini" : "Claude"})</span> : <span className="text-ink-muted">uit. Aanzetten: zet in Netlify een betaalde GEMINI_API_KEY en doe een nieuwe deploy. Tot die tijd werkt de gratis ingebouwde assistent.</span>}
           </li>
           <li>
+            <strong>Inloggen met Google:</strong>{" "}
+            {googleEnabled() ? <span className="text-sage">aan</span> : <span className="text-ink-muted">uit. Zet GOOGLE_CLIENT_ID en GOOGLE_CLIENT_SECRET in Netlify en doe een nieuwe deploy.</span>}
+            {accounts === null && <span className="text-accent-dark"> Let op: voer het SQL-script voor accounts en fotomuur uit in Supabase.</span>}
+          </li>
+          <li>
             <strong>Awin:</strong>{" "}
             {Object.entries(AWIN_ADVERTISERS).map(([id, a], i) => (
               <span key={id}>
@@ -212,6 +223,38 @@ export default async function BeheerPage({ searchParams }: { searchParams: Promi
             . Goedgekeurd? Laat Claude het advertiser-ID invullen.
           </li>
         </ul>
+      </section>
+
+      <section className="card mt-6 p-6">
+        <h2 className="text-2xl font-semibold">Accounts en nieuwsbrief</h2>
+        {accounts ? (
+          <>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+              <li className="rounded-2xl bg-sand-100 p-4">
+                <span className="block text-3xl font-semibold tabular-nums">{accounts.accounts}</span>
+                <span className="text-sm text-ink-soft">accounts</span>
+              </li>
+              <li className="rounded-2xl bg-sand-100 p-4">
+                <span className="block text-3xl font-semibold tabular-nums">{accounts.newsletter.length}</span>
+                <span className="text-sm text-ink-soft">willen de nieuwsbrief</span>
+              </li>
+              <li className="rounded-2xl bg-sand-100 p-4">
+                <span className="block text-3xl font-semibold tabular-nums">{photoTotal ?? 0}</span>
+                <span className="text-sm text-ink-soft">foto&apos;s op fotomuren (max. {SITE_PHOTO_CAP})</span>
+              </li>
+            </ul>
+            <p className="mt-3 text-sm text-ink-soft">
+              De nieuwsbrief wordt nog niet verstuurd: er is nog geen e-maildienst. Alleen wie zelf het vinkje aanzette, staat in de lijst. Gebruik deze adressen alleen voor de nieuwsbrief.
+            </p>
+            {accounts.newsletter.length > 0 && (
+              <a href="/api/beheer/nieuwsbrief" className="btn btn-secondary btn-sm mt-3">
+                Download lijst (CSV)
+              </a>
+            )}
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-ink-muted">Nog niet actief. Voer eerst het SQL-script voor accounts en fotomuur uit in Supabase.</p>
+        )}
       </section>
 
       {/* PRODUCTLINKS: eigen productpagina's bij een artikel, zonder SQL */}

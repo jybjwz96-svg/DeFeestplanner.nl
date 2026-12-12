@@ -62,6 +62,9 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
     if (Number.isInteger(g) && g >= 1 && g <= 2000) patch.guests = g;
     const d = q.get("datum");
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) patch.date = d;
+    // Vanuit de verjaardagskalender (account): "Sem wordt 6" als naam van het feest.
+    const nm = q.get("naam")?.trim();
+    if (nm) patch.name = nm.slice(0, 80);
     // Vanuit de keuzehulp ("Verras me"): de gekozen feeststijl staat al vast.
     const st = q.get("stijl");
     if (st && STYLES.some((x) => x.id === st)) patch.style = st;

@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       // Persoonlijke pagina's (planning, lijsten) hebben zelf "noindex". Die blokkeren we hier niet,
       // anders kan WhatsApp er geen voorbeeldplaatje van maken.
-      disallow: ["/api/", "/beheer"],
+      disallow: ["/api/", "/beheer", "/account"],
     },
     sitemap: abs("/sitemap.xml"),
   };

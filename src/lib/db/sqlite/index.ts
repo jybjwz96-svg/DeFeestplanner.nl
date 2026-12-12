@@ -178,9 +178,69 @@ CREATE TABLE IF NOT EXISTS wishlist_items (
   claimed_at TEXT
 );
 CREATE INDEX IF NOT EXISTS wishlist_items_list ON wishlist_items(wishlist_id);
+
+CREATE TABLE IF NOT EXISTS accounts (
+  id TEXT PRIMARY KEY,
+  google_sub TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL DEFAULT '',
+  name TEXT NOT NULL DEFAULT '',
+  newsletter INTEGER NOT NULL DEFAULT 0,
+  newsletter_at TEXT,
+  created_at TEXT NOT NULL,
+  last_login_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS account_people (
+  id TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  relation TEXT NOT NULL DEFAULT '',
+  birth_day INTEGER,
+  birth_month INTEGER,
+  birth_year INTEGER,
+  notes TEXT NOT NULL DEFAULT '',
+  ideas TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS account_people_account ON account_people(account_id);
+
+CREATE TABLE IF NOT EXISTS account_favorites (
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  path TEXT NOT NULL,
+  title TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (account_id, path)
+);
+
+CREATE TABLE IF NOT EXISTS plan_reviews (
+  plan_id TEXT PRIMARY KEY REFERENCES plans(id) ON DELETE CASCADE,
+  data TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS photo_walls (
+  plan_id TEXT PRIMARY KEY REFERENCES plans(id) ON DELETE CASCADE,
+  token TEXT NOT NULL UNIQUE,
+  open INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS photos (
+  id TEXT PRIMARY KEY,
+  plan_id TEXT NOT NULL REFERENCES photo_walls(plan_id) ON DELETE CASCADE,
+  path TEXT NOT NULL,
+  guest_name TEXT NOT NULL DEFAULT '',
+  bytes INTEGER NOT NULL DEFAULT 0,
+  width INTEGER NOT NULL DEFAULT 0,
+  height INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS photos_plan ON photos(plan_id, created_at);
 `;
 
-const ALL_TABLES = ["wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
+const ALL_TABLES = ["photos", "photo_walls", "plan_reviews", "account_favorites", "account_people", "accounts", "wishlist_items", "wishlists", "plan_categories", "plan_tasks", "plan_items", "plans", "task_templates", "party_type_items", "party_types", "product_links", "articles", "categories", "meta"];
 
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");
