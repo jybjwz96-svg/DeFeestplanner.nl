@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Camera, Check, Loader2 } from "lucide-react";
 import { shrinkPhoto as shrink } from "@/lib/shrinkPhoto";
+import { errorText } from "@/lib/errorText";
 
 /** Uploaden voor gasten: foto's kiezen of maken, optioneel je naam. Geen account nodig. */
 export function GuestUpload({ token, left: initialLeft }: { token: string; left: number }) {
@@ -38,7 +39,7 @@ export function GuestUpload({ token, left: initialLeft }: { token: string; left:
           if (typeof d.left === "number") setLeft(d.left);
         }
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Deze foto lukte niet.");
+        setError(errorText(e, "Deze foto lukte niet."));
       }
       setProgress({ done: i + 1, total: list.length });
     }

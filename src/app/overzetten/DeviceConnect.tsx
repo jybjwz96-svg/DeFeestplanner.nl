@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Smartphone } from "lucide-react";
 import Link from "@/components/SmartLink";
+import { errorText } from "@/lib/errorText";
 
 /** Leest de persoonlijke sleutel uit het #-deel van de link (dat komt nooit in logboeken) en koppelt dit apparaat. */
 export function DeviceConnect() {
@@ -30,7 +31,7 @@ export function DeviceConnect() {
       })
       .catch((e) => {
         setState("fout");
-        setMsg(e instanceof Error ? e.message : "Dat lukte niet.");
+        setMsg(errorText(e, "Dat lukte niet."));
       });
   }, [router]);
 

@@ -18,6 +18,7 @@ import { SavePlanPanel } from "./checklist/SavePlanPanel";
 import { BudgetCounter } from "./budget/BudgetCounter";
 import { type LocalPlanState, useLocalPlan, withKeys } from "./checklist/useLocalPlan";
 import { holidayDate } from "@/lib/holidayDate";
+import { errorText } from "@/lib/errorText";
 
 /** Voorbeelden: korte knop, met één tik staat de hele omschrijving erin. */
 const EXAMPLES = [
@@ -135,7 +136,7 @@ export function CustomParty({ articles, categories, parties, links, idea, ideaSt
       setActivities(r?.activities ?? []);
       plan.replace({ v: 2, input: next, lines: withKeys([...generated, ...custom]), customCategories, updatedAt: new Date().toISOString() });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Er ging iets mis.");
+      setError(errorText(e, "Er ging iets mis."));
     } finally {
       setLoading(false);
     }

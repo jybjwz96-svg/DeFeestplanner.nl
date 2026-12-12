@@ -2,6 +2,7 @@ import { ApiError, handle, json, parseBody } from "@/lib/api";
 import { claimWishItem, getWishlistByToken, unclaimWishItem } from "@/lib/db/wishlists";
 import { isRsvpList, publicView } from "@/lib/wishlist";
 import { wishClaimSchema } from "@/lib/validation";
+import { limit } from "@/lib/rateLimit";
 
 type Ctx = { params: Promise<{ token: string }> };
 
@@ -20,6 +21,7 @@ export const GET = handle(async (_req: Request, ctx: Ctx) => {
 
 /** Gast streept een cadeau af ("ik koop dit") of maakt dat ongedaan met de sleutel die hij bij het afstrepen kreeg. */
 export const POST = handle(async (req: Request, ctx: Ctx) => {
+  limit(req, "cadeauClaimen");
   const { token } = await ctx.params;
   const d = await load(token);
   const body = await parseBody(req, wishClaimSchema);

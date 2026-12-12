@@ -99,7 +99,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <h2 className="text-2xl font-semibold sm:text-3xl">Thema&apos;s voor {a.min} tot {a.max} jaar</h2>
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {shown.map((g) => {
-            const ph = shopGuidePhoto(g.slug, 480);
+            const ph = shopGuidePhoto(g.slug, 400, 240);
             return (
               <li key={g.slug}>
                 <Link href={shopGuidePath(g)} className="card block overflow-hidden transition hover:-translate-y-0.5">

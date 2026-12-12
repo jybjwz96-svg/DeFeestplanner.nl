@@ -11,6 +11,7 @@ import { GiftIdeas } from "./GiftIdeas";
 import { ageFromText, type Age } from "@/lib/giftIdeas";
 import { ShareLink } from "./ShareLink";
 import { AffiliateNotice } from "@/components/ProductLinks";
+import { errorText } from "@/lib/errorText";
 
 type Draft = { name: string; url: string; note: string; qty: number };
 const EMPTY: Draft = { name: "", url: "", note: "", qty: 1 };
@@ -35,7 +36,7 @@ export function WishlistEditor({ initial, initialAge = null }: { initial: Wishli
       if (!res.ok) throw new Error(data.error ?? "Dat lukte niet. Probeer het opnieuw.");
       return data as T;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Dat lukte niet.");
+      setError(errorText(e, "Dat lukte niet."));
       return null;
     }
   }

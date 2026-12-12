@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 import type { AccessLevel, Article, Category, PartyType, PlanDetail, ProductLink } from "@/lib/types";
+import { errorText } from "@/lib/errorText";
 
 interface Toast {
   id: number;
@@ -60,6 +61,45 @@ export function DashboardProvider({
   const [detail, setDetailState] = useState(initial);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const seq = useRef(0);
+  const busy = useRef(0);
+  const lastWrite = useRef(0);
+
+  /**
+   * Samen plannen: haal de planning opnieuw op als je terugkomt naar het tabblad, en elke minuut
+   * zolang de pagina open is én de planning gedeeld wordt. Zo zie je wat de ander net heeft afgevinkt.
+   * Nooit tijdens of vlak na een eigen wijziging (dan wint wat jij net deed).
+   */
+  const planId = detail.plan.id;
+  const shared = access === "helper" || !!detail.plan.editToken;
+  useEffect(() => {
+    if (access === "kijker") return;
+    let stopped = false;
+    const refresh = async () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      if (busy.current > 0 || Date.now() - lastWrite.current < 4000) return;
+      try {
+        const headers: Record<string, string> = {};
+        if (access === "helper" && linkToken) headers["x-helper-token"] = linkToken;
+        const res = await fetch(`/api/plans/${planId}`, { headers, cache: "no-store" });
+        if (!res.ok || stopped) return;
+        const fresh = (await res.json()) as PlanDetail;
+        if (stopped || busy.current > 0 || Date.now() - lastWrite.current < 4000) return;
+        setDetailState((d) => ({ ...fresh, plan: { ...fresh.plan, editToken: fresh.plan.editToken ?? d.plan.editToken } }));
+      } catch {
+        /* stil: volgende keer opnieuw */
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = shared ? window.setInterval(refresh, 60_000) : undefined;
+    return () => {
+      stopped = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      if (timer) window.clearInterval(timer);
+    };
+  }, [access, linkToken, planId, shared]);
 
   const toast = useCallback((text: string, kind: Toast["kind"] = "ok") => {
     const id = ++seq.current;
@@ -69,6 +109,8 @@ export function DashboardProvider({
 
   const call = useCallback(
     async <T,>(url: string, method: string, body?: unknown): Promise<T | null> => {
+      busy.current++;
+      lastWrite.current = Date.now();
       try {
         const headers: Record<string, string> = {};
         if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -78,8 +120,11 @@ export function DashboardProvider({
         if (!res.ok) throw new Error(data.error ?? `Er ging iets mis (${res.status}).`);
         return data as T;
       } catch (e) {
-        toast(e instanceof Error ? e.message : "Er ging iets mis.", "fout");
+        toast(errorText(e, "Er ging iets mis."), "fout");
         return null;
+      } finally {
+        busy.current--;
+        lastWrite.current = Date.now();
       }
     },
     [toast, access, linkToken],

@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { InstallApp } from "@/components/InstallApp";
 import { Analytics } from "@/components/Analytics";
 import { NavProgress } from "@/components/NavProgress";
+import { OfflineBar } from "@/components/OfflineBar";
 import { preconnect } from "react-dom";
 import { Logo } from "@/components/Logo";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
@@ -94,6 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <NavProgress />
+        <OfflineBar />
         <Analytics />
       </body>
     </html>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Loader2, Smartphone } from "lucide-react";
+import { errorText } from "@/lib/errorText";
 
 /**
  * "Stuur jezelf je link": open je planningen en lijsten ook op je laptop of een nieuwe telefoon.
@@ -25,7 +26,7 @@ export function DeviceLink({ className = "" }: { className?: string }) {
       setLink(url);
       return url;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Dat lukte niet.");
+      setError(errorText(e, "Dat lukte niet."));
       return null;
     } finally {
       setBusy(false);

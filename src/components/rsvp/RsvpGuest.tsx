@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Loader2, PartyPopper, X } from "lucide-react";
 import type { PublicRsvp } from "@/lib/wishlist";
+import { errorText } from "@/lib/errorText";
 
 type Mine = { itemId: number; claimKey: string; name: string; persons: number; coming: boolean; message: string };
 const storageKey = (token: string) => `fp_rsvp_${token}`;
@@ -60,7 +61,7 @@ export function RsvpGuest({ token, initial }: { token: string; initial: PublicRs
         // geen opslag: antwoord is wel verstuurd
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Dat lukte niet.");
+      setError(errorText(e, "Dat lukte niet."));
     }
     setBusy(null);
   };

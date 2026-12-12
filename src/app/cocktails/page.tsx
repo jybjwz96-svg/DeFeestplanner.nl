@@ -24,7 +24,7 @@ function IngredientLink({ i }: { i: Ingredient }) {
   const shop = shopById(i.kind === "alcohol" ? "gall" : "ah");
   if (!shop) return null;
   return (
-    <a href={shopSearchUrl(shop, i.search ?? i.name)} target="_blank" rel={REL} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink" title={`Zoek ${i.name} bij ${shop.name}`}>
+    <a href={shopSearchUrl(shop, i.search ?? i.name)} target="_blank" rel={REL} className="-my-1 inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs text-ink-muted transition hover:bg-sand-100 hover:text-ink" title={`Zoek ${i.name} bij ${shop.name}`}>
       <Search className="h-3 w-3" /> {shop.name}
     </a>
   );

@@ -11,6 +11,7 @@ import { trackMade } from "@/lib/track";
 import { STICKERS, defaultsFor, fileName, inviteIdeas, referralUrl, shareText, thankYouDefaults, type CardKind, type InvitationData, type InviteIdea } from "@/lib/invitation";
 import { RSVP_PATH, rsvpForName } from "@/lib/wishlist";
 import { CARD_H, CARD_W, DESIGNS, cardPalette, drawInvitation, siteFonts } from "./drawInvitation";
+import { errorText } from "@/lib/errorText";
 
 export interface PartyOption {
   slug: string;
@@ -282,7 +283,7 @@ export function InvitationMaker({
       trackMade("aanmeldlijst", data.partyType);
       setData((d) => ({ ...d, rsvpId: r.list.id, rsvpUrl: `${window.location.origin}${RSVP_PATH(r.list.shareToken)}` }));
     } catch (e) {
-      setRsvpError(e instanceof Error ? e.message : "Dat lukte niet.");
+      setRsvpError(errorText(e, "Dat lukte niet."));
     }
     setRsvpBusy(false);
   };

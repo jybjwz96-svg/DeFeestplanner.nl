@@ -7,6 +7,7 @@ import type { PartyPageData } from "@/lib/db/accountExtra";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
 import { PAGE_EMOJIS, PAGE_THEMES, pageTheme } from "@/lib/partyPageTheme";
 import { PartyCard } from "@/components/partypage/PartyCard";
+import { errorText } from "@/lib/errorText";
 
 /** Tijden per kwartier, beginnend in de ochtend (makkelijker kiezen op de telefoon dan een tijdklokje). */
 const TIMES = Array.from({ length: 96 }, (_, i) => {
@@ -63,7 +64,7 @@ export function PartyPageEditor(props: {
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? "Uploaden lukte niet.");
       router.refresh();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Uploaden lukte niet.");
+      setMsg(errorText(e, "Uploaden lukte niet."));
     } finally {
       setBusy(null);
     }

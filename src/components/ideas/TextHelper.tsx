@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, Loader2, MessageCircle, RefreshCw, Sparkles } from "lucide-react";
 import { TEXT_KINDS, type TextKind, type TextResult, type TextTone } from "@/lib/textKinds";
+import { errorText } from "@/lib/errorText";
 
 const TONES: { id: TextTone; label: string }[] = [
   { id: "lief", label: "Lief" },
@@ -40,7 +41,7 @@ export function TextHelper({ initialKind = "sinterklaasgedicht" }: { initialKind
       setResult(data);
       setText(data.text);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Er ging iets mis. Probeer het opnieuw.");
+      setError(errorText(e, "Er ging iets mis. Probeer het opnieuw."));
     } finally {
       setBusy(false);
     }

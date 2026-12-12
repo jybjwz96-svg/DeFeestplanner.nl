@@ -75,7 +75,7 @@ export default function KinderfeestjesPage() {
         <h2 className="text-2xl font-semibold sm:text-3xl">Populaire thema&apos;s</h2>
         <ul className="-mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0">
           {popular.map((g) => {
-            const ph = shopGuidePhoto(g.slug, 480);
+            const ph = shopGuidePhoto(g.slug, 400, 240);
             return (
               <li key={g.slug} className="w-40 shrink-0 snap-start sm:w-auto">
                 <Link href={shopGuidePath(g)} className="card block overflow-hidden transition hover:-translate-y-0.5">
@@ -121,7 +121,7 @@ export default function KinderfeestjesPage() {
         <h2 className="text-2xl font-semibold sm:text-3xl">Verkleden voor kinderen</h2>
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {costumes.map((g) => {
-            const ph = shopGuidePhoto(g.slug, 400);
+            const ph = shopGuidePhoto(g.slug, 360, 220);
             return (
               <li key={g.slug}>
                 <Link href={shopGuidePath(g)} className="card block h-full overflow-hidden transition hover:-translate-y-0.5">

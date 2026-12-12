@@ -31,7 +31,7 @@ export default function VerkledenPage() {
         <h2 id="kinderen" className="text-xl font-semibold sm:text-2xl">Verkleden voor kinderen</h2>
         <ul className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
           {kids.map((g) => {
-            const ph = shopGuidePhoto(g.slug, 400);
+            const ph = shopGuidePhoto(g.slug, 360, 220);
             return (
               <li key={g.slug} className="w-32 shrink-0 snap-start sm:w-auto">
                 <Link href={shopGuidePath(g)} className="card block h-full overflow-hidden transition hover:-translate-y-0.5">

@@ -2,6 +2,7 @@ import { ApiError, handle, json, parseBody } from "@/lib/api";
 import { addWishItem, claimWishItem, deleteWishItem, getWishlistByToken, unclaimWishItem } from "@/lib/db/wishlists";
 import { isRsvpList, rsvpPublicView } from "@/lib/wishlist";
 import { rsvpSchema } from "@/lib/validation";
+import { limit } from "@/lib/rateLimit";
 
 type Ctx = { params: Promise<{ token: string }> };
 
@@ -22,6 +23,7 @@ export const GET = handle(async (_req: Request, ctx: Ctx) => {
  * zodat een gast zijn antwoord kan wijzigen zonder dubbel op de lijst te komen.
  */
 export const POST = handle(async (req: Request, ctx: Ctx) => {
+  limit(req, "aanmelden");
   const { token } = await ctx.params;
   const d = await load(token);
   const body = await parseBody(req, rsvpSchema);
