@@ -125,7 +125,7 @@ export function SavePlanPanel(props: SaveArgs) {
         </p>
       )}
       <button className="btn btn-primary w-full py-3" disabled={saving}>
-        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />} Maak er mijn planning van
+        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />} Bewaar mijn feest
       </button>
       <p className="text-xs leading-relaxed text-ink-muted">Je krijgt een eigen overzicht met tijdlijn, takenlijst, deellinks voor helpers en PDF. Geen account nodig.</p>
     </form>

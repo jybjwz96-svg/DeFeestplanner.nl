@@ -7,6 +7,8 @@ import { Analytics } from "@/components/Analytics";
 import { NavProgress } from "@/components/NavProgress";
 import { OfflineBar } from "@/components/OfflineBar";
 import { ErrorReporter } from "@/components/ErrorReporter";
+import { BottomNav } from "@/components/BottomNav";
+import { SiteSearch } from "@/components/SiteSearch";
 import { preconnect } from "react-dom";
 import { Logo } from "@/components/Logo";
 import { AFFILIATE_DISCLAIMER } from "@/lib/affiliate";
@@ -109,6 +111,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NavProgress />
         <OfflineBar />
         <ErrorReporter />
+        <SiteSearch />
+        <BottomNav />
+        {/* Ruimte voor de vaste balk onderin (alleen telefoon/tablet) */}
+        <div className="h-[calc(3.5rem+env(safe-area-inset-bottom))] lg:hidden" aria-hidden />
         <Analytics />
       </body>
     </html>

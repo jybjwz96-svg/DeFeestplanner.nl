@@ -52,7 +52,11 @@ export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "c
   return article.canBuy && article.canRent ? "beide" : article.canRent ? "huren" : "kopen";
 }
 
-export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent"> & { slug?: string }; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean }) {
+/**
+ * `simple`: rustige weergave voor lange lijsten (checklist, boodschappen). Alleen bol staat er direct;
+ * Amazon, PartyPro en andere winkels zitten achter één knop "Andere winkels".
+ */
+export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false, simple = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent"> & { slug?: string }; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean; simple?: boolean }) {
   const styled = article.category === "decoratie" && !!styleWord;
   const query = styled ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
   // Voor de bol-toppers stijl en artikel apart ("disco|ballonnen"): het product moet over het artikel gaan.
@@ -66,6 +70,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
   const rent = !!article.canRent;
   const links = allLinks.filter((l) => (isRentalProvider(l.provider) ? rent : buy));
   const [bolOpen, setBolOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(!simple);
   // Naam voor de klikteller (GoatCounter). Eigen artikelen van bezoekers tellen we zonder naam.
   const klik = custom ? "eigen artikel" : article.searchQuery;
   // Eén aanbevolen bol-product met foto bij de meest gebruikte artikelen (niet in compacte lijsten).
@@ -155,7 +160,7 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
           <ShoppingBasket className="h-3 w-3" /> Haal je bij de supermarkt, bakker of cateraar
         </span>
       )}
-      {shops && PROVIDERS.filter((p) => !links.some((l) => l.provider === p.id)).map((p) =>
+      {shops && PROVIDERS.filter((p, i) => !links.some((l) => l.provider === p.id) && (moreOpen || i === 0)).map((p) =>
         p.id === "bol" && bolTopEnabled() ? (
           <button
             key={p.id}
@@ -181,18 +186,23 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
           className="inline-flex items-center gap-1.5 rounded-full border border-sand-200 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-ink shadow-sm transition hover:-translate-y-px hover:border-sand-400 hover:shadow"
           title={`Zoek "${query}" bij ${p.name} (opent in nieuw tabblad)`}
         >
-          <ProviderBadge id={p.id} /> {links.length ? "Alternatieven bij" : <span className="hidden sm:inline">Zoek bij</span>} {p.name}
+          <ProviderBadge id={p.id} /> {links.length ? "Alternatieven bij" : simple && !moreOpen ? "Bekijk bij" : <span className="hidden sm:inline">Zoek bij</span>} {p.name}
         </a>
         ),
       )}
-      {shops && (
+      {shops && moreOpen && (
         <PartyProButton
           query={query}
           category={article.category}
           className="inline-flex items-center gap-1.5 rounded-full border border-sand-200 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-ink shadow-sm transition hover:-translate-y-px hover:border-sand-400 hover:shadow"
         />
       )}
-      {shops && <MoreShops category={article.category} query={query} />}
+      {shops && moreOpen && <MoreShops category={article.category} query={query} startOpen={simple} />}
+      {shops && !moreOpen && (
+        <button type="button" onClick={() => setMoreOpen(true)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-sand-300 px-2.5 py-1 text-xs font-semibold text-ink-soft transition hover:border-sand-400 hover:bg-white hover:text-ink" aria-expanded={false}>
+          <ChevronDown className="h-3 w-3" /> Andere winkels
+        </button>
+      )}
       {shops && bolOpen && <BolTopPicks query={bolQuery} klik={custom ? klik : undefined} searchUrl={affiliateUrl(PROVIDERS.find((p) => p.id === "bol")!.search(query), "bol")} />}
     </div>
   );
@@ -215,8 +225,8 @@ export function ProviderDot({ id }: { id: string }) {
 }
 
 /** Overige winkels uit de centrale lijst (src/lib/shops.ts), achter een knop "Meer winkels". */
-function MoreShops({ category, query }: { category: string; query: string }) {
-  const [open, setOpen] = useState(false);
+function MoreShops({ category, query, startOpen = false }: { category: string; query: string; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const shops = shopsForCategory(category);
   if (!shops.length) return null;
   if (!open) {

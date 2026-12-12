@@ -75,48 +75,14 @@ export default async function HomePage() {
               <span className="italic text-[#F2B796]">Onze planning.</span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">Wij rekenen uit wat je nodig hebt en houden bij wat al geregeld is. Gratis en zonder account.</p>
-            <ul className="flex flex-wrap gap-1.5 text-xs font-semibold text-white sm:text-sm" aria-label="Waarom De Feestplanners">
-              {([["100% gratis", "/over-ons#gratis"], ["Geen account nodig", "/over-ons#geen-account"], [`${parties.length} feesten`, "/feesten"]] as const).map(([t, href]) => (
-                <li key={t}>
-                  <Link href={href} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/25">
-                    <Check className="h-3.5 w-3.5 text-[#F2B796]" strokeWidth={3} /> {t} <ArrowRight className="h-3 w-3 opacity-70" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div>
-              <a href="#snelstart" className="btn btn-primary px-6 py-3 text-base sm:px-7 sm:py-3.5">
-                Begin met plannen <ArrowRight className="h-4 w-4" />
-              </a>
+            {/* Eén startblok: feest, datum en gasten. Daarna staat je checklist klaar. */}
+            <div id="snelstart" className="scroll-mt-24 text-ink">
+              <QuickStart parties={seasonalOrder(parties).map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
             </div>
-            {/* Telefoon: klein voorbeeld van wat je krijgt (op grote schermen staat het grote kaartje rechts) */}
-            <Link href={`/feesten/${example?.slug ?? "verjaardagsfeest"}?gasten=40#checklist`} className="block max-w-sm rounded-2xl bg-white/95 p-3 text-ink shadow-lg transition hover:bg-white lg:hidden" aria-label={`Bekijk de checklist voor een ${example?.name.toLowerCase() ?? "feest"} met 40 gasten`}>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Voorbeeld · {example?.name.toLowerCase() ?? "feest"} · 40 gasten</p>
-              <ul className="mt-1.5 space-y-1 text-sm">
-                {voorbeeld.lines
-                  .filter((l) => l.priority === "essentieel")
-                  .slice(0, 3)
-                  .map((l, i) => (
-                    <li key={l.articleSlug} className="flex items-center gap-2">
-                      <span className={`grid h-4 w-4 shrink-0 place-items-center rounded border-2 ${i === 0 ? "border-sage bg-sage text-white" : "border-sand-400"}`}>{i === 0 && <Check className="h-2.5 w-2.5" strokeWidth={4} />}</span>
-                      <span className={`min-w-0 flex-1 truncate ${i === 0 ? "text-ink-muted line-through" : ""}`}>{l.name}</span>
-                      <span className="shrink-0 font-semibold tabular-nums">{l.qty}</span>
-                    </li>
-                  ))}
-              </ul>
-              <p className="mt-1.5 text-xs text-ink-muted">
-                {needed} artikelen · {voorbeeld.tasks.length} taken, aantallen passend bij je gasten
-              </p>
-              <p className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-accent">
-                Bekijk deze checklist <ArrowRight className="h-3.5 w-3.5" />
-              </p>
-            </Link>
-            <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80">
-              <Link href="/eigen-feest" className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-[#F2B796]">
-                <Wand2 className="h-3.5 w-3.5" /> Eigen feest omschrijven
-              </Link>
-              <Link href="/welk-feest" className="font-semibold underline underline-offset-2 hover:text-[#F2B796]">
-                Twijfel je? Feestkeuzehulp
+            <p className="text-sm text-white/80">
+              Staat je feest er niet bij?{" "}
+              <Link href="/eigen-feest" className="font-semibold underline underline-offset-2 hover:text-[#F2B796]">
+                Omschrijf het zelf
               </Link>
             </p>
           </div>
@@ -174,9 +140,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="snelstart" className="container-page scroll-mt-24 pt-6 sm:pt-10">
-        <QuickStart parties={seasonalOrder(parties).map((p) => ({ slug: p.slug, name: p.name, defaultGuests: p.defaultGuests }))} />
-      </section>
 
       {/* UITNODIGING: opvallend, met een echte kaart als voorbeeld */}
       <section className="container-page pt-6 sm:pt-10">

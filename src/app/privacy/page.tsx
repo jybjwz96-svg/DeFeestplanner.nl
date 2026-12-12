@@ -41,7 +41,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          Klik je op &lsquo;Maak er mijn planning van&rsquo;, dan bewaren we die planning in onze database (Supabase), zodat je hem terugvindt en kunt delen. Daarin staan de naam van het feest, de
+          Klik je op &lsquo;Bewaar mijn feest&rsquo;, dan bewaren we die planning in onze database (Supabase), zodat je hem terugvindt en kunt delen. Daarin staan de naam van het feest, de
           datum, het aantal gasten, de plek, de stijl, je artikelen en taken, en als je die invult: jouw naam als organisator en de namen van helpers bij taken.
         </p>
         <p className="mt-2">
