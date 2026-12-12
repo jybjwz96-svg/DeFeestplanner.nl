@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation";
 /** Menu van het account: grote, duidelijke knoppen met icoon. Op de telefoon veegbaar. */
 export const ACCOUNT_SECTIONS: [string, string, string][] = [
   ["🏠", "/account", "Overzicht"],
+  ["🙂", "/account/profiel", "Mijn profiel"],
   ["🎉", "/account/feesten", "Mijn feesten"],
+  ["📸", "/account/fotomuur", "Fotomuur"],
   ["📅", "/account/agenda", "Agenda"],
   ["⏰", "/account/herinneringen", "Herinneringen"],
   ["🛍️", "/account/verlanglijst", "Verlanglijst"],

@@ -4,6 +4,8 @@
  * plaats van overal dezelfde gekleurde ballonnen. Een gekozen feeststijl gaat altijd voor.
  */
 const PARTY_SHOP_WORD: Record<string, string> = {
+  verjaardagsfeest: "verjaardag",
+  tienerfeest: "verjaardag",
   zomerfeest: "zomer",
   kinderfeest: "kinderfeest",
   winterfeest: "winter",

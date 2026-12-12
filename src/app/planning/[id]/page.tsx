@@ -5,7 +5,9 @@ import { Lock } from "lucide-react";
 import { getOwnerId, isOwner } from "@/lib/api";
 import { getWishlist, listWishlists } from "@/lib/db/wishlists";
 import { isRsvpList, planLists, rsvpWhen } from "@/lib/wishlist";
-import { getPlan } from "@/lib/db/plans";
+import { getPlan, resetEditToken } from "@/lib/db/plans";
+import { planRole } from "@/lib/planRole";
+import { listMemberIds } from "@/lib/db/social";
 import { loadDashboardData } from "@/lib/dashboardData";
 import { Dashboard } from "@/components/dashboard/Dashboard";
 import { getAccountId } from "@/lib/auth";
@@ -21,6 +23,28 @@ export default async function PlanningPage({ params, searchParams }: { params: P
   const detail = await getPlan(id);
   if (!detail) notFound();
   if (!(await isOwner(id))) {
+    // Vriend die meeplant (met account): zelfde rechten als de helperlink, plus de chat.
+    if ((await planRole(id)) === "mede") {
+      const token = detail.plan.editToken ?? (await resetEditToken(id));
+      const safe = { ...detail, plan: { ...detail.plan, editToken: null } };
+      return (
+        <>
+          <div className="container-page no-print pt-4">
+            <Link href={`/planning/${id}/chat`} className="flex items-center gap-3 rounded-2xl bg-sage-soft px-4 py-3 text-sm text-sage hover:brightness-95">
+              <span className="text-xl" aria-hidden>
+                👋
+              </span>
+              <span className="flex-1">
+                <span className="block font-semibold">Je plant dit feest samen met vrienden</span>
+                <span className="block text-xs">Vink spullen af, pak taken op en chat met elkaar.</span>
+              </span>
+              <span className="btn btn-secondary btn-sm shrink-0">💬 Chat</span>
+            </Link>
+          </div>
+          <Dashboard initial={safe} access="helper" linkToken={token} {...await loadDashboardData(detail)} />
+        </>
+      );
+    }
     return (
       <div className="container-page py-20">
         <div className="card mx-auto max-w-lg p-8 text-center">
@@ -48,6 +72,7 @@ export default async function PlanningPage({ params, searchParams }: { params: P
   const [wall, photoCount, review, page, reminders] = loggedIn
     ? await Promise.all([getWall(id).catch(() => null), countPhotos(id).catch(() => 0), getReview(id).catch(() => null), getPartyPage(id).catch(() => null), listReminders(owner!).catch(() => [])])
     : [null, 0, null, null, []];
-  const account = { loggedIn, hasWall: !!wall, photoCount, review, hasPage: !!page, reminderCount: reminders.filter((r) => r.planId === id && !r.done).length };
+  const memberCount = loggedIn ? (await listMemberIds(id).catch(() => [])).length : 0;
+  const account = { loggedIn, hasWall: !!wall, photoCount, review, hasPage: !!page, reminderCount: reminders.filter((r) => r.planId === id && !r.done).length, memberCount };
   return <Dashboard initial={detail} access="eigenaar" {...data} lists={lists} isNew={nieuw === "1"} account={account} />;
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/SmartLink";
-import { AlarmClock, Camera, Check, ChevronDown, Globe, Loader2, Repeat, Star } from "lucide-react";
+import { AlarmClock, Camera, Check, ChevronDown, Globe, Loader2, Repeat, Star, MessagesSquare } from "lucide-react";
 import type { Review } from "@/lib/db/account";
 import { nextYearDate, nextYearName } from "@/lib/repeatPlan";
 import { formatDate } from "@/lib/planner/tasks";
@@ -15,6 +15,7 @@ export interface AccountExtrasData {
   review: Review | null;
   hasPage?: boolean;
   reminderCount?: number;
+  memberCount?: number;
 }
 
 /**
@@ -138,6 +139,16 @@ export function AccountExtras({ planId, planName, date, data }: { planId: string
               </button>
             </div>
           )}
+        </li>
+        <li className="flex items-center gap-3 py-3">
+          <MessagesSquare className="h-5 w-5 shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Samen plannen en chat</span>
+            <span className="block text-sm text-ink-soft">{data.memberCount ? `${data.memberCount} ${data.memberCount === 1 ? "vriend plant" : "vrienden plannen"} mee` : "Plan met vrienden en chat over het feest"}</span>
+          </span>
+          <Link href={`/planning/${planId}/chat`} className="btn btn-secondary btn-sm shrink-0">
+            {data.memberCount ? "Open" : "Start"}
+          </Link>
         </li>
         <li className="flex items-center gap-3 py-3">
           <Globe className="h-5 w-5 shrink-0 text-accent" />

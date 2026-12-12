@@ -1,5 +1,5 @@
 import "server-only";
-import { PREFIXES, dupKey, isMedia, keyWords, matchCount, required, splitStyled } from "@/lib/bolMatch";
+import { PREFIXES, dupKey, isMedia, isOffSeason, keyWords, matchCount, required, splitStyled } from "@/lib/bolMatch";
 
 /**
  * Beste producten van bol via de bol Marketing Catalog API (voor partners).
@@ -78,7 +78,7 @@ export function pickBest(items: ApiProduct[], query: string, max = 4, voordelig 
   const seen = new Set<string>();
   const products: BolProduct[] = [];
   for (const p of items) {
-    if (!p.title || !p.url || isMedia(p, allowBooks)) continue;
+    if (!p.title || !p.url || isMedia(p, allowBooks) || isOffSeason(p.title, `${query} ${match}`)) continue;
     const key = dupKey(p.title);
     if (key && seen.has(key)) continue;
     if (key) seen.add(key);

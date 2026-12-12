@@ -23,6 +23,10 @@ const SECTIONS: { title: string; text: React.ReactNode }[] = [
     text: "Een feestpagina is zichtbaar voor iedereen met de link. Jij bepaalt wat erop staat en met wie je de link deelt. Zet er geen inhoud op die kwetsend of onwettig is of waar je geen rechten op hebt (zoals foto's van anderen zonder toestemming).",
   },
   {
+    title: "Vrienden en chat",
+    text: "Met je account kun je vrienden uitnodigen, samen een feest plannen en per feest chatten. Wees vriendelijk: geen kwetsende, onwettige of ongevraagde reclameberichten. Voeg alleen mensen toe die je kent. De organisator kan mede-planners altijd weghalen, en iedereen kan zelf stoppen met meeplannen.",
+  },
+  {
     title: "Nieuwsbrief",
     text: "De maandelijkse nieuwsbrief is vrijwillig. Je meldt je aan met een vinkje bij het inloggen of in je account, en je meldt je net zo makkelijk weer af. Zonder vinkje krijg je geen nieuwsbrief.",
   },
