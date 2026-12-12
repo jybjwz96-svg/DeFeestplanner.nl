@@ -125,6 +125,12 @@ a, button, summary {
   .card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
 }
 
+/* Fotomuur: alleen een grote QR-kaart printen */
+@media print {
+  .print-qr { width: 120mm !important; margin: 15mm auto 0 !important; }
+  .print-qr-page .card { border: none !important; display: block !important; }
+}
+
 /* Bingokaarten: één grote kaart per A4 bij het printen */
 @media print {
   .bingo-sheet { display: block !important; margin: 0 !important; }

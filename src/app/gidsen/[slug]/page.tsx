@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { GUIDES, GUIDES_UPDATED, guideBySlug } from "@/data/guides";
 import { JsonLd, articleLd, breadcrumbLd } from "@/components/JsonLd";
 import { PinButton } from "@/components/PinButton";
+import { FavoriteButton } from "@/components/account/FavoriteButton";
 import { Faq } from "@/components/Faq";
 import { GearBlock } from "@/components/ShopButtons";
 
@@ -51,7 +52,10 @@ export default async function GidsPage({ params }: { params: Promise<{ slug: str
       </p>
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">{g.title}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-soft">{g.intro}</p>
-      <PinButton kind="gids" slug={g.slug} className="mt-4" />
+      <div className="mt-4 flex flex-wrap gap-2">
+        <PinButton kind="gids" slug={g.slug} />
+        <FavoriteButton path={`/gidsen/${g.slug}`} title={g.title} kind="Gids" />
+      </div>
 
       <ol className="mt-8 space-y-6">
         {g.steps.map((s, i) => (

@@ -3,7 +3,8 @@
 import Link from "@/components/SmartLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, UserRound, X } from "lucide-react";
+import { isLoggedInHint } from "@/lib/loginHint";
 import { Logo } from "./Logo";
 import { PartyButton } from "./PartyButton";
 
@@ -32,6 +33,7 @@ export const NAV_GROUPS: NavGroup[] = [
       ["🧒", "/feesten/kinderfeest", "Kinderfeestje plannen", "Kies thema en leeftijd, krijg je checklist"],
       ["✨", "/eigen-feest", "Eigen feest maken", "Beschrijf je feest, wij maken de lijst"],
       ["📋", "/mijn-planning", "Mijn planning", "Je opgeslagen feesten terugvinden"],
+      ["👤", "/account", "Mijn account", "Fotomuur, verjaardagen en favorieten"],
       ["💌", "/uitnodiging", "Uitnodiging", "Mooie uitnodiging om te delen"],
       ["🤔", "/welk-feest", "Welk feest past?", "Een paar vragen, wij geven advies"],
       ["📖", "/gidsen", "Gidsen", "Stappenplannen en tips"],
@@ -281,6 +283,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           {/* Discolampje (een knipoog): in de kop, zodat hij nergens iets afdekt */}
           <PartyButton />
+          <AccountLink active={active("/account")} />
           <Link href="/feesten" className="btn btn-primary hidden whitespace-nowrap sm:inline-flex lg:hidden 2xl:inline-flex">
             Start met plannen
           </Link>
@@ -358,8 +361,27 @@ export function SiteHeader() {
           <Link href="/feesten" className="btn btn-primary mt-3 w-full">
             Start met plannen
           </Link>
+          <Link href="/account" className="mt-2 flex items-center justify-center gap-2 rounded-full border border-sand-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink">
+            <UserRound className="h-4 w-4" /> Mijn account <span className="font-normal text-ink-muted">(niet verplicht)</span>
+          </Link>
         </nav>
       )}
     </header>
+  );
+}
+
+/** Accountknop in de kop. Ingelogd: gevuld rondje. Niet ingelogd: "Inloggen" (niet verplicht). */
+function AccountLink({ active }: { active: boolean }) {
+  const [loggedIn, setLoggedIn] = useState(false);
+  useEffect(() => setLoggedIn(isLoggedInHint()), []);
+  return (
+    <Link
+      href="/account"
+      aria-label={loggedIn ? "Mijn account" : "Inloggen (niet verplicht)"}
+      title={loggedIn ? "Mijn account" : "Inloggen (niet verplicht)"}
+      className={`grid h-10 w-10 place-items-center rounded-full border transition ${active ? "border-accent text-accent" : loggedIn ? "border-transparent bg-accent-soft text-accent-dark" : "border-sand-300 text-ink hover:border-ink"}`}
+    >
+      <UserRound className="h-5 w-5" aria-hidden />
+    </Link>
   );
 }

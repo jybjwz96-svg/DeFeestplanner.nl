@@ -8,6 +8,9 @@ import { isRsvpList, planLists, rsvpWhen } from "@/lib/wishlist";
 import { getPlan } from "@/lib/db/plans";
 import { loadDashboardData } from "@/lib/dashboardData";
 import { Dashboard } from "@/components/dashboard/Dashboard";
+import { getAccountId } from "@/lib/auth";
+import { countPhotos, getReview, getWall } from "@/lib/db/account";
+import { getPartyPage, listReminders } from "@/lib/db/accountExtra";
 
 export const metadata: Metadata = { title: "Mijn feestplanning", robots: { index: false } };
 
@@ -40,5 +43,11 @@ export default async function PlanningPage({ params, searchParams }: { params: P
   const relevant = own.filter((l) => l.planId === id || (isRsvpList(l) && !l.planId && !!detail.plan.date && rsvpWhen(l).date === detail.plan.date)).slice(0, 6);
   const details = (await Promise.all(relevant.map((l) => getWishlist(l.id).catch(() => null)))).filter((d) => d !== null);
   const lists = planLists(details, id, detail.plan.date);
-  return <Dashboard initial={detail} access="eigenaar" {...data} lists={lists} isNew={nieuw === "1"} />;
+  // Extra's met account (niet verplicht). Ontbreken de tabellen nog, dan gewoon "niet ingelogd".
+  const loggedIn = !!(await getAccountId());
+  const [wall, photoCount, review, page, reminders] = loggedIn
+    ? await Promise.all([getWall(id).catch(() => null), countPhotos(id).catch(() => 0), getReview(id).catch(() => null), getPartyPage(id).catch(() => null), listReminders(owner!).catch(() => [])])
+    : [null, 0, null, null, []];
+  const account = { loggedIn, hasWall: !!wall, photoCount, review, hasPage: !!page, reminderCount: reminders.filter((r) => r.planId === id && !r.done).length };
+  return <Dashboard initial={detail} access="eigenaar" {...data} lists={lists} isNew={nieuw === "1"} account={account} />;
 }

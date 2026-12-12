@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveProductButton } from "@/components/account/SaveProductButton";
 import { useEffect, useId, useState } from "react";
 import { ExternalLink, PiggyBank, ShoppingBag, Star } from "lucide-react";
 import { hasBudgetHere } from "@/lib/budgetSignal";
@@ -64,7 +65,8 @@ export function BolTopPicks({ query, searchUrl, klik }: { query: string; searchU
       ) : products.length > 0 ? (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {products.map((p) => (
-            <li key={p.url}>
+            <li key={p.url} className="relative">
+              <SaveProductButton title={p.title} url={p.url} imageUrl={p.image} className="absolute right-1 top-1 z-10" />
               <a href={affiliateUrl(p.url, "bol")} target="_blank" rel={REL} className="flex h-full gap-2 rounded-xl p-1.5 transition hover:bg-sand-100" title={p.title} data-klik={p.title}>
                 {p.image ? (
                   // eslint-disable-next-line @next/next/no-img-element

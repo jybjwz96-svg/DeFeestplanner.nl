@@ -14,6 +14,7 @@ import { SnackDetails, EFFORT } from "@/components/ideas/SnackCard";
 import { ShopButtons } from "@/components/ShopButtons";
 import { BolThumb } from "@/components/BolTopPicks";
 import { PinButton } from "@/components/PinButton";
+import { FavoriteButton } from "@/components/account/FavoriteButton";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 
 export function generateStaticParams() {
@@ -49,7 +50,10 @@ export default async function StijlPage({ params }: { params: Promise<{ stijl: s
       <p className="eyebrow mt-4">Feeststijl</p>
       <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">{s.name}</h1>
       <p className="mt-2 text-lg text-ink-soft">{s.tagline}</p>
-      <PinButton kind="stijl" slug={s.id} className="mt-3" />
+      <div className="mt-3 flex flex-wrap gap-2">
+        <PinButton kind="stijl" slug={s.id} />
+        <FavoriteButton path={`/inspiratie/${s.id}`} title={`Stijl ${s.name}`} kind="Feeststijl" />
+      </div>
 
       {first && (
         <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">

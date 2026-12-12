@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
+import { MAX_PHOTOS_PER_PARTY, PHOTO_KEEP_DAYS } from "@/lib/photoRules";
 
 export const metadata: Metadata = {
   title: "Gebruiksvoorwaarden",
@@ -9,6 +10,22 @@ export const metadata: Metadata = {
 
 const SECTIONS: { title: string; text: React.ReactNode }[] = [
   { title: "Gratis te gebruiken", text: "De Feestplanners is gratis. Je hebt geen account nodig. Door de site te gebruiken ga je akkoord met deze voorwaarden." },
+  {
+    title: "Account (niet verplicht)",
+    text: "Je kunt gratis een account maken door in te loggen met Google. Daarmee krijg je extra functies, zoals een persoonlijk dashboard, de fotomuur, een eigen feestpagina, herinneringen, een verlanglijstje, het feestarchief met feest herhalen, de verjaardagskalender met cadeau-geheugen, de feestassistent, statistieken en favorieten. Je bent zelf verantwoordelijk voor wat je in je account zet. Je kunt je account altijd zelf verwijderen. We mogen accounts opheffen die misbruikt worden of 2 jaar niet zijn gebruikt. De gratis functies kunnen veranderen; komt er ooit een betaalde versie, dan blijft wat nu gratis is niet ongemerkt achter een betaalmuur: we laten het je vooraf weten.",
+  },
+  {
+    title: "Fotomuur",
+    text: `Met de fotomuur kunnen gasten foto's sturen naar de organisator. Er passen max. ${MAX_PHOTOS_PER_PARTY} foto's op een fotomuur en foto's worden na ${PHOTO_KEEP_DAYS} dagen automatisch verwijderd. Download foto's die je wilt houden dus op tijd; daarna zijn ze echt weg. Stuur alleen foto's die je zelf hebt gemaakt en waarvan je denkt dat de mensen erop het goed vinden. Geen naaktfoto's, geweld, of foto's die iemand kwetsen. De organisator gaat zorgvuldig om met de foto's, zeker als er kinderen op staan, en deelt ze niet openbaar zonder toestemming. We mogen foto's die hier niet aan voldoen verwijderen. Wij zijn niet aansprakelijk voor foto's die gasten sturen of voor het verloren gaan van foto's.`,
+  },
+  {
+    title: "Feestpagina",
+    text: "Een feestpagina is zichtbaar voor iedereen met de link. Jij bepaalt wat erop staat en met wie je de link deelt. Zet er geen inhoud op die kwetsend of onwettig is of waar je geen rechten op hebt (zoals foto's van anderen zonder toestemming).",
+  },
+  {
+    title: "Nieuwsbrief",
+    text: "De maandelijkse nieuwsbrief is vrijwillig. Je meldt je aan met een vinkje bij het inloggen of in je account, en je meldt je net zo makkelijk weer af. Zonder vinkje krijg je geen nieuwsbrief.",
+  },
   {
     title: "Tips en berekeningen",
     text: "De checklists, aantallen en tips zijn bedoeld als hulp en zijn met zorg gemaakt. Het blijven schattingen: controleer zelf of het past bij jouw feest. We zijn niet aansprakelijk als je ergens te veel of te weinig van hebt.",
@@ -49,6 +66,7 @@ export default function VoorwaardenPage() {
       <p className="eyebrow">Voorwaarden</p>
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Gebruiksvoorwaarden</h1>
       <p className="mt-3 text-lg text-ink-soft">In gewone taal, zonder kleine lettertjes.</p>
+      <p className="mt-1 text-sm text-ink-muted">Laatst bijgewerkt: december 2026.</p>
       <div className="mt-8 space-y-8 leading-relaxed text-ink-soft">
         {SECTIONS.map((s) => (
           <section key={s.title}>

@@ -1,4 +1,5 @@
 import { PinButton } from "@/components/PinButton";
+import { FavoriteButton } from "@/components/account/FavoriteButton";
 import Link from "@/components/SmartLink";
 import { ArrowRight, Cake, Gift, Lightbulb, Mail, Ruler, Shirt } from "lucide-react";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
@@ -75,7 +76,10 @@ export function ShopGuideView({ g }: { g: ShopGuide }) {
       </p>
       <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">{g.title}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-soft">{g.intro}</p>
-      <PinButton kind="idee" slug={g.slug} className="mt-4" />
+      <div className="mt-4 flex flex-wrap gap-2">
+        <PinButton kind="idee" slug={g.slug} />
+        <FavoriteButton path={shopGuidePath(g)} title={g.title} kind={sectionName} />
+      </div>
       {meta && (
         <ul className="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Kenmerken van dit thema">
           <li>
