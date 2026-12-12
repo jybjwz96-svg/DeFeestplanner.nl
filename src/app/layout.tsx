@@ -20,6 +20,9 @@ const SITE_DESCRIPTION =
 /** Volledig webadres van de site; nodig voor voorbeeldplaatjes in WhatsApp en sociale media. */
 import { PINTEREST_VERIFY, SITE_URL } from "@/lib/site";
 
+const DAISYCON_VERIFY =
+  "1a68333835213947d671d7e22cb761e9a8c669e874ef827d2904977171d7e22cb761e9a8c669e8f3f5127e1337847a20300508e9ff2baac252df8a09f6ac071a68333835213947d66e498072f3b0d7ad0674ef827d2a609024871a225bc24c6de";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "De Feestplanners – Jouw feest. Onze planning.", template: "%s · De Feestplanners" },
@@ -35,9 +38,15 @@ export const metadata: Metadata = {
   // Naam onder het app-icoon als iemand de site op het beginscherm van een iPhone zet.
   appleWebApp: { title: "Feestplanners", capable: true, statusBarStyle: "default" },
   // Twee tags: de oude (netlify.app-property) en de nieuwe (www.defeestplanners.nl-property).
-  verification: { google: ["KJjve9yEXsU5cLzWsO1sHS_jpNRvfZfjTlMZ7Os7-DU", "E5rti2V05QLsSz4c6t9chXxvBYfK0IpCDl2LgwrdAn0"] },
-  // Pinterest: code om de website te claimen (Pinterest > Instellingen > Geclaimd). Komt uit site.ts.
-  ...(PINTEREST_VERIFY ? { other: { "p:domain_verify": PINTEREST_VERIFY } } : {}),
+  verification: {
+    google: ["KJjve9yEXsU5cLzWsO1sHS_jpNRvfZfjTlMZ7Os7-DU", "E5rti2V05QLsSz4c6t9chXxvBYfK0IpCDl2LgwrdAn0"],
+    other: {
+      // Daisycon: verificatie van de media "De feestplanners" (publisher 501514).
+      "daisycon-site-verification": DAISYCON_VERIFY,
+      // Pinterest: code om de website te claimen (Pinterest > Instellingen > Geclaimd). Komt uit site.ts.
+      ...(PINTEREST_VERIFY ? { "p:domain_verify": PINTEREST_VERIFY } : {}),
+    },
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#fcfaf6" };
