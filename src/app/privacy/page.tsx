@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/SmartLink";
 import { PHOTO_KEEP_DAYS, MAX_PHOTOS_PER_PARTY } from "@/lib/photoRules";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -10,6 +11,23 @@ export const metadata: Metadata = {
 
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
+    title: "Wie zijn wij",
+    body: (
+      <p>
+        De Feestplanners (www.defeestplanners.nl) is verantwoordelijk voor de gegevens die via deze site worden verwerkt. Vragen over privacy, of wil je iets inzien, laten aanpassen of
+        verwijderen? Mail naar{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+          {CONTACT_EMAIL}
+        </a>{" "}
+        of kijk op de{" "}
+        <Link href="/contact" className="underline">
+          contactpagina
+        </Link>
+        .
+      </p>
+    ),
+  },
+  {
     title: "Kort gezegd",
     body: (
       <ul className="list-disc space-y-1 pl-5">
@@ -17,6 +35,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <li>We gebruiken geen cookies voor reclame of om je te volgen. Alleen functionele cookies die nodig zijn om je planning en (als je inlogt) je account te laten werken. We tellen anoniem hoeveel bezoekers de site heeft.</li>
         <li>We bewaren alleen wat je zelf invult, en alleen als dat nodig is om de site te laten werken.</li>
         <li>We verkopen of delen je gegevens niet met anderen voor reclame.</li>
+        <li>Met een account download je zelf al je gegevens, en verwijder je alles met één knop.</li>
       </ul>
     ),
   },
@@ -47,6 +66,14 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p className="mt-2">
           Maak je een wenslijst, dan bewaren we de cadeaus op de lijst en de naam die een gast invult bij het afstrepen. Iedereen met de link kan de lijst zien; deel hem dus alleen met je gasten.
         </p>
+        <p className="mt-2">
+          Meldt een gast zich aan via een uitnodiging (aanmeldlijst), dan bewaren we de naam die hij of zij invult, of hij of zij komt, met hoeveel personen en een eventueel berichtje. De
+          organisator ziet alles; andere gasten met de link zien alleen de namen van wie er komt. Zet in het berichtje geen gevoelige informatie, zoals gezondheid of allergieën van anderen.
+        </p>
+        <p className="mt-2">
+          Waarom: om de planning, lijst of uitnodiging te laten werken die je zelf maakt (grondslag: uitvoering van de dienst, artikel 6 lid 1 sub b AVG). Hoe lang: tot de organisator het
+          verwijdert. Planningen en lijsten die 2 jaar niet zijn geopend, mogen we opruimen.
+        </p>
         <p className="mt-2">De beheerder van de site kan opgeslagen planningen inzien om de site te onderhouden en misbruik te voorkomen.</p>
       </>
     ),
@@ -56,7 +83,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          Je kunt vrijwillig inloggen met je Google-account. Google stuurt ons dan alleen je voornaam (of naam), je e-mailadres en een vaste code waarmee we je account herkennen. We krijgen nooit je
+          Je kunt vrijwillig inloggen met je Google-account. Een account is bedoeld voor mensen van 16 jaar en ouder; ben je jonger, vraag dan eerst je ouder of verzorger. Google stuurt ons dan alleen je voornaam (of naam), je e-mailadres en een vaste code waarmee we je account herkennen. We krijgen nooit je
           wachtwoord en geen toegang tot je mail, agenda of andere Google-gegevens.
         </p>
         <p className="mt-2">
@@ -137,8 +164,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "Teksthulp en feestassistent",
     body: (
       <p>
-        Gebruik je de teksthulp (bijvoorbeeld voor een Sinterklaasgedicht) of laat je de assistent een eigen feest samenstellen, dan sturen we de tekst die je intypt naar een AI-dienst (Google Gemini
-        of Anthropic Claude) om een antwoord te maken. Zet er dus geen gevoelige gegevens in. We bewaren die tekst zelf niet.
+        De teksthulp (bijvoorbeeld voor een Sinterklaasgedicht) en de feestassistent kunnen een AI-dienst gebruiken (Google Gemini of Anthropic Claude). Staat die aan, dan sturen we alleen de tekst
+        die je daar zelf intypt naar die dienst om een antwoord te maken, zonder je naam of account. Staat die uit, dan maakt onze eigen server het antwoord. Zet er dus geen gevoelige gegevens in.
+        We bewaren die tekst zelf niet.
       </p>
     ),
   },
@@ -161,12 +189,27 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    title: "Hosting en links naar winkels",
+    title: "Wie ons helpt, en links naar winkels",
     body: (
       <>
-        <p>De site draait bij Netlify. Zoals bij elke website verwerkt de hostingpartij technische gegevens zoals je IP-adres om de pagina te kunnen tonen en de site te beveiligen.</p>
+        <p>We werken met een paar vaste diensten die gegevens voor ons verwerken. Met hen gelden afspraken over de verwerking (verwerkersovereenkomsten):</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>
+            <strong>Netlify</strong>: hosting van de site. Verwerkt technische gegevens zoals je IP-adres om pagina&apos;s te tonen en de site te beveiligen.
+          </li>
+          <li>
+            <strong>Supabase</strong>: onze database en opslag voor accounts, planningen, lijsten en foto&apos;s.
+          </li>
+          <li>
+            <strong>Google</strong>: alleen voor inloggen met je Google-account, als je dat zelf kiest.
+          </li>
+          <li>
+            <strong>GoatCounter</strong>: anoniem bezoekers tellen, zonder cookies.
+          </li>
+        </ul>
         <p className="mt-2">
-          Accounts, planningen en foto&apos;s staan bij Supabase, onze databasedienst. Inloggen gaat via Google. Met beide partijen gelden afspraken over de verwerking van gegevens.
+          Netlify, Supabase en Google zijn Amerikaanse bedrijven. Daardoor kunnen gegevens ook buiten de Europese Unie worden verwerkt. Dat gebeurt alleen met de waarborgen die de AVG eist, zoals
+          het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie.
         </p>
         <p className="mt-2">
           Klik je op een link naar een webshop (zoals Bol.com of Amazon), Google Maps of Spotify, dan ga je naar hun site en gelden hun privacyregels en cookies. Sommige winkellinks zijn
@@ -180,8 +223,32 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         Een opgeslagen planning verwijder je zelf via je planning: open het tabblad &lsquo;Instellingen&rsquo; en kies onder &lsquo;Planning verwijderen&rsquo; voor &lsquo;Definitief verwijderen&rsquo;. Daarmee verdwijnen ook de artikelen, taken,
-        deellinks en foto&apos;s van de fotomuur. Je account verwijder je zelf onder Mijn account &gt; Account verwijderen: dan verdwijnen direct je account, Mijn mensen, favorieten en alle foto&apos;s.
-        Gegevens die alleen in je browser staan, wis je door je browsergegevens voor deze site te verwijderen.
+        deellinks, chat, feestpagina en foto&apos;s van de fotomuur. Je account verwijder je zelf onder Mijn account &gt; Account verwijderen: dan verdwijnen direct je account, profiel, vrienden,
+        chatberichten, Mijn mensen, favorieten en alle foto&apos;s, en (tenzij je dat vinkje uitzet) ook je opgeslagen feesten en lijsten. Gegevens die alleen in je browser staan, wis je door je
+        browsergegevens voor deze site te verwijderen.
+      </p>
+    ),
+  },
+  {
+    title: "Hoe lang we gegevens bewaren",
+    body: (
+      <ul className="list-disc space-y-1 pl-5">
+        <li>Account, profiel, Mijn mensen, favorieten, vrienden en chat: tot je ze of je account verwijdert. Een account dat 2 jaar niet is gebruikt, mogen we opruimen.</li>
+        <li>Opgeslagen planningen, wenslijsten en aanmeldlijsten: tot de organisator ze verwijdert, of na 2 jaar zonder gebruik.</li>
+        <li>Foto&apos;s van de fotomuur: {PHOTO_KEEP_DAYS} dagen.</li>
+        <li>Foutmeldingen: 30 dagen.</li>
+        <li>Nieuwsbrief: tot je je afmeldt.</li>
+        <li>Inlogcookie: 90 dagen, of tot je uitlogt.</li>
+      </ul>
+    ),
+  },
+  {
+    title: "Beveiliging",
+    body: (
+      <p>
+        Alle verbindingen met de site zijn versleuteld (https). Je gegevens staan in een afgeschermde database waar alleen onze eigen server bij kan, en geheime links zijn lang en willekeurig. Gaat er
+        toch iets mis waarbij persoonsgegevens op straat kunnen komen te liggen (een datalek), dan melden we dat binnen 72 uur bij de Autoriteit Persoonsgegevens en laten we het jou weten als het
+        risico groot is.
       </p>
     ),
   },
@@ -189,12 +256,17 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "Je rechten",
     body: (
       <p>
-        Je mag altijd vragen welke gegevens we van je hebben, ze laten aanpassen of verwijderen, of bezwaar maken. Veel kun je zelf doen in je account. Lukt het niet, of heb je een vraag? Neem dan
-        contact met ons op via de{" "}
+        Je mag altijd vragen welke gegevens we van je hebben (inzage), ze laten aanpassen of verwijderen, ze in een bestand meekrijgen (overdraagbaarheid), het gebruik laten beperken of bezwaar
+        maken. Toestemming, zoals voor de nieuwsbrief, kun je altijd weer intrekken. Veel kun je zelf doen in je account: onder Mijn account staat &lsquo;Download mijn gegevens&rsquo; en
+        &lsquo;Account verwijderen&rsquo;. Lukt het niet, of heb je een vraag? Neem dan contact met ons op via de{" "}
         <Link href="/contact" className="underline">
           contactpagina
         </Link>
-        . We reageren binnen een maand. Ben je het niet met ons eens, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.
+        . We reageren binnen een maand. Ben je het niet met ons eens, dan kun je een klacht indienen bij de{" "}
+        <a href="https://autoriteitpersoonsgegevens.nl" className="underline" target="_blank" rel="noopener noreferrer">
+          Autoriteit Persoonsgegevens
+        </a>
+        .
       </p>
     ),
   },
@@ -205,7 +277,7 @@ export default function PrivacyPage() {
     <div className="container-page max-w-3xl pt-8 pb-12 sm:pt-12">
       <p className="eyebrow">Privacy</p>
       <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Zo gaan we met je gegevens om</h1>
-      <p className="mt-3 text-sm text-ink-muted">Laatst bijgewerkt: december 2026.</p>
+      <p className="mt-3 text-sm text-ink-muted">Laatst bijgewerkt: 13 december 2026.</p>
       <div className="mt-8 space-y-8 leading-relaxed text-ink-soft">
         {SECTIONS.map((s) => (
           <section key={s.title}>

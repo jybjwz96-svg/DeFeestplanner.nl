@@ -73,11 +73,24 @@ export function shopClick(href: string, label?: string, secret = false): { path:
   return { path: `klik-${shop.id}/${term.replace(/ /g, "-")}`, title: `${shop.name}: ${term}` };
 }
 
+/** Pagina's met een geheime code in het adres: die code sturen we nooit naar GoatCounter. */
+const SECRET_PATH = /^\/(planning|samen|gedeeld|wenslijst|cadeaulijst|lootjes\/bekijk|feest|fotomuur|aanmelden|vriend)\/[^/]+/;
+
+/** Herkomst alleen meesturen als die van een andere site komt (een eigen adres kan een geheime link zijn). */
+function externalReferrer(): string {
+  try {
+    const r = document.referrer;
+    return r && new URL(r).origin !== window.location.origin ? r : "";
+  } catch {
+    return "";
+  }
+}
+
 /** Pad zoals we het tellen; null = niet tellen. */
 export function countPath(pathname: string): string | null {
   if (pathname.startsWith("/beheer")) return null;
-  const secret = pathname.match(/^\/(planning|samen|gedeeld|wenslijst|cadeaulijst|lootjes\/bekijk)\/[^/]+/);
-  if (secret) return pathname.replace(/^\/(planning|samen|gedeeld|wenslijst|cadeaulijst)\/[^/]+/, "/$1/[link]");
+  const secret = pathname.match(SECRET_PATH);
+  if (secret) return pathname.replace(SECRET_PATH, "/$1/[link]");
   return pathname;
 }
 
@@ -93,7 +106,7 @@ export function Analytics() {
       const gc = (window as unknown as { goatcounter?: GoatCounter }).goatcounter;
       if (gc?.count) {
         window.clearInterval(t);
-        gc.count({ path, title: path === pathname ? document.title : "", referrer: document.referrer });
+        gc.count({ path, title: path === pathname ? document.title : "", referrer: externalReferrer() });
       } else if (++tries > 40) window.clearInterval(t);
     }, 250);
     return () => window.clearInterval(t);

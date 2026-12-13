@@ -10,6 +10,10 @@ describe("bezoekers tellen", () => {
     expect(countPath("/planning/abc-123")).toBe("/planning/[link]");
     expect(countPath("/samen/TOKEN/print")).toBe("/samen/[link]/print");
     expect(countPath("/cadeaulijst/xyz")).toBe("/cadeaulijst/[link]");
+    expect(countPath("/feest/GEHEIM")).toBe("/feest/[link]");
+    expect(countPath("/fotomuur/GEHEIM")).toBe("/fotomuur/[link]");
+    expect(countPath("/aanmelden/GEHEIM")).toBe("/aanmelden/[link]");
+    expect(countPath("/vriend/GEHEIM")).toBe("/vriend/[link]");
     expect(countPath("/wenslijst")).toBe("/wenslijst");
   });
   it("rekent met de Nederlandse dag", () => {
