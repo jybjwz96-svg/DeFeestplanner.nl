@@ -35,7 +35,8 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
       guests: party.defaultGuests,
       location: party.defaultLocation,
       areaM2: null,
-      style: "",
+      // Elk feest begint met het thema dat er het best bij past (eerste in de lijst), bv. Winter wonderland bij Kerst.
+      style: party.styles[0] ?? "",
       wishes: "",
     };
     return { v: 2, input, lines: withKeys(generateProposal(input, party, articles).lines), customCategories: [], updatedAt: new Date().toISOString() };

@@ -45,3 +45,12 @@ describe("binnen of buiten", () => {
     expect(slugs).toContain("dekens");
   });
 });
+
+describe("voorgesteld thema", () => {
+  it("elk feest heeft een bestaand eerste thema; Kerst begint met Winter wonderland, Pasen met pastel", async () => {
+    const { styleById } = await import("@/data/styles");
+    for (const p of PARTY_TYPES) expect(styleById(p.styles[0] ?? ""), p.slug).toBeTruthy();
+    expect(kerst.styles[0]).toBe("winterwonderland");
+    expect(PARTY_TYPES.find((p) => p.slug === "pasen")!.styles[0]).toBe("pastel");
+  });
+});
