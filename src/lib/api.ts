@@ -47,6 +47,24 @@ export function json(data: unknown, status = 200) {
 }
 
 /** Wrapper die fouten omzet in nette JSON-antwoorden. */
+/**
+ * Onderhoud dat we beloven in de privacyverklaring: foto's van de fotomuur na 30 dagen weg.
+ * Draait hooguit eens per 6 uur per serverinstantie mee met een gewone aanvraag, zodat het ook
+ * gebeurt als niemand de fotomuur opent. Een fout hier mag de aanvraag zelf nooit breken.
+ */
+let lastHousekeeping = 0;
+async function housekeeping() {
+  const now = Date.now();
+  if (now - lastHousekeeping < 6 * 3600_000) return;
+  lastHousekeeping = now;
+  try {
+    const { purgeExpiredPhotos } = await import("./photoStore");
+    await purgeExpiredPhotos(now);
+  } catch (e) {
+    console.error("[onderhoud] foto's opruimen", e);
+  }
+}
+
 export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response>) {
   return async (...args: A): Promise<Response> => {
     try {
@@ -55,6 +73,7 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
         const { limit } = await import("./rateLimit");
         limit(req, "schrijven");
       }
+      await housekeeping();
       return await fn(...args);
     } catch (e) {
       if (e instanceof ApiError) return json({ error: e.message }, e.status);
