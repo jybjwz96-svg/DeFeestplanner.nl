@@ -234,6 +234,7 @@ const DEFS: Def[] = [
   { slug: "bewegwijzering", name: "Bewegwijzering en parkeerbordjes", description: "Bordjes naar ingang, toilet en parkeerplek.", category: "praktisch", unit: "set", buy: true, icon: "Signpost", qty: q(1, 0), tags: ["bord", "buurt", "bruiloft"], search: "wegwijzer bordjes feest" },
   { slug: "vergunning", name: "Evenementenvergunning / melding gemeente", description: "Bij feesten op straat of openbare grond. Regels verschillen per gemeente.", category: "praktisch", unit: "stuk", buy: true, icon: "FileCheck", qty: q(1, 0), tags: ["buurt", "straat", "vergunning"], search: "evenementenvergunning" },
   { slug: "tape-tie-wraps", name: "Ophangmateriaal (tape, tie-wraps, haakjes)", description: "Onmisbaar voor decoratie en verlichting.", category: "praktisch", unit: "set", buy: true, icon: "Paperclip", qty: q(1, 0), tags: ["opbouw", "decoratie"], search: "plakstrips ophangen" },
+  { slug: "citronella", name: "Citronellakaarsen / anti-muggen (set)", description: "Houdt muggen op afstand op zomeravonden buiten.", category: "praktisch", unit: "set", buy: true, icon: "Flame", qty: q(1, 0.03, { max: 4 }), tags: ["muggen", "zomer", "buiten", "tuin"], search: "citronella kaars buiten" },
   { slug: "regencapes", name: "Regenponcho's (set 10)", description: "Voor als het toch gaat regenen.", category: "praktisch", unit: "set", buy: true, icon: "CloudRain", qty: q(1, 0), tags: ["regen", "buiten"], search: "regenponcho" },
 ];
 

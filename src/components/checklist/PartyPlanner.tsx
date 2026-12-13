@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Building2, CalendarDays, ChevronDown, Home, Loader2, Mail, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
+import { Building2, CalendarDays, Check, ChevronDown, Home, Loader2, Mail, RotateCcw, Ruler, Save, Trees, Users } from "lucide-react";
 import { Countdown } from "@/components/Countdown";
 import { ACQUIRE_PREFS, type Article, type Category, type PartyType, type PlanInput, type ProductLink } from "@/lib/types";
 import { generateProposal } from "@/lib/planner/generate";
+import { isSummer, isWinter } from "@/lib/planner/quantity";
 import { missingSuggestions, planStats } from "@/lib/planner/insights";
 import { AcquireChoice, ChoiceGroup, NumberStepper } from "@/components/configurator/fields";
 import { StyleInspiration, StylePicker } from "@/components/StylePicker";
@@ -48,8 +49,9 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
   const { setInput, addLines } = plan;
   // Vanaf een kinderfeest-thema (?thema=dino-feestje): de themaspullen komen er meteen bij.
   const [themeAdded, setThemeAdded] = useState<string | null>(null);
-  // Gasten en datum staan altijd in beeld; plek, kopen/huren en stijl zitten achter "Meer keuzes" (minder scrollen).
+  // Gasten, datum, binnen/buiten en thema staan altijd in beeld; kopen/huren, ruimte en alle thema's met foto's zitten achter "Meer keuzes".
   const [tuneOpen, setTuneOpen] = useState(false);
+  const [locationNote, setLocationNote] = useState<string | null>(null);
   useEffect(() => {
     if (quickApplied.current) return;
     quickApplied.current = true;
@@ -84,7 +86,13 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
 
   const stats = planStats(lines);
   const quickSave = useSavePlan({ input, lines, customCategories });
-  const locationLabel = input.location === "buiten" ? "Buiten" : input.location === "beide" ? "Binnen en buiten" : "Binnen";
+  // Snelle themaknoppen: eerst wat bij dit feest past (en de gekozen stijl), aangevuld tot 6.
+  const quickStyles = useMemo(() => {
+    const base = [...new Set([...party.styles, ...STYLES.map((x) => x.id)])].slice(0, 6);
+    // Gekozen via "Alle thema's"? Dan staat die vooraan, zodat je ziet wat er gekozen is.
+    const ids = input.style && !base.includes(input.style) ? [input.style, ...base.slice(0, 5)] : base;
+    return ids.map((id) => styleById(id)).filter((x): x is NonNullable<typeof x> => !!x);
+  }, [party.styles, input.style]);
   const acquireLabel = ACQUIRE_PREFS.find((p) => p.id === (input.acquire ?? "mix"))?.label ?? "Een mix";
   const styleName = styleById(input.style)?.name;
   const holiday = holidayDate(party.slug);
@@ -127,12 +135,76 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
               📅 {holiday.label}: {longDate(holiday.date)}
             </button>
           )}
-          {input.date && <Countdown date={input.date} />}
+          {input.date && <Countdown date={input.date} compact />}
+          {/* Plek en thema staan direct in beeld: één tik, geen openklikken */}
+          <div>
+            <p className="label">Waar is je feest?</p>
+            <ChoiceGroup
+              compact
+              name="Locatie"
+              value={input.location}
+              onChange={(v) => {
+                plan.setInput({ location: v });
+                setLocationNote(
+                  v === "binnen"
+                    ? "Binnen gekozen: buitenspullen die je nog niet had aangeraakt zijn van je lijst gehaald."
+                    : `${v === "buiten" ? "Buiten" : "Binnen én buiten"} gekozen: partytent, buitenverlichting en stroom${isWinter(input.date) ? ", heaters en dekens" : isSummer(input.date) ? " en schaduw" : ""} staan nu op je checklist.`,
+                );
+              }}
+              options={[
+                { value: "binnen", label: "Binnen", icon: <Home className="h-4 w-4" /> },
+                { value: "buiten", label: "Buiten", icon: <Trees className="h-4 w-4" /> },
+                { value: "beide", label: "Allebei", icon: <Building2 className="h-4 w-4" /> },
+              ]}
+            />
+            {locationNote && (
+              <p className="mt-2 text-xs text-ink-soft" role="status">
+                {locationNote}
+              </p>
+            )}
+          </div>
+          <div>
+            <p className="label">Kies een thema</p>
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" role="radiogroup" aria-label="Thema">
+              {quickStyles.map((st) => {
+                const active = input.style === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => plan.setInput({ style: active ? "" : st.id })}
+                    className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+                      active ? "border-accent bg-accent-soft/60 text-ink ring-2 ring-accent/15" : "border-sand-200 bg-white text-ink-soft hover:border-sand-400"
+                    }`}
+                  >
+                    <span className="h-3 w-3 rounded-full ring-1 ring-black/10" style={{ background: st.palette[2] }} aria-hidden />
+                    {st.name}
+                    {active && <Check className="h-3.5 w-3.5 text-accent" />}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-accent hover:underline"
+                onClick={() => setTuneOpen(true)}
+                aria-controls="afstemmen"
+              >
+                Alle thema&apos;s <ChevronDown className="h-4 w-4" />
+              </button>
+            </div>
+            {styleName && (
+              <p className="mt-1 text-xs text-ink-soft">
+                Versiering in de stijl {styleName} staat op je checklist.{" "}
+                <a href={`/inspiratie/${input.style}`} className="font-semibold text-accent hover:underline">
+                  Bekijk inspiratie
+                </a>
+              </p>
+            )}
+          </div>
           <button type="button" className="flex w-full items-center justify-between gap-3 rounded-xl bg-sand-100/70 px-3 py-2 text-left text-sm" aria-expanded={tuneOpen} aria-controls="afstemmen" onClick={() => setTuneOpen((o) => !o)}>
-            <span className="min-w-0 truncate text-ink-soft">
-              {locationLabel} · {acquireLabel}
-              {styleName ? ` · ${styleName}` : " · geen stijl"}
-            </span>
+            <span className="min-w-0 truncate text-ink-soft">Kopen of huren: {acquireLabel}</span>
             <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-accent">
               {tuneOpen ? "Sluiten" : "Meer keuzes"} <ChevronDown className={`h-4 w-4 transition ${tuneOpen ? "rotate-180" : ""}`} />
             </span>
@@ -144,23 +216,7 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
               <Save className="h-3 w-3" /> Je eerdere keuzes zijn teruggezet
             </span>
           )}
-          <div>
-            <div>
-              <p className="label">Waar vindt het plaats?</p>
-              <ChoiceGroup
-                compact
-                name="Locatie"
-                value={input.location}
-                onChange={(v) => plan.setInput({ location: v })}
-                options={[
-                  { value: "binnen", label: "Binnen", icon: <Home className="h-4 w-4" /> },
-                  { value: "buiten", label: "Buiten", icon: <Trees className="h-4 w-4" /> },
-                  { value: "beide", label: "Allebei", icon: <Building2 className="h-4 w-4" /> },
-                ]}
-              />
-              <VenueQuick party={party.slug} guests={input.guests} />
-            </div>
-          </div>
+          <VenueQuick party={party.slug} guests={input.guests} />
           <AcquireChoice value={input.acquire} onChange={(v) => plan.setInput({ acquire: v })} />
           {input.location !== "binnen" && (
             <div className="max-w-sm">
@@ -181,7 +237,7 @@ export function PartyPlanner({ party, articles, categories, links, themePacks }:
             </div>
           )}
           <div>
-            <p className="label">Kies een feeststijl</p>
+            <p className="label">Alle thema&apos;s met foto&apos;s</p>
             <StylePicker value={input.style} onChange={(id) => plan.setInput({ style: id })} suggested={party.styles} />
           </div>
           {input.style && <StyleInspiration styleId={input.style} onClear={() => plan.setInput({ style: "" })} />}
