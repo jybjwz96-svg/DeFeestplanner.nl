@@ -188,7 +188,7 @@ export const PARTY_TYPES: PartyType[] = [
     theme: { from: "#E6D9C3", to: "#B7C3A3", accent: "#7A2E2E" },
     defaultGuests: 12,
     defaultLocation: "binnen",
-    styles: ["klassiek", "winterwonderland", "goud-glamour", "landelijk", "scandinavisch", "modern"],
+    styles: ["winterwonderland", "klassiek", "goud-glamour", "landelijk", "scandinavisch", "modern"],
     highlights: ["Kerstdecoratie", "Kerstverlichting", "Tafelaankleding", "Kerstservies", "Cadeautjes", "Kerstmuziek"],
     inspiration: [
       { title: "Groene tafelloper", text: "Leg dennentakken, eucalyptus en waxinelichtjes in een lijn over de tafel. Eenvoudig en ontzettend sfeervol." },

@@ -1,7 +1,7 @@
 import type { AcquirePref, Article, ItemStatus, PartyItem, PartyType, PlanInput, PlanLine, Priority, Proposal, QtyRule, Suggestion } from "@/lib/types";
 import { styleById, styleFromText } from "@/data/styles";
 import { analyzeText } from "./analyze";
-import { computeQty, explainQty, isWinter, matchesCondition, maxFitting } from "./quantity";
+import { computeQty, explainQty, isSummer, isWinter, matchesCondition, maxFitting } from "./quantity";
 import { generateTasks } from "./tasks";
 
 const PRIORITY_ORDER: Record<Priority, number> = { essentieel: 0, aanbevolen: 1, optioneel: 2 };
@@ -80,6 +80,40 @@ interface Candidate {
   source: PlanLine["source"];
 }
 
+/** Slugs die bij een feest buiten horen (handig om te herkennen wat de buitenkeuze heeft toegevoegd). */
+export const OUTDOOR_SLUGS = ["partytent-3x6", "partytent-6x12", "tentzijwanden", "schaduwdoek", "lichtsnoer", "solar-lantaarns", "verlengsnoer", "terrasverwarmer", "dekens", "vuurkorf", "citronella", "regencapes", "biertafelset", "vuilniszakken", "dixi"];
+
+/**
+ * Wat heb je extra nodig als het feest (deels) buiten is? Een overkapping tegen regen,
+ * buitenverlichting, stroom en, afhankelijk van het seizoen, warmte of schaduw.
+ */
+export function outdoorPack(input: Pick<PlanInput, "location" | "guests" | "date">): { slug: string; priority: Priority; note: string }[] {
+  if (input.location === "binnen") return [];
+  const out: { slug: string; priority: Priority; note: string }[] = [];
+  const reason = input.location === "buiten" ? "Je feest is buiten" : "Je feest is deels buiten";
+  const winter = isWinter(input.date);
+  const summer = isSummer(input.date);
+  out.push({ slug: input.guests >= 50 ? "partytent-6x12" : "partytent-3x6", priority: "aanbevolen", note: `${reason}: plan B voor regen` });
+  if (winter) out.push({ slug: "tentzijwanden", priority: "aanbevolen", note: "Tegen wind en kou" });
+  if (summer) out.push({ slug: "schaduwdoek", priority: "aanbevolen", note: "Schaduw op zonnige dagen" });
+  out.push({ slug: "lichtsnoer", priority: "aanbevolen", note: `${reason}: sfeer en licht als het donker wordt` });
+  out.push({ slug: "verlengsnoer", priority: "aanbevolen", note: "Stroom voor licht en muziek buiten" });
+  out.push({ slug: "solar-lantaarns", priority: "optioneel", note: "Paden en trapjes verlicht" });
+  if (winter) {
+    out.push({ slug: "terrasverwarmer", priority: "aanbevolen", note: "Je feest valt in de winter en is (deels) buiten" });
+    out.push({ slug: "dekens", priority: "aanbevolen", note: "Lekker warm op de stoelen" });
+    out.push({ slug: "vuurkorf", priority: "optioneel", note: "Gezellig vuur; let op de regels in je gemeente" });
+  } else if (!summer) {
+    out.push({ slug: "dekens", priority: "optioneel", note: "Voor als het 's avonds afkoelt" });
+  }
+  if (summer) out.push({ slug: "citronella", priority: "optioneel", note: "Tegen muggen op zomeravonden" });
+  out.push({ slug: "regencapes", priority: "optioneel", note: "Voor als het toch gaat regenen" });
+  out.push({ slug: "biertafelset", priority: "optioneel", note: "Tafels en banken voor buiten" });
+  out.push({ slug: "vuilniszakken", priority: "aanbevolen", note: "Buiten opruimen gaat sneller met genoeg zakken" });
+  if (input.location === "buiten" && input.guests >= 50) out.push({ slug: "dixi", priority: "aanbevolen", note: "Vanaf ca. 50 gasten buiten" });
+  return out;
+}
+
 /**
  * Stelt automatisch een checklist samen voor een feest.
  *
@@ -129,15 +163,18 @@ export function generateProposal(input: PlanInput, partyType: PartyType | null, 
     }
   }
 
-  // Seizoen en weer
-  if (isWinter(input.date) && input.location !== "binnen" && bySlug.has("terrasverwarmer") && !candidates.has("terrasverwarmer")) {
-    add({ article: bySlug.get("terrasverwarmer")!, priority: "aanbevolen", note: "Je feest valt in de winter en is (deels) buiten", source: "voorstel" });
-    suggestions.push({ kind: "weer", message: "Je feest is in de wintermaanden en (deels) buiten. We hebben terrasverwarmers toegevoegd; denk ook aan dekens en warme dranken." });
+  // Buiten (of binnen én buiten): andere spullen dan binnen. Zie OUTDOOR_PACK.
+  if (input.location !== "binnen") {
+    for (const o of outdoorPack(input)) {
+      const art = bySlug.get(o.slug);
+      if (!art || candidates.has(o.slug)) continue;
+      if (o.slug.startsWith("partytent") && (candidates.has("partytent-3x6") || candidates.has("partytent-6x12"))) continue;
+      add({ article: art, priority: o.priority, note: o.note, source: "voorstel" });
+    }
+    if (isWinter(input.date)) {
+      suggestions.push({ kind: "weer", message: "Je feest is in de wintermaanden en (deels) buiten. We hebben terrasverwarmers en dekens toegevoegd; denk ook aan warme dranken." });
+    }
   }
-  if (input.location !== "binnen" && !["partytent-3x6", "partytent-6x12", "schaduwdoek"].some((s) => candidates.has(s))) {
-    suggestions.push({ kind: "weer", message: "Je feest is (deels) buiten, maar er staat nog geen partytent of overkapping op je lijst. Denk aan een plan B voor regen." });
-  }
-
   // Optionele alternatieven voor iets wat al op de lijst staat → als tip tonen in plaats van dubbel
   const included = [...candidates.values()];
   const groupsTaken = new Set(included.filter((c) => c.priority !== "optioneel" && c.article.altGroup).map((c) => c.article.altGroup));

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Article, PartyType, PlanInput, PlanLine } from "@/lib/types";
-import { applyAcquirePref, lineFromArticle, recalcLines } from "@/lib/planner/generate";
+import { applyAcquirePref, generateProposal, lineFromArticle, recalcLines } from "@/lib/planner/generate";
 import { isSame } from "@/lib/planner/insights";
 import { styleById } from "@/data/styles";
 import type { BoardItem } from "./ChecklistBoard";
@@ -69,6 +69,10 @@ export function useLocalPlan(storageKey: string, initial: () => LocalPlanState, 
         // Stijl wisselen past een bestaande lijst aan; nog geen lijst? Dan neemt het samenstellen de stijl mee.
         if ("style" in patch && patch.style !== s.input.style && lines.length) lines = applyStyle(lines, s.input.style, input.style, ctx.articles, input);
         // Huren/kopen/mix gewijzigd: artikelen die je nog niet hebt aangeraakt volgen de nieuwe keuze
+        // Binnen/buiten of datum gewijzigd: buitenspullen (tent, verlichting, heaters...) erbij of eraf
+        if ((("location" in patch && patch.location !== s.input.location) || ("date" in patch && patch.date !== s.input.date)) && lines.length) {
+          lines = applyLocation(lines, s.input, input, ctx.partyType, ctx.articles);
+        }
         if ("acquire" in patch && patch.acquire && patch.acquire !== s.input.acquire) lines = applyAcquirePref(lines, s.input.acquire, patch.acquire, ctx.articles);
         return { ...s, input, lines };
       }),
@@ -151,6 +155,26 @@ export function applyStyle<T extends BoardItem>(lines: T[], oldStyle: string, ne
     const a = articles.find((x) => x.slug === slug);
     if (!a) continue;
     const line = lineFromArticle(a, input, "aanbevolen", { source: "stijl", note: `Past bij de stijl ${next!.name}` });
+    out = [...out, { ...line, key: keyFor(line, out.length) } as T];
+  }
+  return out;
+}
+
+/**
+ * Binnen/buiten (of de datum) gewijzigd: vergelijk het voorstel van vóór en na de wijziging.
+ * Wat er nu bij hoort komt erbij; wat er niet meer bij hoort verdwijnt alleen als de
+ * gebruiker er nog niets mee heeft gedaan (niet afgevinkt, aantal niet aangepast).
+ */
+export function applyLocation<T extends BoardItem>(lines: T[], before: PlanInput, after: PlanInput, partyType: PartyType | null, articles: Article[]): T[] {
+  const was = generateProposal(before, partyType, articles).lines;
+  const now = generateProposal(after, partyType, articles).lines;
+  const wasSlugs = new Set(was.map((l) => l.articleSlug));
+  const nowSlugs = new Set(now.map((l) => l.articleSlug));
+  let out = lines.filter(
+    (l) => !(l.articleSlug && l.source === "voorstel" && wasSlugs.has(l.articleSlug) && !nowSlugs.has(l.articleSlug) && !l.done && !l.qtyManual && (l.status === "regelen" || l.status === "niet_nodig")),
+  );
+  for (const line of now) {
+    if (!line.articleSlug || wasSlugs.has(line.articleSlug) || out.some((l) => l.articleSlug === line.articleSlug)) continue;
     out = [...out, { ...line, key: keyFor(line, out.length) } as T];
   }
   return out;

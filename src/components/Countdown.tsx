@@ -12,11 +12,19 @@ export function countdownText(days: number): { big: string; small: string } {
 }
 
 /** Grote aftelklok. Rekent in de browser, zodat "vandaag" altijd klopt. */
-export function Countdown({ date, className = "" }: { date: string | null; className?: string }) {
+export function Countdown({ date, className = "", compact = false }: { date: string | null; className?: string; compact?: boolean }) {
   const [today, setToday] = useState<string | null>(null);
   useEffect(() => setToday(todayIso()), []);
   if (!date || !today) return null;
   const t = countdownText(daysBetween(today, date));
+  // Compact: één regel, zodat de keuzes eronder zonder scrollen in beeld blijven.
+  if (compact)
+    return (
+      <p className={`rounded-xl bg-accent-soft px-3 py-2 text-center text-sm text-accent-dark ${className}`} aria-live="polite">
+        {/^\d+$/.test(t.big) ? "Nog " : ""}
+        <span className="font-display text-lg font-semibold tabular-nums">{t.big}</span> {t.small}
+      </p>
+    );
   return (
     <div className={`rounded-2xl bg-accent-soft px-5 py-3 text-center text-accent-dark ${className}`} aria-live="polite">
       {/^\d+$/.test(t.big) && <p className="text-xs font-semibold uppercase tracking-wider">Nog</p>}
