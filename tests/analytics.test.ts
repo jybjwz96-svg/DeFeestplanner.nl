@@ -109,3 +109,37 @@ describe("vrij zoeken (/zoeken)", () => {
     expect(shopClick(amazon, "zoeken koptelefoon")?.path).toBe("klik-amazon/zoeken-koptelefoon");
   });
 });
+
+describe("Daisycon-partnerlinks", () => {
+  it("Kwalitaria gaat via de Daisycon-link en telt als klik bij Kwalitaria", async () => {
+    const { shopById, shopHomeUrl, shopSearchUrl, shopHasAffiliate, shopsForCategory } = await import("@/lib/shops");
+    const { shopClick } = await import("@/components/Analytics");
+    const k = shopById("kwalitaria")!;
+    expect(shopHomeUrl(k)).toBe("https://lt45.net/c/?si=13309&li=1584618&wi=457989&ws=&dl=");
+    expect(shopSearchUrl(k, "bitterballen")).toBe(shopHomeUrl(k));
+    expect(shopHasAffiliate(k)).toBe(true);
+    expect(shopsForCategory("catering").map((s) => s.id)).not.toContain("kwalitaria");
+    expect(shopClick(shopHomeUrl(k), "bitterballen")?.path).toBe("klik-kwalitaria/bitterballen");
+  });
+});
+
+describe("waar Kwalitaria past", () => {
+  it("bij snelle hap en kinderfeest, niet bij chique feesten", async () => {
+    const { kwalitariaFits } = await import("@/lib/shops");
+    expect(kwalitariaFits({ slug: "bittergarnituur", partyType: "verjaardagsfeest" })).toBe(true);
+    expect(kwalitariaFits({ slug: "traktaties", partyType: "kinderfeest" })).toBe(true);
+    expect(kwalitariaFits({ query: "frikandellen", partyType: null })).toBe(true);
+    expect(kwalitariaFits({ slug: "bittergarnituur", partyType: "bruiloft" })).toBe(false);
+    expect(kwalitariaFits({ slug: "taart", query: "taart", partyType: "kinderfeest" })).toBe(false);
+    expect(kwalitariaFits({ slug: "buffet", query: "buffet", partyType: "verjaardagsfeest" })).toBe(false);
+  });
+});
+
+describe("VVV Cadeaukaarten", () => {
+  it("gaat via Daisycon en telt als klik bij VVV", async () => {
+    const { shopById, shopHomeUrl } = await import("@/lib/shops");
+    const v = shopById("vvv")!;
+    expect(shopHomeUrl(v)).toBe("https://fr135.net/c/?si=15261&li=1660848&wi=457989&ws=&dl=");
+    expect(shopClick(shopHomeUrl(v), "wenslijst-cadeaukaart")?.path).toBe("klik-vvv/wenslijst-cadeaukaart");
+  });
+});

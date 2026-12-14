@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, ExternalLink, Gift, Loader2, Plus, Sparkles } from "lucide-react";
 import { AGE_OPTIONS, ADULT, ageLabel, bolAgeQuery, giftIdeas, interestsFor, intertoysAge, type Age, type GiftIdea, type Interest, type Who } from "@/lib/giftIdeas";
 import { PROVIDERS, affiliateUrl } from "@/lib/affiliate";
+import { shopById, shopHomeUrl } from "@/lib/shops";
 import { bolTopEnabled, loadBolTop, type Product } from "@/components/BolTopPicks";
 
 const REL_SHOP = "noopener noreferrer nofollow sponsored";
@@ -63,6 +64,7 @@ export function GiftIdeas({
   const activeInterest = interest && interests.some((x) => x.id === interest) ? interest : null;
   const ideas = age === null ? [] : giftIdeas(age, who, activeInterest);
   const it = age === null ? null : intertoysAge(age);
+  const vvv = shopById("vvv");
   const bolSearch = age === null ? null : affiliateUrl(PROVIDERS[0].search(bolAgeQuery(age, who)), "bol");
 
   const pick = (fn: () => void) => {
@@ -151,6 +153,11 @@ export function GiftIdeas({
             {it && (
               <a href={it.url} data-klik={`leeftijd/${it.label}`} target="_blank" rel={REL_PLAIN} className="btn btn-secondary btn-sm" title={`Intertoys: speelgoed ${it.label}`}>
                 Intertoys: {it.label} <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+            {vvv?.daisycon && (
+              <a href={shopHomeUrl(vvv)} data-klik="wenslijst-cadeaukaart" target="_blank" rel={REL_SHOP} className="btn btn-secondary btn-sm" title="Twijfel je? Een VVV-cadeaukaart is altijd goed">
+                VVV Cadeaukaart <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
           </div>

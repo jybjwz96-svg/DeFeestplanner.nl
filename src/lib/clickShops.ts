@@ -27,3 +27,12 @@ export const CLICK_SHOPS: ClickShop[] = [
 export function clickShopName(id: string): string {
   return CLICK_SHOPS.find((s) => s.id === id)?.name ?? id.charAt(0).toUpperCase() + id.slice(1);
 }
+
+/** Daisycon-campagne-id (si in de partnerlink) -> domein van de winkel, voor de klikteller. */
+export const DAISYCON_CAMPAIGNS: Record<string, string> = Object.fromEntries(
+  SHOP_LIST.flatMap((s) => {
+    if (!s.daisycon) return [];
+    const si = new URL(s.daisycon).searchParams.get("si");
+    return si ? [[si, s.domain]] : [];
+  }),
+);
