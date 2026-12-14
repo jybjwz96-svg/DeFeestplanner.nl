@@ -55,6 +55,7 @@ export const SHOPS: Shop[] = [
   { id: "gall", name: "Gall & Gall", domain: "gall.nl", type: "shop", topics: ["drinken"], categories: ["dranken"], blurb: "Wijn, bier, bubbels en sterke drank.", adult: true },
   { id: "drankdozijn", name: "Drankdozijn", domain: "drankdozijn.nl", type: "shop", topics: ["drinken"], categories: ["dranken"], blurb: "Online slijterij met een groot assortiment.", adult: true },
   { id: "kwalitaria", name: "Kwalitaria", domain: "kwalitaria.nl", type: "shop", topics: ["eten"], categories: [], blurb: "Snacks, friet en snackschotels: de snelle hap voor je feest.", daisycon: "https://lt45.net/c/?si=13309&li=1584618&wi=457989&ws=&dl=" },
+  { id: "vvv", name: "VVV Cadeaukaarten", domain: "vvvcadeaukaarten.nl", type: "shop", topics: ["cadeaus"], categories: [], blurb: "De bekende VVV-cadeaukaart: altijd goed als je twijfelt.", daisycon: "https://fr135.net/c/?si=15261&li=1660848&wi=457989&ws=&dl=" },
   { id: "thuisbezorgd", name: "Thuisbezorgd.nl", domain: "thuisbezorgd.nl", type: "service", topics: ["eten"], categories: ["catering"], blurb: "Eten laten bezorgen bij restaurants in de buurt." },
 ];
 

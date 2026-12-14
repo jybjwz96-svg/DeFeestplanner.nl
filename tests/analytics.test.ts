@@ -134,3 +134,12 @@ describe("waar Kwalitaria past", () => {
     expect(kwalitariaFits({ slug: "buffet", query: "buffet", partyType: "verjaardagsfeest" })).toBe(false);
   });
 });
+
+describe("VVV Cadeaukaarten", () => {
+  it("gaat via Daisycon en telt als klik bij VVV", async () => {
+    const { shopById, shopHomeUrl } = await import("@/lib/shops");
+    const v = shopById("vvv")!;
+    expect(shopHomeUrl(v)).toBe("https://fr135.net/c/?si=15261&li=1660848&wi=457989&ws=&dl=");
+    expect(shopClick(shopHomeUrl(v), "wenslijst-cadeaukaart")?.path).toBe("klik-vvv/wenslijst-cadeaukaart");
+  });
+});
