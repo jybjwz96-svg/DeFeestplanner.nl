@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ExternalLink, Info, Search, ShoppingBag, ShoppingBasket, Star, Truck } from "lucide-react";
 import { BolFeatured, BolTopPicks, FEATURED_ARTICLES, bolTopEnabled } from "./BolTopPicks";
-import { PartyProButton } from "./ShopButtons";
-import { shopSearchUrl, shopsForCategory } from "@/lib/shops";
+import { KwalitariaButton, PartyProButton } from "./ShopButtons";
+import { kwalitariaFits, shopSearchUrl, shopsForCategory } from "@/lib/shops";
 import type { Article, ProductLink } from "@/lib/types";
 import { AFFILIATE_DISCLAIMER, PROVIDER_COLORS, PROVIDERS, RENTAL_PROVIDERS, affiliateUrl, hasAffiliate, isRentalProvider, providerName } from "@/lib/affiliate";
 
@@ -56,7 +56,7 @@ export function linkModeFor(status: string, article: Pick<Article, "canBuy" | "c
  * `simple`: rustige weergave voor lange lijsten (checklist, boodschappen). Alleen bol staat er direct;
  * Amazon, PartyPro en andere winkels zitten achter één knop "Andere winkels".
  */
-export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false, simple = false }: { article: Pick<Article, "category" | "searchQuery" | "canRent"> & { slug?: string }; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean; simple?: boolean }) {
+export function ProductLinks({ article, links: allLinks, styleWord, compact = false, mode = "kopen", custom = false, simple = false, partyType }: { article: Pick<Article, "category" | "searchQuery" | "canRent"> & { slug?: string }; links: ProductLink[]; styleWord?: string; compact?: boolean; mode?: LinkMode; custom?: boolean; simple?: boolean; partyType?: string | null }) {
   const styled = article.category === "decoratie" && !!styleWord;
   const query = styled ? `${styleWord} ${article.searchQuery}` : article.searchQuery;
   // Voor de bol-toppers stijl en artikel apart ("disco|ballonnen"): het product moet over het artikel gaan.
@@ -159,6 +159,9 @@ export function ProductLinks({ article, links: allLinks, styleWord, compact = fa
         <span className="inline-flex items-center gap-1 px-1 py-1 text-xs text-ink-muted">
           <ShoppingBasket className="h-3 w-3" /> Haal je bij de supermarkt, bakker of cateraar
         </span>
+      )}
+      {buy && food && kwalitariaFits({ slug: article.slug, query: article.searchQuery, partyType }) && (
+        <KwalitariaButton klik={klik} label="Snelle hap bij Kwalitaria" />
       )}
       {shops && PROVIDERS.filter((p, i) => !links.some((l) => l.provider === p.id) && (moreOpen || i === 0)).map((p) =>
         p.id === "bol" && bolTopEnabled() ? (

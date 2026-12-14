@@ -112,10 +112,11 @@ describe("winkels en cocktails", async () => {
     for (const s of SHOPS) {
       for (const c of s.categories) expect(cats.has(c), `${s.id} → ${c}`).toBe(true);
       if (s.id === "partypro") expect(shopHomeUrl(s)).toContain("awinmid=102231");
+      else if (s.daisycon) expect(shopHomeUrl(s)).toBe(s.daisycon);
       else expect(shopHomeUrl(s)).toBe(`https://www.${s.domain}/`);
       const u = new URL(shopSearchUrl(s, "slinger goud"));
       expect(u.protocol).toBe("https:");
-      if (!s.search) expect(u.searchParams.get("q")).toBe(`site:${s.domain} slinger goud`);
+      if (!s.search && !s.daisycon) expect(u.searchParams.get("q")).toBe(`site:${s.domain} slinger goud`);
     }
     for (const x of SERVICE_SEARCHES) expect(x.query.length).toBeGreaterThan(3);
     expect(shopsForCategory("dranken").some((s) => s.adult)).toBe(true);

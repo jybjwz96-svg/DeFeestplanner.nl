@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { CLICK_SHOPS } from "@/lib/clickShops";
+import { CLICK_SHOPS, DAISYCON_CAMPAIGNS } from "@/lib/clickShops";
 
 /**
  * Bezoekers tellen met GoatCounter: zonder cookies en zonder persoonsgegevens.
@@ -42,6 +42,18 @@ export function shopClick(href: string, label?: string, secret = false): { path:
   if (/(^|\.)awin1\.com$/.test(u.hostname) && u.searchParams.get("ued")) {
     try {
       u = new URL(u.searchParams.get("ued")!);
+    } catch {
+      return null;
+    }
+  }
+  // Daisycon-partnerlink (lt45.net e.d.): de winkel volgt uit de campagne (si), de bestemming staat in ?dl=
+  if (u.pathname === "/c/" && u.searchParams.get("si")) {
+    const dl = u.searchParams.get("dl");
+    const domain = DAISYCON_CAMPAIGNS[u.searchParams.get("si")!];
+    try {
+      if (dl) u = new URL(dl);
+      else if (domain) u = new URL(`https://www.${domain}/`);
+      else return null;
     } catch {
       return null;
     }

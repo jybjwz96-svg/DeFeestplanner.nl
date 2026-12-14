@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, ShoppingBag, Star } from "lucide-react";
 import { PROVIDER_COLORS, PROVIDERS, affiliateUrl } from "@/lib/affiliate";
 import { BolThumb, BolTopPicks, bolTopEnabled } from "@/components/BolTopPicks";
 import type { Gear } from "@/lib/gear";
-import { partyProFits, shopById, shopSearchUrl } from "@/lib/shops";
+import { partyProFits, shopById, shopHomeUrl, shopSearchUrl } from "@/lib/shops";
 
 const REL = "noopener noreferrer nofollow sponsored";
 
@@ -23,6 +23,24 @@ export function PartyProButton({ query, category, className = "" }: { query: str
       title={`Zoek "${query}" bij PartyPro (opent in nieuw tabblad)`}
     >
       <span className="h-2 w-2 rounded-full" style={{ background: PROVIDER_COLORS.partypro }} aria-hidden /> PartyPro
+    </a>
+  );
+}
+
+/** Knop naar Kwalitaria (via Daisycon): de snelle hap. Waar hij past bepaalt kwalitariaFits(). */
+export function KwalitariaButton({ klik, label = "Kwalitaria", className = "" }: { klik?: string; label?: string; className?: string }) {
+  const shop = shopById("kwalitaria");
+  if (!shop?.daisycon) return null;
+  return (
+    <a
+      href={shopHomeUrl(shop)}
+      data-klik={klik}
+      target="_blank"
+      rel={REL}
+      className={className || "inline-flex items-center gap-1.5 rounded-full border border-sand-200 bg-white px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:border-accent hover:text-accent"}
+      title="Snacks en friet bestellen bij Kwalitaria (opent in nieuw tabblad)"
+    >
+      <span className="h-2 w-2 rounded-full" style={{ background: "#d52b1e" }} aria-hidden /> {label}
     </a>
   );
 }

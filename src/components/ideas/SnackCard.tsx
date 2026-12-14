@@ -1,9 +1,9 @@
 import { BookOpen, ChevronDown, Search, ShoppingBasket } from "lucide-react";
 import { recipeUrl } from "@/lib/recipes";
 import { SNACK_GEAR, isGear } from "@/lib/gear";
-import { GearList, ShopButtons, ThumbName } from "@/components/ShopButtons";
+import { GearList, KwalitariaButton, ShopButtons, ThumbName } from "@/components/ShopButtons";
 import type { Snack } from "@/data/snacks";
-import { shopById, shopSearchUrl } from "@/lib/shops";
+import { KWALITARIA_SNACKS, shopById, shopSearchUrl } from "@/lib/shops";
 
 const REL = "noopener noreferrer nofollow sponsored";
 export const EFFORT = ["", "Supermakkelijk", "Beetje werk", "Wat meer werk"];
@@ -32,6 +32,11 @@ export function SnackDetails({ s, showHow = true }: { s: Snack; showHow?: boolea
         ))}
       </ul>
       <GearList items={SNACK_GEAR[s.id] ?? []} className="mt-3" />
+      {KWALITARIA_SNACKS.has(s.id) && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+          Geen zin om zelf te frituren? <KwalitariaButton klik={s.name} label="Kant-en-klaar bij Kwalitaria" />
+        </p>
+      )}
       {s.tip && <p className="mt-4 rounded-xl bg-sand-50 px-3 py-2 text-sm text-ink-soft">Tip: {s.tip}</p>}
       <a href={recipeUrl(s.recipe ?? s.name)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-4">
         <BookOpen className="h-4 w-4" /> Recepten bij Allerhande

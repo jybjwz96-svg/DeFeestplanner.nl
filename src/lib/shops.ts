@@ -34,6 +34,11 @@ export interface Shop {
   search?: (q: string) => string;
   /** Omgevingsvariabele met een partnerlink-sjabloon ({url} wordt vervangen), optioneel. */
   affiliateEnv?: string;
+  /**
+   * Vaste Daisycon-partnerlink (uit Daisycon > Deeplink aanmaken, als URL), optioneel.
+   * De bestemming gaat in "dl"; leeg = homepage van de winkel.
+   */
+  daisycon?: string;
   /** Alcohol: toon een 18+-melding. */
   adult?: boolean;
 }
@@ -49,6 +54,7 @@ export const SHOPS: Shop[] = [
   { id: "jumbo", name: "Jumbo", domain: "jumbo.com", type: "shop", topics: ["eten", "drinken"], categories: ["catering", "dranken"], blurb: "Boodschappen en feestpakketten, ook bezorgd.", search: (q) => `https://www.jumbo.com/producten/?searchType=keyword&searchTerms=${encodeURIComponent(q)}` },
   { id: "gall", name: "Gall & Gall", domain: "gall.nl", type: "shop", topics: ["drinken"], categories: ["dranken"], blurb: "Wijn, bier, bubbels en sterke drank.", adult: true },
   { id: "drankdozijn", name: "Drankdozijn", domain: "drankdozijn.nl", type: "shop", topics: ["drinken"], categories: ["dranken"], blurb: "Online slijterij met een groot assortiment.", adult: true },
+  { id: "kwalitaria", name: "Kwalitaria", domain: "kwalitaria.nl", type: "shop", topics: ["eten"], categories: [], blurb: "Snacks, friet en snackschotels: de snelle hap voor je feest.", daisycon: "https://lt45.net/c/?si=13309&li=1584618&wi=457989&ws=&dl=" },
   { id: "thuisbezorgd", name: "Thuisbezorgd.nl", domain: "thuisbezorgd.nl", type: "service", topics: ["eten"], categories: ["catering"], blurb: "Eten laten bezorgen bij restaurants in de buurt." },
 ];
 
@@ -76,6 +82,9 @@ const google = (q: string) => `https://www.google.com/search?q=${encodeURICompon
 
 /** Zoeklink voor een winkel: eigen zoekadres als dat gecontroleerd is, anders Google binnen hun site. */
 export function shopSearchUrl(shop: Shop, q: string): string {
+  // Daisycon-winkel zonder eigen zoekadres: liever de partnerlink naar de winkel dan Google.
+  if (shop.daisycon && !shop.search) return daisyconUrl(shop.daisycon);
+  if (shop.daisycon && shop.search) return daisyconUrl(shop.daisycon, shop.search(q));
   if (!shop.search) return google(`site:${shop.domain} ${q}`);
   const mid = awinMid(shop.id);
   return mid ? awinUrl(shop.search(q), mid) : shop.search(q);
@@ -83,10 +92,18 @@ export function shopSearchUrl(shop: Shop, q: string): string {
 
 /** Link naar de winkel zelf, of de partnerlink als die is ingesteld. */
 export function shopHomeUrl(shop: Shop): string {
+  if (shop.daisycon) return daisyconUrl(shop.daisycon);
   const env = shop.affiliateEnv ? readPublicEnv(shop.affiliateEnv) : "";
   if (env && /^https:\/\//.test(env)) return env.includes("{url}") ? env.replace("{url}", encodeURIComponent(`https://www.${shop.domain}/`)) : env;
   const mid = awinMid(shop.id);
   return mid ? awinUrl(`https://www.${shop.domain}/`, mid) : `https://www.${shop.domain}/`;
+}
+
+/** Daisycon-partnerlink, optioneel met een bestemming op de site van de winkel ("dl"). */
+export function daisyconUrl(link: string, destination = ""): string {
+  const u = new URL(link);
+  u.searchParams.set("dl", destination);
+  return u.toString();
 }
 
 /** Zoeken naar een dienst in de buurt (optioneel met plaats). */
@@ -115,6 +132,22 @@ export function partyProFits(query: string, category?: string): boolean {
   return category === "decoratie" || PARTYPRO_WORDS.test(query);
 }
 
+/**
+ * Kwalitaria (cafetaria, via Daisycon) past bij de snelle hap: bittergarnituur, mini-snacks, friet
+ * en kinderfeestjes. Niet bij chique feesten (bruiloft, jubileum, valentijn, oud en nieuw).
+ */
+const KWALITARIA_ARTICLES = new Set(["bittergarnituur", "hapjes", "traktaties"]);
+const KWALITARIA_WORDS = /bitterbal|kaassouffl|frikandel|kroket|snack|friet|patat|kipnugget|nugget|mini.?hamburger|frituur|bittergarnituur|loempia|kipcorn|knakworst/i;
+const CHIC_PARTIES = new Set(["bruiloft", "jubileumfeest", "valentijn", "oud-en-nieuw"]);
+/** Hapjes op /hapjes waar "liever kant-en-klaar" bij Kwalitaria goed bij past. */
+export const KWALITARIA_SNACKS = new Set(["frituurmix", "kipnuggets-kids", "mini-hamburgers"]);
+
+export function kwalitariaFits(o: { slug?: string; query?: string; partyType?: string | null }): boolean {
+  if (!shopById("kwalitaria")?.daisycon) return false;
+  if (o.partyType && CHIC_PARTIES.has(o.partyType)) return false;
+  return (!!o.slug && KWALITARIA_ARTICLES.has(o.slug)) || (!!o.query && KWALITARIA_WORDS.test(o.query));
+}
+
 export const ADULT_NOTICE = "Alcohol verkopen we niet en schenken we niet onder de 18. Drink met mate.";
 
 /**
@@ -132,5 +165,5 @@ function readPublicEnv(name: string): string {
 
 /** Is er een partnerlink ingesteld voor deze winkel? (bepaalt de affiliate-melding) */
 export function shopHasAffiliate(shop: Shop): boolean {
-  return !!(shop.affiliateEnv && readPublicEnv(shop.affiliateEnv)) || !!awinMid(shop.id);
+  return !!shop.daisycon || !!(shop.affiliateEnv && readPublicEnv(shop.affiliateEnv)) || !!awinMid(shop.id);
 }
