@@ -24,8 +24,9 @@ const SITE_DESCRIPTION =
 /** Volledig webadres van de site; nodig voor voorbeeldplaatjes in WhatsApp en sociale media. */
 import { PINTEREST_VERIFY, SITE_URL } from "@/lib/site";
 
-const DAISYCON_VERIFY =
-  "1a68333835213947d671d7e22cb761e9a8c669e874ef827d2904977171d7e22cb761e9a8c669e8f3f5127e1337847a20300508e9ff2baac252df8a09f6ac071a68333835213947d66e498072f3b0d7ad0674ef827d2a609024871a225bc24c6de";
+// Daisycon-verificatie: Daisycon geeft een eigen naam én waarde voor de metatag.
+const DAISYCON_META_NAME = "77171d7e22cb761";
+const DAISYCON_META_CONTENT = "5c3143b44d71cae79046571fe7658952";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
     google: ["KJjve9yEXsU5cLzWsO1sHS_jpNRvfZfjTlMZ7Os7-DU", "E5rti2V05QLsSz4c6t9chXxvBYfK0IpCDl2LgwrdAn0"],
     other: {
       // Daisycon: verificatie van de media "De feestplanners" (publisher 501514).
-      "daisycon-site-verification": DAISYCON_VERIFY,
+      [DAISYCON_META_NAME]: DAISYCON_META_CONTENT,
       // Pinterest: code om de website te claimen (Pinterest > Instellingen > Geclaimd). Komt uit site.ts.
       ...(PINTEREST_VERIFY ? { "p:domain_verify": PINTEREST_VERIFY } : {}),
     },
